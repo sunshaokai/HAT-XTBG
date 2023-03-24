@@ -1,0 +1,45 @@
+﻿@{
+    ViewBag.Title = "S_SCJH";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<form id="form1" style="margin: 1px">
+    <div class="col-xs-12">
+        <table>
+            <tr>
+                <td>是否自动更新：</td>
+                <td>
+                    <select id="dis" name="dis" maxlength=50 type="text" class="form-control" readonly="readonly">
+                        <option value="0">是</option>
+                        <option value="1">否</option>
+                    </select>
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>
+<script src="~/Content/Scripts/kalendaeJs/kalendae.standalone.js"></script>
+<script type="text/javascript">
+        var KeyValue = GetQuery('KeyValue');//主键
+        $(function () {
+            InitControl();
+        })
+        //得到一个对象实体
+        function InitControl() {
+            if (!!GetQuery('KeyValue')) {
+                AjaxJson("/OA/OA_PMCSCPG/BiShowDS", { KeyValue: KeyValue }, function (data) {
+                    $("#dis").val(data.Message);
+                });
+            }
+        }
+       
+
+        //保存事件
+        function AcceptClick() {
+            AjaxJson("/OA/OA_PMCSCPG/AdminStart", { ds: $("#dis").val(), KeyValue: KeyValue }, function (data) {
+                    debugger
+                    tipDialog(data.Message, 3, data.Code);
+                    closeDialog();
+                });
+        }
+
+</script>

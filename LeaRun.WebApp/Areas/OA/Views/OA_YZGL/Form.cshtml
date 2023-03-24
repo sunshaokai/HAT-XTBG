@@ -1,0 +1,312 @@
+@{
+    ViewBag.Title = "OA_YZGL[印章使用申请]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        //BindDropItem("#yzlb", "印章类别", "==请选择==");
+        BindDropItem("#lclb", "流程类别", "==请选择==");
+        BindDropItem("#zycd", "印章重要程度", "==请选择==");
+        BindCombobox();
+        uploadify();
+        InitControl();
+        $("#Button_Add").click(addcjf);
+    })
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#companyname").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#companyid").val(item.id);
+                    $('#companyname').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+        };
+        $("#comboBoxTree" + objId).treeview(itemtree);
+    })
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#departid").html("");
+        $("#departid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#companyid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#departid").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_YZGL/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['sqrq'] = formatDate(data['sqrq'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+                BindDepartment(); $("#departid").val(data.departid);
+                SetSubFrom();
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_YZGL/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_YZGL/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            var YZBH = data.Message.split('-')[1];
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                   + "&KeyValue=" + encodeURIComponent(KeyValue)
+                    + "&gsmc=" + encodeURIComponent($("#companyname").val())
+                    + "&sqbm=" + encodeURIComponent($("#departid").find("option:selected").text())
+                    + "&sqry=" + encodeURIComponent($("#username").val())
+                    + "&sqrq=" + encodeURIComponent($("#sqrq").val())
+                    + "&gzfs=" + encodeURIComponent($("#gzfs").val())
+                    + "&yzlb=" + encodeURIComponent($("#yzlb").val())
+                    + "&yysy=" + encodeURIComponent($("#sqsy").val())
+                    + "&bmfzr=" + encodeURIComponent($("#bmfzr").val())
+                    + "&fgld=" + encodeURIComponent($("#fgld").val())
+                    + "&zyld=" + encodeURIComponent($("#zyld").val())
+                    + "&LCLB=" + encodeURIComponent($("#lclb").val())
+                    + "&ZYCD=" + encodeURIComponent($("#zycd").val())
+                    + "&YZBH=" + encodeURIComponent(YZBH)
+
+                   + "&hetongUrl=" + encodeURIComponent("/OA/OA_YZGL/Detail");
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+
+        });
+    }
+    function selectName(uid, uname) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=" + uid + "&NameControl=" + uname + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_YZGL/SetXxslsubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                addcjf();
+
+                var dwmc = $("select[name = 'dwmc" + j + "']");
+                if (dwmc.attr('id')) {
+                    var value = $.trim(data[j].dwmc).replace("&nbsp;", "");
+                    dwmc.val(value);
+                }
+                var yzid = $("input[name = 'yzid" + j + "']");
+                if (yzid.attr('id')) {
+                    var value = $.trim(data[j].yzid).replace("&nbsp;", "");
+                    yzid.val(value);
+                }
+                var yzmc = $("input[name = 'yzmc" + j + "']");
+                if (yzmc.attr('id')) {
+                    var value = $.trim(data[j].yzmc).replace("&nbsp;", "");
+                    yzmc.val(value);
+                }
+            });
+        });
+    }
+    var i = 0;
+    function Deletecjf(id) {
+        //if (i == 1) {
+        //    tipDialog("必须有一条印章信息", 3, -1);
+        //    return false;
+        //}
+        $("#tr" + id).remove();
+
+        arrobj = $("select[name^='dwmc']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].dwmc');
+            $(arrobj[j]).attr('name', 'dwmc' + j);
+        });
+        arrobj = $("input[name^='yzid']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].yzid');
+            $(arrobj[j]).attr('name', 'yzid' + j);
+        });
+        arrobj = $("input[name^='yzmc']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].yzmc');
+            $(arrobj[j]).attr('name', 'yzmc' + j);
+        });
+        i--;
+    }
+    function addcjf() {
+        if ($("#lclb").val() == "")
+        {
+            tipDialog("请先选择流程类别！", 3, -1);
+            return false;
+        }
+        $("#tm").append('<tr id="tr' + i + '">' +
+                                      
+                                        '<td class="formValue">' +
+                                        '  <select id="[' + i + '].dwmc" datacol="yes" err="单位名称" checkexpession="NotNull" name ="dwmc' + i + '" class="txtselect"></select>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                          '    <input id="[' + i + '].yzid' + '" name ="yzid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].yzmc' + '" name ="yzmc' + i + '" maxlength=50 type="text" datacol="yes" err="印章名称" checkexpession="NotNull" class="txt" onclick="selectCommonName(\'fabc0746-75dd-4e72-b2d8-e91e7a10e995\',\'[' + i + '].yzid\',\'[' + i + '].yzmc\')" />' +
+                                        '</td>' +
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        if ($("#lclb").val() == "0") {
+            BindDropItem("select[name='dwmc" + i + "']", "管委会下属部门", "==请选择==");
+        } else if ($("#lclb").val() == "1") {
+            BindDropItem("select[name='dwmc" + i + "']", "国有公司下属单位", "==请选择==");
+        } else if ($("#lclb").val() == "2")
+        {
+            BindDropItem("select[name='dwmc" + i + "']", "党群工作", "==请选择==");
+        }
+        i++;
+    }
+    function selectCommonName(obj, aid, aname) {
+        var url = "/SelectPageInfo/SelectUtility/CommonSelect?code=" + obj + "&aid=" + aid + "&aname=" + aname;
+        openDialog(url, "CommonSelect", "印章选择", 400, 300, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>流程类别：</th>
+            <td class='formValue'>
+                <select id="lclb" class="txtselect" datacol="yes" err="流程类别" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>重要程度：</th>
+            <td class='formValue'>
+                <select id="zycd" class="txtselect" datacol="yes" err="重要程度" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>申请日期：</th>
+            <td class='formValue'>
+                <input id="sqrq" maxlength=23 type="text" value="@LeaRun.Utilities.DateTimeHelper.GetToday("yyyy-MM-dd  HH:mm:ss")" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate"  datacol="yes" err="申请日期" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>申请人：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=50 type="text" class="txt" hidden="hidden" value="@ViewBag.userid" />
+                <input id="username" maxlength=50 type="text" class="txt"  readonly="readonly"  value="@ViewBag.username"  datacol="yes" err="申请人" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>公司名称：</th>
+            <td class='formValue'>
+                <input id="companyid" type="hidden" class="txt" value="@ViewBag.companyid" />
+                <input id="companyname" type="text" class="txt icontree" value="@ViewBag.companyname"  readonly="readonly"  datacol="yes" err="公司名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>部门名称：</th>
+            <td class='formValue'>
+                <input id="departid" class="txt" value="@ViewBag.departid" type="hidden"/>
+                <input id="departname" class="txt"  value="@ViewBag.departname" datacol="yes" err="部门名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>盖章份数：</th>
+            <td class='formValue' colspan="3">
+                <input id="gzfs" maxlength=50 type="text" class="txt"  datacol="yes" err="盖章份数" checkexpession="isIntegerMoreZzs" />
+            </td>
+            @*<th class='formTitle required'>印章类别：</th>
+            <td class='formValue'>
+                <select id="yzlb" class="txtselect" datacol="yes" err="印章类别" checkexpession="NotNull" ></select>
+            </td>*@
+        </tr>
+        <tr>
+            <th class='formTitle required'>申请事由：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="sqsy" class="txtArea" style="height:100px" datacol="yes" err="申请事由" checkexpession="NotNull" ></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table style="width:100%;">
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='formTitle ' style="text-align:left;">盖章单位</th>
+                                    <th class='formTitle ' style="text-align:left;">印章</th>
+                                    <th class='formTitle ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>
+                                </tr>
+
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        @*<tr>
+            <th class='formTitle '>部门负责人：</th>
+            <td class='formValue'>
+                <input id="bmfzrid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="bmfzr" maxlength=50 type="text" class="txt" onclick="selectName('bmfzrid', 'bmfzr')" readonly="readonly" />
+            </td>
+            <th class='formTitle '>分管领导：</th>
+            <td class='formValue'>
+                <input id="fgldid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="fgld" maxlength=50 type="text" class="txt" onclick="selectName('fgldid', 'fgld')" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>主要领导：</th>
+            <td class='formValue'>
+                <input id="zyldid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="zyld" maxlength=50 type="text" class="txt" onclick="selectName('zyldid', 'zyld')" readonly="readonly" />
+            </td>
+            <th class='formTitle '></th>
+            <td class='formValue'></td>
+        </tr>*@
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">相关附件：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

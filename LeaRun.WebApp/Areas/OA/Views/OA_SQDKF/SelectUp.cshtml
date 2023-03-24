@@ -1,0 +1,89 @@
+﻿@{
+    ViewBag.Title = "查看详情";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<link href="~/Content/Styles/about.css" rel="stylesheet" />
+<style type="text/css">
+    .table {
+        border: 1px solid gray;
+        border-collapse: collapse;
+        background: #F0F0F0;
+    }
+
+        .table tr td {
+            border: 1px solid gray;
+            line-height: 28px;
+            vertical-align: middle;
+        }
+
+    .page {
+        width: 100%;
+        background: #F0F0F0;
+    }
+
+        .page .box {
+            width: 100%;
+        }
+</style>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_SQDKF/ProblemDetail", { id: KeyValue }, function (data) {
+                $("#Apn").html(data[0].apn);
+                $("#Apt").html(data[0].apt);
+                $("#Apd").html(data[0].apd);
+                $("#Apdate").html(data[0].apdate);
+                $("#ADJR").html(data[0].adjr);
+                $("#ADJSj").html(data[0].adjsj);
+                $("#ACLR").html(data[0].aclr);
+                $("#state").html(data[0].state);
+                $("#Apdpt").html(data[0].apdpt);
+                $("#Dprd").html(data[0].dprd);
+                $("#AJHJSS").html(data[0].ajhjss)
+                AjaxJson("/OA/OA_SQDKF/StateUp", { id: KeyValue }, function (row) {
+                    debugger
+                    $("#Uid").append(row.Message);
+                });
+            });
+
+        }
+    }
+
+</script>
+<table class="table" style="width:100%;">
+    <tr style="width:100%;">
+        <td colspan="4" style="width:100%; text-align:center; font-weight:bold;  font-size:14px; line-height:28px; vertical-align:middle;">
+            问题标题:<label id="Apdpt" style="color:blue"></label>
+        </td>
+    </tr>
+    <tr>
+        <td style="width:25%;">申请单号:<label id="Apn" style="color:red"></label></td>
+        <td style="width:25%;">申&nbsp;&nbsp;请&nbsp;&nbsp;人:<label id="Apt" style="color:red"></label></td>
+        <td style="width:25%;">申请部门:<label id="Apd" style="color:red"></label></td>
+        <td style="width:25%;">申请时间:<label id="Apdate" style="color:red"></label></td>
+    </tr>
+    <tr>
+        <td style="width:25%;">处&nbsp;&nbsp;理&nbsp;&nbsp;人:<label id="ACLR" style="color:red"></label></td>
+        <td style="width:25%;">问题状态:<label id="state" style="color:red"></label></td>
+        <td style="width:25%;">完成时间:<label id="AJHJSS" style="color:red"></label></td>
+    </tr>
+    <tr ><td colspan="4" style="width:22%; text-align:center">问题内容描述:</td></tr>
+    <tr>
+        <td colspan="4" style="height:180px;"><label id="Dprd" style="width:50%; color:red"></label></td>
+    </tr>
+    <tr>
+        <td colspan="4"></td>
+    </tr>
+    <tr>
+        <td colspan="4">
+            <div class="page">
+                <ul class="event_list" id="Uid"></ul>
+            </div>
+        </td>
+    </tr>
+</table>

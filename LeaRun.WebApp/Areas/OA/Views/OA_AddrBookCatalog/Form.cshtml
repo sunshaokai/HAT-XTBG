@@ -1,0 +1,53 @@
+@{
+    ViewBag.Title = "OA_AddrBookCatalog[OA_AddrBookCatalog]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_AddrBookCatalog/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        } else {
+            var AbcCatalog = '@ViewBag.AbcCatalog';
+            $("#AbcCatalog").val(AbcCatalog);
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_AddrBookCatalog/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>分组名称：</th>
+            <td class='formValue'>
+                <input id="AbcName" maxlength=50 type="text" class="txt" style="width:98%"/>
+                <label style="color:red">*</label>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>分组说明：</th>
+            <td class='formValue'>
+                <input id="AbcRemark" maxlength=200 type="text" class="txt"   />
+                <input type="hidden" id="AbcCatalog" />
+            </td>
+        </tr>
+        
+    </table>
+</form>

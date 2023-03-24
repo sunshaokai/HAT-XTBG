@@ -1,0 +1,175 @@
+@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var ppid = GetQuery('KeyValue');//主键
+    var taskid = GetQuery('id');//任务id
+    var planid = GetQuery('planid');
+    var ptid = GetQuery('ptid');
+    $(function () {
+        InitControl();
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+        });
+        //uploadify();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/task/SetForm", { KeyValue: ppid }, function (data) {
+                data['start_date'] = formatDate(data['start_date'], 'yyyy-MM-dd');
+                data['end_date'] = formatDate(data['end_date'], 'yyyy-MM-dd');
+                data['baseline_start_date'] = formatDate(data['baseline_start_date'], 'yyyy-MM-dd');
+                data['baseline_end_date'] = formatDate(data['baseline_end_date'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/task/ReportListJson")?taskid=" + taskid + "&ppid=" + ppid + "&planid=" + planid + "&ptid=" + ptid,
+            datatype: "json",
+            height: 295,
+            autowidth: true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 500, align: 'left', hidden: true },
+                { label: '汇报内容', name: 'reportcontent', index: 'reportcontent', width: 500, align: 'left' },
+                { label: '完成率', name: 'percent_done', index: 'percent_done', width: 80, align: 'center' },
+                {
+                    label: '实际开始日期', name: 'baseline_start_date', index: 'baseline_start_date', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                 {
+                     label: '实际完成日期', name: 'baseline_end_date', index: 'baseline_end_date', width: 0, align: 'center', formatter: function (cellvalue, options, rowObject) {
+                         return formatDate(cellvalue, 'yyyy-MM-dd');
+                     }
+                 },
+                { label: '汇报人', name: 'createusername', index: 'createusername', width: 0, align: 'center' },
+                {
+                    label: '汇报日期', name: 'createdate', index: 'createdate', width: 0, align: 'center', formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+            ],
+            pager: false,
+            rowNum: 1000,
+            sortname: 'CreateDate',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_edit();
+            }
+        });
+        columnModelData("#gridTable");
+    }
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var url = "/PM/task/ReportDetail?KeyValue=" + KeyValue + "&taskppid=" + ppid;
+            Dialog(url, "ReportDetail", "任务汇报详情", 700, 480);
+        }
+    }
+
+
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+</script>
+<style>
+    #grid td {
+        text-align: left;
+        border-bottom: 1px solid #ccc;
+        padding: 0 0;
+    }
+
+    #divFileName {
+        width: 310px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        -o-text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    #grid td img {
+        vertical-align: middle;
+        border: 0 solid #fff;
+    }
+
+    .uploadify-queue {
+        margin-top: 6px;
+    }
+
+    .uploadify-queue-item {
+        width: 885px;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-top: 0;
+        border-top: none;
+    }
+
+        .uploadify-queue-item .cancel a {
+            display: none;
+        }
+</style>
+<form id="form1" style="margin:1px;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>任务名称：</th>
+
+            <td class='formValue'>
+                <input id="name" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle'>完成率：</th>
+            <td class='formValue'>
+                <input id="percent_done" maxlength=3 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>计划开始日期：</th>
+            <td class='formValue'>
+                <input id="start_date" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle'>计划结束日期：</th>
+            <td class='formValue'>
+                <input id="end_date" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>实际开始：</th>
+            <td class='formValue'>
+                <input id="baseline_start_date" type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle'>实际结束：</th>
+            <td class='formValue'>
+                <input id="baseline_end_date" type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+    </table>
+</form>
+<div class="layoutPanel layout-center">
+    <div style="margin:8px 8px 4px 8px">
+        <table border="0" class="form-find" style="height:30px;">
+            <tr>
+                <th>
+                    汇报记录：
+                    <div class="btn-group btn-group-solid">
+                        <button type="button" id="Button1" onclick="btn_edit()" class="btn btn-sm btn blue-madison">详细</button>
+                    </div>
+                </th>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+    </div>
+</div>

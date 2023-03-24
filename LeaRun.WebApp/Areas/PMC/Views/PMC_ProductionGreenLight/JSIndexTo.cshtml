@@ -1,0 +1,22 @@
+﻿@{
+    ViewBag.Title = "工单结束";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+    <script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+        $(function () {
+            Bind();
+        })
+        function Bind()
+        {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/JSGridPageListJsonTo", {}, function (data) {
+                debugger
+                $("#fid").append(data.Message);
+            });
+        }
+</script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+    </div>
+</body>

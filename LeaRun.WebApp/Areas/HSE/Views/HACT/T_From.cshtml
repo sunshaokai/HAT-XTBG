@@ -1,0 +1,591 @@
+﻿@{
+    ViewBag.Title = "T_From";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var userInfo = new Object();
+    var Maxid = "";
+    $(function () {
+        $("#Button_Add").click(AddCC);
+        BindDropItem("select[name='Y_LB0']", "环保类别", "==请选择==");
+        BindDropItem("select[name='Y_KNJB0']", "事故或疾病", "==请选择==");
+        BindDropItem("select[name='Y_SFBD0']", "是否", "==请选择==");
+        BindDropItem("select[name='Y_KNX0']", "环保可能性", "==请选择==");
+        BindDropItem("select[name='Y_PL0']", "环保可能性", "==请选择==");
+        //BindDropItem("select[name='Y_ZJCC0']", "直接财产损失", "==请选择==");
+        //BindDropItem("select[name='Y_TCCJ0']", "停产车间", "==请选择==");
+        BindDropItem("select[name='Y_YZCD0']", "环保可能性", "==请选择==");
+        InitControl();
+    })
+    function Bind(j) {
+        var sa = $("select[name = 'Y_KNX" + j + "']").val();
+        var sb = $("select[name = 'Y_PL" + j + "']").val();
+        var sc = $("select[name = 'Y_YZCD" + j + "']").val();
+        //var sd = $("select[name = 'Y_ZJCC" + j + "']").val();
+        //var sf = $("select[name = 'Y_TCCJ" + j + "']").val();
+        var s1 = 0;
+        var s2 = 0;
+        var s3 = 0;
+        var s4 = 0;
+        var s5 = 0;
+        //可能性
+        if (sa == "5") {
+            s1 = 5;
+        } else if (sa == "4") {
+            s1 = 4;
+        } else if (sa == "3") {
+            s1 = 3;
+        } else if (sa == "2") {
+            s1 = 2;
+        } else if (sa == "1") {
+            s1 = 1;
+        } else {
+            s1 = 0;
+        }
+        //频率
+        if (sb == "5") {
+            s2 = 5;
+        } else if (sb == "4") {
+            s2 = 4;
+        } else if (sb == "3") {
+            s2 = 3;
+        } else if (sb == "2") {
+            s2 = 2;
+        } else if (sb == "1") {
+            s2 = 1;
+        } else {
+            s2 = 0;
+        }
+        //人员受伤
+        if (sc == "5") {
+            s3 = 5;
+        } else if (sc == "4") {
+            s3 = 4;
+        } else if (sc == "3") {
+            s3 = 3;
+        } else if (sc == "2") {
+            s3 = 2;
+        } else if (sc == "1") {
+            s3 = 1;
+        } else {
+            s3 = 0;
+        }
+        //直接财产损失
+        //if (sd == "大于等于1000万") {
+        //    s4 = 5;
+        //}
+        //if (sd == "大于等于100万") {
+        //    s4 = 4;
+        //}
+        //if (sd == "大于10万") {
+        //    s4 = 3;
+        //}
+        //if (sd == "大于等于1万") {
+        //    s4 = 2;
+        //}
+        //if (sd == "小于1万") {
+        //    s4 = 1;
+        //}
+        //停产（车间）
+        //if (sf == "大于等于48小时") {
+        //    s5 = 5;
+        //}
+        //if (sf == "大于等于24小时") {
+        //    s5 = 4;
+        //}
+        //if (sf == "部分停产") {
+        //    s5 = 3;
+        //}
+        //if (sf == "不停产") {
+        //    s5 = 2;
+        //}
+        //if (sf == "不停产") {
+        //    s5 = 1;
+        //}
+        var num = s1 * s2 * s3;
+        $("input[name = 'Y_FXZ" + j + "']").val(num);
+        if (num > 30) {
+            $("input[name = 'Y_FXDJ" + j + "']").val("重大风险");
+        } else if (num > 20 && num <= 30) {
+            $("input[name = 'Y_FXDJ" + j + "']").val("较大风险");
+        } else if (num <= 20) {
+            $("input[name = 'Y_FXDJ" + j + "']").val("一般风险");
+        }
+
+
+    }
+
+    //得到一个对象实体
+    function InitControl() {
+        debugger
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HSE/HACT/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControlsNew(data);
+                SetCC();
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        var postData = GetWebControlsNew("#form1");
+        AjaxJson("/HSE/HACT/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function SetCC() {
+        AjaxJson("/HSE/HACT/SetSubForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddCC();
+                }
+                debugger
+                var Y_MX = $("input[name = 'Y_MX" + j + "']");
+                if (Y_MX.attr('id')) {
+                    var value = $.trim(data[j].Y_MX).replace("&nbsp;", "");
+                    Y_MX.val(value);
+                }
+                var Y_LB = $("select[name = 'Y_LB" + j + "']");
+                if (Y_LB.attr('id')) {
+                    var value = $.trim(data[j].Y_LB).replace("&nbsp;", "");
+                    Y_LB.val(value);
+                }
+                var Y_KNJB = $("select[name = 'Y_KNJB" + j + "']");
+                if (Y_KNJB.attr('id')) {
+                    var value = $.trim(data[j].Y_KNJB).replace("&nbsp;", "");
+                    Y_KNJB.val(value);
+                }
+                var Y_SFBD = $("select[name = 'Y_SFBD" + j + "']");
+                if (Y_SFBD.attr('id')) {
+                    var value = $.trim(data[j].Y_SFBD).replace("&nbsp;", "");
+                    Y_SFBD.val(value);
+                }
+                var Y_KZCS = $("input[name = 'Y_KZCS" + j + "']");
+                if (Y_KZCS.attr('id')) {
+                    var value = $.trim(data[j].Y_KZCS).replace("&nbsp;", "");
+                    Y_KZCS.val(value);
+                }
+                var Y_KNX = $("select[name = 'Y_KNX" + j + "']");
+                if (Y_KNX.attr('id')) {
+                    var value = $.trim(data[j].Y_KNX).replace("&nbsp;", "");
+                    Y_KNX.val(value);
+                }
+                var Y_PL = $("select[name = 'Y_PL" + j + "']");
+                if (Y_PL.attr('id')) {
+                    var value = $.trim(data[j].Y_PL).replace("&nbsp;", "");
+                    Y_PL.val(value);
+                }
+                var Y_YZCD = $("select[name = 'Y_YZCD" + j + "']");
+                if (Y_YZCD.attr('id')) {
+                    var value = $.trim(data[j].Y_YZCD).replace("&nbsp;", "");
+                    Y_YZCD.val(value);
+                }
+                //var Y_ZJCC = $("select[name = 'Y_ZJCC" + j + "']");
+                //if (Y_ZJCC.attr('id')) {
+                //    var value = $.trim(data[j].Y_ZJCC).replace("&nbsp;", "");
+                //    Y_ZJCC.val(value);
+                //}
+                //var Y_TCCJ = $("select[name = 'Y_TCCJ" + j + "']");
+                //if (Y_TCCJ.attr('id')) {
+                //    var value = $.trim(data[j].Y_TCCJ).replace("&nbsp;", "");
+                //    Y_TCCJ.val(value);
+                //}
+                var Y_FXZ = $("input[name = 'Y_FXZ" + j + "']");
+                if (Y_FXZ.attr('id')) {
+                    var value = $.trim(data[j].Y_FXZ).replace("&nbsp;", "");
+                    Y_FXZ.val(value);
+                }
+                var Y_FXDJ = $("input[name = 'Y_FXDJ" + j + "']");
+                if (Y_FXDJ.attr('id')) {
+                    var value = $.trim(data[j].Y_FXDJ).replace("&nbsp;", "");
+                    Y_FXDJ.val(value);
+                }
+            });
+        });
+    }
+    i = 1;
+    function AddCC() {
+        $("#CC").append('<div id="CC' + i + '" data-repeater-item class="mt-repeater-item">' +
+                            '<div class="row mt-repeater-row">' +
+                                '<div class="col-xs-2">' +
+                                    '<label class="control-label">描述</label>' +
+                                    '<input type="text" id="[' + i + '].Y_MX' + '" name="Y_MX' + i + '"  class="form-control" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">类别</label>' +
+                                    '<select id="[' + i + '].Y_LB" type="text" name="Y_LB' + i + '" class="form-control" err="申请类别" datacol="yes"></select>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">可能导致的事故或疾病</label>' +
+                                    '<select id="[' + i + '].Y_KNJB" type="text" name="Y_KNJB' + i + '" class="form-control" err="可能导致的事故或疾病" datacol="yes"></select>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">是非判断法</label>' +
+                                     '<select id="[' + i + '].Y_SFBD" type="text" name="Y_SFBD' + i + '" class="form-control" err="是否" datacol="yes"></select>' +
+                                '</div>' +
+                                 '<div class="col-xs-2">' +
+                                    '<label class="control-label">控制措施</label>' +
+                                    '<input type="text" id="[' + i + '].Y_KZCS' + '" name="Y_KZCS' + i + '"  class="form-control" />' +
+                                '</div>' +
+                                 '<div class="col-xs-2">' +
+                                    '<label class="control-label">可能性-L</label>' +
+                                    '<select id="[' + i + '].Y_KNX" type="text" name="Y_KNX' + i + '" class="form-control" err="可能性" datacol="yes" onclick="Bind(' + i + ')" ></select>' +
+                                '</div>' +
+                                 '<div class="col-xs-2">' +
+                                    '<label class="control-label">频率-E</label>' +
+                                      '<select id="[' + i + '].Y_PL" type="text" name="Y_PL' + i + '" class="form-control" err="频率" datacol="yes" onclick="Bind(' + i + ')" ></select>' +
+
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">人员受伤</label>' +
+                                     '<select id="[' + i + '].Y_YZCD" type="text" name="Y_YZCD' + i + '" class="form-control" err="人员受伤" datacol="yes" onclick="Bind(' + i + ')" ></select>' +
+                                '</div>' +
+                                //    '<div class="col-xs-2">' +
+                                //    '<label class="control-label">直接财产损失</label>' +
+                                //     '<select id="[' + i + '].Y_ZJCC" type="text" name="Y_ZJCC' + i + '" class="form-control" err="直接财产损失" datacol="yes" onclick="Bind(' + i + ')" ></select>' +
+                                //'</div>' +
+                                //   '<div class="col-xs-2">' +
+                                //    '<label class="control-label">停产（车间）</label>' +
+                                //     '<select id="[' + i + '].Y_TCCJ" type="text" name="Y_TCCJ' + i + '" class="form-control" err="停产" datacol="yes" onclick="Bind(' + i + ')" ></select>' +
+                                //'</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">风险值</label>' +
+                                    '<input type="text" id="[' + i + '].Y_FXZ' + '" name="Y_FXZ' + i + '"  class="form-control" readonly="readonly"  />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">Risk level风险等级</label>' +
+                                    '<input type="text" id="[' + i + '].Y_FXDJ' + '" name="Y_FXDJ' + i + '"  class="form-control" readonly="readonly" />' +
+                                '</div>' +
+                                '<div class="col-xs-1">' +
+                                    '<a href="javascript:DeleteCC(' + i + ');" data-repeater-delete class="btn btn-danger mt-repeater-delete" style="margin-top:23px;"><i class="fa fa-close"></i></a>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>');
+        BindDropItem("select[name='Y_LB" + i + "']", "环保类别", "==请选择==");
+        BindDropItem("select[name='Y_KNJB" + i + "']", "事故或疾病", "==请选择==");
+        BindDropItem("select[name='Y_SFBD" + i + "']", "是否", "==请选择==");
+        BindDropItem("select[name='Y_KNX" + i + "']", "环保可能性", "==请选择==");
+        BindDropItem("select[name='Y_PL" + i + "']", "环保可能性", "==请选择==");
+        //BindDropItem("select[name='Y_ZJCC"+i+"']", "直接财产损失", "==请选择==");
+        //BindDropItem("select[name='Y_TCCJ"+i+"']", "停产车间", "==请选择==");
+        BindDropItem("select[name='Y_YZCD" + i + "']", "环保可能性", "==请选择==");
+
+        i++;
+
+    }
+    function DeleteCC(id) {
+        if (id == 0) return;
+        $("#CC" + id).remove();
+
+        arrobj = $("input[name^='ItemName']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ItemName');
+            $(arrobj[j]).attr('name', 'ItemName' + j);
+        });
+        arrobj = $("input[name^='Number']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Number');
+            $(arrobj[j]).attr('name', 'Number' + j);
+        });
+        arrobj = $("input[name^='Company']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Company');
+            $(arrobj[j]).attr('name', 'Company' + j);
+        });
+        arrobj = $("input[name^='Application']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Application');
+            $(arrobj[j]).attr('name', 'Application' + j);
+        });
+
+        i--;
+    }
+    //角色用户批量
+    function selectMultiName() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?NameControl=T_SBXZ";
+        openDialog(url, "UserMoreSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectMultiName1() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?NameControl=T_HSERy";
+        openDialog(url, "UserMoreSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #67809F;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1000px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+</style>
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr style="color:red">
+                        <div class="timeline1-body-content">
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            部门
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="T_BM" name="T_BM" value="@LeaRun.Utilities.ManageProvider.Provider.Current().DepartmentName" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            风险识别小组成员
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="T_SBXZ" type="text" class="form-control" onclick="selectMultiName()" datacol="yes" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            HSE部门协同人员
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="T_HSERy" type="text" class="form-control" onclick="selectMultiName1()" datacol="yes" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            岗位名称
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="T_GWMC" name="T_GWMC" type="text" class="form-control" placeholder="请输入岗位名称" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            时间
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="T_TIME" name="T_TIME" type="text" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            Rev.# 版本号
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="T_BBH" name="T_BBH" type="text" class="form-control" placeholder="请输入版本号" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            岗位描述
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="T_GWMS" name="T_GWMS" type="text" class="form-control" placeholder="请输入描述" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            部门负责人批准
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="T_PZR" name="T_PZR" type="text" class="form-control" placeholder="部门负责人（带签名）" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            修订原因（如有）
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <textarea id="T_XGYY" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="timeline1-item">
+                        <div class="timeline1-badge">
+                            <div class="timeline1-icon">
+                            </div>
+                        </div>
+                        <div class="timeline1-body">
+                            <div class="timeline1-body-arrow"> </div>
+                            <div class="timeline1-body-head">
+                                <div class="timeline1-body-head-caption">
+                                    <span class="timeline1-body-alerttitle font-blue-madison">工作步骤</span>
+                                    <span class="timeline1-body-time font-grey-cascade"></span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="timeline1-body-content">
+                                <div class="row">
+                                    <div class="form-group mt-repeater">
+                                        <div id="CC" data-repeater-list="group-c">
+                                            <div id="CC0" data-repeater-item class="mt-repeater-item">
+                                                <div class="row mt-repeater-row">
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">描述</label>
+                                                        <input type="text" id="[0].Y_MX" name="Y_MX0" class="form-control" />
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">类别</label>
+                                                        <select id="[0].Y_LB" type="text" name="Y_LB0" class="form-control" err="申请类别" datacol="yes"></select>
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">可能导致的事故或疾病</label>
+                                                        <select id="[0].Y_KNJB" type="text" name="Y_KNJB0" class="form-control" err="可能导致的事故或疾病" datacol="yes"></select>
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">是非判断法</label>
+                                                        <select id="[0].Y_SFBD" type="text" name="Y_SFBD0" class="form-control" err="是非判断法" datacol="yes"></select>
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">控制措施</label>
+                                                        <input type="text" id="[0].Y_KZCS" name="Y_KZCS0" class="form-control" />
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">可能性-L</label>
+                                                        <select id="[0].Y_KNX" type="text" name="Y_KNX0" class="form-control" err="可能性" datacol="yes" onclick="Bind(0)"></select>
+
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">频率-E</label>
+                                                        <select id="[0].Y_PL" type="text" name="Y_PL0" class="form-control" err="频率" datacol="yes" onclick="Bind(0)"></select>
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">人员受伤</label>
+                                                        <select id="[0].Y_YZCD" type="text" name="Y_YZCD0" class="form-control" err="人员受伤" datacol="yes" onclick="Bind(0)"></select>
+                                                    </div>
+                                                    @*<div class="col-xs-2">
+                                                            <label class="control-label">直接财产损失</label>
+                                                            <select id="[0].Y_ZJCC" type="text" name="Y_ZJCC0" class="form-control" err="直接财产损失" datacol="yes" onclick="Bind(0)"></select>
+                                                        </div>*@
+                                                    @*<div class="col-xs-2">
+                                                            <label class="control-label">停产（车间）</label>
+                                                            <select id="[0].Y_TCCJ" type="text" name="Y_TCCJ0" class="form-control" err="停产（车间）" datacol="yes" onclick="Bind(0)"></select>
+                                                        </div>*@
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">风险值</label>
+                                                        <input type="text" id="[0].Y_FXZ" name="Y_FXZ0" class="form-control" readonly="readonly" />
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <label class="control-label">Risk level风险等级</label>
+                                                        <input type="text" id="[0].Y_FXDJ" name="Y_FXDJ0" class="form-control" readonly="readonly" />
+                                                    </div>
+                                                    <div class="col-xs-1">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <a id="Button_Add" href="javascript:;" data-repeater-create class="btn btn-info mt-repeater-add">
+                                            <i class="fa fa-plus"></i> 添加更多
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </form>
+    </div>
+</div>
+

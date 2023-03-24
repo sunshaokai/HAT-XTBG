@@ -1,0 +1,174 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        BindDropItem("#year", "年度", "==年度==");
+        BindDropItem("#month", "月度", "==月度==");
+        $("#year").val((new Date).getFullYear());
+        $("#month").val((new Date).getMonth() + 1);
+        BindCombobox();
+        InitGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    function InitGrid() {
+        var year = $("#year").val();
+        var month = $("#month").val();
+        var username = $("#username").val();
+        AjaxJson("/HR/HR_KQDJ/GetGridColModel", { KeyValue: username, year : year, month :month }, function (data) {
+            GetGrid(data);
+        });
+    }
+    //加载表格
+    function GetGrid(data) {
+        var year = $("#year").val();
+        var month = $("#month").val();
+        var username = $("#username").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_KQDJ/GridPageListJsonNew")?KeyValue=" + username+"&year="+year+"&month="+month,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: data.colModel,
+            rowNum: 1000,
+            sortname: 'username',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: false,
+            autoScroll: false,
+            gridview: true
+        });
+
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+
+    function ReGetGrid() {
+        var year = $("#year").val();
+        var month = $("#month").val();
+        var username = $("#username").val();
+        var departid = $("#departid").val();
+        AjaxJson("/HR/HR_KQDJ/GetGridColModel", { KeyValue: username, year: year, month: month }, function (data) {
+            $("#grid_List").empty();
+            $("#grid_List").append('<table id="gridTable" ></table>');
+            $("#gridTable").jqGrid({
+                url: "@Url.Content("~/HR/HR_KQDJ/GridPageListJsonNew")?KeyValue=" + username+"&year="+year+"&month="+month+"&departid="+departid,
+            datatype: "json",
+            height: 'auto',
+            autowidth: true,
+            colModel: data.colModel,
+            rowNum: 1000,
+            sortname: 'username',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            autoScroll: false,
+            gridview: true
+        });
+
+        $("#gridTable").jqGrid('setFrozenColumns');
+        });
+       
+    }
+
+    //自定义列格式
+    jQuery.extend($.fn.fmatter, {
+        fontFormatter: function (cellvalue, options, rowdata) {
+            if (cellvalue == "√")//先判断null值，cellvalue如果为int?则可以放在switch中判断
+            {
+                return '<span style="color:blue">'+cellvalue+'</span>';
+            } else if (cellvalue == "×") {
+                return '<span style="color:red">' + cellvalue + '</span>';
+            }
+        }
+    });
+    //搜索
+    function btn_Search() {
+        ReGetGrid();
+    }
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#companyname").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#companyid").val(item.id);
+                    $('#companyname').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+        };
+        $("#comboBoxTree" + objId).treeview(itemtree);
+    })
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#departid").html("");
+        $("#departid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#companyid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#departid").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">事务交办</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+              
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+
+                        <select id="year" class="form-control" placeholder="年份"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+
+                        <select id="month" class="form-control" placeholder="月份"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+
+                        <input id="companyid" maxlength=50 type="hidden" class="txt" />
+                        <input id="companyname" type="text" class="form-control" placeholder="公司" />
+                    </div>
+                </div>
+              
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+
+                        <select id="departid" class="form-control"  placeholder="部门"></select>
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <input id="username" type="text" class="form-control" placeholder="姓名">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:-40px;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

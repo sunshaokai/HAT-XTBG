@@ -1,0 +1,160 @@
+@{
+    ViewBag.Title = "OA_JBLC[加班流程]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        BindDropItem("#clfs", "加班处理方式", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_JBLC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['starttime'] = formatDate(data['starttime'], 'yyyy-MM-dd  hh:mm');
+                data['endtime'] = formatDate(data['endtime'], 'yyyy-MM-dd  hh:mm');
+                SetWebControls(data);
+            });
+        } else {
+            $("#sqdh").val('JBLC' + formatDate(new Date(), 'yyyyMMddhhmmssS'));
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_JBLC/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_JBLC/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                     + "&KeyValue=" + encodeURIComponent(KeyValue)
+
+                   + "&hetongUrl=" + encodeURIComponent("/OA/OA_JBLC/Detail");
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        });
+    }
+    function selectName(uid, uname, code, departmentid, departmentname) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=" + uid + "&NameControl=" + uname + "&FrameName=Form&CodeControl=" + code + "&DepartmentIdControl=" + departmentid + "&DepartmentNameControl=" + departmentname;
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function onblurcount() {
+        if ($("#starttime").val() == "") {
+            tipDialog("加班开始时间不能为空", 3, -1);
+            return;
+        }
+        if ($("#endtime").val() == "") {
+            tipDialog("加班结束时间不能为空", 3, -1);
+            return;
+        }
+        var starttime = new Date($("#starttime").val());
+        var endtime = new Date($("#endtime").val());
+        var timpspan = endtime.getTime() - starttime.getTime(); //时间差的毫秒数
+        var days = (timpspan / (3600 * 1000)).toFixed(2);
+        $("#yjss").val(days);
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请单号：</th>
+            <td class='formValue' colspan="3">
+                <input id="sqdh" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle required'>申请人姓名：</th>
+            <td class='formValue'>
+                <input id="sqruserid" maxlength=36 type="hidden" class="txt" />
+                <input id="sqrusername" maxlength=50 type="text" class="txt" datacol="yes" err="申请人姓名" checkexpession="NotNull" readonly="readonly" onclick="selectName('sqruserid', 'sqrusername', 'sqrcode')" />
+            </td>
+            <th class='formTitle'>申请人工号：</th>
+            <td class='formValue'>
+                <input id="sqrcode" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>任务项：</th>
+            <td class='formValue'>
+                <input id="rwx" maxlength=100 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>员工姓名：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=36 type="hidden" class="txt" />
+                <input id="username" maxlength=50 type="text" class="txt" datacol="yes" err="员工姓名" checkexpession="NotNull" readonly="readonly" onclick="selectName('userid', 'username', 'code', 'deptid','deptname')" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>员工工号：</th>
+            <td class='formValue'>
+                <input id="code" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>部门名称：</th>
+            <td class='formValue'>
+                <input id="deptid" maxlength=36 type="hidden" class="txt" />
+                <input id="deptname" maxlength=50 type="text" class="txt" readonly="readonly"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>加班起始时间：</th>
+            <td class='formValue'>
+                <input id="starttime" maxlength=23 type="text" class="txt Wdate"  datacol="yes" err="加班开始时间" checkexpession="NotNull" onchange="onblurcount()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm' })"   />
+            </td>
+            <th class='formTitle required'>加班结束时间：</th>
+            <td class='formValue'>
+                <input id="endtime" maxlength=23 type="text"  datacol="yes" err="加班结束时间" checkexpession="NotNull" onchange="onblurcount()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm' })" class="txt Wdate"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>预计时数：</th>
+            <td class='formValue'>
+                <input id="yjss" maxlength=9 type="text" class="txt" readonly="readonly"  />
+            </td>
+            <th class='formTitle required'>处理方式：</th>
+            <td class='formValue'>
+                <select id="clfs" class="txt"  datacol="yes" err="处理方式" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>工作描述：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="gzms" class="txt" style="height:100px" datacol="yes" err="工作描述" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+      
+    </table>
+</form>

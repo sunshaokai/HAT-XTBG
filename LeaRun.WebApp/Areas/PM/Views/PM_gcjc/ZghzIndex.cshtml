@@ -1,0 +1,122 @@
+@{
+    ViewBag.Title = "整改回执通知单";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/PM/PM_gcjc/GridPageListJson?zgtz=3")",
+        datatype: "json",
+        height: $(window).height() - 102,
+        autowidth: true,
+        colModel: [
+                { label: '检查ID', name: 'pcid', index: 'pcid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: 'zgguid', name: 'zgguid', index: 'zgguid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: 'hzguid', name: 'hzguid', index: 'hzguid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: 'fcguid', name: 'fcguid', index: 'fcguid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '回执单号', name: 'checklistid', index: 'checklistid', width: 0, align: 'left', sortable: true },
+                { label: '项目名称', name: 'projectname', index: 'projectname', width: 0, align: 'left', sortable: true },
+                { label: '受检单位', name: 'customername', index: 'customername', width: 0, align: 'left', sortable: true },
+                { label: '消息接收人', name: 'hzjsrname', index: 'hzjsrname', width: 0, align: 'left', sortable: true },
+                {
+                    label: '整改日期', name: 'hzdate', index: 'hzdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+        ],
+        pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        ondblClickRow: function (rowid, iRow, iCol, e) {
+            btn_detail();
+        }
+    });
+}
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_gcjc/ZghzForm"
+        openDialog(url, "Form", "新增整改回执单", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "pcid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_gcjc/ZghzForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑整改回执单", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {       
+        var KeyValue = GetJqGridRowValue("#gridTable", "pcid");
+        var hzguid = GetJqGridRowValue("#gridTable", "hzguid");
+        var fcguid = GetJqGridRowValue("#gridTable", "fcguid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PM/PM_gcjc/DeleteZghz?KeyValue=' + KeyValue + '&hzguid=' + hzguid + '&fcguid=' + fcguid + '', delparm, KeyValue.split(",").length);
+        }
+    }
+    
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "pcid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_gcjc/ZghzDetail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "整改回执单明细", 870, 595);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+        
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        if (keywords == "") {
+            tipDialog('请输入关键字', 1, 'warning');//防止把不用整改或未新增整改通知的检查或者其他冗余数据显示到列表中
+            return;
+        }
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PM/PM_gcjc/GridPageListJson")?keywords=" + escape(keywords), page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+             @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>关键字：</th>
+                <td>
+                    <input id="keywords" type="text" class="txt" style="width: 200px" />
+                </td>
+                <td>
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+              </tr>
+         </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+    <div id="gridPager"></div>
+    </div>
+</div>

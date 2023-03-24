@@ -1,0 +1,64 @@
+@{
+    ViewBag.Title = "OA_Driver[OA_Driver]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_Driver/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['LZRQ'] = formatDate(data['LZRQ'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_Driver/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName(key, value) {
+        var url = "/OA/OA_Driver/UserSelect?key=" + key + "&value=" + value;
+        openDialog(url, "UserSelect", "驾驶员选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>驾驶员：</th>
+            <td class='formValue'>
+                <input id="Base_UserId" type="hidden"/>
+                <input id="DriverName" type="text" class="txt icontree" readonly="readonly" onclick="selectName('Base_UserId', 'DriverName')" datacol="yes" err="驾驶员" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle '>证号：</th>
+            <td class='formValue'>
+                <input id="DriverZH" type="text" class="txt"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>领证日期：</th>
+            <td class='formValue'>
+                <input id="LZRQ" type="text" readonly="readonly" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="领证日期" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>准驾车型：</th>
+            <td class='formValue'>
+                <input id="ZJCX" type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

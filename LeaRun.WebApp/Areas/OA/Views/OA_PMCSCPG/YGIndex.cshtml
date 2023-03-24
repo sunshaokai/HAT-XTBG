@@ -1,0 +1,200 @@
+@{
+    ViewBag.Title = "OA_PMCSCPG[OA_PMCSCPG]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var useyear = $("#useyear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/GridPageJsonNewTo")?dateWork=" + escape(useyear),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true, frozen: true },
+                    {
+                        label: '派工日期', name: 'datework', index: 'datework', width: 90, align: 'left', frozen: true, sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '零件号', name: 'partnumber', index: 'partnumber', width: 100, align: 'left', sortable: true },
+                    { label: '产品类型', name: 'producttype', index: 'producttype', width: 60, align: 'left', sortable: true },
+                    { label: '加工单号', name: 'processingnumber', index: 'processingnumber', width: 80, align: 'left', sortable: true },
+                    { label: '销售单号', name: 'saleno', index: 'saleno', width: 80, align: 'left', sortable: true },
+                    { label: '工序名称', name: 'processname', index: 'processname', width: 60, align: 'left', sortable: true },
+                    { label: '班次', name: 'shift', index: 'shift', width: 40, align: 'left', sortable: true },
+                    { label: '姓名', name: 'name', index: 'name', width: 60, align: 'left', sortable: true },
+                    { label: '工号', name: 'worknumber', index: 'worknumber', width: 60, align: 'left', sortable: true },
+                    { label: '机台', name: 'machineplatform', index: 'machineplatform', width: 90, align: 'left', sortable: true },
+                    { label: '设备名称', name: 'devicename', index: 'devicename', width: 120, align: 'left', sortable: true },
+                    { label: '工作中心', name: 'workcenter', index: 'workcenter', width: 70, align: 'left', sortable: true },
+            { label: '班产', name: 'classproduction', index: 'classproduction', width: 50, align: 'left', sortable: true },
+    { label: 'ss', name: 'controlcode', index: 'classproduction', width: 50, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '开始时间', name: 'starttimes', index: 'starttimes', width: 90, align: 'left', sortable: true, hidden: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                        }
+                    },
+                    {
+                        label: '结束时间', name: 'endtimes', index: 'endtimes', width: 90, align: 'left', sortable: true, hidden: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                        }
+                    },
+                    { label: '工单数量', name: 'quantitysheet', index: 'quantitysheet', width: 60, align: 'left', sortable: true },
+                    {
+                        label: '实时数量', name: 'sssl', index: 'sssl', width: 60, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return '<a onclick="SCXL(\'' + rowObject.id + '\')">' + cellvalue + "</a>";
+                        }
+                    },
+                    { label: '报废数量', name: 'scrapnumber', index: 'scrapnumber', width: 60, align: 'left', sortable: true },
+                    { label: '合格数量', name: 'aglls', index: 'aglls', width: 60, align: 'left', sortable: true },
+                    {
+                        label: '状态', name: 'state', index: 'state', width: 90, align: 'left', sortable: true, hidden: true
+                    },
+                    { label: '当前本班产量', name: 'currentyield', index: 'currentyield', width: 80, align: 'left', sortable: true }
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'datework',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_edit();
+            }
+
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_PMCSCPG/YGForm";
+        openDialog(url, "YGForm", "新增", 600, 330, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/YGForm?KeyValue=" + KeyValue;
+            openDialog(url, "YGForm", "生产反馈", 600, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 700, 330, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //导出Excel
+    function btn_derive() {
+        //var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        //if (IsDelData(KeyValue)) {
+        //    var url = '/OA/OA_PMCSCPG/PMCDC?KeyValue=' + KeyValue;
+        //    location.href = url;
+        //}
+        var dateWork = $("#useyear").val();
+        window.location.href = "/OA/OA_PMCSCPG/ExportExcel?dateWork=" + dateWork  ;
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var useyear = $("#useyear").val();
+        var isbf = $("#isbf").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/GridPageJsonNewTo")?dateWork=" + escape(useyear) + "&isbf=" + escape(isbf), page: 1
+        }).trigger('reloadGrid');
+
+
+    }
+    function SCXL(id) {
+        debugger
+        var obj = $("#gridTable").jqGrid('getRowData', id);
+        var sl = GetJqGridRowValue("#gridTable", "scrapnumber");
+        var se = GetJqGridRowValue("#gridTable", "aglls");
+        var KeyValue = id;
+        //var sl = $("#gridTable").jqGrid('getRowData', sssl);
+        if (KeyValue) {
+            debugger
+            var workId = obj["worknumber"];
+            var jobNum = obj["processingnumber"];
+            var jgdh = obj["machineplatform"];
+            var StartTime = obj["starttimes"];
+            var EndTime = obj["endtimes"];
+            var chargeNumber = obj["saleno"];
+            var partCode = obj["partnumber"];
+            var partName = obj["producttype"];
+            var workOrder = obj["processingnumber"];
+            var workCenter = obj["workcenter"];
+            var controlCode = obj["controlcode"];
+            if (sl != 0 || se != 0) {
+                var url = "/OA/OA_PMCSCPG/MFGChartRet?workId=" + escape(workId) + "&jobNum=" + escape(jobNum) + "&StartTime=" + escape(StartTime) + "&EndTime=" + escape(EndTime) + "&jgdh=" + escape(jgdh) + "&KeyValue=" + escape(KeyValue)
+             + "&chargeNumber=" + escape(chargeNumber) + "&partCode=" + partCode + "&partName=" + partName + "&workOrder=" + workOrder + "&workCenter=" + workCenter + "&controlCode=" + controlCode;
+                Dialog(url, "Detail", "效率看板", 900, 600);
+            }
+            else {
+                alertDialog("未开始工作，实时数量为0", 0);
+                return;
+            }
+
+        }
+    }
+    function SynchronousQADData() {
+        AjaxJson("/OA/OA_PMCSCPG/SynchronousQADData", {}, function (data) {
+            tipDialog(data, 3, 1);
+            windowload();
+        });
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <input id="useyear" type="text" class="form-control" placeholder="派工日期" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="isbf" class="form-control" placeholder="请输入机台" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" datacol="yes" err="机台" checkexpession="NotNull" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

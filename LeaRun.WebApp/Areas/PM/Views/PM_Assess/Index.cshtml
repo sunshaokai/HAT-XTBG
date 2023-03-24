@@ -1,0 +1,109 @@
+@{
+    ViewBag.Title = "PM_Assess";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_Assess/GridPageListJson")",
+            datatype: "json",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    { label: 'autoid', name: 'autoid', index: 'autoid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '合同id', name: 'ciid', index: 'ciid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '合同名称', name: 'htname', index: 'htname', width: 0, align: 'left', sortable: true },
+                    { label: 'caid', name: 'caid', index: 'caid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '年度', name: 'year', index: 'year', width: 0, align: 'left', sortable: true },
+                    { label: '评分制', name: 'pfz', index: 'pfz', width: 0, align: 'left', sortable: true },
+                    { label: '得分', name: 'score', index: 'score', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '填报日期', name: 'addtime', index: 'addtime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+            ],
+            pager: "#gridPager",
+            sortname: 'addtime',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_Assess/Form"
+        openDialog(url, "Form", "新增合同履约评估", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "autoid");
+        var ciid = GetJqGridRowValue("#gridTable", "ciid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_Assess/Form?KeyValue=" + KeyValue + "&ciid=" + ciid;
+            openDialog(url, "Form", "编辑合同履约评估", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "autoid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PM/PM_Assess/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "autoid");
+        var ciid = GetJqGridRowValue("#gridTable", "ciid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_Assess/Detail?KeyValue=" + KeyValue + "&ciid=" + ciid;
+            Dialog(url, "Detail", "合同履约评估明细", 820, 500);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>关键字：</th>
+                <td>
+                    <input id="keywords" type="text" class="txt" style="width: 200px" />
+                </td>
+                <td>
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

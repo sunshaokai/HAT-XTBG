@@ -1,0 +1,111 @@
+@{
+    ViewBag.Title = "HR_RYJT[人员借调费用]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindCombobox();
+        InitControl();
+    })
+    function BindCombobox() {
+        BindDropItem("#Year", "年度", "==请选择==");
+        BindDropItem("#Month", "月度", "==请选择==");
+
+        //$("#Year").val((new Date()).getFullYear());
+        //$("#Month").val((new Date()).getMonth());
+    }
+        //得到一个对象实体
+        function InitControl() {
+            if (!!GetQuery('KeyValue')) {
+                AjaxJson("/HR/HR_RYJT/SetRYJTForm", { KeyValue: KeyValue }, function (data) {
+                    SetWebControls(data);
+                });
+            }
+        }
+        //保存事件
+        function AcceptClick() {
+            if (!CheckDataValid('#form1')) {
+                return false;
+            }
+            var postData = GetWebControls("#form1");
+            AjaxJson("/HR/HR_RYJT/SubmitRYJTForm?KeyValue=" + KeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }
+        function selectName() {
+            var url = "/SelectPageInfo/SelectUtility/UserSelectAll?NameControl=RealName&FrameName=Form&DepartmentCodeControl=Code";
+            openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+                var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+                iframe.AcceptClick(w_index);
+            });
+        }
+ 
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>统计年份：</th>
+            <td class='formValue'>
+                <select id="Year" type="text" class="txt"></select>
+            </td>
+            <th class='formTitle required'>统计月份：</th>
+            <td class='formValue'>
+                <select id="Month" type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            
+            <th class='formTitle '>被借调成本中心：</th>
+            <td class='formValue'>
+                <input id="Code" maxlength=50 type="text" class="txt"  readonly />
+            </td>
+            <th class='formTitle '>借调成本中心：</th>
+            <td class='formValue'>
+                <input id="BorrowCode" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>被借调人：</th>
+            <td class='formValue'>
+                <input id="RealName" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="姓名" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>工作天数：</th>
+            <td class='formValue'>
+                <input id="WorkingDays" maxlength=18 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>            <th class='formTitle '>借调天数：</th>
+            <td class='formValue'>
+                <input id="SecondmentDays" maxlength=18 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>应税工资：</th>
+            <td class='formValue'>
+                <input id="TaxableWages" maxlength=18 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>社保(单位)：</th>
+            <td class='formValue'>
+                <input id="SocialSecurity" maxlength=18 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>公积金(单位)：</th>
+            <td class='formValue'>
+                <input id="AccumulationFund" maxlength=18 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>总额：</th>
+            <td class='formValue'>
+                <input id="Total" maxlength=18 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>借调发生费用：</th>
+            <td class='formValue'>
+                <input id="LoanFee" maxlength=18 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

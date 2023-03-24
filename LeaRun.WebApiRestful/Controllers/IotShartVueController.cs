@@ -1,0 +1,238 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using TDengineDriver;
+using Microsoft.AspNetCore.Cors;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using LeaRun.Utilities;
+using IoTSharp.Data.Taos;
+using System.Data.Common;
+using System.Data;
+using TDengineWS.Impl;
+// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+
+namespace LeaRun.WebApiRestful.Controllers
+{
+    [ApiController]
+    [Route("[controller]/[action]")]
+    [EnableCors("any")]
+    public class IotShartVueController : ControllerBase
+    {
+        // GET: api/<IotShartController>
+        [HttpGet]
+        [EnableCors("any")]
+        public JsonResult Get(string list)
+        {
+            string s = "访问";
+            try
+            {
+                GetConnection();
+               
+                
+                var json = new
+                {
+                    rows = ""
+                };
+                return new JsonResult(json);
+            }
+            catch(Exception ex)
+            {
+                return new JsonResult(s+ex.StackTrace.ToString());
+            }
+        }
+        [HttpPost]
+        [EnableCors("any")]
+        public ActionResult Post(string sbbh, string blbh)
+        {
+           GetConnection();
+
+            try
+            {
+                devDataNew d = new devDataNew();
+                using (var connection = new TaosConnection(builder.ConnectionString))
+                {
+                    string sql = "select " + blbh + ",ts from iot_db_cjb_" + sbbh + " order by ts desc limit 1;";
+                    var reader = connection.CreateCommand(sql).ExecuteReader();
+                    while (reader.Read())
+                    {
+                        d.ts = reader.GetValue("ts").ToString();
+                        d.nowValue = reader.GetValue("zxygdnz").ToString();
+                    }
+                }
+                var json = new
+                {
+                    rows = d
+                };
+                return new JsonResult(json);
+            }
+            catch (Exception ex)
+            {
+                return new JsonResult(ex.StackTrace.ToString());
+            }
+            
+        }
+
+        /// <summary>
+        /// 根据电表编号获取电表数据
+        /// </summary>
+        /// <param name="sbbh"></param>
+        /// <returns></returns>
+        //[HttpPost]
+        //[EnableCors("any")]
+        //public ActionResult GetDBData(string sbbh)
+        //{
+        //    GetConnection();
+        //    try
+        //    {
+        //        List<devDataNew> listEntity = new List<devDataNew>();
+
+        //        using (var connection = new TaosConnection(builder.ConnectionString))
+        //        {
+        //            connection.Open();
+        //            string sql = "select zxygdnz,ts from iot_db_cjb_" + sbbh + " order by ts desc limit 1000;";
+        //            var reader = connection.CreateCommand(sql).ExecuteReader();
+        //            List<string> list = new List<string>();
+        //            while (reader.Read())
+        //            {
+        //                devDataNew d = new devDataNew();
+        //                d.ts = reader.GetValue("ts").ToString();
+        //                d.nowValue = reader.GetValue("zxygdnz").ToString();
+        //                listEntity.Add(d);
+        //            }
+        //        }
+
+        //        var json = new
+        //        {
+        //            rows = listEntity
+        //        };
+        //        return new JsonResult(json);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return new JsonResult(ex.StackTrace.ToString());
+        //    }
+        //}
+
+        /// <summary>
+        /// 根据电表编号获取电表数据
+        /// </summary>
+        /// <param name="sbbh"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [EnableCors("any")]
+        public ActionResult GetDBData(string sbbh)
+        {
+            List<devDataNew> listEntity = new List<devDataNew>();
+            string DSN = "ws://root:taosdata@192.168.10.11:6041/iotsharp";
+            IntPtr wsConn = LibTaosWS.WSConnectWithDSN(DSN);
+            if (wsConn == IntPtr.Zero)
+            {
+            }
+            string select = "select zxygdnz,ts from iotsharp.iot_db_cjb_" + sbbh + " order by ts desc limit 1000;";
+
+            // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);
+            IntPtr wsRes = LibTaosWS.WSQueryTimeout(wsConn, select, 1);
+            // Assert if query execute success.
+            int code = LibTaosWS.WSErrorNo(wsRes);
+            if (code != 0)
+            {
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+
+            // get meta data
+            List<TDengineMeta> metas = LibTaosWS.WSGetFields(wsRes);
+            // get retrieved data
+            List<object> dataSet = LibTaosWS.WSGetData(wsRes);
+
+            for (int i = 0; i < dataSet.Count;)
+            {
+                devDataNew d = new devDataNew();
+                for (int j = 0; j < metas.Count; j++)
+                {
+                    if (metas[j].name == "zxygdnz")
+                    {
+                        d.nowValue = dataSet[i].ToString();
+                    }
+                    else if (metas[j].name == "ts")
+                    {
+                        d.ts = dataSet[i].ToString();
+                    }
+                    i++;
+                }
+                listEntity.Add(d);
+            }
+
+            // Free result after use.
+            LibTaosWS.WSFreeResult(wsRes);
+
+            // close connection.
+            LibTaosWS.WSClose(wsConn);
+            var json = new
+            {
+                rows = listEntity
+            };
+            return new JsonResult(json);
+        }
+        TaosConnectionStringBuilder builder = null;
+        void GetConnection()
+        {
+            DbProviderFactories.RegisterFactory("TDengine", TaosFactory.Instance);
+            builder = new TaosConnectionStringBuilder()
+            {
+
+                DataSource = "192.168.10.11",
+                DataBase = "iotsharp",
+                Username = "root",
+                Password = "taosdata",
+                Port = 6030,
+                PoolSize = 20,
+            };
+            builder = builder.UseWebSocket();
+            //必须在192.168.10.11上面安装TDengine-server（一般docker上面会获取到服务端的不会获取到client）和TDengine-client
+            
+        }
+        public int GetWSConnection()
+        {
+            string DSN = "ws://root:taosdata@192.168.10.11:6041/iotsharp";
+            IntPtr wsConn = LibTaosWS.WSConnectWithDSN(DSN);
+
+            if (wsConn == IntPtr.Zero)
+            {
+                Console.WriteLine("get WS connection failed");
+                return -1;
+            }
+            else
+            {
+                Console.WriteLine("Establish connect success.");
+                // close connection.
+                LibTaosWS.WSClose(wsConn);
+            }
+
+            return 0;
+        }
+     
+        // PUT api/<IotShartController>/5
+        [HttpPut("{id}")]
+        public void Put(int id, [FromBody] string value)
+        {
+        }
+
+        // DELETE api/<IotShartController>/5
+        [HttpDelete("{id}")]
+        public void Delete(int id)
+        {
+        }
+    }
+
+    public class devData
+    {
+        public string sbbh { get; set; }
+        public string blbh { get; set; }
+        public string ts { get; set; }
+        public string nowValue { get; set; }
+    }
+    public class devDataNew
+    {
+        public string ts { get; set; }
+        public string nowValue { get; set; }
+    }
+}

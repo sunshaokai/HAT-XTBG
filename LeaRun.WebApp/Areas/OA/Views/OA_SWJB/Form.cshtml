@@ -1,0 +1,246 @@
+@{
+    ViewBag.Title = "OA_SWJB[事务交办]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#state", "事务状态", "==请选择==");
+        BindDropItem("#jjcd", "工作紧急程度", "==请选择==");
+        BindDropDownList("#Apn", "==请选择==");
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            var isemail = $("#Isemails").val();
+            AjaxJson("/OA/OA_SWJB/SetForm", { KeyValue: KeyValue, isemail: isemail }, function (data) {
+                //data['jbsj'] = formatDate(data['jbsj'], 'yyyy-MM-dd  hh:mm:ss');
+                data['jssj'] = formatDate(data['jssj'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+                $("#title").attr("readonly", "readonly");
+                var apn = data["Apn"].substring(0, data["Apn"].length-1).split(",");
+                address = data["Apn"];
+                for (var i = 0; i < apn.length; i++) {
+                    $("#AddresseeList").append('<a onclick="RemoveAddresseeArray(\'' + apn[i] + '\');$(this).remove()" id="' + apn[i] + '" >' + apn[i] + ';</a>');
+                }
+                
+            });
+        }
+    }
+    /*绑定数据字典下拉框
+ControlId:控件ID
+Code:分类编码
+Memo:默认显示
+*/
+    function BindDropDownList(ControlId, Memo) {
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        getAjax('/OA/OA_SWJB/GetSQDKFData', {  }, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $.each(itemjson, function (i) {
+                $(ControlId).append($("<option></option>").val(itemjson[i].apn).html(itemjson[i].apn));
+            });
+            Loading(false);
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var StartTime = $("#jbsj").val();
+        var EndTime = $("#jssj").val();
+        if (StartTime >= EndTime) {
+            tipDialog("开始时间不能大于或等于结束时间！", 3, -1);
+            return false;
+        }
+       
+        var postData = GetWebControls("#form1");
+
+
+        var ue = UE.getEditor('jbnr');
+        var s = ue.getContent();//编辑器的带格式的内容
+        postData["jbnr"] = s;
+        postData["jbrid"] = '@ViewBag.userid';
+        postData["jbrname"] = '@ViewBag.username';
+       
+        postData["apn"] = address;
+        AjaxJson("/OA/OA_SWJB/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectMultiName() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=userid&NameControl=username&FrameName=Form&EmailControl=userEmail";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function userMultiName() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=xqruserid&NameControl=xqrname&FrameName=Form&EmailControl=xqrEmail";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //选择开发单号
+    function optionAddressee() {
+        //Loading(true, "正在加载开发单号...");
+        $(".optionTag").css('left', 12).css('top', 196).show();
+        var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+        $('#iframe_optionTag').attr('src', '/OA/OA_SWJB/OptionSqd?w_index=' + w_index)
+    }
+    //添加开发单号
+    var address = "";
+    
+    function CallbackSetUser(Data) {
+        if (!VarExists(address, Data.Apn)) {
+            address += Data.Apn + ',';
+            $("#AddresseeList").append('<a onclick="RemoveAddresseeArray(\'' + Data.Apn + '\');$(this).remove()" id="' + Data.Apn + '" >' + Data.Apn + ';</a>');
+        }
+    }
+    //删除功能待优化
+    function RemoveAddresseeArray(id)
+    {
+        if (VarExists(address, id)) {
+            address = address.replace(id + ',', '');
+        }
+    }
+
+    function VarExists(address, id)
+    {
+        if (address.indexOf(id) > -1) {
+            return true;
+        } else {
+            return false;
+        }
+
+    }
+
+</script>
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+@*<script src="~/Content/Scripts/ueditor/ueditor.all.min.js"></script>*@
+
+<!--编辑器组件start-->
+@*<script src="~/Content/Scripts/ckeditor/ckeditor.js"></script>*@
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>指派人员：</th>
+            <td class='formValue' colspan="3">
+                <input id="userid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="userEmail" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="username" maxlength=50 type="text" class="txt" onclick="selectMultiName()" readonly="readonly" datacol="yes" err="交办指定人员" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>需求发起人：</th>
+            <td class='formValue' colspan="3">
+                <input id="xqruserid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="xqrEmail" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="xqrname" maxlength=50 type="text" class="txt"  readonly="readonly" datacol="yes" err="需求发起人" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>任务标题：</th>
+            <td class='formValue' colspan="3">
+                <input id="title" maxlength=200 type="text" class="txt" datacol="yes" err="任务标题" checkexpession="NotNull"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>预期时间(Minutes)：</th>
+            <td class='formValue'>
+                <input id="yqsj" maxlength=23 type="text" class="txt" datacol="yes" err="预期时间" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>交期：</th>
+            <td class='formValue'>
+                <input id="jssj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" datacol="yes" err="结束时间" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>紧急程度：</th>
+            <td class='formValue' colspan="2">
+                <select id="jjcd" class="txt"></select>
+            </td>
+            <td class='formValue' colspan="1" style="float:right;">
+                    <label for="Isemails" hidden="hidden">修改数据是否发送Eamil</label>
+                    <input type="checkbox" name="Isemails" id="Isemails" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>事务状态：</th>
+            <td class='formValue' colspan="3">
+                <select id="state" class="txt" datacol="yes" err="事务状态" checkexpession="NotNull" required="required"></select>
+            </td>
+        </tr>
+        <tr>
+            @*<th class='formTitle required'><label><a title="点击添加开发单号"  onclick="optionAddressee()">开发单号</a>：</label></th>*@
+            
+            @*<td id="AddresseeList" style="z-index:1000" colspan="3"></td>*@
+        </tr>
+
+       
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">附 件：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class='formValue'  colspan="4">
+                @*<textarea id="jbnr" class="txt" style="height:100px" datacol="yes" err="交办内容" checkexpession="NotNull"></textarea>*@
+                <textarea id="jbnr" class="txt" datacol="yes"  style="width:100%" err="交办内容" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+    </table>
+    @*选择开发单号窗口*@
+    <div class="optionTag" style="width: 300px; height: 422px;z-index:1000;">
+        <i></i>
+        <span></span>
+        <b title="关闭" onclick="$(this).parent().hide()"></b>
+        <iframe id="iframe_optionTag" frameborder="0" scrolling="yes" width="100%" height="100%"></iframe>
+    </div>
+</form>
+<script type="text/javascript">
+    var editor = new baidu.editor.ui.Editor({
+        UEDITOR_HOME_URL: '/Content/Scripts/ueditor/',//配置编辑器路径
+        iframeCssUrl: '/Content/Scripts/ueditor/themes/iframe.css',//样式路径
+        initialContent: '',//初始化编辑器内容
+        autoHeightEnabled: true,//高度自动增长
+        minFrameHeight: 1000//最小高度
+    });
+    editor.render('jbnr');
+
+</script>

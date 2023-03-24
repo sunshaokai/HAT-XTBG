@@ -1,0 +1,124 @@
+@{
+    ViewBag.Title = "房间信息";
+    Layout = "~/Views/Shared/_LayoutFormNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var areaid = GetQuery('areaid');//主键
+    var buildingid = GetQuery('buildingid');//主键
+    $(function () {
+        btn_loadfloorroom();
+    })
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["building_area_id"] = areaid;
+        AjaxJson("/dorm/building_area/SubmitFormSSL?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].Replace();
+            closeDialog();
+        });
+    }
+    //新增楼层
+    function btn_addfloor() {
+        AjaxJson("/dorm/building_area/AddFloor?building_id=" + buildingid, {}, function (data) {
+            var div_str = '            <tr class="active">';
+            //div_str += '            <td> ' + data.rows.name + ' </td>';
+            //div_str += '            <td> 0 </td>';
+            //div_str += '             <td> 0 / 0 </td>';
+            //div_str += '         </tr>';
+            //$("#tbody_" + buildingid).append(div_str);
+            $(".portlet-body").append(div_str);
+        });
+    }
+    //新增房间
+    function btn_addroom(floorid) {
+        var url = "/dorm/building_area/FormAddRoom?floorid=" + floorid;
+        openDialog(url, "FormRoom", "新增房间信息", 400, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //新增房间
+    function btn_updateroom(floorid, roomid) {
+        var url = "/dorm/building_area/FormAddRoom?floorid=" + floorid+"&roomid="+roomid;
+        openDialog(url, "FormRoom", "编辑房间信息", 400, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //Load楼层和房间
+    function btn_loadfloorroom() {
+        $(".mt-icon").html('');
+
+        AjaxJson("/dorm/building_area/GetRoomList?buildingid=" + buildingid, {}, function (data) {
+            $("#rowId").html('');
+            var div_str = '';
+            $.each(data.rows, function (key, val) {
+
+                div_str += '<hr>';
+                div_str += '<div class="m-grid m-grid-demo">';
+                div_str += '<div class="m-grid-row">';
+                div_str += '<fieldset class="accordion" style="margin: 0px; padding: 0px; padding-bottom:10px; margin-bottom: 10px;">';
+                div_str += '<legend class="tabs-header panel-title" style="border: 0px; padding: 5px; margin: 20px; margin-bottom:5px;">' + val.name + '</legend>';
+
+                $.each(val.roomList, function (k, v) {
+                    debugger
+                    if (v.used == v.capacity && v.used != 0 && v.capacity != 0) {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center" style="background-color:#ff4949"><a href="javascript:Delete(' + v.id + ');">×</a><br><a href="javascript:btn_updateroom(' + val.id + ',' + v.id + ')">' + v.name + '</a></a>[' + v.catalog + ']<br>' + v.used + '/' + v.capacity + '<br><a href="javascript:btn_loademployee_room(' + v.id + ',\'' + v.name + '\');">查看</a></div>';
+                    } else if (v.used < v.capacity && v.used != 0 && v.capacity != 0) {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center" style="background-color: orange"><a href="javascript:Delete(' + v.id + ');">×</a><br><a href="javascript:btn_updateroom(' + val.id + ',' + v.id + ')">' + v.name + '</a>[' + v.catalog + ']<br>' + v.used + '/' + v.capacity + '<br><a href="javascript:btn_loademployee_room(' + v.id + ',\'' + v.name + '\');">查看</a></div>';
+                    }
+                    else if (v.used == 0 && v.capacity != 0) {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center" style="background-color: #90EE90"><a href="javascript:Delete(' + v.id + ');">×</a><br><a href="javascript:btn_updateroom(' + val.id + ',' + v.id + ')">' + v.name + '</a>[' + v.catalog + ']<br>' + v.used + '/' + v.capacity + '<br><a href="javascript:btn_loademployee_room(' + v.id + ',\'' + v.name + '\');">查看</a></div>';
+                    } else if (v.capacity == 0) {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center" style="background-color: white"><a href="javascript:Delete(' + v.id + ');">×</a><br><a href="javascript:btn_updateroom(' + val.id + ',' + v.id + ')">' + v.name + '</a>[' + v.catalog + ']<br>' + v.used + '/' + v.capacity + '<br>暂不使用</div>';
+                    }
+                    else {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center"><a href="javascript:Delete(' + v.id + ')">×</a><br><a href="javascript:btn_updateroom(' + val.id + ',' + v.id + ')">' + v.name + '</a>[' + v.catalog + ']<br>' + v.used + '/' + v.capacity + '<br><a href="javascript:btn_loademployee_room(' + v.id + ',\'' + v.name + '\');">查看</a></div>';
+                    }
+
+                });
+                div_str += '<a href="javascript:btn_addroom(' + val.id + ')"><i class="fa fa-plus-square" aria-hidden="true"></i>新增房间</a>';
+                div_str += '</fieldset>';
+                div_str += ' </div>';
+                div_str += '</div>';
+                div_str += '<br>';
+            });
+            $("#rowId").append(div_str);
+        });
+    }
+    //删除房间
+    function Delete(id) {
+        if (IsDelData(id)) {
+            confirmDialog("提示", "注：您确定要删除这条数据？", function (r) {
+                if (r) {
+                    Loading(true, "正在删除数据...");
+                    window.setTimeout(function () {
+                        AjaxJson("/dorm/building_area/DeleteRoom?id=" + id, {}, function (data) {
+                            tipDialog(data.Message, 3, data.Code);
+                            Replace();
+                        });
+                    }, 200);
+                }
+            });
+
+        }
+    }
+
+    //查看入驻信息
+    function btn_loademployee_room(roomid, name) {
+        var url = "/dorm/building_area/employee?roomid=" + roomid;
+        OpenFullDialog(url, "FormRoom", "【" + name + "】入住信息");
+    }
+</script>
+<link href="~/Content/dorm/bootstrap.css" rel="stylesheet" />
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;margin:10px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        @*<a href="javascript:btn_addfloor()"><i class="fa fa-plus-square" aria-hidden="true"></i>新增楼层</a>*@
+        <div id="rowId" class="portlet-body">
+        </div>
+    </div>
+</div>

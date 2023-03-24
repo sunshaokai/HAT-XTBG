@@ -1,0 +1,163 @@
+@{
+    ViewBag.Title = "车辆管理》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindCombobox();
+        InitControl();
+    })
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#CompanyName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#CompanyId").val(item.id);
+                    $('#CompanyName').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+        };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+            //车辆类型
+           
+    })
+    
+        BindDropItem("#VehicleModel", "VehicleModel", "==请选择==");
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#DepartmentId").html("");
+        $("#DepartmentId").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#CompanyId").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#DepartmentId").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_AutomobileArchives/SetAutomobileArchivesForm?number=" + Math.random(), { KeyValue: KeyValue }, function (data) {
+                data['InsuranceMaturityDate'] = formatDate(data['InsuranceMaturityDate'], 'yyyy-MM-dd');
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd');
+
+                SetWebControls(data);
+                BindDepartment(); $("#DepartmentId").val(data.DepartmentId);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_AutomobileArchives/SubmitForm?KeyValue=" + KeyValue + "&number=" + Math.random(), postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+
+            <th class='formTitle required'>车牌号：</th>
+            <td class='formValue'>
+                <input id="AmaId" maxlength=50 type="hidden" />
+                <input id="LicensePlateNum" maxlength=200 type="text" class="txt" datacol="yes" err="车牌号" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>车辆品牌：</th>
+            <td class='formValue'>
+                <input id="VehicleBrand" maxlength=200 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>车辆型号：</th>
+            <td class='formValue'>
+
+                @*<input id="VehicleModel" maxlength=200 type="text" class="txt" />*@
+                <select id="VehicleModel" class="txtselect" datacol="yes" err="车辆型号" checkexpession="NotNull"></select>
+            </td>
+
+            <th class='formTitle '>车辆颜色：</th>
+            <td class='formValue'>
+                <input id="VehicleColor" maxlength=200 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>座位数：</th>
+            <td class='formValue'>
+                <input id="SeatNum" maxlength=10 type="text" class="txt" datacol="yes" err="座位数" checkexpession="isIntegerMoreZzs" />
+            </td>
+
+            <th class='formTitle '>发动机号：</th>
+            <td class='formValue'>
+                <input id="EngineNum" maxlength=200 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>车架号：</th>
+            <td class='formValue'>
+                <input id="FrameNum" maxlength=200 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>所属公司：</th>
+            <td class='formValue'>
+
+                <input id="CompanyId" type="hidden" />
+                <input id="CompanyName" type="text" class="txt icontree" datacol="yes" err="所在公司" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>所属部门：</th>
+            <td class='formValue'>
+
+                <select id="DepartmentId" class="txtselect" datacol="yes" err="所在部门" checkexpession="NotNull"></select>
+            </td>
+
+            <th class='formTitle required'>行驶公里数：</th>
+            <td class='formValue'>
+                <input id="Travelkilometer" maxlength=10 type="text" class="txt" datacol="yes" err="行驶公里数" checkexpession="isIntegerMoreZzs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>保险到期日：</th>
+            <td class='formValue'>
+                <input id="InsuranceMaturityDate" maxlength=23 type="text" class="txt" onclick="WdatePicker({maxDate:'%y-%M-%d'})" datacol="yes" err="保险到期日" checkexpession="DateOrNull" />
+            </td>
+
+
+            <th class='formTitle '>创建人：</th>
+            <td class='formValue'>
+                <input id="CreateUserName" maxlength=50 readonly="readonly" type="text" class="txt" />
+
+        </tr>
+        <tr>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <input id="CreateDate" maxlength=23 type="text" readonly="readonly" class="txt" />
+            </td>
+        </tr>
+      
+
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+               
+                <textarea id="Remarks" style="width:100%;height:200px;"></textarea></td>
+
+            </tr>
+</table>
+</form>

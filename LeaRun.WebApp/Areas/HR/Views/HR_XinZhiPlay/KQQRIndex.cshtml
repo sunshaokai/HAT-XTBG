@@ -1,0 +1,131 @@
+﻿@{
+    ViewBag.Title = "KQQRIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        //BindDropItem("#taskState", "工作地点", "==请选择==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+    //加载表格
+    function GetGrid() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_XinZhiPlay/GridPageJsonNew7")?Year=" + dateWork + '&playear='+playear,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '部门', name: 'departmentname', index: 'departmentname', width: 0, align: 'left', sortable: true },
+                    { label: '姓名', name: 'realname', index: 'realname', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '入职时间', name: 'entrytime', index: 'entrytime', width: 0, align: 'left', sortable: true
+                        
+                    },
+                    { label: '计薪天数', name: 'jxts', index: 'jxts', width: 0, align: 'left', sortable: true },
+                    { label: '工作天数', name: 'gzts', index: 'gzts', width: 0, align: 'left', sortable: true },
+                    { label: '扣除天数', name: 'kcts', index: 'kcts', width: 0, align: 'left', sortable: true },
+                    { label: '餐补天数', name: 'cbts', index: 'cbts', width: 0, align: 'left', sortable: true },
+                    { label: '事假时数', name: 'sjss', index: 'sjss', width: 0, align: 'left', sortable: true },
+                    { label: '病假时数', name: 'bjss', index: 'bjss', width: 0, align: 'left', sortable: true },
+                    { label: '中班次数', name: 'zbcs', index: 'zbcs', width: 0, align: 'left', sortable: true },
+                    { label: '晚班次数', name: 'wbcs', index: 'wbcs', width: 0, align: 'left', sortable: true },
+                    { label: '平时加班h', name: 'ps', index: 'ps', width: 0, align: 'left', sortable: true },
+                    { label: '周末加班h', name: 'zm', index: 'zm', width: 0, align: 'left', sortable: true },
+                    { label: '法定加班h', name: 'fd', index: 'fd', width: 0, align: 'left', sortable: true },
+                    { label: '奖金', name: 'jj', index: 'jj', width: 0, align: 'left', sortable: true },
+                    { label: '身份证号', name: 'identitycardnumber', index: 'identitycardnumber', width: 0, align: 'left', sortable: true },
+                    { label: '个人邮箱', name: 'ownemail', index: 'ownemail', width: 0, align: 'left', sortable: true },
+                    { label: '银行卡号', name: 'bankcard', index: 'bankcard', width: 0, align: 'left', sortable: true },
+            { label: '序号', name: 'sortcode', index: 'sortcode', width: 160, align: 'left', sortable: true, hidden: true }
+                    //{ label: '签字', name: '', index: '', width: 0, align: 'left', sortable: true }
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'sortcode',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //导出Excel
+    function btn_excel() {
+        var dateWork = $("#useyear").val();
+        var keywords = $("#keywords").val();
+        var playear = $("#playear").val();
+        var WorkPlace = $("#taskState").val();
+        window.location.href = "/HR/HR_XinZhiPlay/ExportExcel1?keywords=" + keywords + "&Year=" + dateWork + "&playear=" + playear + "&WorkPlace=" + WorkPlace;
+    }
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val(); 
+        var WorkPlace = $("#taskState").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_XinZhiPlay/GridPageJsonNew7")?keywords=" + keywords + "&Year=" + dateWork + "&playear=" + playear + "&WorkPlace=" + WorkPlace, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-1">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2" >
+                </div>
+                
+                <div class="col-xs-2" id="dicsss">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="useyear" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",-1)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="playear" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",0)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="请输入员工姓名">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

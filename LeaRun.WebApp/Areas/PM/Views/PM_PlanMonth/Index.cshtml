@@ -1,0 +1,147 @@
+@{
+    ViewBag.Title = "PM_PlanMonth";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+    })
+    $(document).ready(function () {      
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+    });
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_PlanMonth/GridPageListJson")",
+            datatype: "json",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    { label: '月计划ID', name: 'planid', index: 'planid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '月计划名称', name: 'planname', index: 'planname', width: 0, align: 'left', sortable: true },
+                    { label: '项目ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '项目名称', name: 'pname', index: 'pname', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '计划状态', name: 'status', index: 'status', width: 100, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == '0') return "未审批";
+                            if (cellvalue == '1') return "已审批";
+                            if (cellvalue == '2') return "审批中";
+                        }
+                    },
+                    {
+                        label: '创建时间', name: 'createdate', index: 'createdate', width: 100, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '创建人', name: 'createusername', index: 'createusername', align: 'left', sortable: true }
+            ],
+            pager: "#gridPager",
+            sortname: 'CreateDate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            onSelectRow: function (rowid, status) {
+                var ismark = GetJqGridRowValue("#gridTable", "status");                
+                if (ismark === '未审批') {
+                    $("#examine").show();
+                }
+                else {
+                    $("#examine").hide();
+                }
+               
+
+            },
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_edit();
+            }
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_PlanMonth/Form"
+        openDialog(url, "Form", "新增月计划", 870, 200, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //function btn_addplan() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "planid");
+    //    if (IsChecked(KeyValue)) {
+    //        var url = "/PM/PM_PlanMonth/PlanForm?KeyValue=" + KeyValue
+    //        openDialog(url, "Form", "月计划编制", 850, 600, function (iframe) {
+    //            iframe.AcceptClick();
+    //        });
+    //    }
+    //}
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "planid");
+        var status = GetJqGridRowValue("#gridTable", "status");
+        if (IsChecked(KeyValue)) {
+            if (status == "未审批") {
+                var url = "/PM/PM_PlanMonth/Form?KeyValue=" + KeyValue;
+                openDialog(url, "Form", "编辑月计划", 870, 200, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            } else { tipDialog('计划' + status + '！', 2, 'warning'); }
+        }
+    }
+    function btn_addplan() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "planid");
+        var status = GetJqGridRowValue("#gridTable", "status");
+        if (IsChecked(KeyValue)) {
+            if (status == "未审批") {
+                var url = "/PM/PM_PlanMonth/PlanEditForm?KeyValue=" + KeyValue;
+                openDialog(url, "Form", "计划编制", 850, 600, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            } else { tipDialog('计划已审批！', 2, 'warning'); }
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "planid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PM/PM_PlanMonth/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    function btn_examine() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "planid");
+        var status = GetJqGridRowValue("#gridTable", "status");
+        if (IsDelData(KeyValue)) {
+            var delparm = "KeyValue=" + KeyValue + "&status=" + status + "";
+            examineConfig('/PM/PM_PlanMonth/Examine', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "planid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_PlanMonth/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "月计划明细", 820, 500);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

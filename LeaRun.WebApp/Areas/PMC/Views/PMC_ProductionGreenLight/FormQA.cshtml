@@ -1,0 +1,360 @@
+@{
+    ViewBag.Title = "PMC_ProductionGreenLight[生产绿灯]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                Salet();
+                //附件显示
+                GetFileFormAuto(KeyValue + "-QQA", "FileUpList");
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        AjaxJson("/PMC/PMC_ProductionGreenLight/DataSale", { KeyValue: KeyValue }, function (data) {
+
+            if (!CheckDataValid('#form1')) {
+                return false;
+            }
+            debugger
+            var postData = GetWebControls("#form1");
+            if ($("#process").val() != "返工") {
+                //前置3.2
+                if (postData.gng == "1") {
+                    if (postData.drawing == "1" && data[0].drawing == "已同意") {
+
+                    } else {
+                        alert("请等待【图纸/EBOM发布】通过绿灯。再提交【首件检具】绿灯！")
+                        return false;
+                    }
+                }
+                if (postData.gngg == "1") {
+                    if (postData.gyfb == "1" && data[0].gyfb == "已同意") {
+
+                    } else {
+                        alert("请等待【工艺发布】通过绿灯。再提交【在线检具】绿灯！")
+                        return false;
+                    }
+                }
+                /*前置2.1
+                if (postData.gng == "1") {
+                    if (postData.mbom == "1" && data[0].mbom == "已同意") {
+
+                    } else {
+                        alert("请等待【MBOM】通过绿灯。再提交【首件检具】绿灯！")
+                        return false;
+                    }
+                }
+                if (postData.gngg == "1") {
+                    if (postData.mbom == "1" && data[0].mbom == "已同意") {
+
+                    } else {
+                        alert("请等待【MBOM】通过绿灯。再提交【在线检具】绿灯！")
+                        return false;
+                    }
+                }
+                */
+                //if (postData.gngs == "1") {
+                //    if (postData.sop == "1" && data[0].sop == "已同意" && postData.kzjh == "1" && data[0].kzjh == "已同意") {
+
+                //    } else {
+                //        alert("请等待【SOP和控制计划】通过绿灯。再提交【自检表】绿灯！")
+                //        return false;
+                //    }
+                //}
+            }
+            SaveFile(KeyValue + "-QQA");
+            AjaxJson("/PMC/PMC_ProductionGreenLight/SubmitFormQA?KeyValue=" + KeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        });
+       
+        
+    }
+    function Salet() {
+
+        AjaxJson("/PMC/PMC_ProductionGreenLight/Bind", { KeyValue: KeyValue }, function (data) {
+            debugger
+            if (data[0].staff != null && data[0].staff != "") {
+                $("#staffa").html(data[0].staff)
+            }
+            if (data[0].materials != null && data[0].materials != "") {
+                $("#materialsa").html(data[0].materials)
+            }
+            if (data[0].equipment != null && data[0].equipment != "") {
+                $("#equipmenta").html(data[0].equipment)
+            }
+          
+            if (data[0].pfmea != null && data[0].pfmea != "") {
+                $("#pfmeaa").html(data[0].pfmea)
+            }
+            if (data[0].gng != null && data[0].gng != "") {
+                $("#gnga").html(data[0].gng)
+            }
+            if (data[0].environment != null && data[0].environment != "") {
+                $("#environmenta").html(data[0].environment)
+            }
+            if (data[0].safety != null && data[0].safety != "") {
+                $("#safetya").html(data[0].safety)
+            }
+            if (data[0].drawing != null && data[0].drawing != "") {
+                $("#drawinga").html(data[0].drawing)
+            }
+            if (data[0].procedures != null && data[0].procedures != "") {
+                $("#proceduresa").html(data[0].procedures)
+            }
+            if (data[0].ddjqad != null && data[0].ddjqad != "") {
+                $("#ddjqada").html(data[0].ddjqad)
+            }
+            if (data[0].gyfb != null && data[0].gyfb != "") {
+                $("#gyfba").html(data[0].gyfb)
+            }
+            if (data[0].mbom != null && data[0].mbom != "") {
+                $("#mboma").html(data[0].mbom)
+            }
+            if (data[0].jmqad != null && data[0].jmqad != "") {
+                $("#jmqada").html(data[0].jmqad)
+            }
+            if (data[0].xdd != null && data[0].xdd != "") {
+                $("#xdda").html(data[0].xdd)
+            }
+            if (data[0].qadpmc != null && data[0].qadpmc != "") {
+                $("#qadpmca").html(data[0].qadpmc)
+            }
+            if (data[0].qdkd != null && data[0].qdkd != "") {
+                $("#qdkda").html(data[0].qdkd)
+            }
+            if (data[0].gngg != null && data[0].gngg != "") {
+                $("#gngga").html(data[0].gngg)
+            }
+            if (data[0].kjrpc != null && data[0].kjrpc != "") {
+                $("#kjrpca").html(data[0].kjrpc)
+            }
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>销售单号：</th>
+            <td class='formValue'>
+                <input id="salesord" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+
+            <th class='formTitle required'>件码：</th>
+            <td class='formValue'>
+                <input id="itemnum" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>加工号：</th>
+            <td class='formValue'>
+                <input id="salenum" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle required'>预定开灯结束日期：</th>
+            <td class='formValue'>
+                <input id="yjtime" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>订单类型：</th>
+            <td class='formValue'>
+                <input id="Ordertype" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle required'>优先级别：</th>
+            <td class='formValue'>
+                <input id="Prioritylevel" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>ECN号：</th>
+            <td class='formValue'>
+                <input id="ECNJL" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle required'>PR号：</th>
+            <td class='formValue'>
+                <input id="PR" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>材料是否在库：</th>
+            <td class='formValue'>
+                <input id="Satess" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle required'>材料PR号：</th>
+            <td class='formValue'>
+                <input id="clpr" maxlength=50 type="text" class="txt" readonly="readonly" placeholder="否请输入PR号" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>客户交期：</th>
+            <td class='formValue'>
+                <input id="khjq" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" datacol="yes" />
+            </td>
+            <th class='formTitle required'>交量：</th>
+            <td class='formValue'>
+                <input id="jlsl" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>调试件：</th>
+            <td class='formValue'>
+                <input id="tsjs" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle required'>客户代号：</th>
+            <td class='formValue'>
+                <input id="zfnum" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="gng" name="gng" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                    <label for="gng" style="vertical-align: middle;padding-left:20px">首件检具在QC库&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="gnga">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+            <th class='formTitle'>首件检具在QC库绿灯问题：</th>
+            <td class='formValue'>
+                <input id="gngremark" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="gngg" name="gngg" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                    <label for="gngg" style="vertical-align: middle;padding-left:20px">G/NG检具在刀装库&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="gngga">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+            <th class='formTitle'>G/NG检具在刀装库绿灯问题：</th>
+            <td class='formValue'>
+                <input id="gnggremark" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">附件上传：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+        @*<tr>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="gngs" name="gngs" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                    <label for="gngs" style="vertical-align: middle;padding-left:20px">自检表&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="gngsa">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+            <th class='formTitle'>自检表绿灯问题：</th>
+            <td class='formValue'>
+                <input id="gngsremark" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>*@
+      
+
+        <tr style="display:none">
+            <td><input id="stateReason" maxlength=50 type="text" class="txt" />
+                <input id="qdkd" name="qdkd" type="checkbox" style="vertical-align: middle;" />
+                <label for="qdkd" style="vertical-align: middle;padding-left:20px">启动开灯&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="qdkda">&nbsp;申请中</span></label>
+                &nbsp;&nbsp;
+                <input id="qdkdremark" maxlength=50 type="text" class="txt" />
+                <input id="qadpmc" name="qadpmc" type="checkbox" style="vertical-align: middle;" />
+                <label for="qadpmc" style="vertical-align: middle;padding-left:20px">QAD/PMC生成&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="qadpmca">&nbsp;申请中</span></label>
+                &nbsp;&nbsp;
+                <input id="qadpmcremark" maxlength=50 type="text" class="txt" />
+                <input id="xdd" name="xdd" type="checkbox" style="vertical-align: middle;" />
+                <label for="xdd" style="vertical-align: middle;padding-left:20px">下订单&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="xdda">&nbsp;申请中</span></label>
+                &nbsp;&nbsp;
+
+                <input id="xddremark" maxlength=50 type="text" class="txt" />
+                <input id="ddjqad" name="ddjqad" type="checkbox" style="vertical-align: middle;" />
+                <label for="ddjqad" style="vertical-align: middle;padding-left:20px">录入信息&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="ddjqada">&nbsp;申请中</span></label>
+                <input id="ddjqadremark" maxlength=50 type="text" class="txt" />
+
+                <input id="gyfb" name="gyfb" type="checkbox" style="vertical-align: middle;" />
+                <label for="gyfb" style="vertical-align: middle;padding-left:20px">工艺发布&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="gyfba">&nbsp;申请中</span></label>
+
+                <input id="gyfbremark" maxlength=50 type="text" class="txt" />
+
+           
+                <input id="pfmea" name="pfmea" type="checkbox" style="vertical-align: middle;" />
+                <label for="pfmea" style="vertical-align: middle;padding-left:20px">PFM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="pfmeaa">&nbsp;申请中</span></label>
+
+
+                <input id="pfmearemark" maxlength=50 type="text" class="txt" />
+
+                <input id="procedures" name="procedures" type="checkbox" style="vertical-align: middle;" />
+                <label for="procedures" style="vertical-align: middle;padding-left:20px">编程&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="proceduresa">&nbsp;申请中</span></label>
+
+                <input id="proceduresremark" maxlength=50 type="text" class="txt" />
+
+                <input id="equipment" name="equipment" type="checkbox" style="vertical-align: middle;" />
+                <label for="equipment" style="vertical-align: middle;padding-left:20px">设备&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="equipmenta">&nbsp;申请中</span></label>
+
+                <input id="equipmentremark" maxlength=50 type="text" class="txt" />
+
+                <input id="staff" name="staff" type="checkbox" style="vertical-align: middle;" />
+                <label for="staff" style="vertical-align: middle;padding-left:20px">人员&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="staffa">&nbsp;申请中</span></label>
+
+                <input id="staffremark" maxlength=50 type="text" class="txt" />
+
+                <input id="environment" name="environment" type="checkbox" style="vertical-align: middle;" />
+                <label for="environment" style="vertical-align: middle;padding-left:20px">环境&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="environmenta">&nbsp;申请中</span></label>
+
+                <input id="environmentremark" maxlength=50 type="text" class="txt" />
+
+                <input id="safety" name="safety" type="checkbox" style="vertical-align: middle;" />
+                <label for="safety" style="vertical-align: middle;padding-left:20px">安全&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="safetya">&nbsp;申请中</span></label>
+
+                <input id="safetyremark" maxlength=50 type="text" class="txt" />
+
+                <input id="drawing" name="drawing" type="checkbox" style="vertical-align: middle;" />
+                <label for="drawing" style="vertical-align: middle;padding-left:20px">图纸&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="drawinga">&nbsp;申请中</span></label>
+
+                <input id="drawingremark" maxlength=50 type="text" class="txt" />
+
+                <input id="mbom" name="mbom" type="checkbox" style="vertical-align: middle;" />
+                <label for="mbom" style="vertical-align: middle;padding-left:20px">MBOM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="mboma">&nbsp;申请中</span></label>
+
+                <input id="mbomremark" maxlength=50 type="text" class="txt" />
+
+                <input id="jmqad" name="jmqad" type="checkbox" style="vertical-align: middle;" />
+                <label for="jmqad" style="vertical-align: middle;padding-left:20px">件码进QAD&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="jmqada">&nbsp;申请中</span></label>
+
+                <input id="jmqadremark" maxlength=50 type="text" class="txt" />
+
+                <input id="materials" name="materials" type="checkbox" style="vertical-align: middle;" />
+                <label for="materials" style="vertical-align: middle;padding-left:20px">材料&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="materialsa">&nbsp;申请中</span></label>
+
+                <input id="kjrpc" name="kjrpc" type="checkbox" style="vertical-align: middle;" />
+                <label for="kjrpc" style="vertical-align: middle;padding-left:20px">排产&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="kjrpca">&nbsp;申请中</span></label>
+                <input id="kjrpcremark" maxlength=50 type="text" class="txt" />
+
+            </td>
+        </tr>
+    </table>
+</form>

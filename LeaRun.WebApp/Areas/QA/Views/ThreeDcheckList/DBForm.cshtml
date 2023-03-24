@@ -1,0 +1,68 @@
+﻿@{
+    ViewBag.Title = "编辑页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/QA/ThreeDcheckList/SetFormTo", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/QA/ThreeDcheckList/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectList() {
+        var url = "/QA/ThreeDcheckList/LPHXZ";
+        openDialog(url, "XZJT", "选择料盘号", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>料盘号：</th>
+            <td class='formValue'>
+                <textarea id="料盘" maxlength=800 type="text" onclick="selectList()" class="txt" style="width:2230px;height:100px" ></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>对标一:</th>
+            <td class='formValue'>
+                <input id="对标一" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>对标二:</th>
+            <td class='formValue'>
+                <input id="对标二" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>对标三:</th>
+            <td class='formValue' >
+                <input id="对标三" maxlength=50 type="text" class="txt" />
+            </td>
+           
+        </tr>
+       
+
+
+    </table>
+</form>

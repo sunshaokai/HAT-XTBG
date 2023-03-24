@@ -1,0 +1,31 @@
+﻿@{
+        ViewBag.Title = "核数异常处理";
+        Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+    }
+
+<style type="text/css">
+    /*.uid {
+        position:absolute;
+        height:550px;
+        width:1080px;
+        background-color:red;
+    }*/
+</style>
+    <script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+        $(function () {
+            Bind();
+        })
+        function Bind()
+        {
+            AjaxJson("/OA/OA_PMCSCPG/YCHtmlShow", {}, function (data) {
+                debugger
+                $("#fid").append(data.Message);
+            });
+        }
+    </script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+    </div>
+ 
+    </body>

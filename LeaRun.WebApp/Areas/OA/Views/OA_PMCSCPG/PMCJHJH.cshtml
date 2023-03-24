@@ -1,0 +1,124 @@
+﻿@{
+    ViewBag.Title = "MFGInex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var so = GetQuery("so");
+    var wo = GetQuery("wo");
+    var pc = GetQuery("pc");
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+    //加载表格
+    function GetGrid() {
+        var Parameter = [{
+            paramName: "so",
+            paramValue: so,
+            Operation: "Equal",
+            Logic: "AND"
+        },{
+            paramName: "wo",
+            paramValue: wo,
+            Operation: "Equal",
+            Logic: "AND"
+        },{
+            paramName: "pc",
+            paramValue: pc,
+            Operation: "Equal"
+        }];
+        
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/GetPMCJHJHData")?ParameterJson=" + escape(JSON.stringify(Parameter)),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 50, align: 'left', hidden: true, sortable: true },
+                    { label: '销售单号', name: 'so', index: 'so', width: 40, align: 'left', sortable: true },
+                    { label: '加工单号', name: 'wo', index: 'wo', width: 40, align: 'left', sortable: true },
+                    { label: '件码', name: 'pc', index: 'pc', width: 40, align: 'left', sortable: true },
+                    {
+                        label: '计划交货日期', name: 'jq', index: 'jq', width: 100, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '计划交货数量', name: 'sl', index: 'sl', width: 40, align: 'left', sortable: true },
+
+                     {
+                         label: '操作', name: 'sc', index: 'sc', width: 40, align: 'left', sortable: true,
+                         formatter: function (cellvalue, options, rowObject) {
+                             debugger
+                             return '<button onclick="btn_Del(\'' + rowObject.id + '\')">' + "删除" + "</button>";
+                         }
+                     }
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000,2000,5000],
+            sortname: 'jq',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+               
+            }
+
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //新增
+    function btn_add() {
+        
+        var url = "/OA/OA_PMCSCPG/PMCJHJHForm?wo=" + wo + "&so=" + so+"&pc="+pc;
+        openDialog(url, "PMCJHJHForm", "新增", 250, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/PMCJHJHForm?wo=" + wo + "&so=" + so + "&pc=" + pc+"&KeyValue="+KeyValue;
+            openDialog(url, "PMCJHJHForm", "编辑", 250, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+        
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //删除
+    function btn_Del(id) {
+        if (id!=null&&id!="") {
+            AjaxJson("/OA/OA_PMCSCPG/DeletePMCJHJH", { KeyValue: id }, function (data) {
+                tipDialog(data.msg, 3, 1);
+                windowload()
+            });
+        }
+        
+    }
+
+</script>
+<style type="text/css">
+    #lr-add {
+            margin-left: 20px;
+    margin-top: 20px;
+    }
+</style>
+<button type="button" id="lr-add" onclick="btn_add()" class="btn green-meadow ">新增</button>
+<button type="button" id="lr-add"  onclick="btn_edit()" class="btn green-meadow ">编辑</button>
+<body>
+    <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</body>

@@ -1,0 +1,69 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script src="~/Content/Scripts/Highcharts-4.2.5/js/highcharts.js"></script>
+<script src="~/Content/Scripts/Highcharts-4.2.5/js/highcharts-3d.js"></script>
+<script src="~/Content/Scripts/highchart-framework.js"></script>
+<script src="~/Content/Scripts/Highcharts-4.2.5/js/modules/exporting.js"></script>
+<script type="text/javascript">
+    $(function () {
+        $(window).resize(jqGridHeight); tabiframeName();
+        $("#container").css("height", jqGridHp());
+        BindCombobox();
+    })
+    function BindCombobox() {
+        BindWjSelect();
+    }
+    function BindWjSelect() {
+        $("#wj").html("");
+        $("#wj").append("<option value=''>==请选择==</option>");
+        AjaxJson("/OA/OA_WJDC/GetWjData", {}, function (DataJson) {
+            $.each(DataJson.rows, function (i) {
+                $("#wj").append($("<option></option>").val(DataJson.rows[i].id).html(DataJson.rows[i].title));
+            });
+        })
+    }
+    //搜索
+    function btn_Search() {
+        var wj = $("#wj").val();
+        
+        LoadChartData(wj, '选择', 'xname', 'sl', '数量', 'container', '条形图');
+    }
+    function LoadChartData(wj, yname, xname, xvalue, sername, containerid, charttype) {
+        AjaxJson("/OA/OA_WJDC/GetChartDataInfo", {title:'问卷调查统计柱状图', wjid: wj, yname: yname, xname: xname, xvalue: xvalue, sername: sername, containerid: containerid, charttype: charttype }, function (data) {
+            GetHistogram(data);
+        });
+    }
+</script>
+
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <select id="wj" class="form-control"></select>
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:170px;">
+                <div id="container" style="width:100%;"></div>
+            </div>
+        </div>
+    </div>
+</div>

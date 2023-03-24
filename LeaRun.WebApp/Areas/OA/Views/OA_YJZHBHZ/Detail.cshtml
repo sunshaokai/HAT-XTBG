@@ -1,0 +1,187 @@
+@{
+    ViewBag.Title = "OA_YJZHBHZ[OA_YJZHBHZ]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_YJZHBHZ/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['kssj'] = formatDate(data['kssj'], 'yyyy-MM-dd');
+                data['jssj'] = formatDate(data['jssj'], 'yyyy-MM-dd');
+                SetWebLable(data);
+                SetSubFrom();
+            });
+        }
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_YJZHBHZ/SetXxslsubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                addcjf();
+
+                var rq = $("input[name = 'rq" + j + "']");
+                if (rq.attr('id')) {
+                    data[j].rq = formatDate(data[j].rq, 'yyyy-MM-dd hh:mm:ss');
+                    var value = $.trim(data[j].rq).replace("&nbsp;", "");
+                    rq.val(value);
+                    rq.attr("value", value);
+                }
+                var xq = $("select[name = 'xq" + j + "']");
+                if (xq.attr('id')) {
+                    var value = $.trim(data[j].xq).replace("&nbsp;", "");
+                    xq.val(value);
+                    xq.attr("value", value);
+                }
+                var dd = $("input[name = 'dd" + j + "']");
+                if (dd.attr('id')) {
+                    var value = $.trim(data[j].dd).replace("&nbsp;", "");
+                    dd.val(value);
+                    dd.attr("value", value);
+                }
+                var nr = $("input[name = 'nr" + j + "']");
+                if (nr.attr('id')) {
+                    var value = $.trim(data[j].nr).replace("&nbsp;", "");
+                    nr.val(value);
+                    nr.attr("value", value);
+                }
+                var cjldid = $("input[name = 'cjldid" + j + "']");
+                if (cjldid.attr('id')) {
+                    var value = $.trim(data[j].cjldid).replace("&nbsp;", "");
+                    cjldid.val(value);
+                    cjldid.attr("value", value);
+                }
+                var cjldname = $("input[name = 'cjldname" + j + "']");
+                if (cjldname.attr('id')) {
+                    var value = $.trim(data[j].cjldname).replace("&nbsp;", "");
+                    cjldname.val(value);
+                    cjldname.attr("value", value);
+                }
+                var phksid = $("input[name = 'phksid" + j + "']");
+                if (phksid.attr('id')) {
+                    var value = $.trim(data[j].phksid).replace("&nbsp;", "");
+                    phksid.val(value);
+                    phksid.attr("value", value);
+                }
+                var phksname = $("input[name = 'phksname" + j + "']");
+                if (phksname.attr('id')) {
+                    var value = $.trim(data[j].phksname).replace("&nbsp;", "");
+                    phksname.val(value);
+                    phksname.attr("value", value);
+                }
+                var ksphrid = $("input[name = 'ksphrid" + j + "']");
+                if (ksphrid.attr('id')) {
+                    var value = $.trim(data[j].ksphrid).replace("&nbsp;", "");
+                    ksphrid.val(value);
+                    ksphrid.attr("value", value);
+                }
+                var ksphrname = $("input[name = 'ksphrname" + j + "']");
+                if (ksphrname.attr('id')) {
+                    var value = $.trim(data[j].ksphrname).replace("&nbsp;", "");
+                    ksphrname.val(value);
+                    ksphrname.attr("value", value);
+                }
+            });
+        });
+    }
+    var i = 0;
+
+   function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+                                        '<td class="formValue">' +
+                                        '     <input id="[' + i + '].rq" type="text" name ="rq' + i + '" class="txt Wdate" onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd  HH:mm:ss\' })" datacol="yes" err="日期" checkexpession="NotNull" />' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <select id="[' + i + '].xq" datacol="yes" err="星期几" checkexpession="NotNull" name ="xq' + i + '" class="txtselect"></select>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].dd' + '" datacol="yes" err="地点" checkexpession="NotNull" name ="dd' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].nr' + '" datacol="yes" err="内容" checkexpession="NotNull" name ="nr' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                          '    <input id="[' + i + '].cjldid' + '" name ="cjldid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].cjldname' + '" name ="cjldname' + i + '" maxlength=50 type="text" datacol="yes" err="参加领导" checkexpession="NotNull" class="txt" onclick="selectMultiName(\'[' + i + '].cjldid\',\'[' + i + '].cjldname\')" />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                          '    <input id="[' + i + '].phksid' + '" name ="phksid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].phksname' + '" name ="phksname' + i + '" maxlength=50 type="text" datacol="yes" err="配合科室" checkexpession="NotNull" class="txt" onclick="selectDepartment(\'[' + i + '].phksid\',\'[' + i + '].phksname\')" />' +
+                                        '</td>' +
+                                            '<td class="formValue">' +
+                                          '    <input id="[' + i + '].ksphrid' + '" name ="ksphrid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].ksphrname' + '" name ="ksphrname' + i + '" maxlength=50 type="text" datacol="yes" err="配合人员" checkexpession="NotNull" class="txt" onclick="selectMultiName(\'[' + i + '].ksphrid\',\'[' + i + '].ksphrname\')" />' +
+                                        '</td>' +
+                                      
+                                     '</tr>');
+        BindDropItem("select[name='xq" + i + "']", "星期", "==请选择==");
+        i++;
+    }
+    function selectMultiName(userid,username) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + username + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectDepartment(id, name) {
+        var url = "/SelectPageInfo/SelectUtility/DepartmentSelect?phksid=" + id + "&phksname=" + name;
+        openDialog(url, "DepartmentSelectForm", "选择部门", 450, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>第几周：</th>
+            <td class='formValue' colspan="3">
+                <label id="strz" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>标题：</th>
+            <td class='formValue' colspan="3">
+                <label id="title" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+                <label id="kssj" />
+            </td>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <label id="jssj" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table style="width:100%;">
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='formTitle ' style="text-align:center;">日期</th>
+                                    <th class='formTitle ' style="text-align:center;">星期</th>
+                                    <th class='formTitle ' style="text-align:center;">地点</th>
+                                    <th class='formTitle ' style="text-align:center;">内容</th>
+                                    <th class='formTitle ' style="text-align:center;">参加领导</th>
+                                    <th class='formTitle ' style="text-align:center;">配合科室</th>
+                                    <th class='formTitle ' style="text-align:center;">配合人员</th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

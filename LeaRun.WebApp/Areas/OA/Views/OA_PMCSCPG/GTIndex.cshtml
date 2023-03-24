@@ -1,0 +1,357 @@
+﻿
+<!DOCTYPE html>
+<!--[if IE 8]> <html class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html>
+<!--<![endif]-->
+<head>
+    <title>综合行政平台</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <link href="~/Content/Scripts/tree/tree.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome-animation.min.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-switch/css/bootstrap-switch.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Scripts/bootstrap-tour/bootstrap-tour.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2-bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/morris/morris.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/css/components.css" rel="stylesheet" id="style_components" type="text/css" />
+    <link href="~/Content/Metronic/global/css/plugins.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/layouts/layout2/css/layout.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/layouts/layout2/css/themes/blue.css" rel="stylesheet" type="text/css" id="style_color" />
+    <link href="~/Content/Metronic/layouts/layout2/css/custom.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/Custom/jqgrid/ui.jqgrid.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/Custom/StyleSheetCustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/Scripts/font-awesome.min.css" rel="stylesheet" />
+</head>
+
+<body class="page-container-bg-solid" style="position:absolute!important;top:0;left:0;right:0;bottom:0;overflow-y:auto;">
+    <div class="page-container">
+
+        <div class="page-content-wrapper">
+            <div class="page-content" style="margin-left:0!important;padding:10px;">
+                <div class="theme-panel">
+                    <div class="tour tooltips" data-container="body" data-placement="left" data-html="true" data-original-title="帮助" onclick="showTour()">
+                        <i class="icon-settings"></i>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="todo-ui">
+                            <div class="todo-content">
+                                <div class="row">
+
+
+                                </div>
+
+
+                                @*测试代码*@
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div id="container"></div>
+                                        <div id="button-container">
+                                            <button id="pdf">
+                                                <i class="fa fa-download"></i> Download PDF
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="row">
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/Content/Metronic/layouts/layout/scripts/layout.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/js.cookie.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-slimscroll/jquery.slimscroll.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.blockui.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/bootstrap-tour/bootstrap-tour.js" type="text/javascript"></script>
+    <!-- END CORE PLUGINS -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <script src="~/Content/Scripts/tree/tree.js"></script>
+    <script src="~/Content/Metronic/Custom/jqgrid/i18n/grid.locale-cn.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/Custom/jqgrid/jquery.jqGrid.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.sparkline.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/jquery.validate.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/additional-methods.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/select2/js/select2.full.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/moment.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/morris/morris.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/morris/raphael-min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.waypoints.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.counterup.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/amcharts.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/serial.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/pie.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/radar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/light.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/patterns.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/chalk.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/ammap.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/maps/js/worldLow.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amstockcharts/amstock.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/horizontal-timeline/horizontal-timeline.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.resize.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.categories.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-gl.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-ecStat.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-dataTool.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-bmap.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-simplex.js"></script>
+    <script src="~/Content/Metronic/global/scripts/app.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/apps/scripts/todo-2.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/pages/scripts/profile.min.js" type="text/javascript"></script>
+    <!--<script src="~/Content/Metronic/pages/scripts/charts-amcharts.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/pages/scripts/charts-echarts.js" type="text/javascript"></script>-->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/layouts/layout2/scripts/layout.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/layout2/scripts/demo.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-sidebar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-nav.min.js" type="text/javascript"></script>
+    <!-- END THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/Scripts/scrollbar/scrollbar.js"></script>
+    <script src="~/Content/Scripts/Index.js"></script>
+    <script src="~/Content/Scripts/echart-framework.js"></script>
+    <link href="~/Content/Scripts/js/css/default.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/js/css/normalize.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/js/css/liMarquee.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/js/jquery.liMarquee.js"></script>
+    <script src="~/Scripts/exporting.js"></script>
+    <script src="~/Scripts/highcharts-gantt.js"></script>
+    <script src="~/Scripts/highcharts-zh_CN.js"></script>
+    <link href="~/Scripts/font-awesome.min.css" rel="stylesheet" />
+    <script src="~/Scripts/stock.js"></script>
+    <style type="text/css">
+        #container, #button-container {
+            max-width: 100%;
+            margin: 1em auto;
+        }
+
+        #pdf {
+            border: 1px solid silver;
+            border-radius: 3px;
+            background: #a4edba;
+            padding: 0.5em 1em;
+        }
+
+            #pdf i {
+                margin-right: 1em;
+            }
+    </style>
+    <script>
+        var dataT = [];
+        var today = new Date(),
+      day = 1000 * 60 * 60 * 24,
+      // Utility functions
+      dateFormat = Highcharts.dateFormat,
+      defined = Highcharts.defined,
+      isObject = Highcharts.isObject,
+      reduce = Highcharts.reduce;
+        // Set to 00:00:00:000 today
+        today.setUTCHours(0);
+        today.setUTCMinutes(0);
+        today.setUTCSeconds(0);
+        today.setUTCMilliseconds(0);
+        today = today.getTime();
+        debugger
+        AjaxJson("/OA/OA_PMCSCPG/GTTDataSHowOne", {}, function (one) {
+            for (var i = 0; i < one.length; i++) {
+                //添加一级菜单 销售单号 表头
+                dataT.push({
+                    name: one[i].s_so + "【" + one[i].s_cpjm + "】",
+                    id: one[i].s_so,
+                    owner: 'Peter'
+                });
+                AjaxJson("/OA/OA_PMCSCPG/GTTDataSHowTwo", { SO: one[i].s_so }, function (two) {
+                    for (var j = 0; j < two.length; j++) {
+                        //添加二级菜单 加工单
+                        dataT.push({
+                            name: two[j].s_jgd,
+                            id: two[j].s_jgd,
+                            parent: one[i].s_so,
+                            owner: 'Linda'
+                        });
+                        AjaxJson("/OA/OA_PMCSCPG/GTTDataSHowThress", { SO: one[i].s_so, JGD: two[j].s_jgd }, function (thrsee) {
+                            AjaxJson("/OA/OA_PMCSCPG/GTTDataSHowThressTo", { SO: one[i].s_so, JGD: two[j].s_jgd }, function (thrseeto) {
+                                for (var k = 0; k < thrsee.length; k++) {
+                                    if (k == 0) {
+                                        //添加三级菜单 工序
+                                        dataT.push({
+                                            name: "新：OP" + thrsee[k].s_gx + '【' + thrsee[k].s_sb + '】',
+                                            id: two[j].s_jgd + '-' + thrsee[k].s_gx,
+                                            start: thrsee[k].ks * 1 + day,
+                                            end: thrsee[k].js * 1 + day,
+                                            completed: {
+                                                //amount: parseFloat((thrsee[k].sssl / thrsee[k].s_syjgsl).toFixed(2))
+                                                amount: parseFloat(((thrsee[k].s_jhsl - thrsee[k].s_syjgsl) / thrsee[k].s_jhsl).toFixed(2))
+                                            },
+                                            parent: two[j].s_jgd,
+                                            owner: 'Josh'
+                                        });
+                                        dataT.push({
+                                            name: "旧：OP" + thrseeto[k].s_gx + '【' + thrseeto[k].s_sb + '】',
+                                            id: two[j].s_jgd + '-' + thrseeto[k].s_gx,
+                                            start: thrseeto[k].ks * 1 + day,
+                                            end: thrseeto[k].js * 1 + day,
+                                            completed: {
+                                                //amount: parseFloat((thrsee[k].sssl / thrsee[k].s_syjgsl).toFixed(2))
+                                                amount: parseFloat(((thrseeto[k].s_jhsl - thrseeto[k].s_syjgsl) / thrseeto[k].s_jhsl).toFixed(2))
+                                            },
+                                            parent: two[j].s_jgd,
+                                            owner: 'Josh'
+                                        });
+                                    } else {
+                                        //添加三级菜单 工序
+                                        dataT.push({
+                                            name: "新：OP" + thrsee[k].s_gx + '【' + thrsee[k].s_sb + '】',
+                                            id: two[j].s_jgd + '-' + thrsee[k].s_gx,
+                                            start: thrsee[k].ks * 1 + day,
+                                            end: thrsee[k].js * 1 + day,
+                                            colors: ['red', 'yellow'],
+                                            completed: {
+                                                //amount: parseFloat((thrsee[k].sssl / thrsee[k].s_syjgsl).toFixed(2))
+                                                amount: parseFloat(((thrsee[k].s_jhsl - thrsee[k].s_syjgsl) / thrsee[k].s_jhsl).toFixed(2))
+                                            },
+                                            dependency: two[j].s_jgd + '-' + thrsee[k - 1].s_gx,
+                                            parent: two[j].s_jgd,
+                                            owner: 'Josh'
+                                        });
+                                        dataT.push({
+                                            name: "旧：OP" + thrseeto[k].s_gx + '【' + thrseeto[k].s_sb + '】',
+                                            id: two[j].s_jgd + '-' + thrseeto[k].s_gx,
+                                            start: thrseeto[k].ks * 1 + day,
+                                            end: thrseeto[k].js * 1 + day,
+                                            colors: ['red', 'yellow'],
+                                            completed: {
+                                                //amount: parseFloat((thrsee[k].sssl / thrsee[k].s_syjgsl).toFixed(2))
+                                                amount: parseFloat(((thrseeto[k].s_jhsl - thrseeto[k].s_syjgsl) / thrseeto[k].s_jhsl).toFixed(2))
+                                            },
+                                            dependency: two[j].s_jgd + '-' + thrseeto[k - 1].s_gx,
+                                            parent: two[j].s_jgd,
+                                            owner: 'Josh'
+                                        });
+                                    }
+
+                                }
+                            });
+                        });
+                    }
+
+                });
+            }
+
+        });
+    
+        Highcharts.ganttChart('container', {
+            title: {
+                text: '生产甘特图',
+                style: {"color":"red"}
+            },
+            xAxis: {
+                minPadding: 0.10,
+                maxPadding: 0.10
+            },
+            navigator: {
+                enabled: true,
+                series: {
+                    type: 'gantt',
+                },
+                yAxis: {
+                    uniqueNames: true
+                }
+            },
+            rangeSelector: {
+                enabled: true,
+                selected: 0
+            },
+            series: [{
+                name: 'Offices',
+                data: dataT
+            
+            },
+           
+            ], tooltip: {
+                pointFormatter: function () {
+                    var point = this,
+                        format = '%e. %b',
+                        options = point.options,
+                        completed = options.completed,
+                        amount = isObject(completed) ? completed.amount : completed,
+                        status = ((amount || 0) * 100) + '%',
+                        lines;
+                    lines = [{
+                        value: point.name,
+                        style: 'font-weight: bold;'
+                    }, {
+                        title: '开始时间',
+                        value: dateFormat(format, point.start)
+                    }, {
+                        visible: !options.milestone,
+                        title: '结束时间',
+                        value: dateFormat(format, point.end)
+                    }, {
+                        title: '完成度',
+                        value: status
+                    }, {
+                        title: '责任人',
+                        value: options.owner || 'unassigned'
+                    }];
+                    return reduce(lines, function (str, line) {
+                        var s = '',
+                            style = (
+                                defined(line.style) ? line.style : 'font-size: 0.8em;'
+                            );
+                        if (line.visible !== false) {
+                            s = (
+                                '<span style="' + style + '">' +
+                                (defined(line.title) ? line.title + ': ' : '') +
+                                (defined(line.value) ? line.value : '') +
+                                '</span><br/>'
+                            );
+                        }
+                        return str + s;
+                    }, '');
+                }
+            },
+        });
+        // Activate the custom button
+        document.getElementById('pdf').addEventListener('click', function () {
+            Highcharts.charts[0].exportChart({
+                type: 'application/pdf'
+            });
+        });
+
+
+    </script>
+</body>
+</html>

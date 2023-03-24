@@ -1,0 +1,52 @@
+@{
+    ViewBag.Title = "OA_information[OA_information]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_information/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_information/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>系统编号：</th>
+            <td class='formValue'>
+                <input id="Systemnumber" maxlength=50 type="text" class="txt" datacol="yes" err="系统编号" checkepession="NotNull"/>
+            </td>
+
+            <th class='formTitle required'>系统名称：</th>
+            <td class='formValue'>
+                <input id="Systemname" maxlength=50 type="text" class="txt"  datacol="yes" err="系统名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>系统备注：</th>
+            <td class='formValue'colspan="3">
+                <input id="Systemnotes" maxlength=50 type="text" class="txt" datacol="yes" err="系统备注" checkexpession="NotNull"/>
+            </td>
+        </tr>
+    </table>
+</form>

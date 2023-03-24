@@ -1,0 +1,576 @@
+@{
+    ViewBag.Title = "HR_AFPIP[HR_AFPIP]》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#FSOpinion", "根据人事及用人部门意见", "==请选择==");
+        BindDropItem("#FSsign", "复试官", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_MSPJ/SetFormNew", { KeyValue: KeyValue }, function (data) {
+                data["Starttime"] = formatDate(data["Starttime"], 'yyyy-MM-dd');
+                data['RSdate'] = formatDate(data['RSdate'], 'yyyy-MM-dd');
+                data['ZGdate'] = formatDate(data['ZGdate'], 'yyyy-MM-dd');
+                data['FSdate'] = formatDate(data['FSdate'], 'yyyy-MM-dd');
+                $("#tr").val(parseInt(data.ZGscore) + parseInt(data.RSscore));
+                SetWebControlsNew(data);
+                if (data.FSsign == null) {
+                    FSs();
+                }
+                else {
+                    FSevaluate.readOnly = true;
+                    Fitdepartment.readOnly = true;
+                    Fitpost.readOnly = true;
+                    FScostcenter.readOnly = true;
+                    FSOpinion.disabled = true;
+                    $("#cz").hide();
+                }
+            });
+        }
+        var rules = {
+            FSevaluate: {
+                required: true
+            },
+            Fitdepartment: {
+                required: true
+            },
+            Fitpost: {
+                required: true
+            },
+            FScostcenter: {
+                required: true
+            },
+            FSOpinion: {
+                required: true
+            }
+        };
+        handleValidation(rules);
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_MSPJ/SubmitFormNew?KeyValue=" + KeyValue + "&IsRs=4", postData, function (data) {
+            tipDialog("已完成面试", 3, 1);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function FSs() {
+        AjaxJson("/HR/HR_MSPJ/zgname", {}, function (data) {
+            $("#FSsign").val(data.rows.RealName);
+            $("#FSdate").val("@DateTime.Now.ToString("yyyy-MM-dd")");
+        });
+    }
+
+</script>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">面试评价表</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">基础信息</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            姓名
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Name" name="Name" type="text" class="form-control" placeholder="姓名" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                面试岗位
+                                            </label>
+                                            <input id="Position" name="Position" type="text" class="form-control" placeholder="面试岗位" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            面试日期
+                                        </label>
+
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="StartTime" type="text" class="form-control" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            来源
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Source" name="Source" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">人事面试部分</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            求职态度
+                                        </label>
+                                        <span class="required" aria-required="true"> * </span>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Jobattitude" name="Jobattitude" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            教育背景
+                                        </label>
+                                        <span class="required" aria-required="true"> * </span>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RSeducation" name="RSeducation" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div><div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            薪资要求
+                                        </label>
+                                        <span class="required" aria-required="true"> * </span>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Salary" name="Salary" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <label class="control-label" style="color:red">
+                                        人事部评分标准（分值60分）：对人选求职态度、教育背景、薪资要求进行综合性评分，最高可得60分。
+                                        评分标准：优 55~60分，良46~54分，合格37~45分，低于37分判定为不合格。
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            评分
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RSscore" name="RSscore" type="text" class="form-control" placeholder="" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            人才录用意见
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RSOpinion" name="RSOpinion" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            人事部综合性评价
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RSevaluate" name="RSevaluate" type="text" class="form-control" style="height:60px;" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            是否通过人事面试
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RSms" name="RSms" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            签字
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RSsignid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                                            <input id="RSsign" maxlength=50 type="text" class="form-control" onclick="inputName()" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            日期
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RSdate" name="RSdate" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">用人部门面试部分</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <label class="control-label" style="color:red">
+                                        用人部门评分标准（分值40分）：对人选工作背景、工作经验及专业技能进行综合性评分，最高可得40分。
+                                        评分标准：优 35~40分，良29~34分，合格17~28分，低于16分判定为不合格。
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            成本中心
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Costcenter" name="Costcenter" type="text" class="form-control" placeholder="" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            评分
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGscore" name="ZGscore" type="text" class="form-control" readonly="readonly" onchange="zf('#ZGscore')" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            用人部门综合评价
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGevaluate" name="ZGevaluate" type="text" class="form-control" style="height:60px;" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            人才录用意见
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGOpinion" name="ZGOpinion" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            总分
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="tr" name="Totalscore" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            是否通过主管面试
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGms" name="ZGms" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            复试建议
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGjy" name="ZGjy" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            签字
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGsignid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                                            <input id="ZGsign" maxlength=50 type="text" class="form-control" onclick="inputName()" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            日期
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGdate" name="ZGdate" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">复试评价及拟用意见</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            复试综合评价
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="FSevaluate" name="FSevaluate" type="text" class="form-control" style="height:60px;text-align:left" onchange="FSs('#FSevaluate')" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            适合部门
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Fitdepartment" name="Fitdepartment" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            适合岗位
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Fitpost" name="Fitpost" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            成本中心
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="FScostcenter" name="FScostcenter" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            根据人事及用人部门意见
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <select id="FSOpinion" name="FSOpinion" type="text" class="form-control"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            签字
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="FSsign" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            日期
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="FSdate" name="FSdate" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item" id="cz">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-cursor font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">操作</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                            <div class="timeline-body-head-actions"> </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <button id="submitBtn" type="submit" class="btn green" style="width:96px;margin-right:10px;">确认</button>
+                                <button type="button" class="btn default" style="width:96px;" onclick="closeDialog()">返回</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

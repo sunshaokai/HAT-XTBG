@@ -1,0 +1,204 @@
+﻿@{
+    ViewBag.Title = "领导桌面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetTree();
+        //GetGrid();
+        InitGrid();
+        $(window).resize(function () {
+            $(".layout-center").width($(window).width() - 5 - $('.layout-center').position().left);
+            $("#gridTable").setGridWidth($(".layout-center").width());
+            $("#gridTable").setGridHeight($(window).height() - 163);//130
+        });
+    });
+    var DataDictionaryDetailCode = "", DataDictionaryDetailName = "", ptid = "";
+    //加载左边树
+    function GetTree() {
+        var itemtree = {
+            onnodeclick: function (item) {
+                //DataDictionaryDetailId = "";            //ID
+                DataDictionaryDetailName = item.text;        //名称
+                //DataDictionaryDetailCode = item.value;       //编码
+                DataDictionaryDetailCode = GetAllChildrenNodeCode(item);
+                $("#CenterTitle").text(DataDictionaryDetailName);
+                //btn_Search();
+                InitGrid();
+
+            },
+            url: "@Url.Content("~/PM/PM_LeaderDesktop/TreeJson")"
+        };
+        $("#ItemsTree").treeview(itemtree);
+    }
+    //获取所有子节点id
+    function GetAllChildrenNodeCode(item) {
+        var id = "";
+        if (item.hasChildren === false) return item.value;
+        id = GetAllChildrenNodeCode(item.ChildNodes[0]);
+        for (var i = 1; i < item.ChildNodes.length; i++) {
+            id += "," + GetAllChildrenNodeCode(item.ChildNodes[i]);
+        }
+        return id;
+    }
+    //搜索
+    @*
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PM/pm_4dxtgl/GridPageListJson")?keywords=" + escape(keywords) + "&gongzuoxiangid=" + DataDictionaryDetailCode + "&ptid=" + ptid, page: 1
+        }).trigger('reloadGrid');
+    }
+    *@
+    function InitGrid() {
+        AjaxJson("/PM/PM_LeaderDesktop/GetGridColModel", { KeyValue: DataDictionaryDetailName }, function (data) {
+            $("#grid_List").empty();//不清空jqGrid无法动态刷新列
+            var html = '<table id="gridTable"></table><div id="gridPager"></div>';
+            $("#grid_List").prepend(html);
+            GetGrid(data);
+        });
+    }
+    //加载表格
+    function GetGrid(data) {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_LeaderDesktop/GridPageListJson")?KeyValue=" + DataDictionaryDetailName,
+            datatype: "json",
+            height: $(window).height() - 163,//130
+            autowidth: true,
+            colModel: data.colModel,
+            pager: "#gridPager",
+            sortname: 'shijian',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });//.trigger('reloadGrid');
+        //columnModelData("#gridTable");
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");//id
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_xxjd/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "形象进度明细", 900, 600);
+        }
+    }
+    //自定义报警列格式
+    jQuery.extend($.fn.fmatter, {
+        alarmFormatter: function (cellvalue, options, rowdata) {
+            switch (cellvalue) {
+                case 0:
+                    return '<img class="alarmimg" src="/Content/Images/alarmNew/greenLight-o.png"  />';
+                    break;
+                case 1:
+                    return "<b style=\"color:green\">√</b>";
+                    break;
+                case 2:
+                    return '<img class="alarmimg" src="/Content/Images/alarmNew/yellowLight.png"  />';
+                    break;
+                case 3:
+                    return '<img class="alarmimg" src="/Content/Images/alarmNew/redLight.png"  />';
+                    break;
+                    //case 4:
+                    //return '<img class="alarmimg" src="/Content/Images/alarmNew/orangeLight.png"  />';
+                    //break;
+                default:
+                    //return "";
+                    return '<img class="alarmimg" src="/Content/Images/alarmNew/null.png"  />';
+            }
+        }
+    });
+    /*
+    function alarmFormatter(cellvalue, options, rowdata) {
+        switch (cellvalue) {
+            case 0:
+                return '<img class="alarmimg" src="/Content/Images/alarmNew/greenLight-o.png"  />';
+                break;
+            case 1:
+                return "<b style=\"color:green\">√</b>";
+                break;
+            case 2:
+                return '<img class="alarmimg" src="/Content/Images/alarmNew/yellowLight.png"  />';
+                break;
+            case 3:
+                return '<img class="alarmimg" src="/Content/Images/alarmNew/redLight.png"  />';
+                break;
+                //case 4:
+                //return '<img class="alarmimg" src="/Content/Images/alarmNew/orangeLight.png"  />';
+                //break;
+            default:
+                //return "";
+                return '<img class="alarmimg" src="/Content/Images/alarmNew/null.png"  />';
+        }
+    }
+    */
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+</script>
+<div id="layout" class="layout">
+    <!--左边-->
+    <div class="layoutPanel layout-west">
+        <div class="btnbartitle">
+            <div>
+                工程类别
+            </div>
+        </div>
+        <div class="ScrollBar" id="ItemsTree"></div>
+    </div>
+    <!--中间-->
+    <div class="layoutPanel layout-center">
+        <div class="btnbartitle">
+            <div>
+                <span id="CenterTitle"></span>
+            </div>
+        </div>
+        <!--工具栏-->
+        <div class="tools_bar" style="border-top: none; margin-bottom: 0;">
+            @*
+                <div class="PartialButton">
+                    @Html.Partial("_PartialButton")
+                </div>
+            *@
+            <table border="0" class="form-find" style="height: 45px;">
+                <tr>
+                    <!--
+                    <th>
+                        项目：
+                    </th>
+                    <td class="formValue">
+                        <select id="projectid" class="txtselect" datacol="yes" style="width:200px; height:25px;"></select>
+                    </td>
+                    -->
+                    <th>
+                        关键字：
+                    </th>
+                    <td>
+                        <input id="keywords" type="text" class="txt" style="width: 100px" />
+                    </td>
+                    <td>
+                        <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <!--列表-->
+        <div id="grid_List">
+            <table id="gridTable"></table>
+            <div id="gridPager"></div>
+        </div>
+        <div style="margin:5px">
+            <b style="color:green">√</b>按时完成&nbsp;&nbsp;&nbsp;&nbsp;
+            <img class="alarmimg" src="~/Content/Images/alarmNew/yellowLight.png" />延迟完成&nbsp;&nbsp;&nbsp;&nbsp;
+            <img class="alarmimg" src="~/Content/Images/alarmNew/redLight.png" alt="' + cellvalue + '" />延误未完成&nbsp;&nbsp;&nbsp;&nbsp;
+            <!--
+            <img class="alarmimg" src="~/Content/Images/alarmNew/orangeLight.png" alt="' + cellvalue + '" />延迟开始
+            -->
+        </div>
+    </div>
+</div>

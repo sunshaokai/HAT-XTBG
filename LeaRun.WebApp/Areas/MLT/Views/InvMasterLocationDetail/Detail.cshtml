@@ -1,0 +1,87 @@
+@{
+    ViewBag.Title = "InvMasterLocationDetail[InvMasterLocationDetail]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MLT/InvMasterLocationDetail/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>id：</th>
+            <td class='formValue'>
+                <label id="id" />
+            </td>
+            <th class='formTitle '>ItemNum：</th>
+            <td class='formValue'>
+                <label id="ItemNum" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>Site：</th>
+            <td class='formValue'>
+                <label id="Site" />
+            </td>
+            <th class='formTitle '>QtyOnHand：</th>
+            <td class='formValue'>
+                <label id="QtyOnHand" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>QtyOnHand1：</th>
+            <td class='formValue'>
+                <label id="QtyOnHand1" />
+            </td>
+            <th class='formTitle '>Location：</th>
+            <td class='formValue'>
+                <label id="Location" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>LotSerial：</th>
+            <td class='formValue'>
+                <label id="LotSerial" />
+            </td>
+            <th class='formTitle '>Refs：</th>
+            <td class='formValue'>
+                <label id="Refs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>InvStatus：</th>
+            <td class='formValue'>
+                <label id="InvStatus" />
+            </td>
+            <th class='formTitle '>ExpireDate：</th>
+            <td class='formValue'>
+                <label id="ExpireDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>DateCreated：</th>
+            <td class='formValue'>
+                <label id="DateCreated" />
+            </td>
+            <th class='formTitle '>涂油日期：</th>
+            <td class='formValue'>
+                <label id="涂油日期" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>失效天数：</th>
+            <td class='formValue'>
+                <label id="失效天数" />
+            </td>
+        </tr>
+    </table>
+</form>

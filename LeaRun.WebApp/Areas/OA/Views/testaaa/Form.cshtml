@@ -1,0 +1,57 @@
+@{
+    ViewBag.Title = "testaaa[aa]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/testaaa/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/testaaa/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>主键：</th>
+            <td class='formValue'>
+                <input id="id" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>姓名：</th>
+            <td class='formValue'>
+                <input id="name" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>年龄：</th>
+            <td class='formValue'>
+                <input id="age" maxlength=10 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <input id="createtime" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

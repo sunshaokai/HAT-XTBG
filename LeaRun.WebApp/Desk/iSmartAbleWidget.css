@@ -1,0 +1,69 @@
+/* Reset */
+body, image, p, h1, h2, h3, h4, h5, h6, ul, ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: none;
+}
+/* End Reset */
+
+body {
+    font-size: 0.8em;
+    font-family: Arial,Verdana,Sans-Serif; /*background: #000;*/
+}
+
+.color-green {
+    /*background: #4C88C0;*/
+}
+
+    .color-green h3 {
+        color: white;
+    }
+
+/* End Colors */
+
+/* Columns section */
+#columns .column {
+    float: left;
+    width: 100%; /* Min-height: */
+    min-height: 400px;
+    height: auto !important;
+    height: 400px;
+}
+
+#columns .widget {
+    margin: 10px 10px 0 10px;
+    padding: 2px;
+    -moz-border-radius: 4px;
+    -webkit-border-radius: 4px;
+    overflow: hidden;
+}
+
+    #columns .widget .widget-head {
+        color: #000;
+        overflow: hidden;
+        width: 100%;
+        height: 30px;
+        line-height:30px;
+    }
+
+    /*#columns .widget .widget-head h3 {
+            padding: 0 5px;
+            float: left;
+        }*/
+
+    #columns .widget .widget-content {
+        /*background: #000 url(images/widget-content-bg.png) repeat-x;*/
+        background: white;
+        padding: 0 0px;
+        color: black;
+        height: 150px;
+        -moz-border-radius-bottomleft: 2px;
+        -moz-border-radius-bottomright: 2px;
+        -webkit-border-bottom-left-radius: 2px;
+        -webkit-border-bottom-right-radius: 2px;
+        line-height: 1.2em;
+        overflow: hidden;
+    }
+
+/* End Columns section */

@@ -1,0 +1,282 @@
+﻿@{
+    ViewBag.Title = "选择兼职岗位";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+
+<script type="text/javascript">
+    
+    var KeyValue = GetQuery('KeyValue');
+    // 获取company下拉框变动,然后部门下拉框变动
+    $(function () {
+        $("#form1").focus();
+        DataBindDownList();
+        InitControl();
+      
+    })
+    //初始化绑定下拉框
+    function BindDepartment() {
+        //加载部门
+        $("#DepartmentName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    if (item.OrganizationalType == 2) {
+                        $("#DepartmentId").val(item.id);
+                        $('#DepartmentName').val(item.text);
+                        InitPostInfo();
+                    } else {
+                        alert("请选择部门！");
+                    }
+                },
+                url: "@Url.Content("~/CommonModule/Department/AllTreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        });
+    }
+    function DataBindDownList() {
+        //加载公司
+        $("#CompanyName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#CompanyId").val(item.id);
+                    $('#CompanyName').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                    InitPostInfo();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        }
+    );
+        //加载部门
+        BindDepartment();
+        $("#DepartmentName").bind("change", function () {
+            InitPostInfo();
+        });
+    }
+
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/CommonModule/User/SetUserForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControlsNew(data);
+                BindDepartment(); $("#DepartmentId").val(data.DepartmentId);
+                $("#PostName").val(data.PostName);
+                InitPostInfo();
+            });
+        } 
+    }
+
+    //加载岗位
+    function InitPostInfo()
+    {
+        var DepartmentId = $("#DepartmentId").val();
+        $("#PostId").empty();
+        getAjax('/CommonModule/Permission/AllPostList?DepartmentId=' + DepartmentId, {}, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $.each(itemjson.rows, function (i) {
+                $("#PostId").append("<option value='" + itemjson.rows[i].PostId + "'>" + itemjson.rows[i].FullName + "</option>");
+            })
+            $('#PostId').selectpicker('refresh');
+        })
+    }
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        var UserId = KeyValue;
+        var ObjectId = $("#PostId").val().toString();
+        var postData = { UserId: UserId, ObjectId: ObjectId, Category: 3, }
+        AjaxJson("/CommonModule/Permission/BatchAddObjectMember", postData, function (data) {
+            Loading(false);
+            if (!!KeyValue) {
+                AjaxJson("/CommonModule/User/SetUserForm", { KeyValue: KeyValue }, function (data) {
+                    $("#PostName").val(data.PostName);
+                    InitPostInfo();
+                });
+            }
+            tipDialog(data.Message, 2, data.Code);
+        });
+    }
+    function ClearPostInfo() {
+        //清除该用户所有的岗位信息
+        var UserId = KeyValue;
+        AjaxJson("/CommonModule/Permission/ClearPostInfo", { UserId: UserId, Category:3 }, function (data) {
+            Loading(false);
+            if (!!KeyValue) {
+                AjaxJson("/CommonModule/User/SetUserForm", { KeyValue: KeyValue }, function (data) {
+                    $("#PostName").val(data.PostName);
+                    InitPostInfo();
+                });
+            }
+            tipDialog(data.Message, 2, data.Code);
+        });
+    }
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #67809F;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">人员信息与职位申请表</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">多岗位快速分配</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            公司选择
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CompanyName" name="CompanyName" class="form-control" />
+                                            <input id="CompanyId" name="CompanyId" class="form-control" type="hidden" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                部门选择
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <input id="DepartmentId" type="hidden" />
+                                            <input id="DepartmentName" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            已有岗位显示
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="PostName" name="PostName"  class="form-control"/>
+                                          </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            岗位选择（可多选）
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <select id="PostId" name="PostId" class="selectpicker show-tick form-control" multiple data-live-search="false"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-cursor font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">操作</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                            <div class="timeline-body-head-actions"> </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <input id="clearBtn" type="button" class="btn green" style="width:96px;margin:10px;" value="清除岗位" onclick="ClearPostInfo()" />
+                                <input id="submitBtn" type="button" class="btn green" style="width:96px;margin:10px;" value="保存岗位" onclick="AcceptClick()" />
+                                <button type="button" class="btn default" style="width:96px;" onclick="closeDialog()">返回</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

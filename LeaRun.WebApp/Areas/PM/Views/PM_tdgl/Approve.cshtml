@@ -1,0 +1,154 @@
+﻿@{
+    ViewBag.Title = "图档管理-审批";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+    LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        $("#form1").parents().css('overflow', 'hidden');//去掉外层滚动条
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_tdgl/SetFileForm", { KeyValue: KeyValue }, function (data) {
+                data['Version'] += ".0";
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd hh:mm:ss');
+                SetWebControls(data);
+                $("#pname").val(data['pj'].pname);
+
+                //var html = '<iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/WebCAD/Index?KeyValue=' + KeyValue + '"/>';
+                var html = SelectFileDetail(GetQuery('fileextensions'), KeyValue);
+                //$("#fileDiv").append(html);
+            });
+        }
+    }
+
+    //文件类型数组
+    var feArr = [".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".txt"];//".pdf",
+    var feArrImg = [".dwg", ".dxf", ".png", ".gif", ".jpg", ".jpeg", ".bmp", ".tiff", ".JPG"];
+    //选择打开程序
+    function SelectFileDetail(fe, KeyValue) {
+        var html = "";
+        if (feArr.indexOf(fe) > -1) {
+            @*
+            AjaxJson("/PM/PM_tdgl/ConvertFile", { KeyValue: KeyValue }, function (data) {
+                var filename = data.FileInfo.FileName;
+                var fileextension = data.FileInfo.FileExtensions;
+                var filepath = "@Url.Content("~/Resource/PDF/")" + filename.replace(fileextension, '.swf');
+                html = '<iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="' + filepath + '"/>';
+            });
+            *@
+            AjaxJson("/PM/PM_tdgl/OfficeConvertToHtml", { KeyValue: KeyValue }, function (data) {
+                var filename = data.FileInfo.FileName;
+                var fileextension = data.FileInfo.FileExtensions;
+                var filepath = "@Url.Content("~/Resource/DocumentCache/")" + filename.replace(fileextension, '.html');
+                html = '<iframe id="iframeFile" frameborder="0" scrolling="yes" height="100%" width="100%" src="' + filepath + '"/>';
+            });
+        } else if (fe == ".pdf") {
+            /*
+            html = '<iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/PM_tdgl/PDFViewer?KeyValue=' + KeyValue + '"/>';
+
+            $("#fileDiv").removeAttr("style");
+            var _width = 980;//$(window).width()
+            var _height = 495;//$(window).height() - 105
+            var _style = "width:" + _width.toString() + "px; height:" + _height.toString() + "px;"
+            $("#fileDiv").attr("style", _style);
+            */
+
+            AjaxJson("/PM/PM_tdgl/OfficeConvertToHtml", { KeyValue: KeyValue }, function (data) {
+                var filename = data.FileInfo.FileName;
+                var filepath = "@Url.Content("~/Resource/DocumentCache/")" + filename;
+                html = '<iframe id="iframeFile" frameborder="0" scrolling="yes" height="100%" width="100%" src="/PDFJS/web/viewer.html?file=' + filepath + '"/>';
+            });
+        }else if (feArrImg.indexOf(fe) > -1) {
+            html = '<iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/PM_tdgl/IMGViewer?KeyValue=' + KeyValue + '"/>';
+        }else {
+            //html = '<iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/WebCAD/Index?KeyValue=' + KeyValue + '"/>';
+            html = '<p style="text-align:center;margin-top:200px; font-size:16px; color:red; font-weight:bold;">不支持的文件格式</p>';
+        }
+        $("#fileDiv").append(html);
+        return html;
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["spjg"] = $("#spjg").val();
+        AjaxJson("/PM/PM_tdgl/SubmitApprove?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            closeDialog();
+        });
+    }
+    //下载
+    function btn_download() {
+        //var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = '/PM/PM_tdgl/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>主文档名称：</th>
+            <td class='formValue'  colspan="3">
+                <input id="FileId" type="hidden" />
+                <input id="Name" maxlength=100 type="text" class="txt" readonly="readonly" />
+            </td>
+            @*<th class='formTitle '>所属项目：</th>
+            <td class='formValue'>
+                <input id="ptid" type="hidden" />
+                <input id="pname" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>*@
+        </tr>
+        <tr>
+            <th class='formTitle '>当前版本：</th>
+            <td class='formValue'>
+                <input id="Version" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>版本说明：</th>
+            <td class='formValue'>
+                <!--
+                <textarea id="VersionMark" class="txtArea" rows="3" maxlength=1000 readonly="readonly"></textarea>
+                -->
+                <input id="VersionMark" maxlength=1000 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr id="log">
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <input id="CreateDate" maxlength=23 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <input id="CreateUserId" type="hidden" />
+                <input id="CreateUserName" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>文档链接：</th>
+            <td class='formValue'>
+                <a href="#" onclick="btn_download()">点击下载</a>
+            </td>
+            <th class='formTitle '>审批结果：</th>
+            <td class='formValue'>
+                <select id="spjg" class="txtselect" datacol="yes" err="审批结果" checkexpession="NotNull">
+                    <option value=''>==请选择==</option>
+                    <option value='3' style='color:red;'>审批未通过</option>
+                    <option value='1' style='color:green;'>审批通过</option>
+                </select>
+            </td>
+        </tr>
+    </table>
+</form>
+<div id="fileDiv" style="position:absolute;top:109px;right:0;bottom:0;left:0;">
+</div>

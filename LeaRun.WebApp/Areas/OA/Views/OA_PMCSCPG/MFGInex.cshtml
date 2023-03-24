@@ -1,0 +1,104 @@
+﻿@{
+    ViewBag.Title = "MFGInex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+    var workId = GetQuery("workId");
+    var jobNum = GetQuery("jobNum");
+    var StartTime = GetQuery("StartTime");
+    var EndTime = GetQuery("EndTime");
+    var chargeNumber = GetQuery("chargeNumber");
+    var partCode = GetQuery("partCode");
+    var partName = GetQuery("partName");
+    var workOrder = GetQuery("workOrder");
+    var workCenter = GetQuery("workCenter");
+    var jgdh = GetQuery("jgdh");
+    var controlCode = GetQuery("controlCode");
+    var hcodek = GetQuery("hcodek");
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/GetMFGViewEChartData1")?workId=" + workId + "&StartTime=" + StartTime + "&EndTime=" + EndTime
+            + "&jobNum=" + jobNum + "&chargeNumber=" + chargeNumber + "&partCode=" + partCode + "&partName=" + partName + "&workOrder=" + workOrder
+            + "&workCenter=" + workCenter + "&jgdh=" + jgdh + "&controlCode=" + controlCode + "&hcodek=" + hcodek,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'Id', name: 'id', index: 'id', width: 50, align: 'left', hidden: true, sortable: true },
+                    { label: '刷卡编号', name: 'jobnum', index: 'jobnum', width: 40, align: 'left', sortable: true },
+                    { label: '序号', name: 'worknum', index: 'worknum', width: 40, align: 'left', sortable: true },
+                    {
+                        label: '时间', name: 'jssj', index: 'jssj', width: 100, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return cellvalue.replace('T','   ')
+                        }
+                    },
+                     {
+                         label: '操作', name: 'sc', index: 'sc', width: 40, align: 'left', sortable: true,
+                         formatter: function (cellvalue, options, rowObject) {
+                             debugger
+                             return '<button onclick="btn_Del(\'' + rowObject.id + '\')">' + "删除" + "</button>";
+                         }
+                     }
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000,2000,5000],
+            sortname: 'datework',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+               
+            }
+
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_PMCSCPG/YGSetForm?workId=" + workId + "&controlCode=" + controlCode;
+        openDialog(url, "YGSetForm", "新增", 250, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //删除
+    function btn_Del(id) {
+        if (id!=null&&id!="") {
+            AjaxJson("/OA/OA_PMCSCPG/DeleSdel", { userid: id }, function (data) {
+                tipDialog(data.msg, 3, 1);
+                windowload()
+            });
+        }
+        
+    }
+
+</script>
+<style type="text/css">
+    #lr-add {
+            margin-left: 20px;
+    margin-top: 20px;
+    }
+</style>
+<button type="button" id="lr-add"  onclick="btn_add()" class="btn green-meadow ">新增</button>
+<body>
+    <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</body>

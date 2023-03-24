@@ -1,0 +1,63 @@
+﻿@{
+    ViewBag.Title = "设计布局";
+    Layout = "~/Views/Shared/_Index_Layout.cshtml";
+}
+<div class="mvctool bgb">
+    <button type="button" id="btnSave" ids="d0493b68-3b54-45ac-8f28-68c4de43d7e1" class="btn green-meadow ">保存</button>
+    <button type="button" id="btnReset" ids="9cd2ba55-02e5-4fcc-baac-5c7f348b5afa" class="btn yellow ">重置</button>
+    <button type="button" id="btnReturn" ids="8bbbcde9-e508-4add-93c1-f545538e7ee4" class="btn red-sunglo ">返回</button>
+</div>
+<div id="setFormLayout" class="easyui-panel">
+    @Html.Raw(ViewBag.Html)
+</div>
+<script>
+    $("#btnSave").click(function () {
+
+            $.ajax({
+                url: "@Url.Action("SaveLayout")",
+                type: "Post",
+                data: { html: $("#setFormLayout").html(), FormId: "@(ViewBag.FormId)" },
+                dataType: "json",
+                success: function (data) {
+                if (data.type == 1) {
+                    window.parent.frameReturnByMes(data.message);
+                    window.parent.frameReturnByReload(true);
+                    window.parent.frameReturnByClose()
+                }
+                else {
+                    window.parent.frameReturnByMes(data.message);
+                }
+            }
+        });
+    });
+    $("#btnReturn").click(function () {
+        window.parent.frameReturnByClose();
+    });
+    $("#btnReset").click(function () {
+        $('.easyui-draggable').removeAttr("style");
+    });
+    //不允许移动出边界
+    function onDrag(e) {
+        var d = e.data;
+        if (d.left < 0) { d.left = 0 }
+        if (d.top < 0) { d.top = 0 }
+        if (d.left + $(d.target).outerWidth() > $(d.parent).width()) {
+            d.left = $(d.parent).width() - $(d.target).outerWidth();
+        }
+        if (d.top + $(d.target).outerHeight() > $(d.parent).height()) {
+            d.top = $(d.parent).height() - $(d.target).outerHeight();
+        }
+    }
+
+    //resize
+    $('.easyui-draggable').draggable({ edge: 5 }).resizable();
+
+    $(function () {
+        var layoutHeight = 0;
+        $("#setFormLayout .easyui-draggable").each(function(i){
+            layoutHeight = layoutHeight+ $(this).height();
+        });
+        $("#setFormLayout").css("height",$(window).height()-100);
+    });
+</script>
+

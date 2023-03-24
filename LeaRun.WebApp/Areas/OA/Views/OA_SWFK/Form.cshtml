@@ -1,0 +1,52 @@
+@{
+    ViewBag.Title = "OA_SWFK[事务反馈]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var swjbid = GetQuery('swjbid');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_SWFK/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["fkusername"] = '@ViewBag.username';
+        postData["fkuserid"] = '@ViewBag.userid';
+        postData["swid"] = swjbid;
+        postData["state"] = "已反馈";
+        AjaxJson("/OA/OA_SWFK/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>事务反馈时间：</th>
+            <td class='formValue' colspan="3">
+                <input id="swfksj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate"  datacol="yes" err="事务反馈时间" checkexpession="NotNull"/>
+            </td>
+            </tr>
+            <tr>
+            <th class='formTitle required'>事务反馈内容：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="swfknr" class="txt" style="height:100px" datacol="yes" err="事务反馈内容" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

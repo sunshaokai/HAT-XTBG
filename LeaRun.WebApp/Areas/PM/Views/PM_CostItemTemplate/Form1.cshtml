@@ -1,0 +1,54 @@
+@{
+    ViewBag.Title = "成本科目模板管理》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--表格组件end-->
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    
+    $(function () {
+
+        InitControl();
+
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_CostItemTemplate/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+       
+        if (FieldExist("citname", 'PM_CostItemTemplate', 'citid', '模板名称')==1) {
+            return false;
+        }
+        
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/PM_CostItemTemplate/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].btn_add2(data.OtherInfo);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();           
+            
+        });    }
+ 
+
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>模板名称：</th>
+            <td class='formValue'>
+                <input id="citname" maxlength=50 type="text" class="txt required" datacol="yes" err="模板名称" checkexpession="NotNull" onblur="FieldExist(this.id, 'PM_CostItemTemplate', 'citid', '模板名称')" />
+            </td>
+        </tr>
+    </table>
+</form>

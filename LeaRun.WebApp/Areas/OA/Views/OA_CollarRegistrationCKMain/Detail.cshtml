@@ -1,0 +1,109 @@
+@{
+    ViewBag.Title = "OA_CollarRegistrationCKMain[OA_CollarRegistrationCKMain]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_CollarRegistrationCKMain/SetFormNew", { KeyValue: KeyValue }, function (data) {
+                data['CRDate'] = formatDate(data['CRDate'], 'yyyy-MM-dd');
+                SetWebLable(data);
+                SetSubFrom();
+            });
+        }
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_CollarRegistrationCKMain/SetXxslsubForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                addcjf();
+                var OSCode = $("input[name='OSCode" + j + "']");
+                if (OSCode.attr('id')) {
+                    var value = $.trim(data[j].OSCode).replace("&nbsp;", "");
+                    OSCode.val(value);
+                    OSCode.attr("value", value);
+                }
+                var OSName = $("input[name='OSName" + j + "']");
+                if (OSName.attr('id')) {
+                    var value = $.trim(data[j].OSName).replace("&nbsp;", "");
+                    OSName.val(value);
+                    OSName.attr("value", value);
+                }
+                var CRAmount = $("input[name='CRAmount" + j + "']");
+                if (CRAmount.attr('id')) {
+                    var value = $.trim(data[j].CRAmount).replace("&nbsp;", "");
+                    CRAmount.val(value);
+                    CRAmount.attr("value", value);
+                }
+                var Remark = $("input[name = 'Remark" + j + "']");
+                if (Remark.attr('id')) {
+                    var value = $.trim(data[j].Remark).replace("&nbsp;", "");
+                    Remark.val(value);
+                    Remark.attr("value", value);
+                }
+            });
+        });
+    }
+    var i = 0;
+ 
+    function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+                                        '<td class="formValue">' +
+                                        '<input id="[' + i + '].OSCode" name ="OSCode' + i + '" type="hidden" class="txt" />' +
+                                        '  <input id="[' + i + '].OSName" datacol="yes" err="品名" checkexpession="NotNull" name ="OSName' + i + '"  class="txt" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].CRAmount' + '" datacol="yes" err="数量" checkexpession="isIntegerMoreZzs" name ="CRAmount' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Remark' + '" name ="Remark' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                     '</tr>');
+        i++;
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>领用日期：</th>
+            <td class='formValue'>
+                <label id="CRDate" />
+            </td>
+            <th class='formTitle '>领用人：</th>
+            <td class='formValue'>
+                <label id="CRPeople" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>领用事由：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="CRSY" class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='formTitle '>品名</th>
+                                    <th class='formTitle ' >数量</th>
+                                    <th class='formTitle ' >备注</th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

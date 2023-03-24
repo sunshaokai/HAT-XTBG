@@ -1,0 +1,204 @@
+﻿@{
+    ViewBag.Title = "KqHuFrom";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_XinZhiPlay/SetFormTo", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_XinZhiPlay/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+       
+        <tr>
+            <th class='formTitle required'>邮箱地址：</th>
+            <td class='formValue'>
+                <input id="id" maxlength=50 type="text" class="txt" style="display:none" />
+                <input id="email" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>部门：</th>
+            <td class='formValue'>
+                <input id="departmentname" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>姓名：</th>
+            <td class='formValue'>
+                <input id="realname" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>薪酬类型：</th>
+            <td class='formValue'>
+                <input id="xctype" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>入职时间：</th>
+            <td class='formValue'>
+                <input id="entrytime" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>计薪天数：</th>
+            <td class='formValue'>
+                <input id="jxts" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>工作天数：</th>
+            <td class='formValue'>
+                <input id="gzts" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>扣除天数：</th>
+            <td class='formValue'>
+                <input id="kcts" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>事假天数：</th>
+            <td class='formValue'>
+                <input id="sjts" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>病假天数：</th>
+            <td class='formValue'>
+                <input id="bjts" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>餐补天数：</th>
+            <td class='formValue'>
+                <input id="cbts" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>转正日期：</th>
+            <td class='formValue'>
+                <input id="positivetime" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>转正天数：</th>
+            <td class='formValue'>
+                <input id="zzts" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>当月离职日期：</th>
+            <td class='formValue'>
+                <input id="dylz" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>入职前：</th>
+            <td class='formValue'>
+                <input id="rzq" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>离职后：</th>
+            <td class='formValue'>
+                <input id="lzh" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>事假时数：</th>
+            <td class='formValue'>
+                <input id="sjss" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>病假时数：</th>
+            <td class='formValue'>
+                <input id="bjss" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>加班时数：</th>
+            <td class='formValue'>
+                <input id="jbss" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>中班次数：</th>
+            <td class='formValue'>
+                <input id="zbcs" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>晚班补助：</th>
+            <td class='formValue'>
+                <input id="wbcs" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>倒班补助：</th>
+            <td class='formValue'>
+                <input id="dbbz" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>平时加班H：</th>
+            <td class='formValue'>
+                <input id="ps" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle required'>银行卡：</th>
+            <td class='formValue'>
+                <input id="bankcard" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>周末加班H：</th>
+            <td class='formValue'>
+                <input id="zm" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>法定加班H：</th>
+            <td class='formValue'>
+                <input id="fd" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>奖金：</th>
+            <td class='formValue'>
+                <input id="jj" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>身份证号：</th>
+            <td class='formValue'>
+                <input id="identitycardnumber" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>公积金号：</th>
+            <td class='formValue'>
+                <input id="housingfund" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>个人邮箱：</th>
+            <td class='formValue'>
+                <input id="ownemail" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+
+
+    </table>
+</form>
+

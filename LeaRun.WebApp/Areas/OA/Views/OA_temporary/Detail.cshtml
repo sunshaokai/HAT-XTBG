@@ -1,0 +1,50 @@
+@{
+    ViewBag.Title = "OA_temporary[OA_temporary]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_temporary/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['starttime'] = formatDate(data['starttime'], 'yyyy-MM-dd  hh:mm:ss');
+                data['endtime'] = formatDate(data['endtime'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>工号：</th>
+            <td class='formValue'>
+                <label id="Jobnumber" />
+            </td>
+            <th class='formTitle '>姓名：</th>
+            <td class='formValue'>
+                <label id="Fullname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>卡号：</th>
+            <td class='formValue'>
+                <label id="Card" />
+            </td>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+                <label id="starttime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <label id="endtime" />
+            </td>
+            <th class='formTitle 'colspan="2"></th>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,532 @@
+@{
+    ViewBag.Title = "HR_Assessment[HR_Assessment]》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        SpecialControl();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_Assessment/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['EntryDate'] = formatDate(data['EntryDate'], 'yyyy-MM-dd');
+                data['AssessmentDate'] = formatDate(data['AssessmentDate'], 'yyyy-MM-dd');
+                data['ZGSignDate'] = formatDate(data['ZGSignDate'], 'yyyy-MM-dd');
+                data['RSignDate'] = formatDate(data['RSignDate'], 'yyyy-MM-dd');
+                data['CEOSignDate'] = formatDate(data['CEOSignDate'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                AjaxJson("/HR/HR_Assessment/zgname", {}, function (datas) {
+                    $("#ZGSign").val(datas);
+                    var mydate = new Date();
+                    var str = "" + mydate.getFullYear() + "-";
+                    str += (mydate.getMonth() + 1) + "-";
+                    str += mydate.getDate();
+                    $("#ZGSignDate").val(str);
+                });
+                $("#QGroups").val(1);
+                $("#QIrregularities").val(3);
+                $("#QEnthusiasm").val(9);
+                $("#QAbility").val(9);
+                $("#QReflection").val(3);
+                $("#QTotalscore").val(500);
+            });
+        }
+        var rules = {
+            ZGroups: {
+                required: true
+            },
+            ZIrregularities: {
+                required: true
+            },
+            ZEnthusiasm: {
+                required: true
+            },
+            ZAbility: {
+                required: true
+            },
+            ZReflection: {
+                required: true
+            }
+        };
+        handleValidation(rules);
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        var KeyValue = GetQuery('KeyValue');
+        AjaxJson("/HR/HR_Assessment/SubmitForm?KeyValue=" + KeyValue + "&IsRs=4", postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //计算总分
+    function Groupsvazh(zgfs, rsfs, ques) {
+        var zg = $(zgfs).val();
+        var rs = $(rsfs).val();
+        var qe = $(ques).val();
+        if (zg != null && rs != null && zg != "" && rs != "") {
+            $("#Groupsva").val((parseInt(zg) + parseInt(rs)) * parseInt(qe));
+
+            var dt = (parseInt(zg) + parseInt(rs)) * parseInt(qe);
+            $("#GroupsvaB").val((parseInt(dt) / 500 * 100).toFixed(2) + '%');
+        }
+        else {
+            $("#Groupsva").val("");
+            $("#GroupsvaB").val("");
+        }
+    }
+    function Grouptwo(Qirs, Zirs, Ques) {
+        var qs = $(Qirs).val();
+        var zs = $(Zirs).val();
+        var qe = $(Ques).val();
+        if (qe != null && zs != null && qe != "" && zs != "") {
+
+            $("#Irregularities").val((parseInt(qe) + parseInt(zs)) * parseInt(qs));
+
+            var dt = (parseInt(qe) + parseInt(zs)) * parseInt(qs);
+            $("#IrregularitiesB").val((parseInt(dt) / 500 * 100).toFixed(2) + '%');
+        }
+        else {
+            $("#Irregularities").val("");
+            $("#IrregularitiesB").val("");
+        }
+    }
+    function Groupthree(QEm, ZEm, Ques) {
+        var Qm = $(QEm).val();
+        var Zm = $(ZEm).val();
+        var qe = $(Ques).val();
+        if (qe != null && Zm != null && qe != "" && Zm != "") {
+
+            $("#Enthusiasm").val((parseInt(qe) + parseInt(Zm)) * parseInt(Qm));
+
+            var dt = (parseInt(qe) + parseInt(Zm)) * parseInt(Qm);
+            $("#EnthusiasmB").val((parseInt(dt) / 500 * 100).toFixed(2) + '%');
+        }
+        else {
+            $("#Enthusiasm").val("");
+            $("#EnthusiasmB").val("");
+        }
+    }
+    function Groupfour(Qpy, Zpy, Rpy) {
+        var Qy = $(Qpy).val();
+        var Zy = $(Zpy).val();
+        var Ry = $(Rpy).val();
+        if (Qy != null && Zy != null && Qy != "" && Zy != "") {
+
+            $("#Ability").val((parseInt(Qy) + parseInt(Zy)) * parseInt(Ry));
+
+            var dt = (parseInt(Qy) + parseInt(Zy)) * parseInt(Ry);
+            $("#AbilityB").val((parseInt(dt) / 500 * 100).toFixed(2) + '%');
+        }
+        else {
+            $("#Ability").val("");
+            $("#AbilityB").val("");
+        }
+    }
+    function Groupfive(QRe, ZRe, Rre, Gro, Ire, Enm, Aiy) {
+        var Qe = $(QRe).val();
+        var Zy = $(ZRe).val();
+        var Re = $(Rre).val();
+        var Ge = $(Gro).val();
+        var Ie = $(Ire).val();
+        var Em = $(Enm).val();
+        var Ay = $(Aiy).val();
+        if (Zy != null && Re != null && Re != "" && Zy != "") {
+            $("#Reflection").val((parseInt(Zy) + parseInt(Re)) * parseInt(Qe));
+            var dt = (parseInt(Zy) + parseInt(Re)) * parseInt(Qe);
+            $("#ReflectionB").val((parseInt(dt) / 500 * 100).toFixed(2) + '%');
+            if (Ge != null && Ie != null && Em != null && Ay != null && Ge != "" && Ie != "" && Em != "" && Ay != "") {
+                $("#Totalscore").val(parseInt(Ge) + parseInt(Ie) + parseInt(Em) + parseInt(Ay) + parseInt(dt));
+                var dr = parseInt(Ge) + parseInt(Ie) + parseInt(Em) + parseInt(Ay) + parseInt(dt);
+                $("#TotalscoreB").val((parseInt(dr) / 500 * 100).toFixed(2) + '%');
+            }
+        }
+        else {
+            $("#Reflection").val("");
+            $("#ReflectionB").val("");
+            $("#TotalscoreB").val("");
+        }
+
+    }
+    function Wdatep(ZGS) {
+        var dt = ZGS;
+        if (dt != null && dt != "") {
+            var mydate = new Date();
+            var str = "" + mydate.getFullYear() + "-";
+            str += (mydate.getMonth() + 1) + "-";
+            str += mydate.getDate();
+            $("#ZGSignDate").val(str);
+        }
+    }
+    function Wdatepo(ZGS) {
+        var dt = ZGS;
+        if (dt != null && dt != "") {
+            var mydate = new Date();
+            var str = "" + mydate.getFullYear() + "-";
+            str += (mydate.getMonth() + 1) + "-";
+            str += mydate.getDate();
+            $("#RSignDate").val(str);
+        }
+    }
+    function Wdatept(ZGS) {
+        var dt = ZGS;
+        if (dt != null && dt != "") {
+            var mydate = new Date();
+            var str = "" + mydate.getFullYear() + "-";
+            str += (mydate.getMonth() + 1) + "-";
+            str += mydate.getDate();
+            $("#CEOSignDate").val(str);
+        }
+    }
+    //特殊控件
+    function SpecialControl() {
+        //分数
+        $("input[name='ZGroups']").TouchSpin({
+            max: 10,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+        $("input[name='ZIrregularities']").TouchSpin({
+            max: 10,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+        $("input[name='ZEnthusiasm']").TouchSpin({
+            max: 10,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+        $("input[name='ZAbility']").TouchSpin({
+            max: 10,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+        $("input[name='ZReflection']").TouchSpin({
+            max: 10,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+    }
+</script>
+<style>
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1300px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    .timeline1-body-alerttitle {
+        font-size: 16px;
+    }
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">上岗2周员工初次考核计划表</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">基础信息</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            试用人员姓名
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Name" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            岗位
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Post" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            工号
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Worknumber" maxlength=50 type="text" class="form-control"  />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            入职日期
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="EntryDate" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            试用部门
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Trialdepartment" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            直接主管
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Reportsto" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            考核日期
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="AssessmentDate" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">前二周考核</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-left:0;">
+                                    <label class="control-label" style="color:red">
+                                        主要100%行为考核，由直线经理和HR共同完成评分，总分10分，低于6分判定为不及格。
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="row mt-repeater-row">
+                                    <div class="col-xs-2" style="text-align: center">
+                                        <label class="control-label">前二周考核目标（每项0-10分）</label>
+                                        <input id="t1" maxlength=50 type="text" class="form-control" value="1. 是否合群?" style="text-align: left" readonly="readonly" /><br>
+                                        <input id="t2" maxlength=50 type="text" class="form-control" value="2. 是否没有违纪违规?" style="text-align: left" readonly="readonly" /><br>
+                                        <input id="t3" maxlength=50 type="text" class="form-control" value="3. 工作具有主动性积极性？" style="text-align: left" readonly="readonly" /><br>
+                                        <input id="t4" maxlength=50 type="text" class="form-control" value="4. 是否展示学习能力和意愿？" style="text-align: left" readonly="readonly" /><br>
+                                        <input id="t5" maxlength=50 type="text" class="form-control" value="5. 是否有独立思考能力？" style="text-align: left" readonly="readonly" /><br>
+                                        <input id="t6" maxlength=50 type="text" class="form-control" value="最高可得总分 =" style="text-align: left" readonly="readonly" />
+                                    </div>
+                                    <div class="col-xs-2" style="text-align: center">
+                                        <label class="control-label">权重</label>
+                                        <input id="QGroups" maxlength=50 type="text" class="form-control" value="1" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="QIrregularities" maxlength=50 type="text" class="form-control" value="3" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="QEnthusiasm" maxlength=50 type="text" class="form-control" value="9" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="QAbility" maxlength=50 type="text" class="form-control" value="9" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="QReflection" maxlength=50 type="text" class="form-control" value="3" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="QTotalscore" maxlength=50 type="text" class="form-control" value="500" style="text-align:center" readonly="readonly" />
+                                    </div>
+                                    <div class="col-xs-2" style="text-align: center">
+                                        <label class="control-label">直线主管评分</label>
+                                        <input id="ZGroups" name="ZGroups" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Groupsvazh('#ZGroups', '#RGroups', '#QGroups')" /><br>
+                                        <input id="ZIrregularities" name="ZIrregularities" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Grouptwo('#QIrregularities', '#ZIrregularities', '#RIrregularities')" /><br>
+                                        <input id="ZEnthusiasm" name="ZEnthusiasm" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Groupthree('#QEnthusiasm', '#ZEnthusiasm', '#REnthusiasm')" /><br>
+                                        <input id="ZAbility" name="ZAbility" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Groupfour('#ZAbility', '#RAbility', '#QAbility')" /><br>
+                                        <input id="ZReflection" name="ZReflection" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Groupfive('#QReflection', '#ZReflection', '#Rreflection', '#Groupsva', '#Irregularities', '#Enthusiasm', '#Ability')" />
+                                    </div>
+                                    <div class="col-xs-2" style="text-align: center">
+                                        <label class="control-label">人事部评分</label>
+                                        <input id="RGroups" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Groupsvazh('#ZGroups', '#RGroups', '#QGroups')" readonly="readonly" /><br>
+                                        <input id="RIrregularities" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Grouptwo('#QIrregularities', '#ZIrregularities', '#RIrregularities')" readonly="readonly" /><br>
+                                        <input id="REnthusiasm" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Groupthree('#QEnthusiasm', '#ZEnthusiasm', '#REnthusiasm')" readonly="readonly" /><br>
+                                        <input id="RAbility" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Groupfour('#ZAbility', '#RAbility', '#QAbility')" readonly="readonly" /><br>
+                                        <input id="Rreflection" maxlength=50 type="text" class="form-control" style="text-align: center" onchange="Groupfive('#QReflection', '#ZReflection', '#Rreflection', '#Groupsva', '#Irregularities', '#Enthusiasm', '#Ability')" readonly="readonly" /><br>
+                                        <input id="t7" maxlength=50 type="text" class="form-control" value="总得分" style="text-align: center" readonly="readonly" />
+                                    </div>
+                                    <div class="col-xs-2" style="text-align: center">
+                                        <label class="control-label">得分</label>
+                                        <input id="Groupsva" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="Irregularities" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="Enthusiasm" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="Ability" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="Reflection" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="Totalscore" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" />
+                                    </div>
+                                    <div class="col-xs-1" style="text-align: center">
+                                        <label class="control-label">得分（%）</label>
+                                        <input id="GroupsvaB" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="IrregularitiesB" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="EnthusiasmB" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="AbilityB" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="ReflectionB" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" /><br>
+                                        <input id="TotalscoreB" maxlength=50 type="text" class="form-control" style="text-align: center" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison"></span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline1-body-content">
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group" style="text-align: center">
+                                        <label class="control-label">
+                                            直线主管签字
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGSign" maxlength=50 type="text" class="form-control" onchange="Wdatep('#ZGSign')" style="text-align: center" /><br>
+                                            <label class="control-label">
+                                                日期
+                                            </label>
+                                            <input id="ZGSignDate" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" style="text-align: center" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group" style="text-align: center">
+                                        <label class="control-label" style="text-align: center">
+                                            人事签字
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RSign" maxlength=50 type="text" class="form-control" onchange="Wdatepo('#RSign')" style="text-align: center" readonly="readonly" /><br>
+                                            <label class="control-label">
+                                                日期
+                                            </label><br>
+                                            <input id="RSignDate" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" style="text-align: center" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group" style="text-align: center">
+                                        <label class="control-label" style="text-align: center">
+                                            CEO签字
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CEOSign" maxlength=50 type="text" class="form-control" onchange="Wdatept('#CEOSign')" style="text-align: center" readonly="readonly" /><br>
+                                            <label class="control-label">
+                                                日期
+                                            </label><br>
+                                            <input id="CEOSignDate" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" style="text-align: center" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                            <i class="icon-cursor font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">操作</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                            <div class="timeline1-body-head-actions"> </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <button id="submitBtn" type="submit" class="btn green" style="width:96px;margin-right:10px;">确认</button>
+                                <button type="button" class="btn default" style="width:96px;" onclick="closeDialog()">返回</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

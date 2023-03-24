@@ -1,0 +1,100 @@
+﻿@{
+    Layout = "~/Views/Shared/_JobIndexLeft.cshtml";
+}
+<link href="~/Content/Company/JPList/css/jplist.min.css" rel="stylesheet" type="text/css" />
+
+<!-- js -->
+<script src="~/Content/Company/JPList/js/vendor/jquery-1.10.0.min.js"></script>
+<script src="~/Content/Company/JPList/js/vendor/modernizr.min.js"></script>
+
+<script src="~/Content/Company/JPList/js/jplist.min.js"></script>
+
+<script type="text/javascript">
+            var category = GetQuery("id");
+            $(function () {
+                switch (category) {
+                    case "1":
+                        category = "软件工程师";
+                        break;
+                    //case "2":
+                    //    category = "行业动态";
+                    //    break;
+                    //case "3":
+                    //    category = "产品知识";
+                    //    break;
+                    default:
+                        break;
+                }
+                $("#companytitleid").text(category);
+                AjaxJson("/OA/OA_InformationPublish/GetCategoryInformation", { Category: category, count: "1000" }, function (data) {
+                    $(".ul-li-list1").html('');
+                    var html = "";
+
+                    $.each(data.rows, function (i) {
+                        html += "<li class=\"list-item1\"><div class=\"f_l name\"><a href=\"JobDetail?id=" + data.rows[i].informationid + "\">" + data.rows[i].subject + "</a></div><div class=\"f_r date\">" + formatDate(data.rows[i].publishdate, 'yyyy-MM-dd') + "</div></li>";
+                    });
+                    $(".ul-li-list1").append(html);
+                });
+            });
+</script>
+
+<div class="new_con">
+    <div id="demo">
+        <div class="new_list">
+            <ul class="ul-li-list1"></ul>
+        </div>
+
+        <div class="blank20"></div>
+        <!-- panel -->
+        <div class="jplist-panel box panel-bottom">
+
+            <!-- items per page dropdown -->
+            <div class="jplist-drop-down"
+                 data-control-type="drop-down"
+                 data-control-name="paging"
+                 data-control-action="paging"
+                 data-control-animate-to-top="true">
+
+                <ul>
+                    <li><span data-number="5">每页5条</span></li>
+                    <li><span data-number="10">每页10条</span></li>
+                    <li><span data-number="20" data-default="true">每页20条</span></li>
+                    <li><span data-number="all">显示所有</span></li>
+                </ul>
+            </div>
+
+            <!-- pagination results -->
+            <div class="jplist-label"
+                 data-type="第{start}至第{end}条总共{all}条"
+                 data-control-type="pagination-info"
+                 data-control-name="paging"
+                 data-control-action="paging">
+            </div>
+
+            <!-- pagination -->
+            <div class="jplist-pagination"
+                 data-control-type="pagination"
+                 data-control-name="paging"
+                 data-control-action="paging"
+                 data-control-animate-to-top="true">
+            </div>
+
+        </div>
+    </div>
+    <div class="blank20"></div>
+</div>
+<script>
+			$('document').ready(function(){
+				$('#demo').jplist({
+
+					itemsBox: '.ul-li-list1'
+					,itemPath: '.list-item1'
+					,panelPath: '.jplist-panel'
+
+					//save plugin state
+					,storage: 'localstorage' //'', 'cookies', 'localstorage'
+					,storageName: 'jplist-ul-li'
+				});
+			});
+</script>
+

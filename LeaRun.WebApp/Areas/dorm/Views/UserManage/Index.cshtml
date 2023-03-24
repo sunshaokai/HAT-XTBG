@@ -1,0 +1,294 @@
+﻿@{
+    ViewBag.Title = "用户管理";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        //状态
+        //BindDropItem("#State", "状态", "员工状态");
+        BindDropItem("#nbygSelect", "内部员工类型", "内部员工类型");
+        BindDropItem("#wbygSelect", "外部员工类型", "外部员工类型");
+
+        GetTree();
+        GetGrid();
+        $(window).resize(jqGridHeight);
+        //绑定键盘按下事件
+        $(document).keypress(function (e) {
+            //回车键事件
+            if (e.which == 13) {
+                $("#keywords").focus();
+                $("#keywords").select();
+                $("#btnSearch").click();
+            }
+        });
+    });
+
+    var CompanyId = "", DepartmentId = "", DepartmentName = "";
+    //加载左边树
+    function GetTree() {
+        var itemtree = {
+            onnodeclick: function (item) {
+                if (item.Type == "Company") {
+                    DepartmentId = "";
+                    CompanyId = item.CompanyId;     //公司ID
+                } else if (item.Type == "Department") {
+                    CompanyId = item.parentnodes;
+                    DepartmentId = item.id;         //部门ID
+                    DepartmentName = item.text;     //部门名称
+                }
+                $("#CenterTitle").html(" - " + item.text + "(" + item.value + ")");
+                btn_Search();
+            },
+            url: "@Url.Content("~/CommonModule/Department/TreeJson")"
+        };
+        $("#ItemsTree").treeview(itemtree);
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var state = $("#State").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/dorm/UserManage/GridPageListJson")?keywords=" + escape(keywords) + "&state=" + state + "&CompanyId=" + CompanyId + "&DepartmentId=" + DepartmentId, page: 1
+        }).trigger('reloadGrid');
+    }
+
+    //加载表格
+    function GetGrid() {
+        var SelectRowIndx;
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/dorm/UserManage/GridPageListJson")?state=1&CompanyId=Company17",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: '主键', name: 'userid', index: 'userid', width: 20, align: 'center', hidden: true, key: true },
+                {
+                    label: '姓名', name: 'realname', index: 'realname', width: 100, align: 'center', formatter: function (cellvalue, options, rowObject) {
+                        return cellvalue;
+                    }
+                },
+                { label: '工号', name: 'code', index: 'code', width: 50, align: 'center' },
+                { label: '所在部门', name: 'departmentname', index: 'departmentname', width: 80, align: 'center' },
+                { label: '担任职务', name: 'postname', index: 'postname', width: 80, align: 'center', hidden: true },
+                { label: '性别', name: 'gender', index: 'gender', width: 40, align: 'center' },
+                { label: '手机', name: 'mobile', index: 'mobile', width: 90, align: 'center', hidden: true },
+                { label: '身份证号', name: 'identitycardnumber', index: 'identitycardnumber', width: 150, align: 'center', hidden: true },
+                {
+                    label: '有效', name: 'enabled', index: 'enabled', width: 45, align: 'center',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == '1') return "<img src='../../Content/Images/checkokmark.gif'/>";
+                        if (cellvalue == '0') return "<img src='../../Content/Images/checknomark.gif'/>";
+                    }
+                },
+                {
+                    label: '宿舍', name: 'ssname', index: 'ssname', width: 120, align: 'center',
+                    formatter: function (cellvalue, options, rowObject) {
+                        var _pass = "<span class='label label-success'>已入住【" + cellvalue + "】</span>";
+                        var _reject = "<span class='label label-danger'>未入住</span>";
+                        var _close = "<span class='label label-gray'>已退房</span>";
+                        if (cellvalue != null && cellvalue != "" && cellvalue != undefined) { return _pass; }
+                        if (rowObject.ssstatus == 3) { return _close; }
+
+                        return _reject;
+                    }
+                },
+                {
+                    label: '附件', name: 'sl', index: 'sl', width: 0, align: 'center', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == "0" || cellvalue == undefined) {
+                            return "<span class='label label-danger'>暂无</span>";
+                        } else {
+                            return "<a href='http://192.168.10.88/dorm/UserManage/DownLoadList?id=" + rowObject.userid + "'>下载附件</a>";
+                        }
+                    }
+                },
+                {
+                    label: '操作', name: 'code', index: 'code', width: 0, align: 'center', sortable: true, formatter: function (value, row, index) {
+                        if (index.ssname != null && value != "" && value != undefined && index.ssname != "") {
+                            return "<a href='#' title='退房' style='color:red'  onclick='DeleteEmployeeByCode(\"" + index.identitycardnumber + "\")'><i class=\"fa fa-user-times\" aria-hidden=\"true\"></i>退房</a>";
+                        } else {
+                            return "<a href='#' title='办理入住' style='color:blue'  onclick='btn_openroom(\"" + index.userid + "\",\"" + index.code + "\",\"" + index.realname + "\")'><i class=\"fa fa-user-times\" aria-hidden=\"true\"></i>办理入住</a>";
+                        }
+                      
+                    }
+                },
+            ],
+
+            pager: "#gridPager",
+            rowNum: 100,
+            viewrecords: true,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'code',
+            sortorder: 'asc',
+            shrinkToFit: true,
+            gridview: true,
+            onSelectRow: function () {
+                SelectRowIndx = GetJqGridRowIndx("#" + this.id);
+            },
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+                    $("#" + this.id).jqGrid('setSelection', SelectRowIndx);
+            }
+        });
+        columnModelData("#gridTable");
+    }
+    function DeleteEmployeeByCode(identitycardnumber) {
+        var url = "/dorm/UserManage/FormTF?identitycardnumber=" + identitycardnumber
+        openDialog(url, "Form", "办理退房", 300, 200, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //高级查询
+    var QueryParamJson = "";
+    function btn_query() {
+        var keywords = $("#keywords").val();
+        QueryDialog("/Utility/QueryPage", "QueryPage", "查询过滤", 800, 500, function (iframe) {
+            top.frames[iframe].QueryClick(function (JsonData) {
+                QueryParamJson = JsonData;
+                $("#gridTable").jqGrid('setGridParam', {
+                    url: "@Url.Content("~/dorm/UserManage/GridPageListJson")?keywords=" + escape(keywords) + "&CompanyId=" + CompanyId + "&DepartmentId=" + DepartmentId + "&ParameterJson=" + escape(JsonData), page: 1
+                }).trigger('reloadGrid');
+            });
+        });
+    }
+
+    //房间管理
+    function btn_openroom(userid, code,realname) {
+        var url = "/dorm/UserManage/FormAddEmpRoom?userid=" + userid + "&code=" + code + "&username=" + escape(realname);
+        FullopenDialog(url, "Form", "房间管理", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/dorm/UserManage/Form?CompanyId=" + CompanyId + "&DepartmentId=" + DepartmentId
+        openDialog(url, "Form", "新增用户", 900, 600, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+  
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        var delay = arguments[0];
+        if (IsChecked(KeyValue)) {
+            var url = "/dorm/UserManage/Form?KeyValue=" + KeyValue + "&delay=" + delay;
+            openDialog(url, "Form", "编辑", 900, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+   
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/CommonModule/User/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+   
+
+    //用户角色
+    function btn_userrole() {
+        var UserId = GetJqGridRowValue("#gridTable", "userid");
+        var CompanyId = GetJqGridRowValue("#gridTable", "companyid");
+        var realname = GetJqGridRowValue("#gridTable", "realname");
+        if (IsChecked(UserId)) {
+            var url = "/CommonModule/User/UserRole?CompanyId=" + CompanyId + '&UserId=' + UserId;
+            openDialog(url, "UserRole", "用户角色 - " + realname, 900, 650, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+   
+  
+    //导入Excel
+    function btn_import() {
+        openDialog("/CommonModule/ExcelImport/ExcelImportDialog", "ExcelImportDialog", "用户信息导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+   
+    //导出Excel
+    function btn_derive() {
+        var keywords = $("#keywords").val();
+        var state = $("#State").val();
+        Loading(true, "正在处理要导出数据...");
+        window.setTimeout(function () {
+            var url = '/CommonModule/User/Excelout?keywords=' + escape(keywords) + '&state=' + state + '&DepartmentId=' + DepartmentId;
+            location.href = url;
+            Loading(false);
+        }, 200);
+
+
+    }
+  
+    //导出全部
+    function btn_deriveAll() {
+        AcceptClick();
+    }
+    function AcceptClick() {
+        var keywords = $("#keywords").val();
+        var state = $("#State").val();
+        Loading(true, "正在处理要导出数据...");
+        window.setTimeout(function () {
+            location.href = "/Utility/GetDeriveAllExcel?keywords=" + escape(keywords) + "&state=" + state + "&DepartmentId=" + DepartmentId;
+            Loading(false);
+        }, 200);
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+   
+</script>
+<style>
+    th {
+        text-align:center
+    }
+</style>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;width:260px;margin-bottom:0!important;">
+   
+        <div class="portlet-body">
+            <div class="ScrollBar" id="ItemsTree" style="position:absolute;top:20px;left:20px;bottom:10px;right:20px;"></div>
+        </div>
+    </div>
+    <div class="portlet light" style="position:absolute;top:0;left:270px;bottom:0;right:0;margin-bottom:0!important;">
+       
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <select id="nbygSelect" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <select id="wbygSelect" class="form-control"></select>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="身份证|姓名|工号">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

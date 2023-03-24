@@ -1,0 +1,149 @@
+﻿@{
+    ViewBag.Title = "国内报价明细";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/Saler/XFGridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '类别', name: '类别', index: '类别', width: 0, align: 'left', sortable: true },
+                 { label: '客户', name: '客户', index: '客户', width: 0, align: 'left', sortable: true },
+                { label: '报价产品名称', name: '报价产品名称', index: '报价产品名称', width: 0, align: 'left', sortable: true },
+                { label: '客户PN', name: '客户pn', index: '客户pn', width: 0, align: 'left', sortable: true },
+                 { label: '汉捷PC', name: '汉捷pc', index: '汉捷pc', width: 0, align: 'left', sortable: true },
+                 { label: '大径', name: '大径', index: '大径', width: 0, align: 'left', sortable: true },
+                 { label: '总高', name: '总高', index: '总高', width: 0, align: 'left', sortable: true },
+                { label: '中孔', name: '中孔', index: '中孔', width: 0, align: 'left', sortable: true },
+                    { label: '来源', name: '来源', index: '来源', width: 0, align: 'left', sortable: true },
+                  { label: '材料', name: '材料', index: '材料', width: 0, align: 'left', sortable: true },
+                 { label: '客户提供信息', name: '客户提供信息', index: '客户提供信息', width: 0, align: 'left', sortable: true },
+                 {
+                     label: '状态', name: '备注', index: '备注', width: 0, align: 'left', sortable: true,
+                     formatter: function (cellvalue, options, rowObject) {
+                         if (rowObject.是否关闭 == "是") {
+                             return "已完成";
+                         } else {
+                             return cellvalue;
+                         }
+                     }
+                 },
+                { label: '报价主题', name: '报价主题', index: '报价主题', width: 0, align: 'left', sortable: true },
+                  { label: '需购买工装刀具', name: '需购买工装刀具', index: '需购买工装刀具', width: 0, align: 'left', sortable: true },
+                { label: '订单状况', name: '订单状况', index: '订单状况', width: 0, align: 'left', sortable: true },
+                 { label: '大叶片', name: '大叶片', index: '大叶片', width: 0, align: 'left', sortable: true },
+                  { label: '小叶片', name: '小叶片', index: '小叶片', width: 0, align: 'left', sortable: true },
+                       {
+                           label: '附件', name: 'sl', index: 'sl', width: 0, align: 'left', sortable: true,
+                           formatter: function (cellvalue, options, rowObject) {
+                               if (cellvalue == "0") {
+                                   return "暂无";
+                               } else {
+                                   return "<a href='http://localhost:8083/OA/Saler/GDPMCDC?id=" + rowObject.id + "'>下载</a>";
+                               }
+                           }
+                       },
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'createdate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        debugger
+        var url = "/OA/Saler/FForm";
+        openDialog(url, "FForm", "新增", 1070, 600, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/Saler/FForm?KeyValue=" + KeyValue;
+            openDialog(url, "FForm", "编辑", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //发送
+    function btn_Email() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (KeyValue != "") {
+            AjaxJson("/OA/Saler/EmailXS", { id: KeyValue }, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                windowload();
+            });
+        } else {
+            tipDialog("请选中行数", 3, "-1");
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/Saler/KFDelete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/Saler/FGridPageListJson")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    @*<div class="btn-toolbar">
+                            @Html.Partial("_NewPartialButton")
+                        </div>*@
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

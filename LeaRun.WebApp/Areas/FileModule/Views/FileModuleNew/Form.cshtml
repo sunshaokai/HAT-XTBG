@@ -1,0 +1,355 @@
+﻿@{
+    ViewBag.Title = "图档管理-文件表单";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+    LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键  附件原id
+    //var _file = 0;//附件个数
+    var fileid = "";//附件id（组合）
+    var versionStr = "01";
+    $(function () {
+        BindCombobox();
+        InitControl();
+        if (IsNullOrEmpty(KeyValue)) {
+            $("#Version").val("1.0");
+            $("#log").hide();
+            $("#_reupload").attr("hidden", "hidden");
+            $("#reuploadify").attr("hidden", "hidden");
+            $("#FileUpList").attr("style", "padding-left:5px;");
+            uploadify();
+            InitUploadBtn();
+        } else {
+            $("#_upload").attr("hidden", "hidden");
+            $("#uploadify").attr("hidden", "hidden");
+            $("#FileUpList").attr("style", "padding:5px 0 0 5px;");
+            reuploadify();
+        }
+
+        $("#form1").attr("style", "margin:1px;");
+    })
+    function BindCombobox() {
+        BindDropItem("#ip", "IP", "==请选择==");
+        BindDropItem("#groups", "组别", "==请选择==");
+        //BindDropItem("#task1", "任务1", "==请选择==");
+        BindDropItemstr("#task1", "==请选择==");
+        BindDropItemstrto("#task2", "==请选择==");
+        //BindDropItem("#task2", "任务2", "==请选择==");
+        //BindDropItem("#opit", "培训级别", "低");
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            
+            debugger
+            AjaxJson("/FileModule/FileModuleNew/SetFileForm", { KeyValue: KeyValue }, function (data) {//SetForm
+                
+                $("#task1").append($("<option></option>").html(data['task1']));
+                $("#task2").append($("<option></option>").html(data['task2']));
+                
+               
+                data['Version'] += ".0";
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd hh:mm:ss');
+                SetWebControls(data);
+                $("#pname").val(data['pj'].pname);
+
+                //附件
+                fileid = data['FileId'] + KeyValue;
+                //$("#FileUpList").append('<p id=' + fileid + ' style="padding-bottom: 5px">' + data['FileName'] + ' (' + data['FileSize'] + 'K)&nbsp;<input type=\'hidden\' value=' + data['FileName'] + ' name=\'subBoxedit\'/><a href=\"javascript:DeleteFileDataBase(\'' + data['id'].toString() + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+                //_file = 1;
+
+                $("#FileUpList").append('<p id=' + fileid + ' style="padding-bottom: 5px">' + data['FileName'] + ' (' + data['FileSize'] + 'K)&nbsp;<input type=\'hidden\' value=' + data['FileName'] + ' name=\'subBoxedit\'/></p>');
+            });
+        }
+    }
+    function DeleteFileDataBase(id) {
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(id)) {
+            delConfirm1('/FileModule/FileModuleNew/DeleteFile', { id: id }, Prompt);
+        }
+    }
+    function delConfirm1(url, parm, msg) {
+        confirmDialog("提示", msg, function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+                window.setTimeout(function () {
+                    AjaxJson(url, parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            var _fileid = $("#FileId").val() + parm.id;
+                            $("#" + _fileid).remove();
+                            //_file = 0;
+                        }
+                    });
+                }, 200);
+            }
+        });
+    }
+
+    //上传按钮是否使能
+    function InitUploadBtn() {
+        //if (_file == 0) {
+        if ($("#Name").val() == "" || $("#VersionMark").val() == "") {
+            $("#_upload").removeAttr("hidden");
+            $("#uploadify").attr("hidden", "hidden");
+        }
+        else {
+            $("#_upload").attr("hidden", "hidden");
+            $("#uploadify").removeAttr("hidden");
+        }
+        //}
+        //else{
+        //    $("#_upload").attr("hidden", "hidden");
+        //    $("#uploadify").attr("hidden", "hidden");
+        //}
+
+        setTimeout("InitUploadBtn();", 500);
+    }
+
+    //上传文件
+    //var index_uploadify = 1;
+    var iMaxUpdateFileSize = 2048000;//2048000
+    var iFileTypeExts = '*.jpg;*.jpeg;*.gif;*.png;*.docx;*.doc;*.xlsx;*.xls;*.pptx;*.ppt;*.txt;*.pdf;*.dwg;*.dxf;*.lsp;*.hpgl;*.plt;*.cgm;*.emf;*.step;*.stp;*.iges;*.brep;*.sat;*.mp4;';
+    function uploadify() {
+        var postData = GetWebControls("#form1");
+        $("#uploadify").uploadify({
+            uploader: '/FileModule/FileModuleNew/SubmitUploadify?ptid=' + $("#ptid").val() + '&FolderId=' + GetQuery('FolderId') + '&version=' + $("#Version").val(),
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加文件",
+            height: 26,
+            width: 80,
+            queueSizeLimit: 5,
+            //fileTypeExts: '*.jpg;*.jpeg;*.gif;*.png;',//限制上传文件格式
+            fileTypeExts: iFileTypeExts,//限制上传文件格式
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @*@Html.Raw( ViewBag.formData)*@
+            @{
+                //LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+            }
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                @*
+                var html = "";
+                html += '<tr id="' + DataJson.File.FileId + '">';
+                html += '<td style="width:150px; white-space:nowrap;"><div id="divFileName">' + DataJson.File.FileName + '</div></td>';
+                html += '<td style="width:60px; white-space:nowrap;">大小：' + DataJson.File.FileSize + '<input type=\'hidden\' value=' + DataJson.File.FileId + ' name=\'subBox\'/></td>';
+                if (DataJson.Status = 0) {
+                    //if (DataJson.Status > 0) {
+                    html += '<td title="上传成功" style="width: 26px;"><img src="@Url.Content("~/Content/Images/Icon16/accept.png")" /></td>';
+                } else {
+                    html += '<td style="width:26px; padding-left:50px;" title="删除"><a href=\"javascript:DeleteFile(\'' + DataJson.File.FileId + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" /></a></td>';
+                }
+                html += '</tr>';
+                $("#FileUpList").append(html);
+                *@
+
+                $("#FileId").val(DataJson.File.FileId);
+                AcceptClick();
+            }
+        });
+    }
+    function DeleteFile(id) {
+        $("#" + id).remove();
+    }
+    //重新上传文件，覆盖原文件
+    function reuploadify() {
+        var postData = GetWebControls("#form1");
+        $("#reuploadify").uploadify({
+            uploader: '/FileModule/FileModuleNew/ReUploadFile?id=' + KeyValue,
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "重新上传",
+            height: 26,
+            width: 80,
+            queueSizeLimit: 5,
+            //fileTypeExts: '*.jpg;*.jpeg;*.gif;*.png;',//限制上传文件格式
+            fileTypeExts: iFileTypeExts,//限制上传文件格式
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @*@Html.Raw( ViewBag.formData)*@
+            @{
+                //LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+            }
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                $("#FileUpList").html("");
+                $("#FileUpList").append('<p id=' + fileid + ' style="padding-bottom: 5px">' + DataJson.File.FileName + ' (' + DataJson.File.FileSize + 'K)&nbsp;<input type=\'hidden\' value=' + DataJson.File.FileName + ' name=\'subBoxedit\'/></p>');
+
+                top.frames[tabiframeId()].windowload_fol();
+            }
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/FileModule/FileModuleNew/FileSubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload_fol();
+            closeDialog();
+        });
+    }
+
+    function BindDropItemstr(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/FileModule/FileModuleNew/BinDingItemsJsonTo', { Name: $("#groups").val() }, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").html(data[i].fullname));
+            }
+            Loading(false);
+        });
+    }
+    function BindDropItemstrto(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/FileModule/FileModuleNew/BinDingItemsJsonToo', { Name: $("#groups").val() }, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").html(data[i].fullname));
+            }
+            Loading(false);
+        });
+    }
+    function groupsChange()
+    {
+        var abstracts = GetQuery("bh") + $("#groups").val() + $("#ip").val();
+        AjaxJson("/FileModule/FileModuleNew/BindShow", { abstracts: abstracts}, function (ms) {
+            debugger
+            $("#abstracts").val(ms.Message + versionStr);
+        });
+        BindDropItemstr("#task1", "==请选择==");
+        BindDropItemstrto("#task2", "==请选择==");
+    }
+    function  change(){
+        debugger
+        if ($("#task1").find("option:selected").text() != "" && $("#task1").find("option:selected").text() != null)
+        {
+            var p1 = $("#task1").find("option:selected").text() ;
+        }
+        if ($("#task2").find("option:selected").text() != "" && $("#task2").find("option:selected").text() != null)
+        {
+            var p2 = $("#task2").find("option:selected").text() + '_';
+        }
+        $('#VersionMark').val(p2+p1);
+
+    }
+</script>
+<form id="form1" style="margin:1px;display:none;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>资料编号：</th>
+            <td class='formValue' colspan="3">
+                <input id="abstracts" maxlength=50 type="text" class="txt" checkexpession="NotNull" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>组别：</th>
+            <td class='formValue' colspan="3">
+                <select id="groups" onchange="groupsChange()"  typeof="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>任务1：</th>
+            <td class='formValue' colspan="3">
+                <select id="task1" onchange="change()" type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>任务2：</th>
+            <td class='formValue' colspan="3">
+                <select id="task2" onchange="change()" type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>IP：</th>
+            <td class='formValue' colspan="3">
+                <select id="ip" type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>级别：</th>
+            <td class='formValue' colspan="3">
+                <select id="opit"  type="text" class="txt">
+                    <option value="低">低</option>
+                    <option value="中">中</option>
+                    <option value="高">高</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>资料名称：</th>
+            <td class='formValue'>
+                <!--
+                <input id="id" type="hidden" />
+                -->
+                <input id="FileId" type="hidden" />
+                <input id="VersionMark" maxlength=100 type="text" class="txt" datacol="yes" err="主文档名称" checkexpession="NotNull" readonly="readonly"/>
+            </td>
+            <th class='formTitle required'>培训时长(h)：</th>
+            <td class='formValue'>
+                <input id="FileTime" maxlength=50 type="text" class="txt" value="0.5" datacol="yes" err="培训时长" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>当前版本：</th>
+            <td class='formValue' colspan="3">
+                <input id="Version" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>内容简介：</th>
+            <td class='formValue' colspan="3">
+                <input id="Name"  class="txt" maxlength=1000 datacol="yes" err="内容简介"  checkexpession="NotNull" >
+            </td>
+        </tr>
+        <tr style="height:28px;">
+            <th class='formTitle'>文件：</th>
+            <td class='formValue' colspan="3">
+                <label id="_upload" style="color:red">请输入主文档名称和版本说明。文件名不可含有&符号</label>
+                <input id="uploadify" name="uploadify" type="file" />
+                <label id="_reupload" style="color:red">重新上传文件将覆盖原文件。</label>
+                <input id="reuploadify" name="reuploadify" type="file" />
+                <div id="FileUpList" style="padding-left:5px;">
+                </div>
+            </td>
+        </tr>
+        <!--
+        <tr>
+            <th class='formTitle '>文件共享：</th>
+            <td class='formValue'>
+                <input id="Sharing" maxlength=10 type="text" class="txt" />
+            </td>
+        </tr>
+        -->
+        <tr id="log">
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <input id="CreateDate" maxlength=23 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <input id="CreateUserId" type="hidden" />
+                <input id="CreateUserName" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+    </table>
+</form>

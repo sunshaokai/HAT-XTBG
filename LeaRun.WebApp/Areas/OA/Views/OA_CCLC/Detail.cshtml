@@ -1,0 +1,203 @@
+@{
+    ViewBag.Title = "OA_CCLC[出差流程]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_CCLC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['starttime'] = formatDate(data['starttime'], 'yyyy-MM-dd  hh');
+                data['endtime'] = formatDate(data['endtime'], 'yyyy-MM-dd  hh');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请单号：</th>
+            <td class='formValue' colspan="3">
+                <label id="sqdh" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>填表人部门：</th>
+            <td class='formValue'>
+                <label id="tbrbm" />
+            </td>
+            <th class='formTitle '>填表人工号：</th>
+            <td class='formValue'>
+                <label id="tbrgh" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>填表人姓名：</th>
+            <td class='formValue'>
+                <label id="tbrxm" />
+            </td>
+            <th class='formTitle '>填表人职位：</th>
+            <td class='formValue'>
+                <label id="tbrzw" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请人职位：</th>
+            <td class='formValue'>
+                <label id="sqrzw" />
+            </td>
+            <th class='formTitle '>申请人姓名：</th>
+            <td class='formValue'>
+                <label id="sqrusername" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请人工号：</th>
+            <td class='formValue'>
+                <label id="sqrcode" />
+            </td>
+
+            <th class='formTitle '>申请人电话：</th>
+            <td class='formValue'>
+                <label id="sqrmobile" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>成本中心归属：</th>
+            <td class='formValue'>
+                <label id="cbzxgs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>出差开始时间：</th>
+            <td class='formValue'>
+                <label id="starttime" />
+            </td>
+            <th class='formTitle '>出差结束时间：</th>
+            <td class='formValue'>
+                <label id="endtime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>境内出差地点：</th>
+            <td class='formValue'>
+                <label id="jnccdd" />
+            </td>
+            <th class='formTitle '>境外出差地点：</th>
+            <td class='formValue'>
+                <label id="jwccdd" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>代理部门名称：</th>
+            <td class='formValue'>
+                <label id="dlbmdeptname" />
+            </td>
+            <th class='formTitle '>代理人姓名：</th>
+            <td class='formValue'>
+                <label id="dlrusername" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>出差期间工作安排：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="ccqjgzap" class="txt" style="height:50px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>出差办理事项简述：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="ccblsxjs" class="txt" style="height:50px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>出差经费预支：</th>
+            <td class='formValue'>
+                <label id="ccjfyz" />
+            </td>
+            <th class='formTitle '>预借金额：</th>
+            <td class='formValue'>
+                <label id="yjje" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>往返交通费：</th>
+            <td class='formValue'>
+                <label id="wfjtf" />
+            </td>
+            <th class='formTitle '>住宿费：</th>
+            <td class='formValue'>
+                <label id="zsf" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>市交通费：</th>
+            <td class='formValue'>
+                <label id="sjtf" />
+            </td>
+            <th class='formTitle '>伙食补贴：</th>
+            <td class='formValue'>
+                <label id="hsbt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>其他费用：</th>
+            <td class='formValue'>
+                <label id="qtfy" />
+            </td>
+            <th class='formTitle '>合计：</th>
+            <td class='formValue'>
+                <label id="hj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>开户行名称：</th>
+            <td class='formValue'>
+                <label id="khhmc" />
+            </td>
+            <th class='formTitle '>开户行地址：</th>
+            <td class='formValue'>
+                <label id="khhdz" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>银行卡账号：</th>
+            <td class='formValue'>
+                <label id="yhkzh" />
+            </td>
+            <th class='formTitle '>开户人姓名：</th>
+            <td class='formValue'>
+                <label id="khrxm" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>交通工具：</th>
+            <td class='formValue'>
+                <label id="jtgj" />
+            </td>
+            <th class='formTitle '>身份证号码(境内)：</th>
+            <td class='formValue'>
+                <label id="sfzhmjn" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>护照号码(境外)：</th>
+            <td class='formValue'>
+                <label id="hzhm" />
+            </td>
+            <th class='formTitle '>是否公司派车：</th>
+            <td class='formValue'>
+                <label id="sfgspc" />
+            </td>
+        </tr>
+       
+    </table>
+</form>

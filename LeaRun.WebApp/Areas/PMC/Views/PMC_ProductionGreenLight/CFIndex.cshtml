@@ -1,0 +1,34 @@
+﻿@{
+    ViewBag.Title = "AI智能质检数据查看";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<style type="text/css">
+    #fid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #fid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+</style>
+<script type="text/javascript">
+    @*var txt = '@ViewData["Text"]'*@
+    var gdh = GetQuery('gdh');//主键
+    $(function () {
+        Bind();
+    })
+    function Bind() {
+        AjaxJson("/PMC/PMC_ProductionGreenLight/AIJSGridPageListJson", { gdh: gdh }, function (data) {
+            debugger
+            $("#fid").append(data.Message);
+        });
+    }
+</script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+    </div>
+</body>

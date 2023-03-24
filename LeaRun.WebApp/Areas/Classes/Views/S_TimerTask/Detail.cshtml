@@ -1,0 +1,87 @@
+@{
+    ViewBag.Title = "S_TimerTask[定时任务表]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/Classes/S_TimerTask/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>邮件编号：</th>
+            <td class='formValue' colspan="3">
+                <label id="TaskNumber" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>任务名称：</th>
+            <td class='formValue' colspan="3">
+                <label id="TaskName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>任务类型：</th>
+            <td class='formValue'>
+                <label id="TaskType" />
+            </td>
+            <th class='formTitle '>执行时间：</th>
+            <td class='formValue'>
+                <label id="TaskTime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>类名：</th>
+            <td class='formValue' colspan="3">
+                <label id="ClassName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>程序集名称：</th>
+            <td class='formValue'>
+                <label id="AssemblyName" />
+            </td>
+            <th class='formTitle '>方法名：</th>
+            <td class='formValue'>
+                <label id="MethodName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>通知类型：</th>
+            <td class='formValue'>
+                <label id="MessageType" />
+            </td>
+            <th class='formTitle '>任务状态：</th>
+            <td class='formValue'>
+                <label id="TaskState" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>提醒人员：</th>
+            <td class='formValue' colspan="3">
+                <label id="MessageUsersName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>超送人员：</th>
+            <td class='formValue' colspan="3">
+                <label id="MessageSendName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>密送人员：</th>
+            <td class='formValue' colspan="3">
+                <label id="MessageBccSendName" />
+            </td>
+        </tr>
+    </table>
+</form>

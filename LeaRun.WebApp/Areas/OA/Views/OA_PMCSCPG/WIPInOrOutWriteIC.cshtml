@@ -1,0 +1,298 @@
+﻿@{
+    ViewBag.Title = "OA_ZCFL[资产分类]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+@*<script src="~/Content/Scripts/ICRWrite/jquery-1.12.4.min.js"></script>*@
+<script src="~/Content/Scripts/ICRWrite/wsrProxy.min.js"></script>
+<script type="text/javascript">
+    var wsr = wsrProxy; // 从 wsrProxy.js 导出读写器代理服务接口对象
+    wsr.init(); // 初始化接口对象
+    var KeyValue = GetQuery("KeyValue");
+    var ys = GetQuery("ys");
+
+    var arryObj = []; var lastrow; var lastcell;
+    $(function () {
+
+        GetGrid();
+        $(window).resize(jqGridHeight1);
+        tabiframeName();
+        $("#val").bind("keypress", function (event) {
+            if (event.keyCode == 13) {
+                var val = $("#val").val();
+                $("#gridTable1").jqGrid('setGridParam', {
+                    url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutWriteICLoadData04To")?val=" + escape(val) + "&KeyValue=" + escape(KeyValue), page: 1
+            }).trigger('reloadGrid');
+            }
+        });
+    })
+    function jqGridHeight1() {
+        var divkuangW = $(window).width();
+        $("#gridTable1").setGridWidth($("#grid_List").width());
+        if (divkuangW < 768) {
+            $("#gridTable1").setGridHeight($("#grid_List").height() - 100);
+        } else {
+            $("#gridTable1").setGridHeight($("#grid_List").height() - 90);
+        }
+    }
+
+    //加载表格
+    function GetGrid() {
+        var lastsel2;//之前的rowId
+        $("#gridTable1").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutWriteICLoadData")?ys="+escape(ys),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            postData: { 'KeyValue': KeyValue },
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, editable: true, hidden: true },
+                    { label: '带绑定的料盘号', name: 'dbdlph', index: 'dbdlph', width: 70, align: 'left', sortable: true },
+                    { label: '已绑定IC卡号', name: 'ickh', index: 'ickh', width: 0, align: 'left', sortable: true, editable: true },
+                    { label: 'createdate', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true, hidden: true },
+                     { label: '操作', name: 'act', index: 'act', width: 70, align: 'left', sortable: true, hidden: false },
+            ],
+            gridComplete: function () {
+                var ids = jQuery("#gridTable1").jqGrid('getDataIDs');
+                for (var i = 0; i < ids.length; i++) {
+                    var cl = ids[i];
+                    se = "<input  class='btn green tooltips' style='margin:0px auto' type='button' value='保存' onclick=\"jQuery('#gridTable1').saveRow('"
+                        + cl + "');\" />";
+                    jQuery("#gridTable1").jqGrid('setRowData', ids[i],
+                        {
+                            act: se
+                        });
+                }
+            },
+            beforeEditCell: function (rowid, cellname, v, iRow, iCol) {
+                console.log(lastrow);
+                console.log(lascell);
+                lastrow = iRow;
+                lastcell = iCol;
+            },
+
+            onSelectRow: function (rowId, status) {
+                if (rowId && rowId !== lastsel2) {
+                    $('#gridTable1').jqGrid('restoreRow', lastsel2);
+                    $("#gridTable1").jqGrid('editRow', rowId, { keys: true, focusField: 17 });
+                    lastsel2 = rowId;
+
+                    process_card_iso14443(GetJqGridRowValue("#gridTable1", "dbdlph"),rowId+"_ickh");
+                }
+            },
+            beforeSaveCell: function (rowid, cellname, value, iRow, iCol) {
+                console.log(rowid, cellname, value, iRow, iCol);
+            },
+            editurl: "@Url.Content("~/OA/OA_PMCSCPG/SaveRowData")",
+            pager: "#gridPager1",
+            sortname: 'dbdlph',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            rowNum: 100, //每页显示记录数
+            viewrecords: true, //是否显示行数
+            rowList: [100, 150, 200], //可调整每页显示的记录数
+        });
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable1").trigger("reloadGrid"); //重新载入
+    }
+
+    // 操作卡
+    function process_card_iso14443(lph,inputId) {
+        debugger
+        var rt = 0;               // 返回值
+        var port = 0;             // 端口号
+
+        var keyType = 0;          // 密码类型： 0 - A密码   1 - B密码
+        var key = "FFFFFFFFFFFF"; // 密码，16进制，6个字节，空白卡全F
+
+        var v1 = 5000, v2 = 0;
+        var block = 5;            // 块号
+
+        var delaytime = 100;        // 蜂鸣时长 2*10ms = 20ms
+        var obj = {};
+
+        // 打开端口
+        rt = wsr.ws_openPort(port);
+        if (rt < 0)
+            return rt;
+        try {
+            //------------------------------------------
+            // 设置通讯超时
+            // 此处可以不设置，默认为100
+            // 具体根据实际用户环境做调整
+            //------------------------------------------
+            wsr.ws_set_mode(wsr.MODE_TIMEOUT, 300);
+            //
+            // 设置设备操作卡型 ISO14443 TYPE A 模式
+            //
+            // 注意：只有当读卡设备支持不同类型卡的时候，
+            // 才需要调用此函数；当设备只支持一种类型卡时，
+            // 此处代码可以省略
+            //
+            wsr.ws_set_device_mode(port, parseInt("41", 16));
+
+            // 点名
+            //obj = { model: "", cputype: 0, version: 0.0, id: "", info: "" };
+            //rt = wsr.ws_callDeviceE(port, obj);
+            //if (rt < 0)
+            //    return rt;
+            //console.log("device model:" + obj.model);
+            //console.log("device cputype:" + obj.cputype);
+            //console.log("device version:" + obj.version);
+
+            // 蜂鸣
+            rt = wsr.ws_beep(port);
+            if (rt < 0)
+                return rt;
+
+            rt = wsr.ws_beepex(port, delaytime);
+            if (rt < 0)
+                return rt;
+
+            // 读取设备唯一序列号
+            //rt = wsr.ws_get_dev_id(port, obj);
+            //if (rt < 0)
+            //    return rt;
+            //console.log("device id:" + obj.id);
+
+            //// 读取设备信息
+            //rt = wsr.ws_get_dev_info(port, obj);
+            //if (rt < 0)
+            //    return rt;
+            //console.log("device info:" + obj.info);
+
+            //-------------------------------------
+            // 读卡号
+            //-------------------------------------
+
+            // 读取卡号
+            //
+            // 在以下情况，读卡会返回 -226：
+            // 1.没有卡放在读卡器上;
+            // 2.卡损坏无法让读卡器识别。
+            //
+            // 此时需要提醒用户放卡或换有效的卡 再继续后面的操作
+            //
+
+            for (var KEY in obj)
+                delete obj[KEY];
+
+            obj.cardno = 0;
+
+            rt = wsr.ws_getCardNo_DWORD(port, obj);
+            if (rt < 0 && rt != -226)
+                return rt;
+            console.log("CardNo (DWORD):" + obj.cardno);
+
+            rt = wsr.ws_getCardNo_String(port, obj);
+            if (rt < 0 && rt != -226)
+                return rt;
+            console.log("CardNo (String):" + obj.cardno);
+
+            rt = wsr.ws_getCardNo_Hex(port, obj);
+            if (rt < 0 && rt != -226)
+                return rt;
+            console.log("CardNo (Hex):" + obj.cardno);
+
+            rt = wsr.ws_getCardNo_Double(port, obj);
+            if (rt < 0 && rt != -226)
+                return rt;
+            console.log("CardNo (Double):" + obj.cardno);
+
+
+            // 装载密码
+            rt = wsr.ws_loadKey(port, key, 0);
+            if (rt < 0)
+                return rt;
+
+            //-------------------------------------
+            // 读写卡数据
+            //-------------------------------------
+
+            // 读写卡块数据
+            // 读取1扇区0块的数据
+            /*
+            obj.data = "";
+            rt = wsr.ws_readBlock(port, 4, obj);
+            if (rt < 0)
+                return rt;
+            console.log("data of block #4:" + obj.data);
+            rt = wsr.ws_readBlock(port, 8, obj);
+            if (rt < 0)
+                return rt;
+            console.log("data of block #4:" + obj.data);
+            */
+            // 写块数据
+            //data = "2345AD6328290DE7" +
+            //    "F1833B1320DA3DF2";
+            data = lph.substring(0,16);
+            //data = "1M2524-00402*111";
+            data2 = lph.substring(16, 25);
+            //data2 = "70003*666";
+            //rt = wsr.ws_writeData(port, 4, data, 25);
+            rt = wsr.ws_writeBlock(port, 4, data);
+            rt = wsr.ws_writeBlock(port, 8, data2);
+            if (rt < 0)
+                return rt;
+            getCardNo(inputId);
+            return rt;
+        }
+        finally {
+            wsr.ws_closePort(port);
+        }
+    }
+
+    //读卡号
+    function getCardNo(inputId) {
+        var obj = { cardno: "", uid: "", len: 0 };    // 卡号为 字符串 string
+        var obj_d = { cardno: 0.0 };              // 卡号为 浮点数 double
+        var obj_ui = { cardno: 0 };               // 卡号为 无符号整型 unsigned int
+        rt = wsr.ws_getCardNo_String(0, obj);
+        if (rt >= 0) {
+            $("#" + inputId).val(obj.cardno);
+        }
+        else
+            alert("此卡有问题，请联系ISS处理！");
+        if (rt >= 0) return;
+    }
+
+    //搜索
+    function btn_Search() {
+        var val = $("#val").val();
+        $("#gridTable1").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutWriteICLoadData04To")?val=" + escape(val) + "&KeyValue=" + escape(KeyValue), page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+<style>
+    #letter-spcing:hover {
+        opacity: 1 !important;
+    }
+</style>
+<div class="col-xs-3">
+    <div class="input-group" style="margin-left: 17px;">
+        <input id="val" class="form-control" placeholder="扫码" />
+        <span class="input-group-btn">
+            <button id="btnSearch" onclick="btn_Search()" datacol="yes" err="扫码" checkexpession="NotNull" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                <i class="fa fa-search"></i>
+            </button>
+        </span>
+    </div>
+</div>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top: 50px;">
+                    <table id="gridTable1"></table>
+                    <div id="gridPager1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

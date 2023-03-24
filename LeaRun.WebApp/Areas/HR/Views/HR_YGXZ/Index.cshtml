@@ -1,0 +1,216 @@
+@{
+    ViewBag.Title = "HR_YGXZ[HR_YGXZ]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#year", "年度", "==年度==");
+        BindDropItem("#month", "月度", "==月度==");
+        $("#year").val((new Date).getFullYear());
+        $("#month").val((new Date).getMonth() + 1);
+        BindCombobox();
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/HR/HR_YGXZ/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true ,hidden:true },
+                { label: '员工编码', name: 'userid', index: 'userid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '员工姓名', name: 'username', index: 'username', width: 0, align: 'left',sortable: true  },
+                { label: '年份', name: 'year', index: 'year', width: 0, align: 'left',sortable: true  },
+                { label: '月份', name: 'month', index: 'month', width: 0, align: 'left',sortable: true  },
+                { label: '基本工资', name: 'jbgz', index: 'jbgz', width: 0, align: 'left',sortable: true  },
+                { label: '考核工资', name: 'khgz', index: 'khgz', width: 0, align: 'left',sortable: true  },
+                { label: '补贴', name: 'bt', index: 'bt', width: 0, align: 'left',sortable: true  },
+                { label: '单位养老保险', name: 'dwyl', index: 'dwyl', width: 0, align: 'left',sortable: true  },
+                { label: '个人养老保险', name: 'gryl', index: 'gryl', width: 0, align: 'left',sortable: true  },
+                { label: '单位医疗保险', name: 'dwylbx', index: 'dwylbx', width: 0, align: 'left',sortable: true  },
+                { label: '个人医疗保险', name: 'grylbx', index: 'grylbx', width: 0, align: 'left',sortable: true  },
+                { label: '单位失业保险', name: 'dwsybx', index: 'dwsybx', width: 0, align: 'left',sortable: true  },
+                { label: '个人失业保险', name: 'grsybx', index: 'grsybx', width: 0, align: 'left',sortable: true  },
+                { label: '单位工商保险', name: 'dwgsbx', index: 'dwgsbx', width: 0, align: 'left',sortable: true  },
+                { label: '单位生育保险', name: 'swbx', index: 'swbx', width: 0, align: 'left',sortable: true  },
+                { label: '个税', name: 'gs', index: 'gs', width: 0, align: 'left',sortable: true  },
+                { label: '单位公积金', name: 'dwgjj', index: 'dwgjj', width: 0, align: 'left',sortable: true  },
+                { label: '个人公积金', name: 'grgjj', index: 'grgjj', width: 0, align: 'left',sortable: true  },
+                { label: '其他', name: 'other', index: 'other', width: 0, align: 'left', sortable: true },
+                { label: '实发工资', name: 'sfgz', index: 'sfgz', width: 0, align: 'left', sortable: true },
+        ],
+        pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        rowNum: 50, //每页显示记录数
+        viewrecords: true, //是否显示行数
+        rowList: [50, 100, 150, 200], //可调整每页显示的记录数
+    });
+}
+    //新增
+    function btn_add() {
+        var url = "/HR/HR_YGXZ/Form";
+        openDialog(url, "Form", "新增", 770, 450, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_YGXZ/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 450, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/HR/HR_YGXZ/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_YGXZ/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //导出Excel
+    function btn_derive() {
+        var year = $("#year").val();
+        var month = $("#month").val();
+        SetDeriveExcel("#gridTable",year+"年"+month+"月员工薪资信息");
+        openDialog("/CommonModule/ExcelImport/DeriveDialog", "DeriveDialog", year + "年" + month + "月员工薪资信息", 900, 400, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //生成工资数据
+    function btn_CreateGZ() {
+        var departid = $("#departid").val();
+        var username = $("#username").val();
+        var year = $("#year").val();
+        var month = $("#month").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_YGXZ/CreateYgxzData")?departid=" + escape(departid) + "&username=" + username+"&year="+year+"&month="+month, page: 1
+    }).trigger('reloadGrid');
+    }
+ //搜索
+    function btn_Search() {
+        var departid = $("#departid").val();
+        var username = $("#username").val();
+        var year = $("#year").val();
+        var month = $("#month").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_YGXZ/GridPageListJson")?departid=" + escape(departid) + "&username=" + username+"&year="+year+"&month="+month, page: 1
+    }).trigger('reloadGrid');
+    }
+
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#companyname").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#companyid").val(item.id);
+                    $('#companyname').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+        };
+        $("#comboBoxTree" + objId).treeview(itemtree);
+    })
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#departid").html("");
+        $("#departid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#companyid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#departid").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">事务交办</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+
+                        <select id="year" class="form-control" placeholder="年份"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+
+                        <select id="month" class="form-control" placeholder="月份"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+
+                        <input id="companyid" maxlength=50 type="hidden" class="txt" />
+                        <input id="companyname" type="text" class="form-control" placeholder="公司" />
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+
+                        <select id="departid" class="form-control" placeholder="部门"></select>
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <input id="username" type="text" class="form-control" placeholder="姓名">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:170px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

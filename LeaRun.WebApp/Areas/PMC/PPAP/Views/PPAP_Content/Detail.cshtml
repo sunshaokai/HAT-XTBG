@@ -1,0 +1,87 @@
+@{
+    ViewBag.Title = "PPAP_Content[PPAP_Content]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/PPAP_Content/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>主键：</th>
+            <td class='formValue'>
+                <label id="ID" />
+            </td>
+            <th class='formTitle '>项目ID：</th>
+            <td class='formValue'>
+                <label id="mainid" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>文件ID：</th>
+            <td class='formValue'>
+                <label id="Fileid" />
+            </td>
+            <th class='formTitle '>文件名称：</th>
+            <td class='formValue'>
+                <label id="FileName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+                <label id="StartTime" />
+            </td>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <label id="EndTime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>文件上传：</th>
+            <td class='formValue'>
+                <label id="FileUpload" />
+            </td>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建用户主键：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <label id="CreateUserName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改时间：</th>
+            <td class='formValue'>
+                <label id="ModifyDate" />
+            </td>
+            <th class='formTitle '>修改用户主键：</th>
+            <td class='formValue'>
+                <label id="ModifyUserId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改用户：</th>
+            <td class='formValue'>
+                <label id="ModifyUserName" />
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+
+<!--[if IE 8]> <html class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html>
+<!--<![endif]-->
+<head>
+    <title>@ViewBag.Title</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-switch/css/bootstrap-switch.min.css" rel="stylesheet" type="text/css" />
+
+    <link href="~/Content/Scripts/tree/tree.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.css" rel="stylesheet" type="text/css" />
+
+    <link href="~/Content/Metronic/global/css/components.min.css" rel="stylesheet" id="style_components" type="text/css" />
+    <link href="~/Content/Metronic/global/css/plugins.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/apps/css/todo-2.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/pages/css/profile.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/layouts/layout2/css/layout.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/layouts/layout2/css/themes/blue.css" rel="stylesheet" type="text/css" id="style_color" />
+    <link href="~/Content/Metronic/layouts/layout2/css/custom.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/Custom/jqgrid/ui.jqgrid.css" rel="stylesheet" type="text/css" />
+    <!--<link href="~/Content/Metronic/Custom/style.css" rel="stylesheet" type="text/css" />-->
+    <link href="~/Content/Metronic/Custom/StyleSheetCustom.css" rel="stylesheet" type="text/css" />
+
+
+    <!--[if lt IE 9]>
+    <script src="~/Content/Metronic/global/plugins/respond.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/excanvas.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/ie8.fix.min.js"></script>
+    <![endif]-->
+
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/js.cookie.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-slimscroll/jquery.slimscroll.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.blockui.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js" type="text/javascript"></script>
+
+    <!----><script src="~/Content/Scripts/layout/splitter.js"></script>
+    <script src="~/Content/Scripts/datepicker/WdatePicker.js"></script>
+    <script src="~/Content/Scripts/tree/tree.js"></script>
+    <script src="~/Content/Metronic/Custom/jqgrid/i18n/grid.locale-cn.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/Custom/jqgrid/jquery.jqGrid.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/jquery.validate.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/additional-methods.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/select2/js/select2.full.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/moment.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-daterangepicker/daterangepicker.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/echarts.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/validator/learunui-validator.js"></script>
+
+    <script src="~/Content/Metronic/global/scripts/app.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/layout2/scripts/layout.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/Scripts/scrollbar/scrollbar.js"></script>
+
+
+    <!--<script src="~/Content/Scripts/cookie/jquery.cookie.js"></script>-->
+    <!--上传文件组件start-->
+    <link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+    <script src="~/Content/Scripts/AccessoryUpload/accessoryUpload.js"></script>
+    <!--上传文件组件end-->
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $.jgrid.defaults.styleUI = "Bootstrap";
+            Loadlayout();//splitter 相关
+        });
+
+    </script>
+
+</head>
+
+<body class="page-container-bg-solid" style="position:absolute!important;top:0;left:0;right:0;bottom:0;overflow-x:auto;overflow-y:auto;background:#eef1f5;">
+
+    @RenderBody()
+    <script src="~/Content/Scripts/DLScripts/jquery.watermark.js"></script>
+    <script type="text/javascript">
+        $('body').watermark({
+            texts: ["孙少凯20018416"], //水印文字
+            textColor: "#d2d2d2", //文字颜色
+            textFont: '20px 微软雅黑', //字体
+            width: 300, //水印文字的水平间距
+            height: 300,  //水印文字的高度间距（低于文字高度会被替代）
+            textRotate: -30 //-90到0， 负数值，不包含-90
+
+        })
+    </script>
+    <style>
+        .portlet.light {
+            background-color: rgb(255 255 255 / 65%);
+            padding: 12px 20px 15px;
+        }
+    </style>
+</body>
+</html>

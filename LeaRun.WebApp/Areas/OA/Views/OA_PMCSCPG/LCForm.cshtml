@@ -1,0 +1,59 @@
+﻿@{
+    ViewBag.Title = "OA_SQDKF[OA_SQDKF]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetFormGXTo", { KeyValue: KeyValue }, function (data) {
+             
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/OA/OA_PMCSCPG/LCSubmitFormGX?KeyValue=" + KeyValue+"&text="+$("#text").val(), postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+        <tr>
+            <th class='formTitle '>优先级别：</th>
+            <td class='formValue'>
+                <select id="text" type="text" class="txt" datacol="yes">
+                    <option>==请选择==</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>7</option>
+                    <option>8</option>
+                    <option>9</option>
+                    <option>10</option>
+                    </select>
+            </td>
+        </tr>
+    </table>
+
+</form>

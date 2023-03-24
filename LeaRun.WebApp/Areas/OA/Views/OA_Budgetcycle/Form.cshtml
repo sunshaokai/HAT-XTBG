@@ -1,0 +1,82 @@
+@{
+    ViewBag.Title = "OA_Budgetcycle[OA_Budgetcycle]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindCombobox();
+        InitControl();
+       
+    })
+    function BindCombobox() {
+        BindDropItem("#StartYear", "年度", "==请选择==");
+        BindDropItem("#StartMonth", "月度", "==请选择==");
+        BindDropItem("#EndYear", "年度", "==请选择==");
+        BindDropItem("#EndMonth", "月度", "==请选择==");
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_Budgetcycle/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_Budgetcycle/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>周期名称：</th>
+            <td class='formValue'>
+                <input id="Name" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle required '>开始年：</th>
+            <td class='formValue'>
+                <select id="StartYear" maxlength=50 type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required '>开始月：</th>
+            <td class='formValue'>
+                <select id="StartMonth" maxlength=50 type="text" class="txt" ></select>
+            </td>
+            <th class='formTitle required '>结束年：</th>
+            <td class='formValue'>
+                <select id="EndYear" maxlength=50 type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required '>结束月：</th>
+            <td class='formValue'>
+                <select id="EndMonth" maxlength=50 type="text" class="txt" ></select>
+            </td>
+            <th class='formTitle '>汇率：</th>
+            <td class='formValue'>
+                <input id="Exchangerate" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required '>状态：</th>
+            <td class='formValue'>
+                <select id="state" maxlength=50 type="text" class="txt" >
+                    <option>进行中</option>
+                    <option>冻结</option>
+                </select>
+            </td>
+        </tr>
+    </table>
+</form>

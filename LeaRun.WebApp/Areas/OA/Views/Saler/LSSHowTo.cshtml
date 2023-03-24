@@ -1,0 +1,37 @@
+﻿@{
+    ViewBag.Title = "国内订单汇总历史数据";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<style type="text/css">
+    #fid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #fid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+</style>
+<script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+        $(function () {
+            Bind();
+        })
+        function Bind()
+        {
+            AjaxJson("/OA/Saler/LSGLBJTo", {}, function (data) {
+                debugger
+                $("#fid").append(data.Message);
+            });
+        }
+</script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+    </div>
+
+</body>
+

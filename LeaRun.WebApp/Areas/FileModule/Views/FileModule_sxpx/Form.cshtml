@@ -1,0 +1,84 @@
+@{
+    ViewBag.Title = "FileModule_sxpx[FileModule_sxpx]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#task1", "任务1", "==请选择==");
+        BindDropItem("#state", "是否", "==请选择==");
+        AjaxJson("/FileModule/FileModule_sxpx/information", { KeyValue: KeyValue }, function (data) {
+            debugger
+            $("#Auditor").val(data.RealName);
+        });
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FileModule/FileModule_sxpx/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/FileModule/FileModule_sxpx/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=name&CodeControl=code";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectNameTo() {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=Auditor";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>姓名：</th>
+            <td class='formValue'>
+                <input id="name" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="姓名" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>工号：</th>
+            <td class='formValue'>
+                <input id="code" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>任务1：</th>
+            <td class='formValue'>
+                <select id="task1" type="text" class="txt"></select>
+            </td>
+            <th class='formTitle '>是否合格：</th>
+            <td class='formValue'>
+                <select id="state" type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>考核员：</th>
+            <td class='formValue'>
+                <input id="Auditor" maxlength=50 type="text" class="txt" onclick="selectNameTo()"  />
+            </td>
+        </tr>
+        <tr>
+    </table>
+</form>

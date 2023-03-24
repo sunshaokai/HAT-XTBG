@@ -1,0 +1,115 @@
+@{
+    ViewBag.Title = "InvMasterLocationDetail[InvMasterLocationDetail]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MLT/InvMasterLocationDetail/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/MLT/InvMasterLocationDetail/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>ItemNum：</th>
+            <td class='formValue'>
+                <input id="ItemNum" maxlength=24 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>QtyOnHand：</th>
+            <td class='formValue'>
+                <input id="QtyOnHand" maxlength=15 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>QtyOnHand1：</th>
+            <td class='formValue'>
+                <input id="QtyOnHand1" maxlength=15 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>Location：</th>
+            <td class='formValue'>
+                <input id="Location" maxlength=8 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>LotSerial：</th>
+            <td class='formValue'>
+                <input id="LotSerial" maxlength=24 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>InvStatus：</th>
+            <td class='formValue'>
+                <input id="InvStatus" maxlength=8 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>DateCreated：</th>
+            <td class='formValue'>
+                <input id="DateCreated" maxlength=15 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>涂油日期：</th>
+            <td class='formValue'>
+                <input id="涂油日期" maxlength=50 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" datacol="yes" err="涂油日期" />
+            </td>
+
+            <th class='formTitle required'>失效天数：</th>
+            <td class='formValue'>
+                <input id="失效天数" maxlength=50 type="text" class="txt required" datacol="yes" err="失效天数" />
+            </td>
+        </tr>
+        <tr>
+
+
+            <th class='formTitle required'>是否显示在邮件中：</th>
+            <td class='formValue'>
+                <select id="是否关闭" maxlength=50 type="text" class="txt required" datacol="yes">
+                    <option>否</option>
+                    <option>是</option>
+                </select>
+            </td>
+            <th class='formTitle required'>已包装：</th>
+            <td class='formValue'>
+                <select id="已包装" maxlength=50 type="text" class="txt required" datacol="yes">
+                    <option>否</option>
+                    <option>是</option>
+                </select>
+            </td>
+        </tr>
+
+        <tr>
+            <th class="formTitle required" style="width: 150px">备注：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="备注" style="width:100%;height:150px;"></textarea>
+            </td>
+
+        </tr>
+        <tr>
+            <th class="formTitle required" style="width: 150px">QA涂油抽检备注：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="QA涂油抽检" style="width:100%;height:150px;" readonly="readonly"></textarea>
+            </td>
+
+        </tr>
+    </table>
+</form>

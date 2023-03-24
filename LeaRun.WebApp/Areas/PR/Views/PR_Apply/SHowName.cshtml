@@ -1,0 +1,104 @@
+﻿@{
+    ViewBag.Title = "报价申请日报页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<style type="text/css">
+    #fid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #fid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+
+    #aid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #aid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+
+    #bid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #bid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+    /*.tabs {
+        width: 400px;
+        margin: 30px auto;
+        border: 1px solid #eee;
+        box-sizing: border-box;
+    }
+    .tabs nav {
+        height: 40px;
+        text-align: center;
+        line-height: 40px;
+        overflow: hidden;
+        background-color: #06f;
+        display: flex;
+    }
+    nav a{
+        display: block;
+        width: 100px;
+        border-right: 1px solid #eee;
+        color: #fff;
+        text-decoration: none;
+    }
+    nav a:hover {
+        color:#fff;
+        text-decoration: none;
+    }
+    nav a:last-child {
+        border-right: 0 none;
+    }
+    nav a.active {
+        background: #0f6;
+        color: #fff;
+        text-decoration: none;
+    }
+    .cont {
+        overflow: hidden;
+        display: none;
+    }
+    .cont ol {
+        line-height: 30px;
+    }*/
+</style>
+
+
+<script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+    $(function () {
+        Bind();
+    })
+    function Bind() {
+        AjaxJson("/PR/PR_Apply/RFQGLBJTo", {}, function (data) {
+            debugger
+            $("#fid").append(data.Message);
+        });
+    }
+
+</script>
+
+<body >
+
+
+    <div id="fid">
+    </div>
+</body>

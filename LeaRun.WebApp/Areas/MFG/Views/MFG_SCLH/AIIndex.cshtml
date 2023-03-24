@@ -1,0 +1,123 @@
+﻿@{
+    ViewBag.Title = "MFG_SCLH[MFG_SCLH]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    });
+    var num = 1;
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/MFG/MFG_SCLH/GridPageJsonNewTo")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                     { label: '件码', name: 'shmc', index: 'shmc', width: 200, align: 'left'},
+                      { label: '加工单', name: 'jgd', index: 'jgd', width: 100, align: 'left'},
+                      { label: '设备', name: 'sbbh', index: 'sbbh', width: 100, align: 'left'},
+                       { label: 'A1', name: 's1', index: 's1', width: 100, align: 'left'},
+                        { label: 'A2', name: 's2', index: 's2', width: 50, align: 'left'},
+                         { label: 'A3', name: 's3', index: 's3', width: 50, align: 'left'},
+                          { label: 'A4', name: 's4', index: 's4', width: 100, align: 'left'},
+                         { label: 'B1', name: 'x1', index: 'x1', width: 100, align: 'left'},
+                        { label: 'B2', name: 'x2', index: 'x2', width: 50, align: 'left'},
+                         { label: 'B3', name: 'x3', index: 'x3', width:50, align: 'left'},
+                          { label: 'B4', name: 'x4', index: 'x4', width: 100, align: 'left'},
+                           { label: '时间', name: 'tis', index: 'tis', width: 200, align: 'left'},
+                         {
+                             label: '状态', name: 'sfhg', index: 'sfhg', width: 100, align: 'left', sortable: true,
+                             formatter: function (cellvalue, options, rowObject) {
+                                 debugger
+                                 if (rowObject.s3<=1 && rowObject.x3<=1) {
+                                     return "<span style='color:blue'>合格</span>";
+                                 } else {
+                                     return "<span style='color:red'>不合格</span>";
+                                 }
+                             }
+                         },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'sj',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            rownumbers: true,
+            shrinkToFit: false,
+            autoScroll: true,
+            gridview: true,
+            multiselect: true,
+        });
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var createdate = GetJqGridRowValue("#gridTable", "createdate");
+        if (IsChecked(KeyValue)) {
+            var url = "/MFG/MFG_SCLH/DPForm?KeyValue=" + KeyValue + "&createdate=" + createdate;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/MFG/MFG_SCLH/DeleteSCJH', delparm, KeyValue.split(",").length);
+        }
+    }
+    function btn_exceld()
+    {
+        window.location.href = "/MFG/MFG_SCLH/ExcelNew";
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/MFG/MFG_SCLH/GridPageJsonNewTo")?keywords=" + escape(keywords), page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

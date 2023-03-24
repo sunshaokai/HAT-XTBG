@@ -1,0 +1,121 @@
+@{
+    ViewBag.Title = "S_TimerTask[定时任务表]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#MessageType", "定时任务提醒方式", "==请选择==");
+        BindDropItem("#TaskState", "定时任务状态", "==请选择==");
+        BindDropItem("#TaskType", "定时任务类型", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/Classes/S_TimerTask/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/Classes/S_TimerTask/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectMoreName(userid, username, email) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?KeyValue=" + KeyValue + "&IdControl=" + userid + "&NameControl=" + username + "&EmailControl=" + email + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>邮件编号：</th>
+            <td class='formValue' colspan="3">
+                <input id="TaskNumber" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>任务名称：</th>
+            <td class='formValue' colspan="3">
+                <input id="emailTest" maxlength=100 type="hidden" class="txt" />
+                <input id="TaskName" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>任务类型：</th>
+            <td class='formValue'>
+                <select id="TaskType" class="txt"></select>
+            </td>
+            <th class='formTitle '>执行时间：</th>
+            <td class='formValue'>
+                <input id="TaskTime" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>类名：</th>
+            <td class='formValue' colspan="3">
+                <input id="ClassName" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>程序集名称：</th>
+            <td class='formValue'>
+                <input id="AssemblyName" maxlength=100 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>方法名：</th>
+            <td class='formValue'>
+                <input id="MethodName" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>通知类型：</th>
+            <td class='formValue'>
+                <select id="MessageType" class="txt"></select>
+            </td>
+            <th class='formTitle '>任务状态：</th>
+            <td class='formValue'>
+                <select id="TaskState" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>提醒人员：</th>
+            <td class='formValue' colspan="3">
+                <input id="MessageUsers" maxlength=4000 type="hidden" class="txt" />
+                <input id="MessageUsersName" maxlength=4000 type="text" class="txt" onclick="selectMoreName('MessageUsers', 'MessageUsersName', 'emailTest')" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>超送人员：</th>
+            <td class='formValue' colspan="3">
+                <input id="MessageSend" maxlength=4000 type="hidden" class="txt" />
+                <input id="MessageSendName" maxlength=4000 type="text" class="txt" onclick="selectMoreName('MessageSend', 'MessageSendName', 'emailTest')" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>密送人员：</th>
+            <td class='formValue' colspan="3">
+                <input id="MessageBccSend" maxlength=4000 type="hidden" class="txt" />
+                <input id="MessageBccSendName" maxlength=4000 type="text" class="txt" onclick="selectMoreName('MessageBccSend', 'MessageBccSendName', 'emailTest')" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="Context" style="width:100%;height:100%;"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

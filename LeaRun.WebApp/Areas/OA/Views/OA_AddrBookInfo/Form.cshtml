@@ -1,0 +1,115 @@
+@{
+    ViewBag.Title = "OA_AddrBookInfo[OA_AddrBookInfo]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        $("#AbcId").val('@ViewBag.gongzuoxiangid');
+        $("#AbcCatalog").val('@ViewBag.abcCatalog');
+        
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_AddrBookInfo/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['AbiBirth'] = formatDate(data['AbiBirth'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_AddrBookInfo/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>姓名：</th>
+            <td class='formValue'>
+                <input id="AbiName" maxlength=50 type="text" class="txt" style="width:95%" datacol="yes" err="姓名" checkexpession="NotNull" />
+                
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>性别：</th>
+            <td class='formValue'>
+                <select id="AbiSex" class="txtselect">
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+            </td>
+            <th class='formTitle required'>出生年月：</th>
+            <td class='formValue'>
+                 <input id="AbiBirth" type="text" class="txt Wdate"  readonly="readonly" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="出生年月" checkexpession="NotNull" />
+              
+                <!--<input id="AbiBirth" maxlength=23 type="text" class="txt"   />-->
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>公司名称：</th>
+            <td class='formValue'>
+                <input id="AbiCompanyName" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>职务：</th>
+            <td class='formValue'>
+                <input id="AbiDuty" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>QQ：</th>
+            <td class='formValue'>
+                <input id="AbiQq" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle required'>Email：</th>
+            <td class='formValue'>
+                <input id="AbiEmail" maxlength=50 type="text" class="txt" datacol="yes" err="Email" checkexpession="Email"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>手机号码：</th>
+            <td class='formValue'>
+                <input id="AbiPhone" maxlength=50 type="text" class="txt" datacol="yes" err="手机号码" checkexpession="Mobile" />
+            </td>
+            <th class='formTitle '>单位地址：</th>
+            <td class='formValue'>
+                <input id="AbiAddr" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>单位电话：</th>
+            <td class='formValue'>
+                <input id="AbiCompanyPhone" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>家庭地址：</th>
+            <td class='formValue'>
+                <input id="AbiHomeAddr" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>家庭电话：</th>
+            <td class='formValue'>
+                <input id="AbiHomePhone" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>人员备注：</th>
+            <td class='formValue'>
+                <input id="AbiRemark" maxlength=200 type="text" class="txt"   />
+                <input type="hidden" id="AbcId"/>
+                <input type="hidden" id="AbcCatalog"/>
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

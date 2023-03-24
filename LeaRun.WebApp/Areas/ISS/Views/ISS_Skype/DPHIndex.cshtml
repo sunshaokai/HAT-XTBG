@@ -1,0 +1,147 @@
+﻿@{
+    ViewBag.Title = "自动更新操作页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var subgrid_table_id;
+    var row_idStatic;
+    var subgrid_idStatic;
+    $(function () {
+
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/ISS/ISS_Skype/QAGridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                     { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                   { label: '料盘号', name: '料盘号', index: '料盘号', width: 0, align: 'left', sortable: true },
+                   { label: '编号', name: '序号', index: '序号', width: 0, align: 'left', sortable: true },
+                   { label: '工序', name: 'gx', index: 'gx', width: 0, align: 'left', sortable: true },
+                   
+
+            ],
+            pager: "#gridPager",
+            sortname: '料盘号',
+            sortorder: 'desc',
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id)
+                row_idStatic = row_id;
+                subgrid_idStatic = subgrid_id;
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                debugger
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/ISS/ISS_Skype/QAGridPageListJsonTo")?keywords=" + escape(GetJqGridRowValue("#gridTable", "id")),
+                    datatype: "json",
+                    colModel: [
+                          { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                          { label: '尺寸号', name: 'xh', index: 'xh', width: 0, align: 'left', sortable: false },
+                        { label: '尺寸要求', name: 'ccyq', index: 'ccyq', width: 0, align: 'left', sortable: false,},
+                        { label: '尺寸最大值', name: 'zdz', index: 'zdz', width: 0, align: 'left', sortable: false, },
+                        { label: '尺寸最小值', name: 'zxz', index: 'zxz', width: 0, align: 'left', sortable: false,  },
+                        { label: '是否合格', name: 'state', index: 'state', width: 0, align: 'left', sortable: false, },
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    rownumbers: true,
+                    pager: "",
+                    height: 500,
+                    rowNum: 1000,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true
+                });
+            }
+
+        });
+    }
+    //新增
+    function btn_add() {
+        debugger
+        var url = "/ISS/ISS_Skype/QAFrom";
+        openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+
+
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/ISS/ISS_Skype/QAFrom?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/ISS/ISS_Skype/ZDDeleDJ', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/ISS/ISS_Skype/ZDGridPageListJsonTo")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

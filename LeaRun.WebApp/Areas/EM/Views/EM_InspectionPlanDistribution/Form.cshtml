@@ -1,0 +1,145 @@
+@{
+    ViewBag.Title = "EM_InspectionPlanDistribution[消防巡检-巡检计划分配]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//主键
+    $(function () {
+        BindDropSelfData();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_InspectionPlanDistribution/SetFormNew", { KeyValue: KeyValue }, function (data) {
+                data['planimplementdate'] = formatDate(data['planimplementdate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['plancompletedate'] = formatDate(data['plancompletedate'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptAndStartFlowClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["isdownload"] = 0;
+        AjaxJson("/EM/EM_InspectionPlanDistribution/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                 
+                      + "&keyvalue=" + encodeURIComponent(KeyValue)
+                    + "&jhbh=" + encodeURIComponent($('#distributionno').val())
+                    + "&jhname=" + encodeURIComponent($('#distributionplanname').val())
+                    + "&jhstarttime=" + encodeURIComponent($('#planimplementdate').val() )
+                    + "&jhendtime=" + encodeURIComponent($('#plancompletedate').val() )
+                    + "&xjry=" + encodeURIComponent($('#username').val() )
+                    + "&xtry=" + encodeURIComponent($('#xtryuserName').val() )
+                      + "&remarks=" + encodeURIComponent($('#remarks').val())
+                   + "&hetongUrl=" + encodeURIComponent("/EM/EM_InspectionPlanDistribution/Detail");
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        });
+    }
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["isdownload"] = 0;
+        AjaxJson("/EM/EM_InspectionPlanDistribution/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectMoreName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=username&IdControl=userid&FrameName=Form";
+        openDialog(url, "UserSelect", "用户选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function BindDropSelfData() {
+        $("#inspectionplanid").html("");
+        $("#inspectionplanid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/EM/EM_InspectionPlan/GetInspectionPlanSelect", {}, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#inspectionplanid").append($("<option></option>").val(DataJson[i].id).html(DataJson[i].inspectionplanname));
+            });
+        })
+    }
+    function selectxtryName() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?FrameName=Form&IdControl=xtryuserid&NameControl=xtryuserName&UserNumControl=";
+        openDialog(url, "UserSelect", "协同人员选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>巡检单编号 </th>
+            <td class='formValue'>
+                <label id="distributionno" />
+                <input id="isinspection" type="hidden" value="0"  />
+            </td>
+            <th class='formTitle required'>分配计划名称：</th>
+            <td class='formValue' >
+                <input id="id" maxlength=36 type="text" class="txt" hidden="hidden"/>
+                <input id="distributionplanname" maxlength=200 type="text" class="txt"  datacol="yes" err="分配计划名称" checkexpession="NotNull"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>计划执行时间：</th>
+            <td class='formValue'>
+                <input id="planimplementdate" maxlength=23 type="text" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle required'>计划完成时间：</th>
+            <td class='formValue'>
+                <input id="plancompletedate" maxlength=23 type="text" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>巡检计划：</th>
+            <td class='formValue'>
+                <select id="inspectionplanid" class="txtselect" datacol="yes" err="巡检计划" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>巡检人员：</th>
+            <td class='formValue'>
+                <input id="userid" type="text" class="txt"  hidden="hidden" />
+                <input id="username" type="text" class="txt" onfocus="selectMoreName()" datacol="yes" err="巡检人员" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>协同人员：</th>
+            <td class='formValue'>
+                <input id="xtryuserid" type="hidden" />
+                <input id="xtryuserName" type="text" class="txt icontree" readonly="readonly" onclick="selectxtryName()" datacol="yes" err="消息接收人" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle'> </th>
+            <td class='formValue'>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>备注：</th>
+            <td class='formValue' colspan="3" style="height:80px;">
+                <textarea id="remarks"    class="txt" datacol="yes" style="height:80px;" ></textarea>
+                
+            </td>
+            
+        </tr>
+    </table>
+</form>

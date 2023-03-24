@@ -1,0 +1,138 @@
+﻿<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>溧阳德龙金属材料有限公司-用户登录</title>
+    <link rel="stylesheet" href="~/Content/Styles/DLStyles/login.css">
+    <link rel="shortcut icon" href="/favicon.ico">
+</head>
+<body onload="init()" class="login">
+    <div class="login-wrapper">
+
+        <div class="content-left">
+            <div class="content-name">
+                <img src="~/Content/Images/DLImg/logo.png">
+            </div>
+        </div>
+        <div class="content-right">
+            <div class="right-header">
+                <h1 class="right-header-h2">德龙宿舍管理系统<br />欢迎登录 </h1>
+            </div>
+            <div class="right-form-wrapper">
+                <form method="POST" action="/authorize">
+                    <div class="username-wrapper">
+                        <input class="username username-input-default" type="text" name="account" id="account" placeholder="请输入工号">
+                        <p class="username-error opacity0"></p>
+                    </div>
+
+                    <div class="password-wrapper">
+                        <input class="password password-input-default" type="password" name="password" id="password" placeholder="请输入密码">
+                        <p class="password-error opacity0"></p>
+                    </div>
+
+                    <!--<div class="checkMe">
+                        <span>
+                            <input type="checkbox" value="false" name="bool_is_remember_me" id="bool_is_remember_me">
+                            <label for="bool_is_remember_me" class="ml5">记住我</label>
+                        </span>
+                        <a class="text-login">忘记密码？</a>
+                    </div>-->
+
+                    <div class="submit-btn-wrapper">
+                        <input type="button" onclick="handleSubmit()" class="submit-btn" value="登&nbsp;&nbsp;录" />
+                    </div>
+                    @*<input type="hidden" name="redirectUrl" value="http://hr.delong-grp.com/hr/index" />*@
+                </form>
+
+            </div>
+        </div>
+    </div>
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/Scripts/jquery/jQuery.md5.js"></script>
+    <script type="text/javascript">
+        function init() {
+            if (document.querySelector('.password-error').innerHTML !== '') {
+                document.querySelector('.password-error').className = 'password-error opacity1';
+            }
+        }
+
+        function handleSubmit(e) {
+            if (!document.querySelector('.username').value || !document.querySelector('.password').value) {
+                document.querySelector('.password-error').innerHTML = '请输入工号和密码';
+                document.querySelector('.password-error').className = 'password-error opacity1';
+                return false
+            }
+            //document.querySelector('form').submit()
+            var txtaccount = $("#account").val();
+            var txtpassword = $("#password").val();
+            var postData = {
+                Account: escape(txtaccount),
+                Password: escape($.md5(txtpassword)),
+                Pwd: txtpassword
+            }
+            getAjax('/Login/CheckLogin', postData, function (rs) {
+                if (parseInt(rs) == -1) {
+                    $("#txtaccount").focus();
+                    document.querySelector('.password-error').innerHTML = '登录账户不存在';
+                    document.querySelector('.password-error').className = 'password-error opacity1';
+                } else if (parseInt(rs) == 2) {
+                    $("#txtaccount").focus();
+                    document.querySelector('.password-error').innerHTML = '登录账户被系统锁定';
+                    document.querySelector('.password-error').className = 'password-error opacity1';
+                } else if (parseInt(rs) == 4) {
+                    $("#txtaccount").focus();
+                    $("#txtpassword").val("");
+                    document.querySelector('.password-error').innerHTML = '登录密码错误';
+                    document.querySelector('.password-error').className = 'password-error opacity1';
+                } else if (parseInt(rs) == 3) {
+                    localStorage.lastname = txtaccount;
+                    localStorage.lastpassword = txtpassword;
+                    document.querySelector('.password-error').innerHTML = '登录验证成功,正在跳转首页';
+                    document.querySelector('.password-error').className = '.password-right opacity1';
+                    Load();
+                } else if (parseInt(rs) == 5) {
+                    $("#txtaccount").focus();
+                    document.querySelector('.password-error').innerHTML = '当前域账户被锁定，请联系ISS管理员进行解锁！';
+                    document.querySelector('.password-error').className = 'password-error opacity1';
+                }
+                else {
+                    alert(rs);
+                }
+            });
+            return true;
+        }
+
+        //登录加载
+        function Load() {
+            @*$.ajax({
+                async: false,//这里设置成同步
+                type: "GET",
+                url: "/CommonModule/Desktop/jiami",
+                traditional: true,//布尔值，规定是否使用参数序列化的传统样式。这样后台数组变量才能接受到值
+                data: { arr: 2 },
+                dataType: "json",
+                success: function (data) {
+                    window.location.href = '@Url.Content("~/Home/OAAccordionIndex")?id=' + data;
+                }
+            });*@
+            ////window.location.href = '@Url.Content("~/Home/OAAccordionIndex")?id=2';
+            window.location.href = '@Url.Content("~/Home/DormAccordionIndex")';
+            return false;
+        }
+
+        document.onkeydown = function (e) {
+            const theEvent = window.event || e;
+            const code = theEvent.keyCode || theEvent.which || theEvent.charCode;
+            if (code == 13) {
+                handleSubmit()
+            }
+        }
+
+    </script>
+    <footer class="footer">
+    </footer>
+</body>
+</html>
+
+

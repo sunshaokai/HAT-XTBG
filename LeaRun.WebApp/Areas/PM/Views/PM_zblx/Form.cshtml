@@ -1,0 +1,86 @@
+@{
+    ViewBag.Title = "PM_zblx》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindProject();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_zblx/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['qdzbdw_time'] = formatDate(data['qdzbdw_time'], 'yyyy-MM-dd');
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/PM_zblx/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function BindProject() {
+        $("#ptid").html("");
+        $("#ptid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#ptid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#ptid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+            $("#ptid").change(function () {
+                uploadify();
+            });
+        });
+    };
+</script>
+<form id="form1" style="margin:1px;display:none;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>项目名称：</th>
+            <td class='formValue'>
+                <select id="ptid" class="txtselect" datacol="yes" err="项目名称" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle'>招标科目：</th>
+            <td class='formValue'>
+                <input id="kmid" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>招标方式：</th>
+            <td class='formValue'>
+                <input id="zbfs" maxlength=50 type="text" class="txt" datacol="yes" err="招标方式" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>标底价：</th>
+            <td class='formValue'>
+                <input id="bdj" maxlength=50 type="text" class="txt" datacol="yes" err="标底价" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>确定中标单位日期：</th>
+            <td class='formValue'>
+                <input id="qdzbdw_time" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+            <th class='formTitle'>登记时间：</th>
+            <td class='formValue'>
+                <input id="CreateDate" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>招标内容：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="zb_content" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

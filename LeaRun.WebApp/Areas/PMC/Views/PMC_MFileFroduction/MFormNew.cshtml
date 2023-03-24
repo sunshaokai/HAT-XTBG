@@ -1,0 +1,1600 @@
+@{
+    ViewBag.Title = "PMC_MFileFroduction[PMC_MFileFroduction]》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        //$("#Button_Add").click(AddCC);
+        uploadifyAuto('uploadify0', 'FileUpList0' );
+        BindDropItem("#LampColor0", "灯色", "==请选择==");
+        uploadifyAuto('uploadify1', 'FileUpList1');
+        BindDropItem("#LampColor1", "灯色", "==请选择==");
+        uploadifyAuto('uploadify2', 'FileUpList2');
+        BindDropItem("#LampColor2", "灯色", "==请选择==");
+        uploadifyAuto('uploadify3', 'FileUpList3');
+        BindDropItem("#LampColor3", "灯色", "==请选择==");
+        uploadifyAuto('uploadify4', 'FileUpList4');
+        BindDropItem("#LampColor4", "灯色", "==请选择==");
+        uploadifyAuto('uploadify5', 'FileUpList5');
+        BindDropItem("#LampColor5", "灯色", "==请选择==");
+        uploadifyAuto('uploadify6', 'FileUpList6');
+        BindDropItem("#LampColor6", "灯色", "==请选择==");
+        uploadifyAuto('uploadify7', 'FileUpList7');
+        BindDropItem("#LampColor7", "灯色", "==请选择==");
+        uploadifyAuto('uploadify8', 'FileUpList8');
+        BindDropItem("#LampColor8", "灯色", "==请选择==");
+        uploadifyAuto('uploadify9', 'FileUpList9');
+        BindDropItem("#LampColor9", "灯色", "==请选择==");
+        uploadifyAuto('uploadify10', 'FileUpList10');
+        BindDropItem("#LampColor10", "灯色", "==请选择==");
+        uploadifyAuto('uploadify11', 'FileUpList11');
+        BindDropItem("#LampColor11", "灯色", "==请选择==");
+        uploadifyAuto('uploadify12', 'FileUpList12');
+        BindDropItem("#LampColor12", "灯色", "==请选择==");
+        uploadifyAuto('uploadify13', 'FileUpList13');
+        BindDropItem("#LampColor13", "灯色", "==请选择==");
+        uploadifyAuto('uploadify14', 'FileUpList14');
+        BindDropItem("#LampColor14", "灯色", "==请选择==");
+        uploadifyAuto('uploadify15', 'FileUpList15');
+        BindDropItem("#LampColor15", "灯色", "==请选择==");
+        uploadifyAuto('uploadify16', 'FileUpList16');
+        BindDropItem("#LampColor16", "灯色", "==请选择==");
+        uploadifyAuto('uploadify17', 'FileUpList17');
+        BindDropItem("#LampColor17", "灯色", "==请选择==");
+        uploadifyAuto('uploadify18', 'FileUpList18');
+        BindDropItem("#LampColor18", "灯色", "==请选择==");
+        InitControl();
+    })
+    
+    //得到一个对象实体
+    function InitControl() {
+        debugger
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PMC/PMC_MFileFroduction/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                //data
+                SetCC();
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = new Array();
+        var postData = GetWebControls("#form1");
+        for (var j = 0; j < 19; j++) {
+            postData['[' + j + '].Matter'] = postData['Matter' + j];
+            postData['[' + j + '].Preposition'] = postData['Preposition' + j];
+            postData['[' + j + '].Contont'] = postData['Contont' + j];
+            postData['[' + j + '].Responsibledepartment'] = postData['Responsibledepartment' + j];
+            postData['[' + j + '].ResponsiblePerson'] = postData['ResponsiblePerson' + j];
+            postData['[' + j + '].ApprovalDepartment'] = postData['ApprovalDepartment' + j];
+            postData['[' + j + '].ApprovalPerson'] = postData['ApprovalPerson' + j];
+            postData['[' + j + '].LampColor'] = postData['LampColor' + j];
+            postData['[' + j + '].Reason'] = postData['Reason' + j];
+            //postData.splice($.inArray('Matter' + j, postData), 1);
+            //postData.splice($.inArray('Preposition' + j, postData), 1);
+            //postData.splice($.inArray('Contont' + j, postData), 1);
+            //postData.splice($.inArray('Responsibledepartment' + j, postData), 1);
+            //postData.splice($.inArray('ResponsiblePerson' + j, postData), 1);
+            //postData.splice($.inArray('ApprovalDepartment' + j, postData), 1);
+            //postData.splice($.inArray('ApprovalPerson' + j, postData), 1);
+            //postData.splice($.inArray('LampColor' + j, postData), 1);
+            //postData.splice($.inArray('Reason' + j, postData), 1);
+            if (postData.EnquiryList == "&nbsp;") {
+                tipDialog("询单号不能为空！", 3, -1);
+                return;
+            }
+            if (postData.FileName == "&nbsp;") {
+                tipDialog("开发件或量产件不能为空！", 3, -1);
+                return;
+            }
+            if (postData.MFile == "&nbsp;") {
+                tipDialog("M件P/C不能为空！", 3, -1);
+                return;
+            }
+            if (postData.MFileName == "&nbsp;") {
+                tipDialog("M件件名不能为空！", 3, -1);
+                return;
+            }
+            if (postData['Matter' + j] == "&nbsp;") {
+                tipDialog("事项号不能为空！", 3, -1);
+                return;
+            }
+            if (postData['Contont' + j] == "&nbsp;") {
+                tipDialog("前置号不能为空！", 3, -1);
+                return;
+            }
+            if (postData['Contont' + j] == "&nbsp;") {
+                tipDialog("内容不能为空！", 3, -1);
+                return;
+            }
+            if (postData['Responsibledepartment' + j] == "&nbsp;") {
+                tipDialog("责任部门不能为空！", 3, -1);
+                return;
+            }
+            if (postData['ResponsiblePerson' + j] == "&nbsp;") {
+                tipDialog("责任人员不能为空！", 3, -1);
+                return;
+            }
+            if (postData['ApprovalDepartment' + j] == "&nbsp;") {
+                tipDialog("审批部门不能为空！", 3, -1);
+                return;
+            }
+            if (postData['ApprovalPerson' + j] == "&nbsp;") {
+                tipDialog("审批人员不能为空！", 3, -1);
+                return;
+            }
+            if (postData['LampColor' + j] == "&nbsp;") {
+                tipDialog("灯色不能为空！", 3, -1);
+                return;
+            }
+        }
+        AjaxJson("/PMC/PMC_MFileFroduction/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            debugger
+            tipDialog("成功保存", 3, data.Code);
+            var subId = data.Message.split(',');
+            for (var i = 0; i < subId.length; i++) {
+
+                SaveFileAuto(subId[i], 'FileUpList'+i);
+            }
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function SetCC() {
+        debugger
+        AjaxJson("/PMC/PMC_MFileFroduction/SetSubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddCC();
+                }
+                debugger
+                //附件显示
+                GetFileFormAuto(data[j].id, 'FileUpList' + j);
+                var id = $("input[name = 'id" + j + "']");
+                if (id.attr('id')) {
+                    var value = $.trim(data[j].id).replace("&nbsp;", "");
+                    id.val(value);
+                }
+                var Matter = $("input[name = 'Matter" + j + "']");
+                if (Matter.attr('id')) {
+                    var value = $.trim(data[j].matter).replace("&nbsp;", "");
+                    Matter.val(value);
+                }
+                var Preposition = $("input[name = 'Preposition" + j + "']");
+                if (Preposition.attr('id')) {
+                    var value = $.trim(data[j].preposition).replace("&nbsp;", "");
+                    Preposition.val(value);
+                }
+                var Contont = $("input[name = 'Contont" + j + "']");
+                if (Contont.attr('id')) {
+                    var value = $.trim(data[j].contont).replace("&nbsp;", "");
+                    Contont.val(value);
+                }
+                var Responsibledepartment = $("input[name = 'Responsibledepartment" + j + "']");
+                if (Responsibledepartment.attr('id')) {
+                    var value = $.trim(data[j].responsibledepartment).replace("&nbsp;", "");
+                    Responsibledepartment.val(value);
+                }
+                var ResponsiblePerson = $("input[name = 'ResponsiblePerson" + j + "']");
+                if (ResponsiblePerson.attr('id')) {
+                    var value = $.trim(data[j].responsibleperson).replace("&nbsp;", "");
+                    ResponsiblePerson.val(value);
+                }
+                var ApprovalDepartment = $("input[name = 'ApprovalDepartment" + j + "']");
+                if (ApprovalDepartment.attr('id')) {
+                    var value = $.trim(data[j].approvaldepartment).replace("&nbsp;", "");
+                    ApprovalDepartment.val(value);
+                }
+                var ApprovalPerson = $("input[name ='ApprovalPerson" + j + "']");
+                if (ApprovalPerson.attr('id')) {
+                    var value = $.trim(data[j].approvalperson).replace("&nbsp;", "");
+                    ApprovalPerson.val(value);
+                }
+                var LampColor = $("select[name = 'LampColor" + j + "']");
+                if (LampColor.attr('id')) {
+                    var value = $.trim(data[j].lampcolor).replace("&nbsp;", "");
+                    LampColor.val(value);
+                }
+                var Reason = $("input[name = 'Reason" + j + "']");
+                if (Reason.attr('id')) {
+                    var value = $.trim(data[j].reason).replace("&nbsp;", "");
+                    Reason.val(value);
+                }
+                var uploadify = $("input[name = 'uploadify" + j + "']");
+                if (uploadify.attr('id')) {
+                    var value = $.trim(data[j].uploadify).replace("&nbsp;", "");
+                    uploadify.val(value);
+                }
+
+            });
+        });
+    }
+    i = 1;
+    function AddCC() {
+        $("#CC").append('<div id="CC' + i + '" data-repeater-item class="mt-repeater-item">' +
+                            '<div class="row mt-repeater-row">' +
+                             '<div class="col-xs-2">' +
+                               '<input type="hidden" id="id' + i + '" name="id' + i + '"/>' +
+                                    '<label class="control-label">事项号<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="Matter' + i + '" name="Matter' + i + '"  class="form-control" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">前置号<span class="required" aria-required="true"> * </span></label>' +
+                                     '<input type="text" id="Preposition' + i + '" name="Preposition' + i + '"  class="form-control" />' +
+                                '</div>' +
+                                '<div class="col-xs-4">' +
+                                    '<label class="control-label">内容<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="Contont' + i + '" name="Contont' + i + '"  class="form-control" />' +
+                                '</div>' +
+                                  '<div class="col-xs-4">' +
+                                    '<label class="control-label">责任部门<span class="required" aria-required="true"> * </span></label>' +
+                                     '<input type="text" id="Responsibledepartment' + i + '" name="Responsibledepartment' + i + '"  class="form-control" readonly="readonly"/>' +
+                                '</div>' +
+                                    '<div class="col-xs-2">' +
+                                    '<label class="control-label">责任人员</label>' +
+                                     '<input type="text" id="ResponsiblePerson' + i + '" name="ResponsiblePerson' + i + '"  class="form-control" onclick="selectMultiName1(' + i + ')" />' +
+                                '</div>' +
+                                 '<div class="col-xs-2">' +
+                                    '<label class="control-label">审批部门<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="ApprovalDepartment' + i + '" name="ApprovalDepartment' + i + '"  class="form-control" readonly="readonly" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">审批人员<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="ApprovalPerson' + i + '" name="ApprovalPerson' + i + '"  class="form-control"  onclick="selectMultiName2(' + i + ')" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">灯色<span class="required" aria-required="true"> * </span></label>' +
+                                  '<select id="LampColor' + i +'" name="LampColor' + i + '" type="text" class="form-control"></select>' +
+                                '</div>' +
+                                  '<div class="col-xs-4">' +
+                                    '<label class="control-label">原因</label>' +
+                                  '<input type="text" id="Reason' + i + '" name="Reason' + i + '"  class="form-control"  />' +
+                                  '</div>' +
+                                   '<div class="col-xs-4" style="padding-top:10px">' +
+                                  '<input type="text" id="uploadify' + i + '" name="uploadify' + i + '"  class="form-control"  />' +
+                                  '<div id="FileUpList' + i + '" name="FileUpList' + i + '" ></div>' +
+                                  '</div>' +
+                               '<div class="col-xs-1"  >' +
+                                    '<a href="javascript:DeleteCC(' + i + ');" data-repeater-delete class="btn btn-danger mt-repeater-delete" style="margin-top:13px;"><i class="fa fa-close"></i></a>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>');
+        uploadifyAuto('uploadify' + i, 'FileUpList' + i);
+        BindDropItem("#LampColor"+i+"", "灯色", "==请选择==");
+        i++;
+    }
+
+    function DeleteCC(id) {
+        if (id == 0) return;
+        $("#CC" + id).remove();
+        DeleteFileAuto($("#id" + id).val());
+        arrobj = $("input[name^='Matter']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Matter');
+            $(arrobj[j]).attr('name', 'Matter' + j);
+        });
+        arrobj = $("input[name^='Preposition']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Preposition');
+            $(arrobj[j]).attr('name', 'Preposition' + j);
+        });
+        arrobj = $("input[name^='Contont']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Contont');
+            $(arrobj[j]).attr('name', 'Contont' + j);
+        });
+        arrobj = $("input[name^='Responsibledepartment']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Responsibledepartment');
+            $(arrobj[j]).attr('name', 'Responsibledepartment' + j);
+        });
+        arrobj = $("input[name^='ResponsiblePerson']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ResponsiblePerson');
+            $(arrobj[j]).attr('name', 'ResponsiblePerson' + j);
+        });
+        arrobj = $("input[name^='ApprovalDepartment']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ApprovalDepartment');
+            $(arrobj[j]).attr('name', 'ApprovalDepartment' + j);
+        });
+        arrobj = $("input[name^='ApprovalPerson']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ApprovalPerson');
+            $(arrobj[j]).attr('name', 'ApprovalPerson' + j);
+        });
+        arrobj = $("input[name^='LampColor']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].LampColor');
+            $(arrobj[j]).attr('name', 'LampColor' + j);
+        });
+        arrobj = $("input[name^='Reason']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Reason');
+            $(arrobj[j]).attr('name', 'Reason' + j);
+        });
+        arrobj = $("input[name^='uploadify']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].uploadify');
+            $(arrobj[j]).attr('name', 'uploadify' + j);
+        });
+        uploadifyAuto('uploadify' + i, 'FileUpList' + i);
+        BindDropItem("#LampColor" + i + "", "灯色", "==请选择==");
+        i--;
+    }
+
+    function selectMultiName1(g) {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=ResponsiblePerson" + g + "&Form&DepartmentNameControl=Responsibledepartment" + g + "";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectMultiName2(g) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=ApprovalPerson" + g + "&Form&DepartmentNameControl=ApprovalDepartment" + g + "";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<!--上传文件组件start-->
+<script src="~/Content/Scripts/AccessoryUpload/AutoAccessoryUpload.js"></script>
+<!--上传文件组件end-->
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1400px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <div class="timeline1-body-head-caption">
+                                    <span class="timeline1-body-alerttitle font-blue-madison">M件信息</span>
+                                    <span class="timeline1-body-time font-grey-cascade"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <hr style="color:red">
+                        <div class="timeline1-body-content">
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            <span class="required" aria-required="true"> * </span>
+                                            询单号
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="EnquiryList" name="EnquiryList" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            开发件或量产件
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="FileName" name="FileName" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            M件P/C
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="MFile" name="MFile" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            M件 件名
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="MFileName" name="MFileName" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <br>
+            <div class="timeline1-item">
+                <div class="timeline1-badge">
+                    <div class="timeline1-icon">
+                    </div>
+                </div>
+                <div class="timeline1-body">
+                    <div class="timeline1-body-arrow"> </div>
+                    <div class="timeline1-body-head">
+                        <div class="timeline1-body-head-caption">
+                            <span class="timeline1-body-alerttitle font-blue-madison">详细信息</span>
+                            <span class="timeline1-body-time font-grey-cascade"></span>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="timeline1-body-content">
+                    <div class="row">
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC0" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter0" name="Matter0" class="form-control" value="1" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition0" name="Preposition0" class="form-control" value="14, 2, 15, 19" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont0" name="Contont0" class="form-control" value="QAD录入销售订单信息" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment0" name="Responsibledepartment0" class="form-control" readonly="readonly" value="财务部"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson0" name="ResponsiblePerson0" onclick="selectMultiName1(0)" class="form-control" value="沈玲贤"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment0" name="ApprovalDepartment0" class="form-control" readonly="readonly" value="生产计划" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson0" type="text" name="ApprovalPerson0" onclick="selectMultiName2(0)" class="form-control" value="许成明"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor0" name="LampColor0" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason0" type="text" name="Reason0" class="form-control" value=""/>
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify0" name="uploadify0" type="file" class="form-control"  />
+                                            <div id="FileUpList0" name="FileUpList0">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC1" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter1" name="Matter1" class="form-control" value="2" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition1" name="Preposition1" class="form-control" value="13" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont1" name="Contont1" class="form-control" value="工艺信息发布" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment1" name="Responsibledepartment1" class="form-control" readonly="readonly" value="生产制造" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson1" name="ResponsiblePerson1" onclick="selectMultiName1(0)" class="form-control" value="潘留富" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment1" name="ApprovalDepartment1" class="form-control" readonly="readonly" value="财务部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson1" type="text" name="ApprovalPerson1" onclick="selectMultiName2(0)" class="form-control" value="沈玲贤" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor1" name="LampColor1" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason1" type="text" name="Reason1" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify1" name="uploadify1" type="file" class="form-control" />
+                                            <div id="FileUpList1" name="FileUpList1">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC2" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter2" name="Matter2" class="form-control" value="3"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition2" name="Preposition2" class="form-control" value="13"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont2" name="Contont2" class="form-control" value="工装夹具在库"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment2" name="Responsibledepartment2" class="form-control" readonly="readonly" value="生产制造"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson2" name="ResponsiblePerson2" onclick="selectMultiName1(0)" class="form-control" value="潘留富"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment2" name="ApprovalDepartment2" class="form-control" readonly="readonly" value="生产制造"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson2" type="text" name="ApprovalPerson2" onclick="selectMultiName2(0)" class="form-control" value="吴天笑"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor2" name="LampColor2" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason2" type="text" name="Reason2" class="form-control" value=""/>
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify2" name="uploadify2" type="file" class="form-control"  />
+                                            <div id="FileUpList2" name="FileUpList2">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC3" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter3" name="Matter3" class="form-control" value="4"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition3" name="Preposition3" class="form-control" value="13"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont3" name="Contont3" class="form-control" value="工装夹具在库"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment3" name="Responsibledepartment3" class="form-control" readonly="readonly" value="生产制造"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson3" name="ResponsiblePerson3" onclick="selectMultiName1(0)" class="form-control" value="潘留富"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment3" name="ApprovalDepartment3" class="form-control" readonly="readonly" value="生产制造"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson3" type="text" name="ApprovalPerson3" onclick="selectMultiName2(0)" class="form-control" value="吴天笑"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor3" name="LampColor3" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason3" type="text" name="Reason3" class="form-control" value=""/>
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify3" name="uploadify3" type="file" class="form-control"  />
+                                            <div id="FileUpList3" name="FileUpList3">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC4" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter4" name="Matter4" class="form-control" value="5"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition4" name="Preposition4" class="form-control" value="13, 2"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont4" name="Contont4" class="form-control" value="SOP (工艺卡)发布"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment4" name="Responsibledepartment4" class="form-control" readonly="readonly" value="生产制造"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson4" name="ResponsiblePerson4" onclick="selectMultiName1(0)" class="form-control" value="潘留富"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment4" name="ApprovalDepartment4" class="form-control" readonly="readonly" value="生产制造"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson4" type="text" name="ApprovalPerson4" onclick="selectMultiName2(0)" class="form-control" value="吴天笑"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor4" name="LampColor4" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason0" type="text" name="Reason0" class="form-control" value=""/>
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify4" name="uploadify4" type="file" class="form-control"  />
+                                            <div id="FileUpList4" name="FileUpList4">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC5" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter5" name="Matter5" class="form-control" value="6"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition5" name="Preposition5" class="form-control" value="13, 16"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont5" name="Contont5" class="form-control" value="PFMEA发布"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment5" name="Responsibledepartment5" class="form-control" readonly="readonly" value="质量部"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson5" name="ResponsiblePerson5" onclick="selectMultiName1(0)" class="form-control" value="陈宝丽"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment5" name="ApprovalDepartment5" class="form-control" readonly="readonly" value="质量部"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson5" type="text" name="ApprovalPerson5" onclick="selectMultiName2(0)" class="form-control" value="陈宝丽"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor5" name="LampColor5" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason5" type="text" name="Reason5" class="form-control" value=""/>
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify5" name="uploadify5" type="file" class="form-control"  />
+                                            <div id="FileUpList5" name="FileUpList5">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC6" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter6" name="Matter6" class="form-control" value="7"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition6" name="Preposition6" class="form-control" value="13"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont6" name="Contont6" class="form-control" value="完成编程验证"/>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment6" name="Responsibledepartment6" class="form-control" readonly="readonly" value="制造工程部"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson6" name="ResponsiblePerson6" onclick="selectMultiName1(0)" class="form-control" value="陆欢欢"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment6" name="ApprovalDepartment6" class="form-control" readonly="readonly" value="生产制造"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson6" type="text" name="ApprovalPerson6" onclick="selectMultiName2(0)" class="form-control" value="吴天笑"/>
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor6" name="LampColor6" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason6" type="text" name="Reason6" class="form-control" value=""/>
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify6" name="uploadify6" type="file" class="form-control" />
+                                            <div id="FileUpList6" name="FileUpList6">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC7" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter7" name="Matter7" class="form-control" value="8" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition7" name="Preposition7" class="form-control" value="13" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont7" name="Contont7" class="form-control" value="完成控制计划" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment7" name="Responsibledepartment7" class="form-control" readonly="readonly" value="质量部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson7" name="ResponsiblePerson7" onclick="selectMultiName1(0)" class="form-control" value="陈宝丽" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment7" name="ApprovalDepartment7" class="form-control" readonly="readonly" value="质量部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson7" type="text" name="ApprovalPerson7" onclick="selectMultiName2(0)" class="form-control" value="陈宝丽" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor7" name="LampColor7" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason7" type="text" name="Reason7" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify7" name="uploadify7" type="file" class="form-control" />
+                                            <div id="FileUpList7" name="FileUpList7">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC8" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter8" name="Matter8" class="form-control" value="9" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition8" name="Preposition8" class="form-control" value="12" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont8" name="Contont8" class="form-control" value="机器设备正常、保养到位" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment8" name="Responsibledepartment8" class="form-control" readonly="readonly" value="厂务部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson8" name="ResponsiblePerson8" onclick="selectMultiName1(0)" class="form-control" value="徐路凯" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment8" name="ApprovalDepartment8" class="form-control" readonly="readonly" value="厂务部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson8" type="text" name="ApprovalPerson8" onclick="selectMultiName2(0)" class="form-control" value="徐路凯" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor8" name="LampColor8" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason8" type="text" name="Reason8" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify8" name="uploadify8" type="file" class="form-control" />
+                                            <div id="FileUpList8" name="FileUpList8">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC9" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter9" name="Matter9" class="form-control" value="10" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition9" name="Preposition9" class="form-control" value="N/A" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont9" name="Contont9" class="form-control" value="确认上岗员及ECN" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment9" name="Responsibledepartment9" class="form-control" readonly="readonly" value="生产制造" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson9" name="ResponsiblePerson9" onclick="selectMultiName1(0)" class="form-control" value="许成明" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment9" name="ApprovalDepartment9" class="form-control" readonly="readonly" value="生产制造" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson9" type="text" name="ApprovalPerson9" onclick="selectMultiName2(0)" class="form-control" value="许成明" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor9" name="LampColor9" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason9" type="text" name="Reason9" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify9" name="uploadify9" type="file" class="form-control" />
+                                            <div id="FileUpList9" name="FileUpList9">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC10" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter10" name="Matter10" class="form-control" value="11" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition10" name="Preposition10" class="form-control" value="N/A" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont10" name="Contont10" class="form-control" value="环保措施到位" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment10" name="Responsibledepartment10" class="form-control" readonly="readonly" value="环安部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson10" name="ResponsiblePerson10" onclick="selectMultiName1(0)" class="form-control" value="贾斌" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment10" name="ApprovalDepartment10" class="form-control" readonly="readonly" value="环安部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson10" type="text" name="ApprovalPerson10" onclick="selectMultiName2(0)" class="form-control" value="贾斌" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor10" name="LampColor10" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason10" type="text" name="Reason10" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify10" name="uploadify10" type="file" class="form-control" />
+                                            <div id="FileUpList10" name="FileUpList10">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC11" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter11" name="Matter11" class="form-control" value="12" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition11" name="Preposition11" class="form-control" value="N/A" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont11" name="Contont11" class="form-control" value="安全、保健措施到位" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment11" name="Responsibledepartment11" class="form-control" readonly="readonly" value="环安部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson11" name="ResponsiblePerson11" onclick="selectMultiName1(0)" class="form-control" value="贾斌" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment11" name="ApprovalDepartment11" class="form-control" readonly="readonly" value="环安部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson11" type="text" name="ApprovalPerson11" onclick="selectMultiName2(0)" class="form-control" value="贾斌" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor11" name="LampColor11" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason11" type="text" name="Reason11" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify11" name="uploadify11" type="file" class="form-control" />
+                                            <div id="FileUpList11" name="FileUpList11">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC12" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter12" name="Matter12" class="form-control" value="13" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition12" name="Preposition12" class="form-control" value="N/A" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont12" name="Contont12" class="form-control" value="图纸/EBOM发布" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment12" name="Responsibledepartment12" class="form-control" readonly="readonly" value="产品工程部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson12" name="ResponsiblePerson12" onclick="selectMultiName1(0)" class="form-control" value="范海奔" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment12" name="ApprovalDepartment12" class="form-control" readonly="readonly" value="生产制造" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson12" type="text" name="ApprovalPerson12" onclick="selectMultiName2(0)" class="form-control" value="吴天笑" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor12" name="LampColor12" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason12" type="text" name="Reason12" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify12" name="uploadify12" type="file" class="form-control" />
+                                            <div id="FileUpList12" name="FileUpList12">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC13" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter13" name="Matter13" class="form-control" value="14" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition13" name="Preposition13" class="form-control" value="13" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont13" name="Contont13" class="form-control" value="搭建MBOM/发布ECN" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment13" name="Responsibledepartment13" class="form-control" readonly="readonly" value="产品工程部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson13" name="ResponsiblePerson13" onclick="selectMultiName1(0)" class="form-control" value="范海奔" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment13" name="ApprovalDepartment13" class="form-control" readonly="readonly" value="财务部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson13" type="text" name="ApprovalPerson13" onclick="selectMultiName2(0)" class="form-control" value="沈玲贤" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor13" name="LampColor13" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason13" type="text" name="Reason13" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify13" name="uploadify13" type="file" class="form-control" />
+                                            <div id="FileUpList13" name="FileUpList13">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC14" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter14" name="Matter14" class="form-control" value="15" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition14" name="Preposition14" class="form-control" value="13" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont14" name="Contont14" class="form-control" value="件码入QAD系统" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment14" name="Responsibledepartment14" class="form-control" readonly="readonly" value="产品工程部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson14" name="ResponsiblePerson14" onclick="selectMultiName1(0)" class="form-control" value="范海奔" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment14" name="ApprovalDepartment14" class="form-control" readonly="readonly" value="财务部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson14" type="text" name="ApprovalPerson14" onclick="selectMultiName2(0)" class="form-control" value="沈玲贤" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor14" name="LampColor14" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason14" type="text" name="Reason14" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify14" name="uploadify14" type="file" class="form-control" />
+                                            <div id="FileUpList14" name="FileUpList14">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC15" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter15" name="Matter15" class="form-control" value="16" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition15" name="Preposition15" class="form-control" value="2, 13, 19" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont15" name="Contont15" class="form-control" value="原材料在库" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment15" name="Responsibledepartment15" class="form-control" readonly="readonly" value="生产计划" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson15" name="ResponsiblePerson15" onclick="selectMultiName1(0)" class="form-control" value="许成明" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment15" name="ApprovalDepartment15" class="form-control" readonly="readonly" value="生产制造" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson15" type="text" name="ApprovalPerson15" onclick="selectMultiName2(0)" class="form-control" value="吴天笑" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor15" name="LampColor15" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason15" type="text" name="Reason15" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify15" name="uploadify15" type="file" class="form-control" />
+                                            <div id="FileUpList15" name="FileUpList15">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC16" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter16" name="Matter16" class="form-control" value="17" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition16" name="Preposition16" class="form-control" value="5, 8" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont16" name="Contont16" class="form-control" value="自检表可联网" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment16" name="Responsibledepartment16" class="form-control" readonly="readonly" value="生产制造" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson16" name="ResponsiblePerson16" onclick="selectMultiName1(0)" class="form-control" value="潘留富" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment16" name="ApprovalDepartment16" class="form-control" readonly="readonly" value="生产制造" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson16" type="text" name="ApprovalPerson16" onclick="selectMultiName2(0)" class="form-control" value="吴天笑" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor16" name="LampColor16" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason16" type="text" name="Reason16" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify16" name="uploadify16" type="file" class="form-control" />
+                                            <div id="FileUpList16" name="FileUpList16">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC17" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter17" name="Matter17" class="form-control" value="18" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition17" name="Preposition17" class="form-control" value="13" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont17" name="Contont17" class="form-control" value="G/NG检具在QA库" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment17" name="Responsibledepartment17" class="form-control" readonly="readonly" value="生产制造" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson17" name="ResponsiblePerson17" onclick="selectMultiName1(0)" class="form-control" value="潘留富" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment17" name="ApprovalDepartment17" class="form-control" readonly="readonly" value="生产制造" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson17" type="text" name="ApprovalPerson17" onclick="selectMultiName2(0)" class="form-control" value="吴天笑" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor17" name="LampColor17" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason17" type="text" name="Reason17" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify17" name="uploadify17" type="file" class="form-control" />
+                                            <div id="FileUpList17" name="FileUpList17">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC17" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">事项号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Matter18" name="Matter18" class="form-control" value="19" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">前置号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Preposition18" name="Preposition18" class="form-control" value="2, 13, 14, 15" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">内容</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Contont18" name="Contont18" class="form-control" value="下销售订单" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">责任部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Responsibledepartment18" name="Responsibledepartment18" class="form-control" readonly="readonly" value="IAM销售部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">责任人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ResponsiblePerson18" name="ResponsiblePerson18" onclick="selectMultiName1(0)" class="form-control" value="盛晓慧" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批部门</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="ApprovalDepartment18" name="ApprovalDepartment18" class="form-control" readonly="readonly" value="财务部" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input id="ApprovalPerson18" type="text" name="ApprovalPerson18" onclick="selectMultiName2(0)" class="form-control" value="沈玲贤" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">灯色</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <select id="LampColor18" name="LampColor18" type="text" class="form-control"></select>
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason18" type="text" name="Reason18" class="form-control" value="" />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify18" name="uploadify18" type="file" class="form-control" />
+                                            <div id="FileUpList18" name="FileUpList18">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+

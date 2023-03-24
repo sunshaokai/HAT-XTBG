@@ -1,0 +1,302 @@
+@{
+    ViewBag.Title = "合同支付申请表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindProject();
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 152);
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_htzfsq/GridPageListJson")",
+            datatype: "json",
+            height: $(window).height() - 152,
+            autowidth: true,
+            colModel: [
+                    { label: '支付申请ID', name: 'autoid', index: 'autoid', width: 0, align: 'left', sortable: true, hidden: true, key: true },
+                    { label: '合同ID', name: 'ciid', index: 'ciid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '合同名称', name: 'htname', index: 'htname', width: 0, align: 'left', sortable: true },
+                    { label: '合同金额', name: 'amount', index: 'amount', width: 0, align: 'right', sortable: true, formatter: "number" },
+                    { label: '申请金额', name: 'zfje', index: 'zfje', width: 0, align: 'right', sortable: true, formatter: "number" },
+                    {
+                        label: '填报日期', name: 'addtime', index: 'addtime', width: 0, align: 'right', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                     {
+                         label: '审批状态', name: 'wfsta', index: 'wfsta', width: 40, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                             switch (cellvalue) {
+
+                                 case 1:
+                                     return "已审批";
+                                 case 0:
+                                     return "审批中";
+                                 default:
+                                     return "未审批";
+                             }
+                         }
+
+
+                     },
+
+                    { label: 'workID', name: 'oid', index: 'oid', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '登记日期', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                        }
+                    },
+            ],
+            //pager: "#gridPager",
+            pager: "false",
+            sortname: 'createdate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            rowNum: 100000,
+            footerrow: true,
+            gridComplete: function () {
+                var rowNum = parseInt($(this).getGridParam("records"), 10);
+                if (rowNum > 0) {
+                    $(".ui-jqgrid-sdiv").show();
+                    //var pibudget = jQuery(this).getCol("pibudget", true, "sum");
+                    var amount = 0, zfje = 0;
+                    var obj = $("#gridTable").jqGrid("getRowData");
+                    //console.log(obj);
+                    //alert(obj.length);
+                    $.each(obj, function (n, value) {
+                        var realobj = $("#gridTable").jqGrid('getRowData', value.autoid)
+                        amount += parseFloat(realobj.amount);
+                        zfje += parseFloat(realobj.zfje);
+                    });
+                    $(this).footerData("set", {
+                        htname: "合计", amount: amount, zfje: zfje
+                    });
+                }
+                else {
+                    $(".ui-jqgrid-sdiv").hide();
+                }
+            }, //底部
+            onSelectRow: function (rowid, status) {
+                var ismark = GetJqGridRowValue("#gridTable", "wfsta");
+                
+                if (ismark === '未审批') {
+                    $("#lcsp").show();
+                    $("#spgc").hide();
+                    $("#btn_edit").show();
+                    $("#btn_delete").show();
+                    
+                    
+                }
+                else {
+                    $("#lcsp").hide();
+                    $("#spgc").show();
+                    $("#btn_edit").hide();
+                    $("#btn_delete").hide();
+                }                
+
+            },
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_htzfsq/Form"
+        openDialog(url, "Form", "新增工程款项支付申请", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "autoid");
+        var ciid = GetJqGridRowValue("#gridTable", "ciid");        
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_htzfsq/Form?KeyValue=" + KeyValue + "&ciid=" + ciid;
+            openDialog(url, "Form", "编辑工程款项支付申请", 900, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "autoid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PM/PM_htzfsq/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "autoid");
+        var ciid = GetJqGridRowValue("#gridTable", "ciid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_htzfsq/Detail?KeyValue=" + KeyValue + "&ciid=" + ciid;
+            Dialog(url, "Detail", "工程款项支付申请明细", 770, 395);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //提交审批
+    function btn_LCSubmit(FlowID) {
+        var KeyValue = GetJqGridRowValue("#gridTable", "autoid");
+        var ciid = GetJqGridRowValue("#gridTable", "ciid");
+        var ismark = GetJqGridRowValue("#gridTable", "wfsta");
+        if (IsChecked(KeyValue) && !IsNullOrEmpty(FlowID)) {
+            if (ismark === '未审批') {
+                AjaxJson("/PM/PM_htzfsq/SetContractForm", { KeyValue: KeyValue, ciid: ciid }, function (data) {
+
+                    var url = "/WF/MyFlow.aspx?FK_Flow=" + FlowID + "&KeyValue=" + KeyValue + "&cicode=" + data["cicode"]
+                    + "&projectname=" + data["projectname"]
+                    + "&cjfname=" + data["cjfname"]
+                    + "&amount=" + (data["amount"] / 10000).toFixed(6)
+                    + "&ljzfje=" + (data["ljzfje"] / 10000).toFixed(6)
+                    + "&zfje=" + (data["zfje"] / 10000).toFixed(6)
+                    + "&wqje=" + (data["wqje"] / 10000).toFixed(6)
+                    + "&HTMC=" + data["ciname"]
+                    + "&XMBH=" + data["pcode"];
+
+
+                    //top.$.dialog({
+                    //    id: "WorkflowForm",
+                    //    width: 900,
+                    //    height: 500,
+                    //    max: true,
+                    //    min: false,
+                    //    lock: true,
+                    //    title: "合同支付申请审批流程",
+                    //    resize: false,
+                    //    extendDrag: true,
+                    //    content: 'url:' + RootPath() + url,
+                    //    ok: false,
+                    //    cancelVal: "关闭",
+                    //    cancel: function () {
+                    //        windowload();                            
+                    //        top.frames["WorkflowForm"].frameElement.api.close();                            
+                    //        return false;
+                    //    }
+                    //});
+                    lcDialog(url, "WorkflowForm", "合同支付申请审批流程", 900, 500, function () {
+                        windowload();
+                    });
+
+                })
+
+            } else if (ismark === '已审批') {
+                tipDialog('该合同已审批！', 4, 'warning');
+                return;
+            } else if (ismark === '审批中') {
+                tipDialog('该合同审批中！', 4, 'warning');
+                return;
+            }
+        }
+    }
+
+    //跟踪
+    function btn_LCTrack(FlowID) {
+        var KeyValue = GetJqGridRowValue("#gridTable", "autoid");
+        var workid = GetJqGridRowValue("#gridTable", "oid");
+        if (IsChecked(KeyValue)) {
+            if (!IsNullOrEmpty(workid) && !IsNullOrEmpty(FlowID)) {
+                var url = "/WF/WorkOpt/OneWork/Track.aspx?FK_Flow=" + FlowID + "&WorkID=" + workid;
+                //FullDialog(url, "WorkflowTrack", "合同审批", function (iframe) {
+                //    top.frames["WorkflowTrack"].frameElement.api.close();
+                //})
+
+                //top.$.dialog({
+                //    id: "WorkflowTrack",
+                //    width: 900,
+                //    height: 500,
+                //    max: true,
+                //    min: false,
+                //    lock: true,
+                //    title: "合同支付申请审批流程",
+                //    resize: false,
+                //    extendDrag: true,
+                //    content: 'url:' + RootPath() + url,
+                //    ok: false,
+                //    cancelVal: "关闭",
+                //    cancel: true
+                //});
+                FullDialog(url, "WorkflowTrack", "合同支付申请审批流程");
+            }
+        }
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var ptid = $("#projectid").val();
+        var citype = $("#citype").val();
+        var riqi1 = $('#riqi1').val().replace("年", "-").replace("月", "-").replace("日", "");
+        var riqi2 = $('#riqi2').val().replace("年", "-").replace("月", "-").replace("日", "");
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PM/PM_htzfsq/GridPageListJson")?keywords=" + escape(keywords)
+                                                                 + "&ptid=" + escape(ptid)
+                                                                 + "&riqi1=" + escape(riqi1)
+                                                                 + "&riqi2=" + escape(riqi2), page: 1
+    }).trigger('reloadGrid');
+    }
+    //下拉框绑定项目
+    function BindProject() {
+        $("#projectid").html("");
+        $("#projectid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#projectid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#projectid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+            $("#projectid").change(function () {
+                btn_Search();
+            });
+        });
+    };
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <div class="bottomline QueryArea" style="margin: 1px; margin-top: 0px; margin-bottom: 0px;min-width:1345px;">
+            <table border="0" class="form-find" style="height: 45px;">
+                <tr>
+                    <th>
+                        关键字：
+                    </th>
+                    <td class="formValue">
+                        <input id="keywords" type="text" class="txt" style="width: 80px" />
+                    </td>
+                    <th>
+                        项目：
+                    </th>
+                    <td class="formValue">
+                        <select id="projectid" class="txtselect" datacol="yes" style="width:150px; height:25px;"></select>
+
+                    </td>
+                    <th class="formTitle">填报日期：</th>
+                    <td class="formValue">
+                        <input id="riqi1" type="text" class="txt Wdate" onfocus="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />至<input id="riqi2" type="text" class="txt Wdate" onfocus="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />
+                    </td>
+                    <td class="formValue">
+                        <input id="query" type="button" value="查询" onclick="btn_Search()" class="btnSearch1" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

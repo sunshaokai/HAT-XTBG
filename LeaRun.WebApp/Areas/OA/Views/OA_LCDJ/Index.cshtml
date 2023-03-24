@@ -1,0 +1,125 @@
+@{
+    ViewBag.Title = "OA_LCDJ[里程登记]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/OA/OA_LCDJ/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true ,hidden:true },
+                { label: '外出单编号', name: 'wcdbh', index: 'wcdbh', width: 0, align: 'left',sortable: true  },
+                { label: '外出日期', name: 'wcrq', index: 'wcrq', width: 0, align: 'left',sortable: true  },
+                { label: '使用部门', name: 'sybm', index: 'sybm', width: 0, align: 'left',sortable: true  },
+                { label: '成本中心', name: 'cbzx', index: 'cbzx', width: 0, align: 'left',sortable: true  },
+                { label: '外出时间', name: 'wcsj', index: 'wcsj', width: 0, align: 'left',sortable: true  },
+                { label: '结束时间', name: 'jssj', index: 'jssj', width: 0, align: 'left',sortable: true  },
+                { label: '公务车起始里程数', name: 'gwcqslcs', index: 'gwcqslcs', width: 0, align: 'left',sortable: true  },
+                { label: '公务车结束里程数', name: 'gwcjslcs', index: 'gwcjslcs', width: 0, align: 'left',sortable: true  },
+                { label: '私用车里程数', name: 'sylcs', index: 'sylcs', width: 0, align: 'left',sortable: true  },
+                { label: '私车里程报销费', name: 'sclcbxf', index: 'sclcbxf', width: 0, align: 'left',sortable: true  },
+                { label: '私车高速过路费', name: 'scgsglf', index: 'scgsglf', width: 0, align: 'left',sortable: true  },
+                { label: '外租车费用', name: 'wzcfy', index: 'wzcfy', width: 0, align: 'left',sortable: true  },
+        ],
+      pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        ondblClickRow: function (rowid, iRow, iCol, e) {
+            btn_detail();
+        }
+    });
+}
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_LCDJ/Form"
+        openDialog(url, "Form", "新增", 770, 495, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_LCDJ/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 495, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_LCDJ/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_LCDJ/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 555);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_LCDJ/GridPageListJson")?keywords=" + escape(keywords) , page: 1
+    }).trigger('reloadGrid');
+    }
+
+</script>
+<!--工具栏-->
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

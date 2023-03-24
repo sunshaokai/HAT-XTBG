@@ -1,0 +1,56 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>欢迎使用</title>
+    <!--框架必需start-->
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <link href="~/Content/Styles/learunui-accordion.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--框架必需end-->
+    <!-- 日历控件 -->
+    <link href="~/Content/Scripts/jalendar/style/documentation.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/jalendar/style/jalendar.css" rel="stylesheet" />
+    @*<script src="~/Content/Scripts/jalendar/js/jquery-1.10.2.min.js"></script>*@
+    <script src="~/Content/Scripts/jalendar/js/jalendar.js"></script>
+    <script src="~/Content/Scripts/fullcanlendarjs/fullcal/fullcalendar.js"></script>
+    <script src="~/Content/Scripts/layer/layer.js"></script>
+    <script src="~/Content/Scripts/jalendar/js/JQHashtable.js"></script>
+
+    <script>
+        $(function () {
+            LoadRC("myId3");
+            $('#myId3').jalendar({ lang: 'ZN' });
+        });
+
+        //日程
+        function LoadRC(id) {
+            AjaxJson("/OA/OA_Schedule/GetScheduleAllInfo", { type: "show", isDepart: '3' }, function (value) {
+                var listData = value;
+                var listJsonArr = listData;
+                for (var i = 0; i < listJsonArr.length; i++) {
+                    $("#" + id).append("<div class=\"added-event\" data-date=" + listJsonArr[i].DateFormatCreate + " data-time=" + listJsonArr[i].DateFormatCreate + listJsonArr[i].IsDepart + " data-title=" + listJsonArr[i].Title + "></div>");
+                }
+            });
+        }
+    </script>
+</head>
+<body>
+    <div style="margin: 0px auto;">
+        <table style="width: 100%;">
+            <tr>
+                <td valign="top" style="width: 100%;" align="center">
+                    <div id="myId3" class="jalendar">
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

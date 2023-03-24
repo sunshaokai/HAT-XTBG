@@ -1,0 +1,56 @@
+@{
+    ViewBag.Title = "OA_FixedAssetCatalog[固定资产分类]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_FixedAssetCatalog/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_FixedAssetCatalog/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            @*<th class='formTitle '>分类ID：</th>
+            <td class='formValue'>*@
+                <input id="Id" maxlength=36 type="hidden" class="txt"   />
+            @*</td>*@
+            <th class='formTitle required'>分类名称：</th>
+            <td class='formValue' colspan="3">
+                <input id="FACName" maxlength=50 type="text" class="txt" datacol="yes" err="分类名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>分类说明：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="FACRemark" style="height:50px;" class="txt"  ></textarea>
+            </td>
+            @*<th class='formTitle '>创建人：</th>
+            <td class='formValue'>*@
+                <input id="CreateUserId" maxlength=50 type="hidden" class="txt" />
+            @*</td>*@
+        </tr>
+      
+    </table>
+</form>

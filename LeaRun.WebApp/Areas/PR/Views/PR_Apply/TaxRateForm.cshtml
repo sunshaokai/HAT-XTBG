@@ -1,0 +1,57 @@
+﻿@{
+    ViewBag.Title = "TaxRateForm";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+
+<script>
+
+
+    var selectedRate = '';
+    $(function () {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PR/PR_Apply/GridPageTaxRate")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '纳税代码', name: 'code', index: 'code', width: 300, align: 'left', sortable: false },
+                { label: '描述', name: 'desc', index: 'desc', width: 300, align: 'left', sortable: false },
+                { label: '纳税类型', name: 'category', index: 'category', width: 0, align: 'left', sortable: true },
+                { label: '类别', name: 'categorycode', index: 'categorycode', width: 0, align: 'left', sortable: true },
+                { label: '用途', name: 'purpose', index: 'purpose', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '税率', name: 'taxrate', index: 'taxrate', width: 0, align: 'left', sortable: true, hidden: true },
+            ],
+            onSelectRow: function () {
+                selectedRate = GetJqGridRowValue("#gridTable", "taxrate");
+                debugger;
+            }
+        });
+    });
+
+    function AcceptClick() {
+        closeDialog();
+    }
+
+
+
+</script>
+<style>
+    .ui-jqgrid tr.jqgrow td {
+        white-space: normal !important;
+        height: auto;
+    }
+</style>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:20px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+
+        </div>
+    </div>
+</div>

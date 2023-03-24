@@ -1,0 +1,66 @@
+@{
+    ViewBag.Title = "ISS_Skype[ISS_Skype]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/ISS/ISS_Skype/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['time'] = formatDate(data['time'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/ISS/ISS_Skype/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectName() {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=username&DepartmentNameControl=department&CodeControl=code";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>姓名：</th>
+            <td class='formValue'>
+                <input id="username" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="姓名" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>部门：</th>
+            <td class='formValue'>
+                <input id="department" maxlength=50 type="text" class="txt"  checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>工号：</th>
+            <td class='formValue'>
+                <input id="code" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>时间：</th>
+            <td class='formValue'>
+                <input id="time" maxlength=23 type="text"  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" class="txt Wdate" datacol="yes" err="时间" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+    </table>
+</form>

@@ -1,0 +1,162 @@
+@{
+    ViewBag.Title = "PMC_MFileFroduction[PMC_MFileFroduction]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        debugger
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PMC/PMC_MFileFroduction/GridPageJsonNew")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: '主键', name: 'id', index: 'id', width: 0, align: 'left',sortable: true,hidden :true  },
+                { label: '询单号', name: 'enquirylist', index: 'enquirylist', width: 0, align: 'left', sortable: true },
+                { label: '开发件或量产件', name: 'filename', index: 'filename', width: 0, align: 'left', sortable: true },
+                { label: 'M件P/C', name: 'mfile', index: 'mfile', width: 0, align: 'left', sortable: true },
+                { label: 'M件件名', name: 'mfilename', index: 'mfilename', width: 0, align: 'left', sortable: true },
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        subGrid: true,
+        gridComplete: function () {
+            var datas = $("#gridTable").jqGrid("getRowData");
+        },
+        subGridRowExpanded: function (subgrid_id, row_id) {
+            $("#gridTable").setSelection(row_id);
+            var parentID = row_id;
+            subgrid_table_id = subgrid_id + "_t";
+            $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+            $("#" + subgrid_table_id).jqGrid({
+                url: "@Url.Content("~/PMC/PMC_MFileFroduction/GridPageJsonMasterItem")?parentID=" + escape(parentID),
+            datatype: "json",
+            colModel: [
+                { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: 'mianid', name: 'mianid', index: 'mianid', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '事项号', name: 'matter', index: 'matter', width: 0, align: 'left', sortable: false },
+                { label: '前置号', name: 'preposition', index: 'preposition', width: 0, align: 'left', sortable: false },
+                { label: '内容', name: 'contont', index: 'contont', width: 0, align: 'left', sortable: false },
+                { label: '责任部门', name: 'responsibledepartment', index: 'responsibledepartment', width: 0, align: 'left', sortable: false },
+                { label: '责任人员', name: 'responsibleperson', index: 'responsibleperson', width: 0, align: 'left', sortable: false },
+                { label: '审批部门', name: 'approvaldepartment', index: 'approvaldepartment', width: 0, align: 'left', sortable: false },
+                { label: '审批人员', name: 'approvalperson', index: 'approvalperson', width: 0, align: 'left', sortable: false },
+                { label: '灯色', name: 'lampcolor', index: 'lampcolor', width: 0, align: 'left', sortable: false },
+                { label: '原因', name: 'reason', index: 'reason', width: 0, align: 'left', sortable: false },
+                {
+                    label: '文件上传', name: 'filename', index: 'filename', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                        return '<a onclick="btn_download(\'' + rowObject.id + '\')">' + cellvalue + "</a>";
+                    }},
+            ],
+            onSelectRow: function (id) {
+                $("#gridTable").setSelection(row_id);
+            },
+            //width: $("#gridTable").width() - 50,
+            //rowNum: "all",
+            //loadonce: true,
+            //viewrecords: true,
+            //rownumbers: true,
+            });
+    }
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //新增
+    function btn_add() {
+        var url = "/PMC/PMC_MFileFroduction/MFormNew";
+        FullopenDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PMC/PMC_MFileFroduction/OffDelete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/PMC/PMC_MFileFroduction/MForm?KeyValue=" + KeyValue;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/PMC/PMC_MFileFroduction/MDetail?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //下载
+    function btn_download(id) {
+        debugger
+        var KeyValue = id;
+        if (IsChecked(KeyValue)) {
+            var url = '/PMC/PMC_MFileFroduction/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PMC/PMC_MFileFroduction/GridPageJsonNew")?keywords=" + keywords , page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+

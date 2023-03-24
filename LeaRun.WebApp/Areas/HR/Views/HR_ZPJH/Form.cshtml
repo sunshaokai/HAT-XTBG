@@ -1,0 +1,120 @@
+@{
+    ViewBag.Title = "HR_ZPJH[招聘计划]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindCombobox();
+        InitControl();
+    })
+    //初始化绑定下拉框
+    function BindCombobox() {
+        BindDropItem("#nd", "年度", "==请选择==");
+        //加载公司
+        $("#companyname").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#companyid").val(item.id);
+                    $('#companyname').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        })
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#departid").html("");
+        $("#departid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#companyid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#departid").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_ZPJH/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['jhdgsj'] = formatDate(data['jhdgsj'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                BindDepartment(); $("#departid").val(data.departid);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_ZPJH/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<style>
+    .bbit-tree {
+        width:auto;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+       
+       
+        <tr>
+            <th class='formTitle required'>职位名称：</th>
+            <td class='formValue'>
+                <input id="zwmc" maxlength=50 type="text" class="txt"  datacol="yes" err="职位名称" checkexpession="NotNull" />
+            </td>
+      
+            <th class='formTitle '>职位等级：</th>
+            <td class='formValue'>
+                <input id="zwdj" maxlength=50 type="text" class="txt"   />
+            </td>
+           
+        </tr>
+        <tr>
+            <th class='formTitle required'>公司名称：</th>
+            <td class='formValue'>
+                <input id="companyid" type="hidden" class="txt" />
+                <input id="companyname" type="text" class="txt icontree" datacol="yes" err="公司名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>部门名称：</th>
+            <td class='formValue'>
+                <select id="departid" class="txt" datacol="yes" err="部门名称" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>年度：</th>
+            <td class='formValue'>
+                <select id="nd" class="txtselect" datacol="yes" err="年度" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>计划招聘人数：</th>
+            <td class='formValue'>
+                <input id="jhzprs" maxlength=10 type="text" class="txt"   />
+            </td>
+         
+        </tr>
+        <tr>
+            <th class='formTitle required'>计划到岗时间：</th>
+            <td class='formValue' colspan="3">
+                <input id="jhdgsj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" datacol="yes" err="计划到岗时间" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="bz" class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

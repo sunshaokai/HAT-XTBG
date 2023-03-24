@@ -1,0 +1,122 @@
+﻿@{
+    ViewBag.Title = "ResultDetail[消防巡检-巡检结果]》明细页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        InitControl();
+
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_InspectionResult/SetFormInspectionResultItem", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                
+                SetWebLable(data);
+            });
+        }
+    }
+    //加载表格
+    function GetGrid() {
+        var KeyValue = GetQuery('KeyValue');
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/EM/EM_InspectionResult/GridPageListJsonForInspectionResult")?KeyValue=" + KeyValue,
+        datatype: "json",
+        height: 330,
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'center',sortable: true, hidden:true  },
+                { label: '巡检项名称', name: 'inspectionresultitemname', index: 'inspectionresultitemname', width: 0, align: 'center', sortable: true },
+                {
+                    label: '是否合格', name: 'checkresult', index: 'checkresult', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        debugger
+                        switch (cellvalue) {
+                            case true:
+                                return "合格";
+                                break;
+                            case false:
+                                return "不合格";
+                                break;
+
+                            default:
+                                return "不合格";
+                                break;
+                        }
+                    }
+                },
+                
+
+        ],
+        pager: "#gridPager",
+
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        });
+    }
+ 
+</script>
+<style>
+    #grid td {
+        text-align: left;
+        border-bottom: 1px solid #ccc;
+        padding: 0 0;
+    }
+
+    #divFileName {
+        width: 310px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        -o-text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    #grid td img {
+        vertical-align: middle;
+        border: 0 solid #fff;
+    }
+
+    .uploadify-queue {
+        margin-top: 6px;
+    }
+
+    .uploadify-queue-item {
+        width: 885px;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-top: 0;
+        border-top: none;
+    }
+
+        .uploadify-queue-item .cancel a {
+            display: none;
+        }
+</style>
+<form id="form1" style="margin: 1px">
+    <div class="layoutPanel layout-center">
+
+        <!--列表-->
+        <div id="grid_List">
+            <table id="gridTable"></table>
+        </div>
+    </div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>状态 </th>
+            <td class='formValue'>
+                <label id="checkresultname" />
+            </td>
+            
+        </tr>
+        <tr>
+            <th class='formTitle ' style="height:50px;">整改说明：</th>
+            <td class='formValue' style="height:50px;">
+                <label id="isrectificationdescription" />
+            </td>
+             
+        </tr>
+        
+    </table>
+   
+</form>

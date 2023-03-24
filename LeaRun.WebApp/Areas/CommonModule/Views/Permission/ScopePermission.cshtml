@@ -1,0 +1,266 @@
+﻿@{
+    ViewBag.Title = "数据范围_new";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Styles/learunui-startmenu.css" rel="stylesheet" />
+<script type="text/javascript">
+    var ObjectId = GetQuery('ObjectId');                  //对象主键
+    var Category = GetQuery('Category');                  //分类
+    var ModuleId = "";
+    //初始化
+    $(function () {
+        //$("#layoutA").splitter({
+        //    type: "v",
+        //    outline: true,
+        //    minLeft: 180, sizeLeft: 180, maxLeft: 180,
+        //    anchorToWindow: true,
+        //    accessKey: "L"
+        //});
+        GetTree();
+        GetScopeProjectTree();//初始化的时候显示的树
+
+        //GetAuthorizedProject();
+        //$(".main_menu li").find('.leftselected').trigger("click");
+    });
+
+    //授权项目
+    function GetTree() {
+        var itemtree = {
+            showcheck: true,
+            //点击事件
+            onnodeclick: function (item) {
+                ModuleId = item.id;
+                $(".ModuleName").html(" - " + item.text);
+                window.setTimeout(function () {
+                    GetScopeProjectTree(ModuleId);
+                    Loading(false);
+                }, 100);
+            },
+            //点击复选框事件
+            oncheckboxclick: function (item, status) {
+                ModuleId = item.id;
+                $(".ModuleName").html(" - " + item.text);
+                //if (status == 1) {
+
+                //} else {
+
+                //}
+            },
+            url: "@Url.Content("~/CommonModule/Permission/ScopeAuthorizedProject")"
+        };
+        $("#AccessTree").treeview(itemtree);
+    }
+
+    function GetAuthorizedProject() {
+        getAjax("/CommonModule/Permission/ScopeAuthorizedProject", {}, function (data) {
+            $("#AuthorizedProject").html(data);
+            //点击事件
+            $(".main_menu li div").click(function () {
+                Loading(true);
+                $(".main_menu li div").removeClass('leftselected'); $(this).addClass('leftselected');
+                $("#CenterTitle").html(" - " + $(this).find('span').html());
+                ModuleId = $(this).attr('ModuleId');
+                window.setTimeout(function () {
+                    switch (ModuleId) {
+                        case "b29cabd8-ffb6-4d34-9d08-ee1dba2b5b6b"://公司管理
+                            ScopeCompanyTree();
+                            break;
+                        case "e84c0fca-d912-4f5c-a25e-d5765e33b0d2"://部门管理
+                            GetScopeDepartmentTree(ModuleId);
+                            break;
+                        case "cef74b80-24a5-4d77-9ede-bbbc75cdb431"://角色管理
+                            GetScopeRoleTree();
+                            break;
+                        case "eb0c4d65-4757-4892-b2e9-35882704e592"://岗位管理
+                            GetScopePostTree();
+                            break;
+                        case "b863d076-37bb-45aa-8318-37942026921e"://用户组管理
+                            GetScopeUserGroupTree();
+                            break;
+                        case "58e86c4c-8022-4d30-95d5-b3d0eedcc878"://用户管理
+                            GetScopeUserTree();
+                            break;
+                        default:
+                            GetScopeProjectTree(ModuleId);
+                            //$("#ConditionInstall").html("<span style='color:red;margin:10px;'>代码未写中...</span>");
+                            break;
+                    }
+                    Loading(false);
+                }, 100);
+            });
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        //var close = arguments[0];
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            //获取选中系统模块 信息:
+            var SelModuleId = "";
+            $('#AccessTree .bbit-tree-node-cb').each(function () {
+                var _src = $(this).attr('src');
+                _src = _src.substr(_src.lastIndexOf("/") + 1);
+                if (_src == 'checkbox_1.gif') {
+                    var _ModuleId = $(this).attr('id').substring(11).replace(/_/g, "-");
+                    _ModuleId = _ModuleId.substring(0, _ModuleId.length - 3);
+                    SelModuleId += _ModuleId + ",";
+                }
+            });
+            if (SelModuleId == "") {
+                Loading(false);
+                tipDialog('请至少选择一个系统模块！', 2, 'warning');
+                return;
+            }
+
+            //获取对什么资源Id:
+            var ResourceId = "";
+            $('#ConditionInstall .bbit-tree-node-cb').each(function () {
+                var _src = $(this).attr('src');
+                _src = _src.substr(_src.lastIndexOf("/") + 1);
+                if (_src == 'checkbox_1.gif') {
+                    var _ResourceId = $(this).attr('id').substring(17).replace(/_/g, "-");
+                    _ResourceId = _ResourceId.substring(0, _ResourceId.length - 3);
+                    ResourceId += _ResourceId + ",";
+                }
+            });
+            var postData = {
+                ScopeType: $('#TabConditionInstall').attr('ScopeType'),//范围类型:1-显示设置；2-条件设置
+                ModuleId: SelModuleId,
+                ResourceId: ResourceId,
+                ObjectId: ObjectId,
+                Category: Category,
+            }
+            AjaxJson("/CommonModule/Permission/ScopeAuthorizedSubmit", postData, function (data) {
+                tipDialog(data.Message, 2, data.Code);
+                //if (close == true) {
+                //    closeDialog();
+                //}
+            });
+        }, 200);
+    }
+
+    /*加载数据==========================================*/
+
+    //加载项目
+    function GetScopeProjectTree() {
+        var itemtree = {
+            showcheck: true,
+            url: "@Url.Content("~/CommonModule/Permission/ScopeProjectList")?ObjectId=" + ObjectId + '&Category=' + Category + '&ModuleId=' + ModuleId
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+
+    @*
+    //加载公司
+    function ScopeCompanyTree() {
+        var itemtree = {
+            showcheck: true,
+            url: "@Url.Content("~/CommonModule/Permission/ScopeCompanyList")?ObjectId=" + ObjectId + '&Category=' + Category
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+    //加载部门
+    function GetScopeDepartmentTree(ModuleId) {
+        var itemtree = {
+            showcheck: true,
+            url: "@Url.Content("~/CommonModule/Permission/ScopeDepartmentList")?ObjectId=" + ObjectId + '&Category=' + Category + '&ModuleId=' + ModuleId
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+    //加载角色
+    function GetScopeRoleTree() {
+        var itemtree = {
+            showcheck: true,
+            url: "@Url.Content("~/CommonModule/Permission/ScopeRoleList")?ObjectId=" + ObjectId + '&Category=' + Category
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+    //加载岗位
+    function GetScopePostTree() {
+        var itemtree = {
+            showcheck: true,
+            url: "@Url.Content("~/CommonModule/Permission/ScopePostList")?ObjectId=" + ObjectId + '&Category=' + Category
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+    //加载用户组
+    function GetScopeUserGroupTree() {
+        var itemtree = {
+            showcheck: true,
+            url: "@Url.Content("~/CommonModule/Permission/ScopeUserGroupList")?ObjectId=" + ObjectId + '&Category=' + Category
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+    //加载用户
+    function GetScopeUserTree() {
+        var itemtree = {
+            showcheck: true,
+            url: "@Url.Content("~/CommonModule/Permission/ScopeUserList")?ObjectId=" + ObjectId + '&Category=' + Category
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+    *@
+
+</script>
+<div class="note-prompt" style="margin: 1px;">
+    温馨提示：1.可在智能开发-系统模块-数据范围中修改以下显示的系统模块。 2.选中复选框即可授予相应权限，取消选中则回收相应权限。
+</div>
+@*<div id="layoutA" class="layout" onselectstart="return false;" style="-moz-user-select: none;">
+    <div class="layoutPanel layout-west">
+        <div class="btnbartitle">
+            <div>
+                系统模块
+            </div>
+        </div>
+        <div class="ScrollBar" id="AccessTree"></div>
+    </div>
+    <div class="layoutPanel layout-center">
+        <div class="btnbartitle">
+            <div>
+                数据权限 <span class="ModuleName"></span>
+            </div>
+        </div>
+        <div class="bd" style="border: none;">
+            <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+                <div class="tab_list_top" style="position: absolute">
+                    <div id="TabConditionInstall" scopetype="1" class="tab_list bd actived">显示设置</div>
+                </div>
+            </div>
+        </div>
+        <div id="ConditionInstall" style="height: 372px; overflow: auto;">
+        </div>
+    </div>
+</div>*@
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:50px 10px 10px 10px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;width:250px;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption" data-toggle="collapse" data-target="">
+                <span class="caption-subject font-green-sharp bold uppercase">系统模块 </span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="ScrollBar" id="AccessTree" style="position:absolute;top:75px;left:20px;bottom:10px;right:20px;"></div>
+        </div>
+    </div>
+    <div class="portlet light" style="position:absolute;top:0;left:260px;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                数据权限<span class="caption-subject font-blue-madison bold uppercase ModuleName"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body" style="padding-top:0;">
+            <div class="bd" style="border: none;">
+                <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+                    <div class="tab_list_top" style="position: absolute">
+                        <div id="TabConditionInstall" scopetype="1" class="tab_list bd actived">显示设置</div>
+                    </div>
+                </div>
+            </div>
+            <div id="ConditionInstall" style="position:absolute;top:0;left:5px;bottom:0;right:5px;margin-top:105px;overflow:auto;padding:5px 10px 10px 10px;">
+            </div>
+        </div>
+    </div>
+</div>

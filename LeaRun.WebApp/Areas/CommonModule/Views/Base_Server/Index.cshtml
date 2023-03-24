@@ -1,0 +1,128 @@
+@{
+    ViewBag.Title = "Base_Server[服务器数据]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/CommonModule/Base_Server/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: '', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '服务器IP或URL', name: 'serverip', index: 'serverip', width: 330, align: 'left',sortable: true  },
+                { label: '数据类型', name: 'dbtype', index: 'dbtype', width: 90, align: 'left',sortable: true  },
+                { label: '数据名称', name: 'servername', index: 'servername', width: 180, align: 'left',sortable: true  },
+                { label: '账户', name: 'username', index: 'username', width: 220, align: 'left',sortable: true  },
+                { label: '密码', name: 'pwd', index: 'pwd', width: 130, align: 'left',sortable: true  },
+                { label: '备注', name: 'remark', index: 'remark', width: 249, align: 'left',sortable: true  },
+                {
+                    label: '创建时间', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }, hidden: true
+                },
+                { label: '创建用户', name: 'createusername', index: 'createusername', width: 0, align: 'left', sortable: true, hidden: true },
+              
+        ],
+        pager: "#gridPager",
+        sortname: 'serverip',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+    });
+}
+    //新增
+        function btn_add() {
+          
+            var url = "/CommonModule/Base_Server/Form";
+        openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/Base_Server/Form?KeyValue=" + KeyValue ;
+            openDialog(url, "Form", "编辑", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+
+            delConfig('/CommonModule/Base_Server/Delete', delparm, KeyValue.split(",").length);
+
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/Base_Server/Detail?KeyValue=" + KeyValue ;
+            Dialog(url, "Detail", "明细", 770, 300);
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+       
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/CommonModule/Base_Server/GridPageListJson")?keywords=" + escape(keywords), page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title hidden">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

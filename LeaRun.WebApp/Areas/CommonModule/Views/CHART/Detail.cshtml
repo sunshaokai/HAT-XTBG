@@ -1,0 +1,117 @@
+@{
+    ViewBag.Title = "XFJL[下发记录监控表]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    var i = 0;
+
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/CHART/SetForm", { KeyValue: KeyValue }, function (data) {
+
+                SetWebLable(data);
+                SetSubFrom();
+            });
+        }
+    }
+
+    function SetSubFrom() {
+        AjaxJson("/CommonModule/CHART/SetSubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                addcjf();
+                var mainlibraryfield = $("label[name='mainlibraryfield" + j + "']");
+                if (mainlibraryfield.attr('id')) {
+                    var value = $.trim(data[j].mainlibraryfield).replace("&nbsp;", "");
+                    mainlibraryfield.text(value);
+                }
+
+                var childlibraryfield = $("label[name='childlibraryfield" + j + "']");
+                if (childlibraryfield.attr('id')) {
+                    var value = $.trim(data[j].childlibraryfield).replace("&nbsp;", "");
+                    childlibraryfield.text(value);
+                }
+                var relation = $("label[name='relation" + j + "']");
+                if (relation.attr('id')) {
+                    var value = $.trim(data[j].relation).replace("&nbsp;", "");
+                    if (value == '对应') {
+                        relation.text('对应');
+                    }
+                    if (value == '初始') {
+                        relation.text('初始');
+                    }
+                    if (value == '主外键') {
+                        relation.text('主外键');
+                    }
+                    if (value == '父子级') {
+                        relation.text('父子级');
+                    }
+                }
+            });
+        });
+    }
+
+    function addcjf() {
+
+        $("#tm").append('<tr id="tr' + i + '">' +
+                                       '<td class="formValue">' +
+                                        '  <label id="[' + i + '].mainlibraryfield" name ="mainlibraryfield' + i + '" class="txt" datacol="yes" err="主库表字段" checkexpession="NotNull" onclick="mainfield(' + i + ');"></label>' +
+                                       '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <label id="[' + i + '].childlibraryfield" name ="childlibraryfield' + i + '" class="txt" datacol="yes" err="子库表字段" checkexpession="NotNull" onclick="childfield(' + i + ')"></label>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '  <label id="[' + i + '].relation" name ="relation' + i + '" class="txt" datacol="yes" err="关系" checkexpession="NotNull"></label>' +
+                                        '</td>' +
+                                     '</tr>');
+        i++;
+
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>主库名：</th>
+            <td class='formValue'>
+                <label  id="mainlibrary" name="mainlibrary"></label>
+            </td>
+            <th class='formTitle '>子库名：</th>
+            <td class='formValue'>
+                <label id="childlibrary" name="childlibrary"></label>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>主库表名：</th>
+            <td class='formValue'>
+                <label id="mainlibrarytable" name="mainlibrarytable"></label>
+            </td>
+            <th class='formTitle '>子库表名：</th>
+            <td class='formValue'>
+                <label id="childlibrarytable" name="childlibrarytable"></label>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='cls ' style="">主库表字段</th>
+                                    <th class='cls ' style="">子库表字段</th>
+                                    <th class='cls ' style="">关系</th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

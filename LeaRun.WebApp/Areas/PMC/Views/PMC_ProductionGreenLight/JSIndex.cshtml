@@ -1,0 +1,185 @@
+﻿@{
+    ViewBag.Title = "OfIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/JSGridPageListJson")?Year=" + dateWork + '&playear=' + playear,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '产品型号', name: 'cpxh', index: 'cpxh', width: 400, align: 'center', sortable: true, formatter: function (values, options, rowDate) {
+                            if (values!=null) {
+                                return '<strong>' + values + '</strong>';
+                            }
+                          
+                        }
+                    },
+                    {
+                        label: '加工单', name: 'gdh', index: 'gdh', width: 300, align: 'center', sortable: true, formatter: function (values, options, rowDate) {
+                            return '<strong>' + values + '</strong>';
+                        }
+                    },
+                    {
+                        label: '日期', name: 'jhrq', index: 'jhrq', width: 300, align: 'center', sortable: true, formatter: function (values, options, rowDate) {
+                            if (values != null) {
+                                return '<strong>' + values + '</strong>';
+                            } else {
+                                return "";
+                            }
+                        }
+                    },
+                    {
+                        label: '交货数量', name: 'jhsl', index: 'jhsl', width: 300, align: 'center', sortable: true, formatter: function (values, options, rowDate) {
+                            if (values != null) { return '<strong>' + values + '</strong>'; } else {
+                                return "";
+                            }
+                        }
+                    },
+                    {
+                        label: 'OP04', name: 'op04', index: 'op04', width: 100, align: 'left', sortable: true, formatter: function (values, options, rowDate) {
+                            return '<strong>' + values + '</strong>';
+                        }
+                    },
+                    {
+                        label: 'OP05', name: 'op05', index: 'op05', width: 100, align: 'left', sortable: true, formatter: function (values, options, rowDate) {
+                            return '<strong>' + values + '</strong>';
+                        }
+                    },
+                    {
+                        label: 'OP20', name: 'op20', index: 'op20', width: 100, align: 'left', sortable: true, formatter: function (values, options, rowDate) {
+                            return '<strong>' + values + '</strong>';
+                        }
+                    },
+                    {
+                        label: 'OP30', name: 'op30', index: 'op30', width: 100, align: 'left', sortable: true, formatter: function (values, options, rowDate) {
+                            return '<strong>' + values + '</strong>';
+                        }
+                    },
+                    {
+                        label: 'OP40', name: 'op40', index: 'op40', width: 100, align: 'left', sortable: true, formatter: function (values, options, rowDate) {
+                            return '<strong>' + values + '</strong>';
+                        }
+                    },
+                    {
+                        label: 'op50', name: 'op50', index: 'op50', width: 100, align: 'left', sortable: true, formatter: function (values, options, rowDate) {
+                            return '<strong>' + values + '</strong>';
+                        }
+                    },
+                    { label: '发起结单状态', name: '发起', index: '发起', width: 100, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: 'MFG状态', name: 'mfgstate', index: 'mfgstate', width: 100, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: 'QA状态', name: 'qastate', index: 'qastate', width: 100, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: 'MTL状态', name: 'mltstate', index: 'mltstate', width: 100, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    //{ label: 'PMC状态', name: 'pmcstate', index: 'pmcstate', width: 100, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: 'FIN状态', name: 'finstate', index: 'finstate', width: 100, align: 'left', sortable: true, formatter: alarmFormatterAll },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'jhrq',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+    function alarmFormatterAll(cellvalue, options, rowdata) {
+        if (cellvalue == 1) {
+            return ' <img src="/Content/Images/validatebox_success.png"/> ';
+        } else {
+            return ' <img src="/Content/Images/validatebox_warning.png"/>';
+        }
+    }
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    function btn_ty() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/SubmitState?keywords=" + KeyValue, null, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowloadSubgrid();
+                closeDialog();
+            });
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/JSGridPageListJson")?Year=" + dateWork + "&playear=" + playear + "&keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-10">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                    @*<div class="PartialButton">
+                        @Html.Partial("_PartialButton")
+                    </div>*@
+                </div>
+                @*<div class="col-xs-2" id="dicsss">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="useyear" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",-1)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="playear" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",0)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>*@
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

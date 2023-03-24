@@ -1,0 +1,131 @@
+﻿@{
+    ViewBag.Title = "MFG_Index";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight);
+        tabiframeName();
+    });
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_Report/GetMFGChangeRecord")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '调班记录id', name: '调班记录id', index: '调班记录id', width: 0, align: '', sortable: true, hidden: true },
+                    { label: '调班人员', name: '调班人员', index: '调班人员', width: 0, align: '', sortable: true },
+                    { label: '调班班次', name: '调班班次', index: '调班班次', width: 0, align: '', sortable: true },
+                    {
+                        label: '调班日期', name: '调班日期', index: '调班日期', width: 0, align: '', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '调班设备', name: 'device', index: 'device', width: 0, align: '', sortable: true },
+                    { label: '管理分类', name: 'catagory', index: 'catagory', width: 0, align: '', sortable: true },
+                    { label: '本班管理', name: 'manager', index: 'manager', width: 0, align: '', sortable: true },
+                    { label: '性别', name: '性别', index: '性别', width: 0, align: '', sortable: true },
+                    { label: '手机号码', name: '手机号码', index: '手机号码', width: 0, align: '', sortable: true },
+                    { label: '职位类型', name: '职位类型', index: '职位类型', width: 0, align: '', sortable: true },
+                    { label: '职位名称', name: '职位名称', index: '职位名称', width: 0, align: '', sortable: true },
+                    { label: '部门名称', name: '部门名称', index: '部门名称', width: 0, align: '', sortable: true }
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            multiselect: true
+        });
+    }
+    //搜索
+    function btn_Search() {
+        var mmStartDate = $("#ppStartDate").val();
+        var mmEndDate = $("#ppEndDate").val();
+        var mmUserName = $("#ppUserName").val();
+
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_Report/GetMFGChangeRecord")?ppStartDate=" + mmStartDate + "&ppEndDate=" + mmEndDate + "&ppUserName=" + escape(mmUserName), page: 1
+        }).trigger('reloadGrid');
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+    function btn_ImportExcel() {
+        openDialog("/HR/HR_Report/ImportExcelDialog", "ImportExcelDialog", "导入排班信息", 700, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    function btn_add() {
+        var url = "/HR/HR_Report/MFGChangeRecordForm";
+
+        FullopenDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "调班记录id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_Report/MFGChangeRecordForm?KeyValue=" + KeyValue;
+            FullopenDialog(url, "Form", "修改", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "调班记录id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/HR/HR_Report/DeleteChangeRecord', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-5">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <input id="ppStartDate" type="text" class="form-control" placeholder="开始日期" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+                </div>
+                <div class="col-xs-2">
+                    <input id="ppEndDate" type="text" class="form-control" placeholder="结束日期" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="ppUserName" type="text" class="form-control" placeholder="调班人员" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

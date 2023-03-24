@@ -1,0 +1,45 @@
+@{
+    ViewBag.Title = "OA_YDHBHZ[OA_YDHBHZ]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_YDHBHZ/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebLable(data);
+                $("#hbnrdiv").html(data["hbnr"]);
+            });
+        }
+    }
+  
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>汇总月份：</th>
+            <td class='formValue' colspan="3">
+                <label id="hbyf" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>标题：</th>
+            <td class='formValue' colspan="3">
+                <label id="title" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>汇报内容：</th>
+            <td class='formValue' colspan="3">
+                <div id="hbnrdiv" ></div>
+            </td>
+        </tr>
+    </table>
+</form>

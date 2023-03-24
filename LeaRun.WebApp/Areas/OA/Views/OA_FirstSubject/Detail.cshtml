@@ -1,0 +1,49 @@
+@{
+    ViewBag.Title = "OA_FirstSubject[OA_FirstSubject]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_FirstSubject/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr> 
+            <th class='formTitle '>一级科目：</th>
+            <td class='formValue'>
+                <label id="FirstSubjects" />
+            </td>
+            <th class='formTitle '>描述：</th>
+            <td class='formValue'>
+                <label id="Describe" />
+            </td>
+        </tr>
+        <tr>            
+            <th class='formTitle '>类型：</th>
+            <td class='formValue'>
+                <label id="Type" />
+            </td>
+            <th class='formTitle '>汇总到：</th>
+            <td class='formValue'>
+                <label id="Summary" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>D-借/C-贷：</th>
+            <td class='formValue'>
+                <label id="Toloan" />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

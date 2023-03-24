@@ -1,0 +1,195 @@
+﻿@{
+    ViewBag.Title = "S_SCJH";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<form id="form1" style="margin: 1px">
+    <div class="col-xs-12">
+        <table id="tb"></table>
+
+    </div>
+</form>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    var su = 0;
+    var count = 0;
+    var SAng = 0;
+    var Ykas = 0;
+    var hlks = 0;
+    var datetime;
+    var timesto = "";
+    var sums = 0;
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/BiShowTo", { KeyValue: KeyValue }, function (data) {
+                var Html = "";
+                count = data.length - 1;
+                sums = data.length - 1;
+                for (var i = 0; i < data.length; i++) {
+                    Html += "<tr>\
+            <th class='formTitle required'>生产日期：</th>\
+            <td class='formValue'>\
+                <input type='text' name='name' value='" + data[i].x_rq + "' readonly='readonly' />\
+            </td>\
+            <th class='formTitle required'>生产数量：</th>\
+            <td class='formValue'>\
+                <input type='text' name='name' id='num" + i + "' value='" + data[i].x_pcl + "' onchange=\"SHowda('" + i + "','" + data[i].x_pcl + "')\" />\
+                <button  onclick=\"btn_update('" + data[i].x_rq + "','" + data[i].x_pcl + "'," + i + ")\"  type='button' data-container='body' data-placement='bottom'>保存</button>\
+            </td> </tr>";
+                }
+                debugger
+                var datetime = new Date(data[count].x_rq);
+                datetime = datetime.setDate(datetime.getDate() + 1);
+                var datetime = new Date(datetime);
+                timesto = formatDate(datetime);
+                $("#tb").append(Html);
+                Ykas = $("#num" + count + "").val();
+                hlks = $("#num" + count + "").val();
+            });
+        }
+    }
+    function formatDate(now) {
+        var year = now.getFullYear();  //取得4位数的年份
+        var month = now.getMonth() + 1;  //取得日期中的月份，其中0表示1月，11表示12月
+        var date = now.getDate();      //返回日期月份中的天数（1到31）
+        var hour = now.getHours();     //返回日期中的小时数（0到23）
+        var minute = now.getMinutes(); //返回日期中的分钟数（0到59）
+        var second = now.getSeconds(); //返回日期中的秒数（0到59）
+        return year + "-" + month + "-" + date;
+    }
+    function SHowda(dou, x_pcl) {
+        $("#num0").val();
+        if (dou == 0) {
+            if (count == 0) {
+                if ($("#num0").val() * 1 < x_pcl * 1) {
+                    su++;
+                    SAng = x_pcl * 1;
+                    if (su == 1) {
+                        var stu = 0;
+                        stu = SAng - $("#num0").val() * 1;
+                        SAng = $("#num0").val() * 1;
+                        count++;
+                        $("#tb").append("<tr>\
+            <th class='formTitle required'>生产日期：</th>\
+            <td class='formValue'>\
+                <input type='text' name='name' value='" + timesto + "' readonly='readonly' />\
+            </td>\
+            <th class='formTitle required'>生产数量：</th>\
+            <td class='formValue'>\
+                <input type='text' name='name'  id='num" + count + "' value='" + stu + "' onchange=\"SHowda()\" />\
+                <button id='dsds' onclick=\"btn_update('" + timesto + "','" + stu + "','666')\"  type='button' data-container='body' data-placement='bottom'>保存</button><lable style='color:red'>（自动添加）</lable>\
+            </td> </tr>");
+                       
+                    }
+
+                }
+            }
+            else if (x_pcl * 1 == $("#num" + count + "").val() * 1) {
+                su++;
+                SAng = x_pcl * 1;
+                if (su == 1) {
+                    if ($("#num0").val() * 1 < x_pcl * 1) {
+                        var stu = 0;
+                        stu = SAng - $("#num0").val() * 1;
+                        SAng = $("#num0").val() * 1;
+                        $("#tb").append("<tr>\
+            <th class='formTitle required'>生产日期：</th>\
+            <td class='formValue'>\
+                <input type='text' name='name' value='" + timesto + "' readonly='readonly' />\
+            </td>\
+            <th class='formTitle required'>生产数量：</th>\
+            <td class='formValue'>\
+                <input type='text' name='name' value='"+ stu + "' onchange=\"SHowda()\" />\
+                <button id='dsds' onclick=\"btn_update('" + timesto + "','" + stu + "','666')\"  type='button' data-container='body' data-placement='bottom'>保存</button><lable style='color:red'>（自动添加）</lable>\
+            </td> </tr>");
+                    }
+
+                }
+            }
+          
+            else {
+                debugger
+                if (count != 0) {
+                    SAng = x_pcl * 1;
+                    var stotal = 0;
+                    if ($("#num0").val() * 1 > SAng * 1) {
+                        stotal = $("#num0").val() * 1 - SAng;
+                        SAng = $("#num0").val() * 1;
+                        if (sums == 0) {
+                            $("#num" + count + "").val(stotal);
+                        } else {
+                            $("#num" + count + "").val(Ykas * 1 - stotal);
+                        }
+                    } else if ($("#num0").val() * 1 < SAng * 1) {
+                        stotal = SAng - $("#num0").val() * 1;
+                        if (sums==0) {
+                            $("#num" + count + "").val(stotal);
+                        } else {
+                            if (Ykas * 1 + stotal > SAng)
+                            {
+                                stu = stotal -(SAng - Ykas * 1);
+                                $("#num" + count + "").val(SAng);
+                                $("#tb").append("<tr>\
+            <th class='formTitle required'>生产日期：</th>\
+            <td class='formValue'>\
+                <input type='text' name='name' value='" + timesto + "' readonly='readonly' />\
+            </td>\
+            <th class='formTitle required'>生产数量：</th>\
+            <td class='formValue'>\
+                <input type='text' name='name' value='"+ stu + "' onchange=\"SHowda()\" />\
+                <button id='dsds' onclick=\"btn_update('" + timesto + "','" + stu + "','666')\"  type='button' data-container='body' data-placement='bottom'>保存</button><lable style='color:red'>（自动添加）</lable>\
+            </td> </tr>");
+                            } else {
+                                $("#num" + count + "").val(Ykas * 1 + stotal);
+                            }
+                           
+                        }
+                        SAng = $("#num0").val() * 1;
+                    }
+                    else {
+                        $("#num" + count + "").val(hlks);
+                    }
+                }
+
+            }
+
+        }
+
+
+
+    }
+    //保存事件
+    //function AcceptClick() {
+
+    //    var time = $("#schedule_date").val();
+
+    //    if (time != "") {
+    //        AjaxJson("/OA/OA_PMCSCPG/SuUpdate", { time: time, KeyValue: KeyValue }, function (data) {
+    //            debugger
+    //            tipDialog(data.Message, 3, data.Code);
+    //            closeDialog();
+    //        });
+    //    } else {
+    //        alert("请选择日期！");
+    //    }
+
+    //}
+    function btn_update(time, pcl, mu) {
+        var ste = "";
+        if (mu == "666") {
+            ste = pcl;
+        } else {
+            ste = $("#num" + mu + "").val();
+        }
+        AjaxJson("/OA/OA_PMCSCPG/JSuUpdateTo", { time: time, KeyValue: KeyValue, pcl: pcl, Statepcl: ste }, function (data) {
+            debugger
+            tipDialog("已保存", 1, 1);
+        });
+    }
+
+
+</script>

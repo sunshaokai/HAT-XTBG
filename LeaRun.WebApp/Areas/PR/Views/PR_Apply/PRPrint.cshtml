@@ -1,0 +1,429 @@
+﻿
+
+<html>
+<head>
+    <title>PR审核</title>
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+
+    <script src="~/Content/Metronic/global/plugins/fancybox/lib/jquery-1.10.1.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+</head>
+
+<body>
+    <style>
+        span {
+            width: 150px !important;
+        }
+
+        .list-group-item {
+            position: relative;
+            display: block;
+            padding: 10px 15px;
+            margin-bottom: -1px;
+            background-color: #fff;
+            border: 2px solid #428BCA;
+        }
+
+        .input-group[class*=col-] {
+            padding-left: 10px;
+            padding-right: 10px;
+            float: left;
+        }
+
+        .form-onswitch {
+            border-color: #5FB878;
+            background-color: #5FB878 !important;
+        }
+
+        .myselect {
+            float: left;
+            width: 40px;
+            position: relative;
+            height: 24px;
+            line-height: 22px;
+            min-width: 35px;
+            padding: 0 5px;
+            margin-top: 8px;
+            border: 1px solid #d2d2d2;
+            border-radius: 20px;
+            cursor: pointer;
+            background-color: #fff;
+            -webkit-transition: .1s linear;
+            transition: .1s linear;
+        }
+
+        .form-onswitch i {
+            left: 100% !important;
+            margin-left: -21px;
+            background-color: #fff !important;
+        }
+
+        .myselect i {
+            position: absolute;
+            left: 5px;
+            top: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 20px;
+            background-color: #d2d2d2;
+            -webkit-transition: .1s linear;
+            transition: .1s linear;
+        }
+
+        .select-text {
+            float: left;
+            line-height: inherit;
+            margin-right: 10px;
+        }
+
+        .bs-callout {
+            border-left-width: 5px;
+            padding: 20px;
+            margin: 10px;
+            border: 1px solid #eee;
+            border-radius: 3px;
+            border-left-color: #ce4844;
+        }
+
+        table.gridtable {
+            width:95%;
+            font-family: verdana,arial,sans-serif;
+            font-size:11px;
+            color:#333333;
+            border-width: 1px;
+            border-color: #666666;
+            border-collapse: collapse;
+}
+table.gridtable th {
+    border-width: 1px;
+    padding: 8px;
+    border-style: solid;
+    border-color: #666666;
+    background-color: #dedede;
+}
+table.gridtable td {
+    border-width: 1px;
+    padding: 8px;
+    border-style: solid;
+    border-color: #666666;
+    background-color: #ffffff;
+}
+    </style>
+
+
+    <div class="container">
+        <div style="height:20px"></div>
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3>PR审核</h3>
+            </div>
+            <div class="panel-body">
+                <div style="margin:10px;">
+                    <div class="row">
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请单号</span>
+                            <input id="PRNumber" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请部门</span>
+                            <input id="DeptApply" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                    </div>
+                    <div style="height:10px"></div>
+                    <div class="row">
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请人</span>
+                            <input id="PersonApply" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请类别</span>
+                            <input id="CategoryApply" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                    </div>
+                    <div style="height:10px"></div>
+                    <div class="row">
+
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请时间</span>
+                            <input id="Date" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">采购</span>
+                            <input id="Buyer" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                    </div>
+                    <div style="height:10px"></div>
+                    <div class="row">
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">总额</span>
+                            <input id="Sum" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                    </div>
+                    <div style="height:10px"></div>
+                </div>
+                <ul id="group" class="list-group" style="margin:10px;">
+                    <li style="display:none" class="list-group-item list-group-item-success">
+
+                        <h4>&nbsp;采购项目</h4>
+                        <table border="1" style="border-collapse:collapse;border-spacing:0; border:1px solid #FFFFFF;width:100%;">
+                            <tr id="temp_itemtr" style="background:#50aca2;color: #fff;border-bottom-width: 0;  text-align: center; height: 2.2rem;">
+                                <td>物料编号</td>
+                                <td>描述 </td>
+                                <td>数量 </td>
+                                <td>单位 </td>
+                                <td>交期 </td>
+                                <td>受益部门 </td>
+                                <td>成本中心 </td>
+                                <td>费用代码 </td>
+                                <td>检索科目 </td>
+                                <td>科目号 </td>
+                                <td>项目号 </td>
+                                <td>备注 </td>
+                                <td>申请原因</td>
+                                <td>不做的后果</td>
+                            </tr>
+
+                        </table>
+                        <hr style="border:none;border:2px solid #b6ff00" />
+                        <h5>询价信息</h5>
+                        <table border="1" style="border-collapse:collapse;border-spacing:0; border:1px solid #FFFFFF;width:100%;">
+                            <tr id="temp_inquirytr" style="background:#4B9ADE;color: #fff;border-bottom-width: 0;  text-align: center; height: 2.2rem;">
+                                <td>供应商</td>
+                                <td>采购数量</td>
+                                <td>采购单位</td>
+                                <td>单价</td>
+                                <td>金额</td>
+                                <td>税率</td>
+                                <td>税金</td>
+                                <td>总额</td>
+                                <td>付款条件</td>
+                                <td>说明</td>
+                                <td>最优选择</td>
+                            </tr>
+
+                        </table>
+                    </li>
+
+                </ul>
+
+
+                <div id="divTable" class="row">
+                    <table class="gridtable" style="margin:auto">
+                        <tr>
+                            <th>批准人</th>
+                            <th>是否确认</th>
+                            <th>原因</th>
+                        </tr>
+                        <tr>
+                            <td>部门经理</td>
+                            <td>
+                                <div>
+                                    <div id="leaderSelect" state="0" class="myselect">
+                                    <i></i>
+                                    </div>
+                                    <h5  id="leaderName" class="select-text"></h5>
+                                </div>
+                            </td>
+                            <td>
+                                <textarea id="leaderReason" class="form-control" style="height:70px;" disabled></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>采购经理</td>
+                            <td>
+                                <div>
+                                    <div id="leaderSelect" state="0" class="myselect"><i></i></div>
+                                    <h5 id="purName" class="select-text"></h5>
+                                </div>
+                            </td>
+                            <td>
+                                <textarea id="purReason" class="form-control" style="height:70px;" disabled></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>财务经理</td>
+                            <td>
+                                <div><div id="leaderSelect" state="0" class="myselect"><i></i></div>
+                                <h5 id="finName" class="select-text"></h5></div>
+                            </td>
+                            <td>
+                                <textarea id="finReason" class="form-control" style="height:70px;" disabled></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CEO</td>
+                            <td>
+                                <div><div id="leaderSelect" state="0" class="myselect"><i></i></div><h5 id="ceoName" class="select-text"></h5></div>
+                            </td>
+                            <td>
+                                <textarea id="ceoReason" class="form-control" style="height:70px;" disabled></textarea>
+                            </td>
+                        </tr>
+                    </table>
+
+
+                </div>
+
+
+            </div>
+        </div>
+
+    </div>
+
+    <div id="msg" style="margin:20px;">
+        <h2></h2>
+    </div>
+
+    <script>
+        var prNum = GetQuery("prNum");
+        var sum = 0;
+        var agreeMsg = '当前状态为：<span>同意</span>';
+        var disAgreeMsg = '当前状态为：<span>不同意</span>';
+        //applyitem 表
+        //type 为 控件类型 0为编辑框，1为日期控件
+        var applyItem = [
+            { name: "PartNum", desc: "物料编号", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "PartDesc", desc: "描述", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "RequireNum", desc: "数量", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "Unit", desc: "单位", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "SubmitDate", desc: "交期", type: 1, checkexpession: "NotNull", value: "empty" },
+            { name: "ForDept", desc: "受益部门", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "CostCenter", desc: "成本中心", type: 0, checkexpession: "NotNull", value: "costCenter" },
+            { name: "CostCode", desc: "费用代码", type: 0, checkexpession: "NotNull", value: "costCode" },
+            { name: "CheckSubject", desc: "检索科目", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "SubjectNum", desc: "科目号", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "ProjectNum", desc: "项目号", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "Note", desc: "备注", type: 0, checkexpession: "", value: "empty" },
+            { name: "ReasonApply", desc: "申请原因", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "Consequence", desc: "不做的后果", type: 0, checkexpession: "NotNull", value: "empty" }
+        ];
+
+
+
+        $(function () {
+            AjaxJson("/PR/PR_Apply/GetAllInfoByPRNum", { prNum: prNum }, function (data) {
+
+                
+
+                //赋予姓名
+                if (data.items.length > 0) {
+                    //处理节点信息
+                    $(".myselect#leaderSelect").each(function () {
+                        $(this).addClass("form-onswitch");
+                        //$(this).next().html(agreeMsg);
+                    });
+
+                    var name = data.leader.RealName + '(' + data.leader.EName + ')';
+                    $("#leaderName").text(name);
+                    $("#purName").text('朱佳庆(Allan Zhu)');
+                    $("#finName").text('沈玲贤(Lynn Shen)');
+                    $("#ceoName").text('唐尧(Peter Tang)');
+                } else {
+                    $("#divTable").empty();
+                    $("#divTable").append('<h3 style="margin:20px;">当前没有通过审核的数据</h3>');
+                }
+
+                //赋予评论
+                for (var i = 0; i < data.comments.length; i++) {
+                    switch (data.comments[i].node) {
+                        case 4:
+                            $("#leaderReason").val(data.comments[i].comment);
+                        case 5:
+                            $("#purReason").val(data.comments[i].comment);
+                        case 6:
+                            $("#finReason").val(data.comments[i].comment);
+                        case 7:
+                            $("#ceoReason").val(data.comments[i].comment);
+                        default:
+
+                    }
+                }
+                
+                
+                SetWebControls(data.master);
+                $("#Date").val(formatDate(data.master.Date, "yyyy-MM-dd"));
+
+                for (var i = 0; i < data.items.length; i++) {
+                    $("#group").append(addItem(data.items[i]));
+                }
+
+
+                for (var i = 0; i < data.inquiriesStr.length; i++) {
+                    var inquiryItem = JSON.parse(data.inquiriesStr[i])
+                    if (inquiryItem.length == 0)
+                        continue;
+
+                    for (var j = 0; j < inquiryItem.length; j++) {
+                        var html = '<tr style="background: #e5efeb; text-align: center;height: 2.2rem;">';
+                        var IsBest = '';
+                        if ($.trim(inquiryItem[j].IsBest) == "1") {
+                            IsBest = '<i style="color:#9A1B1B;font-weight: bold;">√</i>';
+                            sum += parseFloat($.trim(inquiryItem[j].Total));
+                        }
+                        html += '<td>' + $.trim(inquiryItem[j].Supp) + '</td>';
+                        html += '<td>' + $.trim(inquiryItem[j].OrdNum) + '</td>';
+                        html += '<td>' + $.trim(inquiryItem[j].Unit) + '</td>';
+                        html += '<td>' + $.trim(inquiryItem[j].UnitPrice) + '</td>';
+                        html += '<td>' + $.trim(inquiryItem[j].SumOfPrice) + '</td>';
+                        html += '<td>' + $.trim(inquiryItem[j].TaxRate) + '</td>';
+                        html += '<td>' + $.trim(inquiryItem[j].Taxes) + '</td>';
+                        html += '<td>' + $.trim(inquiryItem[j].Total) + '</td>';
+                        html += '<td>' + $.trim(inquiryItem[j].Payment) + '</td>';
+                        html += '<td>' + $.trim(inquiryItem[j].Attachment) + '</td>';
+                        html += '<td>' + IsBest + '</td>'
+                        html += '</tr>';
+                        $('#'+inquiryItem[j].ParentID).append(html);
+                    }
+                }
+
+            });
+            $("#Sum").val(sum);
+        });
+
+
+        function addItem(item) {
+            var html = '<li class="list-group-item list-group-item-success" id="li_' + item.ID+ '">';
+            html += '<h4>&nbsp;采购项目</h4>';
+            html += '<table border="1" style="border-collapse:collapse;border-spacing:0; border:1px solid #FFFFFF;width:100%;">';
+            html += $('#temp_itemtr').prop('outerHTML');
+            html += '<tr style="background: #e5efeb; text-align: center;height: 2.2rem;">';
+            for (var i = 0; i < applyItem.length; i++) {
+                html += '<td>';
+                html += item[applyItem[i].name];
+                html += '</td>';
+            }
+
+            html += '</tr>';
+            html += '</table>';
+
+            //询价表
+
+            html += '<h5>询价信息</h5>';
+            html += '<table id="'+ item['ID'] + '" border="1" style="border-collapse:collapse;border-spacing:0; border:1px solid #FFFFFF;width:100%;">';
+            html += $("#temp_inquirytr").prop('outerHTML');
+
+            html += '</table>';
+            //html += '<div><div id="myselect" class="myselect"><i></i></div><h5 class="select-text">' + disAgreeMsg + '</h5></div>';
+            html += '<div style="height:30px"></div>'
+            html += '</li>';
+            return html;
+        }
+
+        //打印
+        $("#print").on("click", function (data) {
+            window.print();
+        });
+
+        $("#export").on("click", function (data) {
+            alert("该功能暂时无法使用。");
+            return;
+            AjaxJson("/PR/PR_Apply/ExportExcel", { prNum: prNum }, function (data) {
+
+            });
+        });
+
+    </script>
+
+</body>
+</html>

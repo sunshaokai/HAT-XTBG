@@ -1,0 +1,148 @@
+@{
+    ViewBag.Title = "应收账款对账";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script>
+   
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+       
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_Receivable/GridPageListThree?Salesid=")" + escape(GetQuery("KeyValue")),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                 { label: '主键', name: 'id', index: 'id', key: true, hidden: true },
+                  {
+                      label: "状态", name: "state", index: "state", width: 30, align: "left", formatter: function (cellvalue, options, rowObject) {
+                          if (cellvalue == "2")
+                              return "<font color='blue'>已核销</font>";
+                          else if (cellvalue == "1")
+                              return "<font color='red'>待核销</font>";
+                          else if (cellvalue == "3")
+                              return "<font color='red'>部分核销</font>";
+                          else {
+                              return "<font color='red'>待确认</font>";
+                          }
+                      }
+                  },
+                { label: "客户名称", name: "kename", index: "kename", width: 50 },
+                   { label: "收款单号", name: "oddnumbers", index: "oddnumbers", width: 50 },
+                  {
+                      label: "欠款", name: "arrears", index: "arrears", width: 50, align: "left", hidden: true
+                  },
+                   {
+                       label: "收款", name: "receivables", index: "receivables", width: 50, align: "left"
+                   },
+                  {
+                      label: "收款日期", name: "receiptdate", index: "receiptdate", width: 30, align: "left", formatter: function (cellvalue, options, rowObject) {
+                          return formatDate(cellvalue, 'yyyy-MM-dd');
+                      }
+                  },
+                   {
+                       label: "余额", name: "skye", index: "skye", width: 50, align: "left"
+                   },
+                   { label: "币别", name: "currency", index: "currency", width: 30, align: "left", },
+            ],
+            pager: "#gridPager",
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'datework',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            multiselect: true,
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //搜索
+    function btn_Search() {
+        var keyword = $("#keywords").val();
+        AjaxJson("/OA/OA_Receivable/GridPageListThree", { KeyValue: keyword }, function (data) {
+            $("#gridTable").jqGrid("clearGridData", true).trigger("reloadGrid");
+            $("#gridTable").jqGrid('setGridParam', {
+                datatype: "jsonstring",
+                datastr: data
+            }).trigger("reloadGrid");
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_Receivable/Form?KeyValue=" + GetQuery("KeyValue");
+        openDialog(url, "Form", "新增", 700, 180, function (iframe) {
+            iframe.AcceptClick();
+
+        });
+    }
+    //编辑收款记录
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_Receivable/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "收款记录", 700, 330, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        var salesid = GetQuery("Salesid");
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        AjaxJson("/OA/OA_Receivable/WriteOff", { KeyValue: KeyValue, oneid: salesid }, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var salesid = 'OA_ReceivablesThree';
+        if (IsDelData(KeyValue)) {
+            AjaxJson("/OA/OA_Receivable/delete", { KeyValue: KeyValue, Bm: salesid }, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        <button onclick="btn_add()" class="btn green-meadow" type="button">新增 </button>
+                        <button onclick="btn_edit()" class="btn yellow " type="button"> 编辑</button>
+                        <button onclick="btn_delete()" class="btn red " type="button"> 删除</button>
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

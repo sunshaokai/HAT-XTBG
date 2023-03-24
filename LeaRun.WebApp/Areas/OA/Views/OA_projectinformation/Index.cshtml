@@ -1,0 +1,119 @@
+@{
+    ViewBag.Title = "OA_projectinformation[OA_projectinformation]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/OA/OA_projectinformation/GridPageJsonNew")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true,hidden: true  },
+                { label: '项目名称', name: 'entryname', index: 'entryname', width: 0, align: 'left',sortable: true  },
+                { label: '简介', name: 'briefintroduction', index: 'briefintroduction', width: 0, align: 'left',sortable: true  },
+                { label: '负责人', name: 'personcharge', index: 'personcharge', width: 0, align: 'left', sortable: true },
+                 {
+                     label: '开始时间', name: 'starttime', index: 'starttime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                         return formatDate(cellvalue, 'yyyy-MM-dd');
+                     }
+                 },
+                  {
+                      label: '结束时间', name: 'endtime', index: 'endtime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                          return formatDate(cellvalue, 'yyyy-MM-dd');
+                      }
+                  },
+                { label: '状态', name: 'state', index: 'state', width: 0, align: 'left',sortable: true  },
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+         sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+    });
+}
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_projectinformation/Form";
+        openDialog(url, "Form", "新增", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_projectinformation/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_projectinformation/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_projectinformation/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+  //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_Assessment/GridPageJsonNew")?keywords=" + keywords, page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,235 @@
+@{
+    ViewBag.Title = "PM_PlanTemplete[计划模板]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--新jqgrid表格组件start-->
+<link href="~/Content/Scripts/jqgrid/jquery-ui.min.css" rel="stylesheet" />
+<link href="~/Content/Scripts/jqgrid/css/ui.jqgrid.css" rel="stylesheet" />
+<script src="~/Content/Scripts/jqgrid/jquery-ui.min.js"></script>
+<script src="~/Content/Scripts/jqgrid/grid.locale-cn_new.js"></script>
+<script src="~/Content/Scripts/jqgrid/jquery.jqGrid.src.js"></script>
+<!--新表格组件end-->
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FolderId = "6e05dbee-6c28-45ba-a014-7c9e6d58aa90", FolderName = "", IsPublic = "0";
+    $(function () {
+        BindDropItem("#pcategory", "pcategory", "==请选择==");
+        InitControl();
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 114);
+        })
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_PlanTemplete/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/PM_PlanTemplete/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "guid");
+        if (IsDelData(KeyValue)) {
+            var sel_id = $("#gridTable").getGridParam('selrow');
+            var index = $("#gridTable").jqGrid('getInd', sel_id);
+
+
+            var grid = $("#gridTable");
+            if (grid.getNodeChildren(grid.jqGrid('getLocalRow', KeyValue)).length > 0) {
+                tipDialog('该节点下有子节点无法删除！', 4, 'warning');
+                return;
+            }
+            var delparm = 'KeyValue=' + KeyValue;
+            var record = $("#gridTable").jqGrid('getGridParam', 'records');
+            delConfirm('/PM/PM_PlanTemplete/Delete', delparm, "确实要删除么？");
+        }
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "guid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_PlanTemplete/TaskForm?KeyValue=" + KeyValue;
+            openDialog(url, "PM_CostItemTemplate_dForm", "编辑任务", 650, 200, function (iframe) {
+                iframe.AcceptClick();
+                windowload();
+            });
+        }
+    }
+
+    //上传文件
+    function btn_import() {
+        var url = "/PM/PM_PlanTemplete/Uploadify?FolderId=" + FolderId + "&ptid=" + KeyValue;
+        confirmDialog("提示", "导入模版将删除现有模版，是否继续？", function (r) {
+            if (r) {
+                openDialog(url, "Uploadify", "上传文件", 500, 350, function (iframe) {
+                    var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+                    iframe.AcceptClick(w_index);
+                }, function () {
+                    windowload();
+                });
+            }
+        });  
+        
+       
+    }
+    //计算文件大小函数(保留两位小数),Size为字节大小
+    function CountFileSize(Size) {
+        var m_strSize = "";
+        var FactSize = 0;
+        FactSize = Size;
+        if (FactSize < 1024.00)
+            m_strSize = FactSize + " 字节";
+        else if (FactSize >= 1024.00 && FactSize < 1048576)
+            m_strSize = (FactSize / 1024.00) + " KB";
+        else if (FactSize >= 1048576 && FactSize < 1073741824)
+            m_strSize = (FactSize / 1024.00 / 1024.00) + " MB";
+        else if (FactSize >= 1073741824)
+            m_strSize = (FactSize / 1024.00 / 1024.00 / 1024.00) + " GB";
+        return m_strSize;
+    }
+
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_PlanTemplete/TreeGridListJson")?id=" + KeyValue,
+            datatype: "json",
+            height: 420,
+            width: 700,
+            autowidth: true,
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "id",
+            colModel: [
+                { label: 'guid', name: 'guid', index: 'guid', width: 0, align: 'left', hidden: true },
+                { label: 'WBS编码', name: 'wbs', index: 'wbs', width: 100, align: 'left' },
+                { label: '任务名称', name: 'name', index: 'name', width: 500, align: 'left' },
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', hidden: true },
+                { label: '节点类型', name: 'ptypename', index: 'ptypename', width: 0, align: 'left' },
+                { label: '节点类型id', name: 'ptype', index: 'ptype', width: 0, align: 'left', hidden: true },
+                 //{
+                 //    label: '节点类型',
+                 //    name: 'ptype',
+                 //    index: 'ptype',
+                 //    width: 150,
+                 //    editable: true,
+                 //    edittype: "select",
+                 //    editoptions: {
+                 //        value: "ALFKI:ALFKI;ANATR:ANATR;ANTON:ANTON;AROUT:AROUT;BERGS:BERGS;BLAUS:BLAUS;BLONP:BLONP;BOLID:BOLID;BONAP:BONAP;BOTTM:BOTTM;BSBEV:BSBEV;CACTU:CACTU;CENTC:CENTC;CHOPS:CHOPS;COMMI:COMMI;CONSH:CONSH;DRACD:DRACD;DUMON:DUMON;EASTC:EASTC;ERNSH:ERNSH;FAMIA:FAMIA;FISSA:FISSA;FOLIG:FOLIG;FOLKO:FOLKO;FRANK:FRANK;FRANR:FRANR;FRANS:FRANS;FURIB:FURIB;GALED:GALED;GODOS:GODOS;GOURL:GOURL;GREAL:GREAL;GROSR:GROSR;HANAR:HANAR;HILAA:HILAA;HUNGC:HUNGC;HUNGO:HUNGO;ISLAT:ISLAT;KOENE:KOENE;LACOR:LACOR;LAMAI:LAMAI;LAUGB:LAUGB;LAZYK:LAZYK;LEHMS:LEHMS;LETSS:LETSS;LILAS:LILAS;LINOD:LINOD;LONEP:LONEP;MAGAA:MAGAA;MAISD:MAISD;MEREP:MEREP;MORGK:MORGK;NORTS:NORTS;OCEAN:OCEAN;OLDWO:OLDWO;OTTIK:OTTIK;PARIS:PARIS;PERIC:PERIC;PICCO:PICCO;PRINI:PRINI;QUEDE:QUEDE;QUEEN:QUEEN;QUICK:QUICK;RANCH:RANCH;RATTC:RATTC;REGGC:REGGC;RICAR:RICAR;RICSU:RICSU;ROMEY:ROMEY;SANTG:SANTG;SAVEA:SAVEA;SEVES:SEVES;SIMOB:SIMOB;SPECD:SPECD;SPLIR:SPLIR;SUPRD:SUPRD;THEBI:THEBI;THECR:THECR;TOMSP:TOMSP;TORTU:TORTU;TRADH:TRADH;TRAIH:TRAIH;VAFFE:VAFFE;VICTE:VICTE;VINET:VINET;WANDK:WANDK;WARTH:WARTH;WELLI:WELLI;WHITC:WHITC;WILMK:WILMK;WOLZA:WOLZA"
+                 //    }
+                 //},
+            ],
+            pager: false,
+            rowNum: 1000,
+            rownumbers: true,
+            shrinkToFit: true,
+            pager: "false",
+            treeReader: {
+                parent_id_field: "parent_id",
+                level_field: "level",
+                leaf_field: "isleaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            },
+            //onSelectRow: editRow,
+        });
+        columnModelData("#gridTable");
+    }
+    var lastSelection;
+
+    function editRow(id) {
+        if (id && id !== lastSelection) {
+            var grid = $("#gridTable");
+            grid.jqGrid('restoreRow', lastSelection);
+            grid.jqGrid('editRow', id, { keys: true, focusField: 4 });
+            lastSelection = id;
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>计划模板名称：</th>
+            <td class='formValue'>
+                <input id="name" maxlength=255 type="text" class="txt" datacol="yes" err="计划模板名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>工程类别：</th>
+            <td class='formValue'>
+                <select id="pcategory" class="txtselect" datacol="yes" err="工程类别" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <input id="remark" maxlength=500 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;height:28px;">
+        <table border="0" class="form-find" style="height:25px;">
+            <tr>
+                <th>
+
+                    任务列表：
+
+                    <button id="button1" class="btnSearch1">1</button>
+                    <button id="button2" class="btnSearch1">2</button>
+                    <button id="button3" class="btnSearch1">3</button>
+                    <button id="button4" class="btnSearch1">4</button>
+                    <button id="button5" class="btnSearch1">5</button>
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <input id="Button1" type="button" value="导入" onclick="btn_import()" class="btnSearch1" />
+                    @*<input id="Button2" type="button" value="导出" onclick="btn_derive()" class="btnSearch1" />*@
+                    <input id="Button4" type="button" value="编辑" onclick="btn_edit()" class="btnSearch1" />
+                    <input id="Button3" type="button" value="删除" onclick="btn_delete()" class="btnSearch1" />
+                </th>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        @*<div id="gridPager"></div>*@
+    </div>
+</div>

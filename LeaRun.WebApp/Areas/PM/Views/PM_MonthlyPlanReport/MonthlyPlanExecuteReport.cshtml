@@ -1,0 +1,164 @@
+﻿@{
+    ViewBag.Title = "进度执行报表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $("#taskdate").bind("click focus", function () {
+
+            WdatePicker({
+                // skin: dateSkin,
+                dateFmt: "yyyy年MM月",
+                onpicked: function () { }
+            });
+        });
+        $("#txtStartTime").bind("click focus", function () {
+            var endtimeTf = $dp.$('txtEndTime');
+            WdatePicker({
+                // skin: dateSkin,
+                maxDate: '#F{$dp.$D(\'txtEndTime\')}',
+                dateFmt: "yyyy年MM月dd日",
+                isShowWeek: true,
+                onpicked: function () { endtimeTf.focus(); }
+            });
+        });
+        $("#txtEndTime").bind("click focus", function () {
+            //这里设置了最大日期为当前日期，如果不需要则把maxDate:'%y-%M-%d'去掉
+            //WdatePicker({ skin: dateSkin, maxDate: '%y-%M-%d', minDate: '#F{$dp.$D(/'baojiakaishishijian/')}' });
+            WdatePicker({
+                //skin: dateSkin,
+                minDate: '#F{$dp.$D(\'txtStartTime\')}',
+                dateFmt: "yyyy年MM月dd日",
+                isShowWeek: true,
+            });
+        });
+
+        BindProject();
+
+
+    });
+    //加载表格
+
+
+    //下拉框绑定项目
+    function BindProject() {
+        $("#projectid").html("");
+        $("#projectid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/task/ProjectListJson", {}, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#projectid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+
+            $("#projectid").change(function () {
+
+                var planid = $("#projectid").val();
+                //获取责任人列表
+                $("#zrr").empty();
+                $("#zrr").append("<option value=''>=请选择=</option>");
+                AjaxJson("/PM/PM_MonthlyPlanReport/ZrrListJson", { ptid: $("#projectid").val() }, function (DataJson) {
+                    $.each(DataJson, function (i) {
+                        $("#zrr").append($("<option></option>").val(DataJson[i].zrr).html(DataJson[i].realname));
+                    });
+                });
+
+
+            });
+        });
+
+    };
+
+
+    function btn_QueryReport() {
+        var projectid = $("#projectid").val();
+        if (projectid == "") {
+            tipDialog('请选择一个项目！', 4, 'warning');
+            return;
+        }
+        var taskdate = $('#taskdate').val()
+        if (taskdate == "") {
+            tipDialog('请选择一个计划月份！', 4, 'warning');
+            return;
+        }
+        var projectid = $("#projectid").val();
+        projectname = $("#projectid").find("option:selected").text();
+        var zrr = $("#zrr").val();
+        var ReportUserName = "@ViewBag.ReportUserName";
+        var taskdate = $('#taskdate').val() //.replace("年", "-").replace("月", "");
+
+        var StartTime = $("#txtStartTime").val();
+        var EndTime = $("#txtEndTime").val();
+        var fil = "?projectid=" + projectid
+                    + "&projectname=" + projectname
+                    + "&zrr=" + zrr
+                    + "&taskdate=" + taskdate
+                    + "&ReportUserName=" + ReportUserName
+                    + "&StartTime=" + StartTime
+                    + "&EndTime=" + EndTime;
+        var urlstr = "@Href("~/PM/PM_MonthlyPlanReport/MonthlyPlanExecuteReportSub")";
+        var urlstr = encodeURI(urlstr + fil);
+        $("#ifr_report").attr("src", urlstr);
+    }
+    window.onresize = function () {
+
+        setAutoHeight();
+    }
+
+    window.onload = function () {
+
+        setAutoHeight();
+    }
+    function setAutoHeight() {
+        $("#ifr_report").height($(window).height() - 50);
+    }
+
+
+
+</script>
+<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @*@Html.Partial("_PartialButton")*@
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>
+                    项目：
+                </th>
+                <td class="formValue">
+                    <select id="projectid" class="txtselect" datacol="yes" style="width:125px; height:25px;"></select>
+                </td>
+                <th class="formTitle">月份：</th>
+                <td class="formValue">
+                    <input id="taskdate" type="text" class="txt Wdate" style="width:85px;" />
+                </td>
+                <th class="formTitle">开始：</th>
+                <td class="formValue">
+                    <input id="txtStartTime" type="text" class="txt Wdate" style="width:110px;" />
+                </td>
+                <th class="formTitle">结束：</th>
+                <td class="formValue">
+                    <input id="txtEndTime" type="text" class="txt Wdate" style="width:110px;" />
+                </td>            
+                <th>
+                    责任人：
+                </th>
+                <td class="formValue">
+                    <select id="zrr" class="txtselect" datacol="yes" style="width:70px; height:25px;">
+                        <option value="">=请选择=</option>
+                    </select>
+                </td>
+                <td class="formValue" >
+                    <input id="query" type="button" value="查询" onclick="btn_QueryReport()" class="btnSearch1" />
+                </td>
+
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <iframe id="ifr_report" name="ifr_report" width="100%" height="400" frameborder="0"></iframe>
+    </div>
+</div>

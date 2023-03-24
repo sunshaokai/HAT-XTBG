@@ -1,0 +1,155 @@
+@{
+    ViewBag.Title = "EM_InspectionResult[消防巡检-巡检结果]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var array = new Array({ isjl: "1", jlid: "schoolid", jlbuildtype: "0", jlparentidval: "0", index: "1" }, { isjl: "1", jlid: "buildingid", jlbuildtype: "1", jlparentidval: "", index: "2" }, { isjl: "0", jlid: "floorid", jlbuildtype: "2", jlparentidval: "", index: "3" });
+    $(function () {
+        
+        GetGrid();
+        $(window).resize(jqGridHeight);
+        tabiframeName();
+    })
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/EM/EM_InspectionPlanDistribution/GridPageListJson")?KindInfo=1",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'center',sortable: true, hidden:true  },
+                { label: '分配计划名称', name: 'distributionplanname', index: 'distributionplanname', width: 0, align: 'center', sortable: true },
+                { label: '巡检计划名称', name: 'inspectionplanname', index: 'inspectionplanname', width: 0, align: 'center', sortable: true },
+                 { label: '巡检人员', name: 'realname', index: 'realname', width: 0, align: 'center', sortable: true },
+                {
+                    label: '计划执行时间', name: 'planimplementdate', index: 'planimplementdate', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    }
+                },
+                {
+                    label: '计划完成时间', name: 'plancompletedate', index: 'plancompletedate', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    }
+                },
+                   
+               
+                 {
+                     label: '巡检完成时间', name: 'writetime', index: 'writetime', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                         return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                     }
+                 },
+                { label: '巡检点总数', name: 'inspectionpointcount', index: 'inspectionpointcount', width: 0, align: 'center', sortable: true },
+{
+    label: '巡检状态', name: 'isinspection', index: 'isinspection', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+        switch (cellvalue) {
+            case "0":
+                return "未提交";
+                break;
+            case "1":
+                return "申请中";
+                break;
+            case "2":
+                return "未巡检";
+                break;
+
+            case "3":
+                return "已巡检";
+                break;
+            default:
+                return "未提交";
+                break;
+        }
+    }
+},
+        ],
+        pager: "#gridPager",
+        sortname: 'planimplementdate',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+    });
+}
+ 
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/EM/EM_InspectionResult/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 900, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/EM/EM_InspectionPlanDistribution/GridPageListJson")?keywords=" + escape(keywords) + "&StartTime=" + StartTime + "&EndTime=" + EndTime + "&KindInfo=1", page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+ 
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">巡检任务</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDate(-7)" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                    </div>
+                </div>
+
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="标题">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+ 

@@ -1,0 +1,48 @@
+@{
+    ViewBag.Title = "OA_ZWDJ[职位等级]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_ZWDJ/SetFormNew", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>类型：</th>
+            <td class='formValue'>
+                <label id="typename" />
+            </td>
+
+            <th class='formTitle '>职级：</th>
+            <td class='formValue'>
+                <label id="zj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>职位：</th>
+            <td class='formValue'>
+                <label id="zw" />
+            </td>
+            <th class='formTitle '>薪酬类型：</th>
+            <td class='formValue'>
+                <label id="xctype" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>类型说明：</th>
+            <td class='formValue' colspan="3">
+                <label id="typeremark" />
+            </td>
+        </tr>
+    </table>
+</form>

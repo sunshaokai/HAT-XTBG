@@ -1,0 +1,169 @@
+﻿@{
+    ViewBag.Title = "OA_ZCFL[资产分类]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var arryObj = []; var lastrow; var lastcell;
+
+    $(function () {
+        var k = 0;
+        GetGrid();
+        BindDropItem("#select1", "年度", "请选择年度");
+        BindDropItem("#select2", "销售类型", "请选择销售类型");
+        BindDropItem("#select3", "年度", "请选择同步年度");
+        $("#select1").val((new Date()).getFullYear());
+        $("#select3").val((new Date()).getFullYear());
+        $(window).resize(jqGridHeight); tabiframeName();
+        $('#letter-spcing').click(function () {
+            var year = $('#select3').find('option:selected').val();
+            if (year == "") {
+                tipDialog("请先选择同步年度！", 3, -1);
+                return;
+            }
+            AjaxJson('/OA/Saler/GenerateData', { year: $('#select3').find('option:selected').text() }, function (data) {
+                tipDialog(data.rows, 3, 1);
+                windowload();
+            })
+        });
+    })
+
+    function btn_Search() {
+        var year = $('#select1').find('option:selected').val();
+        if (year == "") {
+            tipDialog("请先选择年度！", 3, -1);
+            return;
+        }
+        var saletype = $('#select2').find('option:selected').val();
+        if (saletype == "") {
+            tipDialog("请先选择销售类型！", 3, -1);
+            return;
+        }
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/Saler/GridPageListJson")",
+            postData: { 'year': year, 'saletype': saletype }
+        }).trigger('reloadGrid');
+    }
+
+
+    //加载表格
+    function GetGrid() {
+        var lastsel2;//之前的rowId
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/Saler/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            postData: { 'year': '2018', 'saletype': 'OEM' },
+            colModel: [
+
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, editable: true, hidden: true },
+                    { label: '销售类型', name: 'saletype', index: 'saletype', width: 70, align: 'left', sortable: true },
+                    { label: '年份', name: 'syear', index: 'syear', width: 70, align: 'left', sortable: true },
+                    { label: '月份', name: 'smonth', index: 'smonth', width: 70, align: 'left', sortable: true },
+                    { label: '预计销售额', name: 'expsale', index: 'expsale', width: 80, align: 'left', editable: true, sortable: true },
+                    { label: '实际销售额', name: 'realsale', index: 'realsale', width: 80, align: 'left', sortable: true },
+                    { label: '差价', name: 'pricedifference', index: 'pricedifference', width: 70, align: 'left', editable: true, sortable: true },
+                    { label: '预计累计达成率', name: 'expreachrate', index: 'expreachrate', width: 100, align: 'left', sortable: true },
+                    { label: '实际累计达成率', name: 'realreachrate', index: 'realreachrate', width: 100, align: 'left', sortable: true },
+                    { label: '排序', name: 'sortnum', index: 'sortnum', width: 0, align: 'left', sortable: true, hidden: true },
+                     { label: '操作', name: 'act', index: 'act', width: 70, align: 'left', sortable: true, hidden: false },
+            ],
+            gridComplete: function () {
+                var ids = jQuery("#gridTable").jqGrid('getDataIDs');
+                for (var i = 0; i < ids.length; i++) {
+                    var cl = ids[i];
+
+                    se = "<input  class='btn green tooltips' style='margin:0px auto' type='button' value='保存' onclick=\"jQuery('#gridTable').saveRow('"
+                        + cl + "');\" />";
+
+                    jQuery("#gridTable").jqGrid('setRowData', ids[i],
+                        {
+                            act: se
+                        });
+                }
+            },
+            beforeEditCell: function (rowid, cellname, v, iRow, iCol) {
+                console.log(lastrow);
+                console.log(lascell);
+                lastrow = iRow;
+                lastcell = iCol;
+            },
+
+            onSelectRow: function (rowId, status) {
+                if (rowId && rowId !== lastsel2) {
+                    $('#gridTable').jqGrid('restoreRow', lastsel2);
+                    $('#gridTable').jqGrid('editRow', rowId, true);
+                    lastsel2 = rowId;
+                }
+            },
+            beforeSaveCell: function (rowid, cellname, value, iRow, iCol) {
+                console.log(rowid, cellname, value, iRow, iCol);
+            },
+            editurl: "@Url.Content("~/OA/Saler/SaveRowData")",
+            pager: "#gridPager",
+            sortname: 'SortNum',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            rowNum: 50, //每页显示记录数
+            viewrecords: true, //是否显示行数
+            rowList: [50, 100, 150, 200], //可调整每页显示的记录数
+        });
+    }
+    //新增
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+    //搜索
+
+</script>
+<style>
+    #letter-spcing:hover {
+        opacity: 1 !important;
+    }
+</style>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <select id="select1" class="form-control"></select>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <select id="select2" class="form-control"></select>
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <select id="select3" class="form-control"></select>
+                        <span class="input-group-btn">
+                            <span id="letter-spcing" style="display: inline-block;border: 0.1px solid #32c5d2;height: 34px;width: 100%;background: #32c5d2;text-align: center;line-height: 34px;font-weight: 800;padding-left: 6px;letter-spacing: 8px;opacity: 0.5;transition: all 0.2s linear;">同步</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                    <table id="gridTable"></table>
+                    <div id="gridPager"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

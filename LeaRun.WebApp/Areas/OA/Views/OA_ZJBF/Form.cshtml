@@ -1,0 +1,189 @@
+@{
+    ViewBag.Title = "OA_ZJBF[OA_ZJBF]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        BindDropItem("#lclb", "流程类别", "==请选择==");
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_ZJBF/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['rq'] = formatDate(data['rq'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_ZJBF/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_ZJBF/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                   + "&KeyValue=" + encodeURIComponent(KeyValue)
+                    + "&LCLB=" + encodeURIComponent($("#lclb").val())
+                    + "&SQZFJE=" + encodeURIComponent($("#bcsqzfje").val())
+
+                   + "&hetongUrl=" + encodeURIComponent("/OA/OA_ZJBF/Detail");
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+
+        });
+    }
+
+    function SetNumDX(obj,dx)
+    {
+        $("#" + dx).val(NumDX(obj.value));
+    }
+</script>
+<style>
+    .form .formTitle {
+        width: 130px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>流程类别：</th>
+            <td class='formValue'>
+                <select id="lclb" class="txtselect" datacol="yes" err="流程类别" checkexpession="NotNull"></select>
+            </td>
+
+            <th class='formTitle required'>日期：</th>
+            <td class='formValue'>
+                <input id="rq" maxlength=23 type="text" value="@LeaRun.Utilities.DateTimeHelper.GetToday("yyyy-MM-dd")" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" datacol="yes" err="日期" checkexpession="NotNull" />
+            </td>
+           
+        </tr>
+        <tr>
+            <th class='formTitle required'>编号：</th>
+            <td class='formValue'>
+                <input id="bh" maxlength=50 type="text" class="txt" datacol="yes" err="编号" checkexpession="NotNull"/>
+            </td>
+
+            <th class='formTitle required'>拨付主体：</th>
+            <td class='formValue'>
+                <input id="bfzt" maxlength=50 type="text" class="txt" datacol="yes" err="拨付主体" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>收款主体：</th>
+            <td class='formValue'>
+                <input id="skzt" maxlength=50 type="text" class="txt" datacol="yes" err="收款主体" checkexpession="NotNull"/>
+            </td>
+
+            <th class='formTitle required'>合同编号：</th>
+            <td class='formValue'>
+                <input id="htbh" maxlength=50 type="text" class="txt" datacol="yes" err="合同编号" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同内容：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="htnr" class="txtArea" style="height:100px" datacol="yes" err="合同内容" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同金额：</th>
+            <td class='formValue'>
+                <input id="htje" maxlength=200 type="text" onkeyup="SetNumDX(this, 'htjedx')" class="txt" datacol="yes" err="合同金额" checkexpession="isZs" />
+            </td>
+            <th class='formTitle '>合同金额大写：</th>
+            <td class='formValue'>
+                <input id="htjedx" maxlength=50 type="text" class="txt" readonly="readonly"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同履行进度：</th>
+            <td class='formValue'>
+                <input id="htlxjd" maxlength=50 type="text" class="txt" datacol="yes" err="合同履行进度" checkexpession="NotNull"  />
+            </td>
+            <th class='formTitle required'>审计情况：</th>
+            <td class='formValue'>
+                <input id="sjqk" maxlength=50 type="text" class="txt"  datacol="yes" err="审计情况" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>审计确认合同金额：</th>
+            <td class='formValue'>
+                <input id="sjqrhtje" maxlength=18 type="text" class="txt" onkeyup="SetNumDX(this, 'sjqrhtjedx')"   datacol="yes" err="审计确认合同金额" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>审计确认合同金额大写：</th>
+            <td class='formValue'>
+                <input id="sjqrhtjedx" maxlength=50 type="text" class="txt" readonly="readonly"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>累计已支付金额：</th>
+            <td class='formValue'>
+                <input id="ljyzfje" maxlength=18 type="text" class="txt" onkeyup="SetNumDX(this, 'ljyzfjedx')"  datacol="yes" err="累计已支付金额" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>累计已支付金额大写：</th>
+            <td class='formValue'>
+                <input id="ljyzfjedx" maxlength=50 type="text" class="txt" readonly="readonly"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>本次申请支付金额：</th>
+            <td class='formValue'>
+                <input id="bcsqzfje" maxlength=18 type="text" class="txt"  onkeyup="SetNumDX(this, 'bcsqzfjedx')"  datacol="yes" err="本次申请支付金额" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>本次申请支付金额大写：</th>
+            <td class='formValue'>
+                <input id="bcsqzfjedx" maxlength=50 type="text" class="txt"  readonly="readonly"  />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">相关附件：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

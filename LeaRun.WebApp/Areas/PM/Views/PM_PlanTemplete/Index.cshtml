@@ -1,0 +1,116 @@
+@{
+    ViewBag.Title = "计划模板";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_PlanTemplete/GridPageJson")",
+            datatype: "json",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    { label: '计划模板ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '计划模板名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                    { label: '工程类别', name: 'pcategory', index: 'pcategory', width: 0, align: 'left', sortable: true },
+                    { label: '备注', name: 'remark', index: 'remark', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '创建时间', name: 'CreateDate', index: 'CreateDate', width: 100, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                        }
+                    },
+
+                        { label: '创建用户', name: 'CreateUserName', index: 'CreateUserName', width: 100, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_PlanTemplete/Form";
+        openDialog(url, "PlanTempleteForm", "新增计划模板", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        }, function () {//新建模板导入后，模态框不选择保存，则删除 PM_PlanTempleteDetail 表中 所有 ptid=''行
+            AjaxJson("/PM/PM_PlanTemplete/DeleteTempleteDetail", {}, function () { });
+            //top.frames[iframe].closeDialog();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_PlanTemplete/Form?KeyValue=" + KeyValue;
+            openDialog(url, "PlanTempleteForm", "编辑计划模板", 770, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //编辑明细
+    function btn_editdetail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_PlanTemplete/DetailForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑计划模板", 770, 495, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PM/PM_PlanTemplete/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_PlanTemplete/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "计划模板明细", 820, 500);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>关键字：</th>
+                <td>
+                    <input id="keywords" type="text" class="txt" style="width: 200px" />
+                </td>
+                <td>
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

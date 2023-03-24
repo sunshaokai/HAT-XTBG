@@ -1,0 +1,270 @@
+@{
+    ViewBag.Title = "OA_BGSG[办公确认到货]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        $("#Button_Add").click(addcjf);
+
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_BGSG/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['ApplicationDate'] = formatDate(data['ApplicationDate'], 'yyyy-MM-dd');
+                SetWebLable(data);
+                SetWebControls(data);
+                SetSubFrom();
+            });
+        }
+    }
+
+
+    //保存事件
+//    function AcceptClick() {
+//       var Validatemsg = "物品不能为空";
+//        if (!CheckDataValid('#form1')) {
+//            return false;
+//        }
+//        var postData = GetWebControls("#form1");
+
+//        postData["lead"] = '0';
+//        postData["sum"] = parseFloat(postData["price"]) * parseFloat(postData["Number"]);
+//       AjaxJson("/OA/OA_BGSG/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+//            tipDialog(data.Message, 3, data.Code);
+//            top.frames[tabiframeId()].windowload();
+//            closeDialog();
+//        });
+//    }
+
+
+
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_BGSG/SubmitxmslFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+
+
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_BGSG/SetSubForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                addcjf();
+                var ItemName = $("input[name='ItemName" + j + "']");
+                if (ItemName.attr('id')) {
+                    var value = $.trim(data[j].ItemName).replace("&nbsp;", "");
+                    ItemName.val(value);
+                }
+                var spell = $("input[name='spell" + j + "']");
+                if (spell.attr('id')) {
+                    var value = $.trim(data[j].spell).replace("&nbsp;", "");
+                    spell.val(value);
+                }
+                var price = $("input[name='price" + j + "']");
+                if (price.attr('id')) {
+                    var value = $.trim(data[j].price).replace("&nbsp;", "");
+                    price.val(value);
+                }
+                var BudgetTypes = $("input[name='BudgetTypes" + j + "']");
+                if (BudgetTypes.attr('id')) {
+                    var value = $.trim(data[j].BudgetTypes).replace("&nbsp;", "");
+                    BudgetTypes.val(value);
+                }
+                var ItemId = $("input[name = 'ItemId" + j + "']");
+                if (ItemId.attr('id')) {
+                    var value = $.trim(data[j].ItemId).replace("&nbsp;", "");
+                    ItemId.val(value);
+                }
+                var cs = $("input[name = 'cs" + j + "']");
+                if (cs.attr('id')) {
+                    var value = $.trim(data[j].cs).replace("&nbsp;", "");
+                    cs.val(value);
+                }
+                var Description = $("input[name = 'Description" + j + "']");
+                if (Description.attr('id')) {
+                    var value = $.trim(data[j].Description).replace("&nbsp;", "");
+                    Description.val(value);
+                }
+                var Number = $("input[name = 'Number" + j + "']");
+                if (Number.attr('id')) {
+                    var value = $.trim(data[j].Number).replace("&nbsp;", "");
+                    Number.val(value);
+                }
+                var Unit = $("input[name = 'Unit" + j + "']");
+                if (Unit.attr('id')) {
+                    var value = $.trim(data[j].Unit).replace("&nbsp;", "");
+                    Unit.val(value);
+                }
+                var sum = $("input[name = 'sum" + j + "']");
+                if (sum.attr('id')) {
+                    var value = $.trim(data[j].sum).replace("&nbsp;", "");
+                    sum.val(value);
+                }
+                var instorage = $("input[name = 'instorage" + j + "']");
+                if (instorage.attr('id')) {
+                    var value = $.trim(data[j].instorage).replace("&nbsp;", "");
+                    if (value == "1") {
+                        instorage.attr("checked", 'checked');
+                    }
+                }
+            });
+        });
+    }
+
+
+    function sumFunction(k) {
+        $("input[name='sum" + k + "']").val(parseFloat($("input[name='price" + k + "']").val()) * parseFloat($("input[name='Number" + k + "']").val()));
+    }
+
+
+    var i = 0;
+
+    function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+             '<td class="formValue">' +
+                                        '  <input id="[' + i + '].ItemName" datacol="yes" err="物品名称" checkexpession="NotNull" name ="ItemName' + i + '"    readonly="readonly" style="background-color:#F5F5F6" class="txt" />' +
+                                        '<input id="[' + i + '].price" name ="price' + i + '" type="hidden" class="txt" />' +
+                                        '<input id="[' + i + '].BudgetTypes" name ="BudgetTypes' + i + '" type="hidden" class="txt" />' +
+                                        '<input id="[' + i + '].ItemId" name ="ItemId' + i + '" type="hidden" class="txt" />' +
+                                        '</td>' +
+                                        '<td>' +
+                                          '  <input id="[' + i + '].spell" name ="spell' + i + '" class="txt" style="background-color:#F5F5F6" readonly="readonly" disabled="disabled" />' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <input id="[' + i + '].Description" name ="Description' + i + '" class="txt" style="background-color:#F5F5F6" datacol="yes" err="规则描述" checkexpession="NotNull" readonly="readonly" disabled="disabled" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Number' + '" name ="Number' + i + '"   readonly="readonly" style="background-color:#F5F5F6" maxlength=50 type="text" class="txt"  datacol="yes" err="数量" checkexpession="isZs" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Unit' + '" name ="Unit' + i + '" maxlength=50 type="text" class="txt" style="background-color:#F5F5F6" readonly="readonly"  datacol="yes" err="单位" checkexpession="NotNull" disabled="disabled"/>' +
+                                        '</td>' +
+                                         '<td>' +
+                                        '<input id="[' + i + '].cs" name ="cs' + i + '"  style="background-color:#F5F5F6" type="text" class="txt" readonly="readonly" style="background-color:#F5F5F6"/>' +
+                                        '</td>' +
+                                        '<td>' +
+                                         '<input id="[' + i + '].sum" name ="sum' + i + '"  style="background-color:#F5F5F6"  type="text" class="txt" readonly="readonly" style="background-color:#F5F5F6"/>' +
+                                       '</td>' +
+                                       '<td style="background-color:#F5F5F6">' +
+                                            '<span class="item" >' +
+                                                '<input type="checkbox" name="instorage' + i + '"  id="[' + i + '].instorage" />' +
+                                                '<label for="instorage' + i + '" ></label>' +
+                                            '</span>'+
+                                       '</td>' +
+                                     '</tr>');
+        i++;
+    }
+
+
+</script>
+
+<style>
+    .backcolor {
+        background: #F5F5F6;
+    }
+
+    .cls {
+        background: #F5F5F6;
+        border-top: 1px solid #EBEBEB;
+        border-left: 1px solid #EBEBEB;
+        border-bottom: 1px solid #EBEBEB;
+        padding: 0px;
+        margin: 0px;
+        height: 24px;
+        white-space: nowrap;
+        font-weight: normal;
+    }
+</style>
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>申请日期：</th>
+            <td class='formValue'>
+                <label id="ApplicationDate" readonly="readonly" style="background-color:#F5F5F6" />
+            </td>
+            <th class='formTitle '>申请人：</th>
+            <td class='formValue'>
+                <input id="applicationId" maxlength=36 type="hidden" class="txt" value="@LeaRun.Utilities.ManageProvider.Provider.Current().UserId" />
+                <label id="ApplicationName" readonly="readonly" style="background-color:#F5F5F6" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>需求部门：</th>
+            <td class='formValue'>
+                <input id="needSectionId" maxlength=36 type="hidden" class="txt" />
+                <label id="NeedSection" readonly="readonly" style="background-color:#F5F5F6" />
+            </td>
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue'>
+                <label id="CostCenter" readonly="readonly" style="background-color:#F5F5F6" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table style="width:100%;">
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='cls required' style="background-color:#F5F5F6">物资名称</th>
+                                    <th class='cls ' style="background-color:#F5F5F6">拼音简称</th>
+                                    <th class='cls ' style="background-color:#F5F5F6">规格描述</th>
+                                    <th class='cls required' style="background-color:#F5F5F6">数量</th>
+                                    <th class='cls ' style="background-color:#F5F5F6">单位</th>
+                                    <th class='cls ' style="background-color:#F5F5F6">厂商</th>
+                                    <th class='cls ' style="background-color:#F5F5F6">总价</th>
+                                    <th class='cls ' style="background-color:#F5F5F6">是否入库</th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <!--                                       '<td>' +
+                                       '</td>'+-->
+            <th class='formTitle '>申请原因：</th>
+            <td class='formValue'>
+                <label id="Cause" maxlength=150 type="text" class="txt" style="background-color:#F5F5F6;" />
+            </td>
+            <!--   <th class='formTitle '>紧急：</th> -->
+            <!-- <td class='formValue'>
+                <input type="checkbox" name="checkbox" checked="checked" id="Urgency">
+            </td>  -->
+            <th class="formTitle"></th>
+            <td class="formValue">
+                <span class="item">
+                    <input type="checkbox" name="checkbox" checked="checked" id="Urgency" readonly="readonly" disabled="disabled" />
+                    <label for="Urgency" style="background-color:#F5F5F6;" readonly="readonly" disabled="disabled">是否紧急</label>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>到货日期：</th>
+            <td class='formValue' colspan="3">
+                <input id="AOGDate" type="text" class="txt Wdate " onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="到货日期" checkexpession="NotNull">
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>紧急说明：</th>
+            <td class='formValue'colspan="3">
+                <textarea id="UrgencyExplain" style="height:100px;background-color:#F5F5F6" class="txt" readonly="readonly"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

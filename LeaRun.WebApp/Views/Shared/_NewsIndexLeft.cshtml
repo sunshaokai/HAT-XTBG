@@ -1,0 +1,78 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_CompanyIndex.cshtml";
+}
+<div class="f_l left">
+    <div class="left_meun">
+        <script type="text/javascript">
+            function BindDropItem(ControlId, Code) {
+                $(ControlId).html("");
+                var html = "";
+                getAjax('/CommonModule/DataDictionary/BinDingItemsJson', { Code: Code }, function (data) {
+                    var itemjson = eval("(" + data + ")");
+                    $.each(itemjson, function (i) {
+                        html += "<li><a href=\"News?id=" + (i+1) + "\">" + itemjson[i].FullName + "</a></li>";
+                    });
+                });
+                $(ControlId).append(html);
+            }
+
+        </script>
+        <div class="left_meun_t"><h2>新闻分类</h2></div>
+        <div class="left_meun_b">
+          <ul id="LeftMenuId">
+
+          </ul>
+            <script type="text/javascript">
+                BindDropItem("#LeftMenuId", "新闻分类");
+            </script>
+        </div>
+    </div><!--left_meun end-->
+
+
+    <div class="blank10"></div>
+
+    <div class="left_meun">
+        <div class="left_meun_t"><h2>新闻搜索</h2></div>
+        <div class="sreach_m new_sch">
+            <ul>
+                <li>
+                    <select class="w160" id="" name="">
+                        <option value="0">请选择分类</option>
+                        <option value="1">企业新闻</option>
+                        <option value="2">行业动态</option>
+                        <option value="73">产品知识</option>
+                    </select>
+                </li>
+                <li>
+                    <select class="w160" name="" id="">
+                        <option value="uptime">按更新时间排序</option>
+                        <option value="dtime">按发布时间排序</option>
+                        <option value="cl">按点击次数排序</option>
+                    </select>
+                </li>
+                <li>
+                    <select class="w160" name="" id="">
+                        <option value="20">每页20条</option>
+                        <option value="30">每页30条</option>
+                        <option value="50">每页50条</option>
+                    </select>
+                </li>
+                <li><input type="text" class="text" name="key" id="" value=""></li>
+                <li><input type="image" class="button" name="" id="button" src="images/search5.gif"></li>
+            </ul>
+        </div>
+    </div><!--left_meun end-->
+</div><!--left end-->
+<div class="f_r right">
+    <div class="con_mian">
+        <div class="con_mian_t"><h2 id="companytitleid"></h2></div>
+        
+            @RenderBody()
+       
+    </div>
+</div><!--con_mian end-->
+
+
+
+

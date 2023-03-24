@@ -1,0 +1,382 @@
+@{
+    ViewBag.Title = "会议安排表》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function() {
+        BindCombobox();
+        InitControl();
+    });
+
+  
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_MeetingArrange/SetMeetingArrangeForm", { KeyValue: KeyValue }, function (data) {
+                data['StartTime'] = formatDate(data['StartTime'], 'yyyy-MM-dd  hh:mm:ss');
+                data['EndTime'] = formatDate(data['EndTime'], 'yyyy-MM-dd  hh:mm:ss');
+                data['ReceptionTime'] = formatDate(data['EndTime'], 'yyyy-MM-dd');
+                data['ReleaseDate'] = formatDate(data['ReleaseDate'], 'yyyy-MM-dd  hh:mm:ss'); 
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var date = new Date();
+
+        var StartTime = $("#StartTime").val();
+        
+        var EndTime = $("#EndTime").val();
+        var d1 = new Date(Date.parse(StartTime));
+        if (d1 < date) {
+            tipDialog("会议开始时间不能小于当前时间！", 3, -1);
+            return false;
+        }
+        var d2 = new Date(Date.parse(EndTime));
+        var hour = (d2 - d1) / 3600000;
+        if (StartTime >= EndTime) {
+            tipDialog("会议开始时间不能大于或等于结束时间！", 3, -1);
+            return false;
+        }
+        if (hour > 24) {
+            tipDialog("会议室使用时间不得超过一天！", 3, -1);
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_MeetingArrange/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var date = new Date();
+
+        var StartTime = $("#StartTime").val();
+
+        var EndTime = $("#EndTime").val();
+        var d1 = new Date(Date.parse(StartTime));
+        if (d1 < date) {
+            tipDialog("会议开始时间不能小于当前时间！", 3, -1);
+            return false;
+        }
+        var d2 = new Date(Date.parse(EndTime));
+        var hour = (d2 - d1) / 3600000;
+        if (StartTime >= EndTime) {
+            tipDialog("会议开始时间不能大于或等于结束时间！", 3, -1);
+            return false;
+        }
+        if (hour > 24) {
+            tipDialog("会议室使用时间不得超过一天！", 3, -1);
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_MeetingArrange/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                + "&KeyValue=" + encodeURIComponent(KeyValue)
+                + "&JDBM=" + encodeURIComponent($('#HostDepartmentName').val())
+                + "&JDRQ=" + encodeURIComponent($('#ReceptionTime').val())
+                + "&BFDW=" + encodeURIComponent($('#VisitUnit').val())
+                + "&RS=" + encodeURIComponent($('#ParticipateNumber').val())
+                + "&LD=" + encodeURIComponent($('#Leader').val())
+                + "&ZW=" + encodeURIComponent($('#LeaderDuty').val())
+                + "&LXFS=" + encodeURIComponent($('#LeaderPhone').val())
+                + "&SY=" + encodeURIComponent($('#Reason').val())
+                + "&LSSJ=" + encodeURIComponent($('#StartTime').val())
+                + "&QSSJ=" + encodeURIComponent($('#EndTime').val())
+                + "&CJRY=" + encodeURIComponent($('#InformPeopleName').val())
+                + "&JDLXR=" + encodeURIComponent($('#HostName').val())
+                + "&HWHC=" + encodeURIComponent($('#ConferenceRoom').val())
+                + "&HKS=" + encodeURIComponent($('#Parlor').val())
+                + "&DZP=" + encodeURIComponent($('#DzpContent').val())
+                + "&HB=" + encodeURIComponent($('#HbContent').val())
+                + "&XK=" + encodeURIComponent($('#CardPersons').val())
+                + "&HWSB=" + encodeURIComponent($('#EquipmentName').val())
+                + "&HWZL=" + encodeURIComponent($('#DataContentName').val())
+                + "&HWCY=" + encodeURIComponent($('#TeaContentName').val())
+                + "&HWSG=" + encodeURIComponent($('#FruitsContentName').val())
+                + "&HCQT=" + encodeURIComponent($('#OtherContent').val())
+                + "&HWCS=" + encodeURIComponent($('#DiningPlaceName').val())
+                + "&HWZS=" + encodeURIComponent($('#ZsContent').val())
+                + "&CheLiang=" + encodeURIComponent($('#ClContent').val())
+                + "&BZ=" + encodeURIComponent($('#Remarks').val())
+               
+                + "&hetongUrl=" + encodeURIComponent("/OA/OA_MeetingArrange/Detail?KeyValue=" + KeyValue);
+         if(strIs == "1"){
+         url+=  strUrl;
+         }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+            //lcDialog(url, "WorkflowForm", "会务审批流程", 900, 500, function () {
+            //    top.frames[tabiframeId()].windowload();
+            //    closeDialog();
+            //});
+        });
+    }
+
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载部门
+        $("#HostDepartmentName").focus(function () {
+            var objId = this.id;
+            
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    if (item.OrganizationalType == 2) {
+                        $("#HostDepartmentId").val(item.id);
+                        $('#HostDepartmentName').val(item.text);
+                    } else {
+                        alert("请选择部门！");
+                    }
+
+                },
+                url: "@Url.Content("~/CommonModule/Department/AllTreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        });
+        //会议室
+        BindDropItem("#ConferenceRoom", "ConferenceRoom", "==请选择==");
+        //会客室
+        BindDropItem("#Parlor", "Parlor", "==请选择==");
+        //会议类型
+        BindDropItem("#ConferenceType", "ConferenceType", "==请选择==");
+    }
+    function selectName() {
+        var url = "/OA/OA_MeetingArrange/UserSelectMore";
+        openDialog(url, "UserSelect", "接待联系人选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectMoreName() {
+        var url = "/OA/OA_MeetingArrange/UserMoreSelect";
+        openDialog(url, "UserSelect", "用户选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+    function selectCommonName(obj,aid, aname) {
+        var url = "/OA/OA_MeetingArrange/CommonSelect?code=" + obj+"&aid="+aid+"&aname="+aname;
+        openDialog(url, "CommonSelect", "数据项选择", 400, 300, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>拜访单位：</th>
+            <td class='formValue'>
+                <input id="VisitUnit" maxlength=50 type="text" class="txt" datacol="yes" err="拜访单位" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>参加人数：</th>
+            <td class='formValue'>
+                <input id="ParticipateNumber" type="text" class="txt" datacol="yes" err="参加人数" checkexpession="isIntegerMoreZzs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle  required'>接待部门：</th>
+            <td class='formValue'>
+                
+                @*<select id="HostDepartmentId" class="txt" datacol="yes" err="所在部门" checkexpession="NotNull"></select>*@
+                <input id="HostDepartmentId" type="hidden"/>
+                <input id="HostDepartmentName" type="text" class="txt icontree" datacol="yes" err="接待部门" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle '>接待日期：</th>
+            <td class='formValue'>
+                <input id="ReceptionTime" type="text" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" datacol="yes" err="接待日期"/>
+                @*<input id="ReceptionTime" maxlength=23 type="text" class="txt" />*@
+            </td>
+        </tr>
+      
+        <tr>
+            <th class='formTitle '>领队：</th>
+            <td class='formValue'>
+                <input id="Leader" maxlength=50 type="text" class="txt"/>
+            </td>
+            <th class='formTitle '>职务：</th>
+            <td class='formValue'>
+                <input id="LeaderDuty" maxlength=50 type="text" class="txt"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>联系方式：</th>
+            <td class='formValue'>
+                <input id="LeaderPhone" maxlength=50 type="text" class="txt"/>
+            </td>
+            <th class='formTitle '>事由：</th>
+            <td class='formValue'>
+                <input id="Reason" maxlength=-1 type="text" class="txt"/>
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>会议开始时间：</th>
+            <td class='formValue'>
+                <input id="StartTime" type="text" class="txt Wdate"  onclick="WdatePicker({dateFmt: 'yyyy-MM-dd  HH:mm:ss' })"  datacol="yes" err="会议开始时间" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>会议结束时间：</th>
+            <td class='formValue'>
+                <input id="EndTime" type="text" class="txt Wdate" onclick="WdatePicker({dateFmt: 'yyyy-MM-dd  HH:mm:ss' })"  datacol="yes" err="会议结束时间" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required '>参加人员：</th>
+            <td class='formValue'>
+                <input id="InformPeopleId" type="hidden"/>
+                <input id="InformPeopleName" type="text" onclick="selectMoreName()" class="txt icontree" readonly="readonly" datacol="yes" err="参加人员" checkexpession="NotNull"/>
+                <input id="ReleasePersonId" type="hidden"/>
+                <input id="ReleaseDate" type="hidden" class="txt"/>
+            </td>
+            <th class='formTitle  required'>接待联系人：</th>
+            <td class='formValue'>
+
+                <input id="HostId" type="hidden"/>
+                <input id="HostName" type="text" class="txt icontree" readonly="readonly" onclick="selectName()" datacol="yes" err="接待联系人" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>会议名称：</th>
+            <td class='formValue'>
+                <input id="hyId" maxlength=50 type="hidden" class="txt"/>
+                <input id="MeetingName" type="text" class="txt" datacol="yes" err="会议名称" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>会议室：</th>
+            <td class='formValue'>
+
+                <select id="ConferenceRoom" class="txtselect" datacol="yes" err="会议室" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>会客室：</th>
+            <td class='formValue'>
+
+                <select id="Parlor" class="txtselect"></select>
+            </td>
+            <th class='formTitle required '>会议类型：</th>
+            <td class='formValue'>
+
+                <select id="ConferenceType" class="txtselect" datacol="yes" err="会议类型" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>电子屏内容：</th>
+            <td class='formValue'>
+                <input id="DzpContent" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle '>会标内容：</th>
+            <td class='formValue'>
+                <input id="HbContent" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>席卡人员名单：</th>
+            <td class='formValue' colspan="3">
+                <input id="CardPersons" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>设备：</th>
+            <td class='formValue' colspan="3">
+
+                <input id="Equipment" type="hidden" class="txt"/>
+
+                <input id="EquipmentName" type="text" class="txt icontree" readonly="readonly" onclick="selectCommonName('f22086c2-8011-4a3d-9326-53b98c80a45d', 'Equipment', 'EquipmentName')" datacol="yes" err="设备" checkexpession="NotNull"/>
+
+
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle required'>资料内容：</th>
+            <td class='formValue' colspan="3">
+                <input id="DataContent" maxlength=100 type="hidden" class="txt"/>
+                <input id="DataContentName" type="text" class="txt icontree" readonly="readonly" onclick="selectCommonName('e81b6153-67d9-4fe7-a4d9-827a26f69cd6', 'DataContent', 'DataContentName')" datacol="yes" err="资料内容" checkexpession="NotNull"/>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle required'>茶饮内容：</th>
+            <td class='formValue' colspan="3">
+                <input id="TeaContent" maxlength=100 type="hidden" class="txt"/>
+                <input id="TeaContentName" type="text" class="txt icontree" readonly="readonly" onclick="selectCommonName('eddc3b0a-66c5-4786-a823-750746db276d', 'TeaContent', 'TeaContentName')" datacol="yes" err="茶饮内容" checkexpession="NotNull"/>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle required'>水果内容：</th>
+            <td class='formValue' colspan="3">
+                <input id="FruitsContent" maxlength=100 type="hidden" class="txt"/>
+                <input id="FruitsContentName" type="text" class="txt icontree" readonly="readonly" onclick="selectCommonName('17c7aa18-dc4e-4bad-8452-2713ace50fd3', 'FruitsContent', 'FruitsContentName')" datacol="yes" err="水果内容" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>其他内容：</th>
+            <td class='formValue' colspan="3">
+                <input id="OtherContent" maxlength=100 type="text" class="txt"/>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle required'>餐饮场所：</th>
+            <td class='formValue' colspan="3">
+                <input id="DiningPlace" maxlength=50 type="hidden" class="txt"/>
+                <input id="DiningPlaceName" type="text" class="txt icontree" readonly="readonly" onclick="selectCommonName('0f176528-adb6-4cea-8374-f5628f694163', 'DiningPlace', 'DiningPlaceName')" datacol="yes" err="餐饮场所" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>住宿内容：</th>
+            <td class='formValue' colspan="3">
+                <input id="ZsContent" maxlength=100 type="text" class="txt"/>
+            </td>
+
+        </tr>
+        <tr><th class='formTitle '>车辆：</th>
+            <td class='formValue' colspan="3">
+                <input id="ClContent" maxlength=50 type="text" class="txt"/>
+            </td></tr>
+        @*<tr>
+            <th class='formTitle '>烟酒礼品：</th>
+            <td class='formValue' colspan="3">
+                <input id="YjlpContent" maxlength=50 type="text" class="txt"/>
+            </td>
+        </tr>*@
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                @*<input id="Remarks" type="text" class="txt" />*@
+                <textarea id="Remarks" class="txt" style="height: 100px"></textarea>
+            </td>
+        </tr>
+       
+    </table>
+    
+
+</form>
+
+
+

@@ -1,0 +1,197 @@
+@{
+    ViewBag.Title = "MFG_SCLH[MFG_SCLH]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    });
+    var num = 1;
+    var Tum = 1;
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/MFG/MFG_SCLH/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '主题', name: 'nr', index: 'nr', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '会议记录时间', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                        }
+                    },
+                    {
+                        label: '会议记录人', name: 'createusername', index: 'createusername', width: 0, align: 'left', sortable: true
+                    },
+                    {
+                        label: '产量开始时间', name: 'sarttime', index: 'sarttime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd'+' 08:30:00');
+                        }
+                    },
+                    {
+                        label: '产量结束时间', name: 'endtime', index: 'endtime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd' + ' 08:30:00');
+                        }
+                    },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'CreateDate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+    //新增
+    function btn_add() {
+        var url = "/MFG/MFG_SCLH/FormAdd";
+        FullopenDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑今日
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var createdate = GetJqGridRowValue("#gridTable", "createdate");
+        if (IsChecked(KeyValue)) {
+            var url = "/MFG/MFG_SCLH/FormAdd?KeyValue=" + KeyValue + "&createdate=" + createdate;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //编辑昨日数据
+    function btn_editZR() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var createdate = GetJqGridRowValue("#gridTable", "createdate");
+        if (IsChecked(KeyValue)) {
+            var url = "/MFG/MFG_SCLH/Form?KeyValue=" + KeyValue + "&createdate=" + createdate;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+    //编辑昨日数据
+    function 	btn_bjlh() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var createdate = GetJqGridRowValue("#gridTable", "createdate");
+        if (IsChecked(KeyValue)) {
+            var url = "/MFG/MFG_SCLH/S_From?KeyValue=" + KeyValue + "&createdate=" + createdate;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //复制新增
+    function btn_editCopy() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var id = "";
+            AjaxJsonNotAlert("/MFG/MFG_SCLH/Copy", { KeyValue: KeyValue }, function (data) {
+                id = data.rows;
+                windowload();
+            });
+            //var url = "/MFG/MFG_SCLH/FormAdd?KeyValue=" + id;
+            //FullopenDialog(url, "Form", "编辑", function (iframe) {
+            //    iframe.AcceptClick();
+            //});
+        }
+    }
+    function Email() {
+        if (num == 1) {
+            num++;
+            var createdate = GetJqGridRowValue("#gridTable", "createdate");
+            var KeyValue = GetJqGridRowValue("#gridTable", "id");
+            if (IsChecked(KeyValue)) {
+                AjaxJson("/MFG/MFG_SCLH/Email", { KeyValue: KeyValue, createdate: createdate }, function (data) {
+                    tipDialog(data.Message, 3, data.Code);
+                });
+            }
+        }
+        else {
+            tipDialog("请勿重复发送！", 3, "-1");
+        }
+    }
+    function pbEmail() {
+        if (Tum == 1) {
+            Tum++;
+            var createdate = GetJqGridRowValue("#gridTable", "createdate");
+            var KeyValue = GetJqGridRowValue("#gridTable", "id");
+            if (IsChecked(KeyValue)) {
+                AjaxJson("/MFG/MFG_SCLH/PBEmail", { KeyValue: KeyValue, createdate: createdate }, function (data) {
+                    tipDialog(data.Message, 3, data.Code);
+                });
+            }
+        }
+        else {
+            tipDialog("请勿重复发送！", 3, "-1");
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/MFG/MFG_SCLH/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id"); 
+        var createdate = GetJqGridRowValue("#gridTable", "createdate"); 
+        if (IsChecked(KeyValue)) {
+            var url = "/MFG/MFG_SCLH/Detail?KeyValue=" + KeyValue + "&createdate=" + createdate;
+            FullDialog(url, "Detail", "明细", 820, 500);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/MFG/MFG_SCLH/GridPageJsonNew")?keywords=" + escape(keywords), page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="主题">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

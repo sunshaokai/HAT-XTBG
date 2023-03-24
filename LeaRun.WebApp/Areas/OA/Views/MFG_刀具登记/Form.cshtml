@@ -1,0 +1,57 @@
+@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/MFG_刀具登记/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/MFG_刀具登记/SubmitFormS?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowloadSubgrid();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>设备名称：</th>
+            <td class='formValue'>
+                <input id="sbm" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>设备编号：</th>
+            <td class='formValue'>
+                <input id="sbb" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>登记时间：</th>
+            <td class='formValue'>
+                <input id="djrq"  value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>登记人：</th>
+            <td class='formValue'>
+                <input id="djr" value="@LeaRun.Utilities.ManageProvider.Provider.Current().UserName"  maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,107 @@
+@{
+    ViewBag.Title = "中标结果登记表》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindProject();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_zbjg/SetContractForm", { KeyValue: KeyValue }, function (data) {
+                data['fasj'] = formatDate(data['fasj'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        
+       
+        AjaxJson("/PM/PM_zbjg/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function BindProject() {
+        $("#ptid").html("");
+        $("#ptid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#ptid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#ptid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+        });
+    };
+    function contractselect() {
+        if (!CheckDataValid('#ppp')) {
+            return false;
+        }
+        var ptid = $("#ptid").val();
+        var url = "/PM/PM_zbjh/ConstractItemSelect?KeyValue=" + ptid;
+        openDialog(url, "ConstractItemSelect", "成本科目选择", 700, 400, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>项目名称：</th>
+            <td id="ppp" class='formValue'>
+                <select id="ptid" class="txtselect" datacol="yes" err="所属项目" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle'>招标科目：</th>
+            <td class='formValue'>
+                <input id="piid" type="hidden" />
+                <input id="piname" type="text" class="txt icontree" readonly="readonly" onclick="contractselect()" datacol="yes" err="科目名称"  />
+                <input id="pibudget" maxlength=23 type="hidden" class="txt" readonly="readonly" datacol="yes" err="预算成本" />
+            </td>        
+        </tr>
+        <tr>
+            <th class='formTitle'>中标单位：</th>
+            <td class='formValue'>
+                <input id="zbdw" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>中标价格：</th>
+            <td class='formValue'>
+                <input id="zbjg" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>中标单位联<br>系人：</th>
+            <td class='formValue'>
+                <input id="lxr" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>中标单位联<br>系人电话：</th>
+            <td class='formValue'>
+                <input id="lxrtel" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>履约保证金：</th>
+            <td class='formValue'>
+                <input id="bzj" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>中标通知书<br>发放时间：</th>
+            <td class='formValue'>
+                <input id="fasj" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="beizhu" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

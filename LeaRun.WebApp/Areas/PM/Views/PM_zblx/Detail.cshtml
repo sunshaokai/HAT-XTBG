@@ -1,0 +1,59 @@
+@{
+    ViewBag.Title = "PM_zblx》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_zblx/SetzblxForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['qdzbdw_time'] = formatDate(data['qdzbdw_time'], 'yyyy-MM-dd');
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>项目名称：</th>
+            <td class='formValue'>
+                <label id="pname" />
+            </td>
+            <th class='formTitle'>招标科目：</th>
+            <td class='formValue'>
+                <label id="kmid" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>招标方式：</th>
+            <td class='formValue'>
+                <label id="zbfs" />
+            </td>
+            <th class='formTitle'>标底价：</th>
+            <td class='formValue'>
+                <label id="bdj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>确定中标单位日期：</th>
+            <td class='formValue'>
+                <label id="qdzbdw_time" />
+            </td>
+            <th class='formTitle'>登记时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>招标内容：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="zb_content" class="txtArea" rows="5" maxlength=500 style="resize:none;" readonly="readonly"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

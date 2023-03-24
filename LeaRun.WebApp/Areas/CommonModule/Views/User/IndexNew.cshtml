@@ -1,0 +1,703 @@
+@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var ReturnUrl = "/CommonModule/User/IndexNew";
+    var approved = "";
+    var adminId = "";
+    $(function () {
+        InitControl();
+        ModulePermissionTree();
+        ButtonePermissionTree();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        AjaxJson("/CommonModule/User/SetUserForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+            data['PositiveTime'] = formatDate(data['PositiveTime'], 'yyyy-MM-dd');
+            data['TurnoverTime'] = formatDate(data['TurnoverTime'], 'yyyy-MM-dd');
+            data['Birthday'] = formatDate(data['Birthday'], 'yyyy-MM-dd');
+            data['ContractStartDate'] = formatDate(data['ContractStartDate'], 'yyyy-MM-dd');
+            data['ContractEndDate'] = formatDate(data['ContractEndDate'], 'yyyy-MM-dd');
+            data['EntryTime'] = formatDate(data['EntryTime'], 'yyyy-MM-dd');
+            data['GraduateDate'] = formatDate(data['GraduateDate'], 'yyyy-MM-dd');
+            SetWebLable(data);
+            $("#avatar").attr("src", data["zp"]);
+            $("#entname").text(data["RealName"]);
+            $("#approved").text(data["State"]);
+            $("#btnDep").text(data["DepartmentName"]);
+            $("#btnDuty").text(data["PostName"]);
+
+        });
+
+        AjaxJson('/CommonModule/User/GetSubordinateInfo', { KeyValue: GetQuery('KeyValue') }, function (data) {
+            console.log(data);
+            var html='';
+            for (var i = 0; i < data.userList.length; i++) {
+                html += '<div class="portlet light profile-sidebar-portlet ">';
+                html += '<div class="profile-userpic">';
+                html += '<img src="' + data.userList[i].zp + '" class="img-responsive" style="border-radius:0!important;" alt="">';
+                html += '</div>';
+                html += '<div class="profile-usertitle">';
+                html += '<div class="profile-usertitle-name">' + data.userList[i].RealName + '</div>';
+                html += '    <div class="profile-usertitle-job">' + data.userList[i].State + '</div>';
+                html += '</div>';
+                html += '<div class="profile-userbuttons">';
+                html += '   <button type="button" class="btn btn-circle green btn-sm" data-toggle="modal" data-target="#adminDetail">' + data.userList[i].DepartmentName + '</button>';
+                html += '   <button type="button" class="btn btn-circle red btn-sm" onclick="" style="">' + data.postList[i] + '</button>';
+                html += '</div>';
+                html += '<div class="profile-userbuttons">';
+                html += '   <button id="userClick'+ i +'" type="button" class="btn btn-circle blue btn-sm" onclick="testClick('+ i + ')" style="">点击查看</button>';
+                html += '</div>';
+                html += '<div style="height:30px">';
+                html += '</div>';
+                html += '</div>';
+            }
+            $(".profile-sidebar").append(html);
+            for (var i = 0; i < data.userList.length; i++) {
+                $("#userClick" + i).data("userData", data.userList[i]);
+                $("#userClick" + i).data("objId", data.objIdList[i]);
+                $("#userClick" + i).data("postData", data.postList[i]);
+            }
+        });
+
+    }
+    function testClick(i) {
+        console.log($("#userClick" + i).data("userData"));
+        var userData = $("#userClick" + i).data("userData");
+        AjaxJson('/CommonModule/User/SetUserForm', { KeyValue: userData.UserId }, function (data) {
+            data['PositiveTime'] = formatDate(data['PositiveTime'], 'yyyy-MM-dd');
+            data['TurnoverTime'] = formatDate(data['TurnoverTime'], 'yyyy-MM-dd');
+            data['Birthday'] = formatDate(data['Birthday'], 'yyyy-MM-dd');
+            data['ContractStartDate'] = formatDate(data['ContractStartDate'], 'yyyy-MM-dd');
+            data['ContractEndDate'] = formatDate(data['ContractEndDate'], 'yyyy-MM-dd');
+            data['EntryTime'] = formatDate(data['EntryTime'], 'yyyy-MM-dd');
+            data['GraduateDate'] = formatDate(data['GraduateDate'], 'yyyy-MM-dd');
+            SetWebLableById(data, ".profile-content");
+            
+        });
+        //SetWebLableById($("#userClick" + i).data("userData"), ".profile-content");
+        
+        var itemtree = {
+            url: "@Url.Content("~/CommonModule/Permission/LookModulePermission?ObjectId=")" + $("#userClick" + i).data("objId")
+        };
+        $("#ModulePermission").treeview(itemtree);
+        var itemtree = {
+            url: "@Url.Content("~/CommonModule/Permission/LookButtonePermission?ObjectId=")" + $("#userClick" + i).data("objId")
+        };
+        $("#ButtonePermission").treeview(itemtree);
+
+        //window.parent.scrollTo(0, 0);   //可置顶父窗口，但是不适应用于跨域；
+        //document.getElementById('tabs_iframe_11111111111').scrollTop = document.getElementById('tabs_iframe_11111111111').scrollHeight;
+        //$("html,body", window.parent.document).animate({ scrollTop: 0 }, 1000);//可置顶父窗口，但是不适应用于跨域；
+        $(this).scrollTop('0');
+    }
+
+    function SetWebLableById(data,element) {
+        for (var key in data) {
+            var id = $(element).find('#' + key);
+            if (id.attr('id')) {
+                var value = $.trim(data[key]).replace("&nbsp;", "");
+                id.text(value);
+            }
+            var type = id.attr('type');
+            switch (type) {
+                case "checkbox":
+                    if (value == 1) {
+                        id.attr("checked", 'checked');
+                    } else {
+                        id.removeAttr("checked");
+                    }
+                    $('input').customInput();
+                    break;
+            }
+        }
+    }
+
+    function ModulePermissionTree() {
+        var itemtree = {
+            url: "@Url.Content("~/CommonModule/Permission/LookModulePermission")"
+        };
+        $("#ModulePermission").treeview(itemtree);
+    }
+    //按钮权限
+    function ButtonePermissionTree() {
+        var itemtree = {
+            url: "@Url.Content("~/CommonModule/Permission/LookButtonePermission")",
+
+        };
+        $("#ButtonePermission").treeview(itemtree);
+    }
+
+</script>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="profile-sidebar">
+            <div class="portlet light profile-sidebar-portlet ">
+                <div class="profile-userpic">
+                    <img id="avatar" src="~/Content/Metronic/Custom/images/enterprise.png" class="img-responsive" style="border-radius:0!important;" alt="">
+                </div>
+                <div class="profile-usertitle">
+                    <div id="entname" class="profile-usertitle-name">用户姓名</div>
+                    <div id="approved" class="profile-usertitle-job">员工状态</div>
+                </div>
+                <div class="profile-userbuttons">
+                    <button id="btnDep" type="button" class="btn btn-circle green btn-sm" data-toggle="modal" data-target="#adminDetail">部门</button>
+                    <button id="btnDuty" type="button" class="btn btn-circle red btn-sm" onclick="" style="">岗位</button>
+                </div>
+                <div class="profile-userbuttons">
+                    <button id="btnDuty" type="button" class="btn btn-circle blue btn-sm" onclick="location.reload();" style="">点击查看</button>
+                </div>
+                <div style="height:30px">
+
+                </div>
+            </div>
+
+            <div class="portlet light profile-sidebar-portlet ">
+                <div class="profile-usertitle">
+                    <div id="entname" class="profile-usertitle-name">下属员工</div>
+                </div>
+                <div style="height:40px"></div>
+            </div>
+        </div>
+        <div class="profile-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="portlet light">
+                        <div class="portlet-title">
+                            <div class="caption">
+                                <i class="fa fa-building-o font-blue-madison"></i>
+                                <span class="caption-subject font-blue-madison bold uppercase">员工信息</span>
+                                <span class="caption-helper hide"></span>
+                            </div>
+                            <div class="tools">
+                                <a href="javascript:;" class="collapse"> </a>
+                            </div>
+                        </div>
+                        <div class="portlet-body form">
+                            <form class="form-horizontal" role="form">
+                                <div class="form-body">
+                                    <h4 class="form-section">基础信息</h4>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">姓名:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="RealName" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">工号:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Code" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">英文简称:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="EName" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">登录账号:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Account" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">所在公司:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="CompanyName" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">所在部门:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="DepartmentName" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">成本中心:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="CostCenter" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">职位:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="PositionClassName" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">薪酬类型:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="xctype" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">岗位:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="PostName" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">员工状态:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="State" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">入职日期:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="EntryTime" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">转正日期:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="PositiveTime" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">合同日期起:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="ContractStartDate" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">合同日期止:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="ContractEndDate" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">离职日期:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="TurnoverTime" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">性别:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Gender" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">排序编码:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="SortCode" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">考勤编号:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="SignId" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">工作地点:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="WorkPlace" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">直属领导:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="LeaderName" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">域用户名:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="DomainUser" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">门禁卡号:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="ControlCode" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">QAD账号:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="QADAccount" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">TimeCard:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="TimeCard" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">工作时间:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="workingtime" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">工作鞋码:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="workingshoes" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">电脑类型:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="ComputerType" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">累计年限:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="totalYear" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">说明:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Remark" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                        </div>
+                                    </div>
+
+                                    <h4 class="form-section">个人信息</h4>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">身份证号:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="IdentityCardNumber" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">手机号码:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Mobile" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">民族:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Nation" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">籍贯:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="NativePlace" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">健康状况:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Health" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">户口所在地:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="RegisteredResidence" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">实际居住地:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Address" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">公司电子邮箱:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Email" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">个人电子邮箱:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="ownEmail" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">毕业日期:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="GraduateDate" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">所学专业:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Professional" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">最高学历:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Education" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">最高学位:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Degree" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">婚姻状况:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="MaritalStatus" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">银行卡号:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="BankCard" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">车牌:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="CarId" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">毕业院校:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="GraduateSchool" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                        </div>
+                                    </div>
+
+                                    <h4 class="form-section">紧急联络人信息</h4>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">紧急联系人:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="jjlxr" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-2">关系:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="jjlxrfs" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-4">联系电话:</label>
+                                                <div class="col-xs-8">
+                                                    <p id="Telephone" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="portlet light">
+                        <div class="portlet-title">
+                            <div class="caption">
+                                <i class="fa fa-building-o font-blue-madison"></i>
+                                <span class="caption-subject font-blue-madison bold uppercase">权限信息</span>
+                                <span class="caption-helper hide"></span>
+                            </div>
+                            <div class="tools">
+                                <a href="javascript:;" class="collapse"> </a>
+                            </div>
+                        </div>
+                        <div class="portlet-body form">
+                            <form class="form-horizontal" role="form">
+                                <div class="form-body">
+                                    <div class="row">
+                                        <div class="col-xs-2">
+
+                                        </div>
+                                        <div class="col-xs-10">
+                                            <div id="PermissionTree" style="">
+                                                <div class="border" style="border:1px solid #EAD5D5;float: left; width: 300px; margin-right: 10px; height: 600px;">
+                                                    <div class="btnbartitle">
+                                                        <div>
+                                                            菜单权限
+                                                        </div>
+                                                    </div>
+                                                    <div id="ModulePermission" style="height: 570px; overflow: auto"></div>
+                                                </div>
+                                                <div class="border" style="float:left;width:300px; margin-right: 10px; height: 600px;">
+                                                    <div class="btnbartitle">
+                                                        <div>
+                                                            按钮权限
+                                                        </div>
+                                                    </div>
+                                                    <div id="ButtonePermission" style="height: 570px; overflow: auto"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            <div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>

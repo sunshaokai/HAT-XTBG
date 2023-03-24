@@ -1,0 +1,102 @@
+﻿@{
+    ViewBag.Title = "PR未完成";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var subgrid_table_id;
+    var row_idStatic;
+    var subgrid_idStatic;
+    var PR = GetQuery('PR');
+    var clpr = GetQuery('clpr');
+
+    $(function () {
+
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+
+    //加载表格
+    function GetGrid() {
+        var jgdh = $("#jgdh").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/HJGridPageListJsonTos")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: '件码', name: '件码', index: '件码', width: 0, align: 'left', sortable: true },
+                { label: 'SN号', name: 'sn号', index: 'sn号', width: 0, align: 'left', sortable: true },
+
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        gridComplete: function () {
+            var datas = $("#gridTable").jqGrid("getRowData");
+        }
+
+    });
+    }
+
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/HJGridPageListJsonTos")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+    function DownloadApproveCountOrder()
+    {
+        debugger
+        var keywords = GetJqGridRowValue("#gridTable", "sn号");
+        if (keywords == "") {
+            alertDialog("请选择一条数据", -1);
+            return;
+        }
+        window.location.href = "/OA/OA_PMCSCPG/HJDownloadProduction?number=" + keywords;
+    }
+
+
+
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+               
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="请输入件码或SN号！">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

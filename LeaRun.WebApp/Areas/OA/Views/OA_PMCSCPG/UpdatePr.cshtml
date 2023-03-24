@@ -1,0 +1,137 @@
+﻿@{
+    ViewBag.Title = "S_DPr";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var s_sb = GetQuery('s_sb');
+    var date = new Date();
+    var html = "";
+    $(function () {
+        debugger
+        var PRName = s_sb.split(",");
+        for (var i = 0; i < PRName.length; i++) {
+            AjaxJson("/OA/OA_PMCSCPG/PRShowOne", { num: i }, function (row) {
+                $("#form1").append(row.Bhtml);
+            });
+            AjaxJson("/OA/OA_PMCSCPG/PrSHowDou", { mc: PRName[i] }, function (data) {
+                $("#yue" + i + "").append(data.Message);
+                $("#zhow" + i + "").append(data.Code)
+            });
+            AjaxJson("/OA/OA_PMCSCPG/PrSHowTRt", { num: i }, function (data) {
+                $("#bban" + i + "").append(data.Bhtml);
+                $("#zban" + i + "").append(data.Zhtml);
+                $("#yban" + i + "").append(data.Yhtml);
+            });
+            $("#mc"+ i + "").html(PRName[i]);
+            InitControl(PRName[i],i);
+        }
+
+    })
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_PMCSCPG/SubmitFormPRToo?KeyValue=" + KeyValue + "&mc=" + s_sb, postData, function (data) {
+            debugger
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectName(i, num) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?&NameControl=B_name" + i + "";
+        openDialog(url, "UserSelect", "选择员工", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectNametwo(i, num) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?&NameControl=Z_name" + i + "";
+        openDialog(url, "UserSelect", "选择员工", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectNamethree(i, num) {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?&NameControl=Y_name" + i + "";
+        openDialog(url, "UserSelect", "选择员工", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function InitControl(nmas,num) {
+        AjaxJson("/OA/OA_PMCSCPG/SelectPRShow", { mc: nmas, num: num }, function (data) {
+            debugger
+            $("#B_name0").val(data[0].b_name0);
+            $("#B_name1").val(data[0].b_name1);
+            $("#B_name2").val(data[0].b_name2);
+            $("#B_name3").val(data[0].b_name3);
+            $("#B_name4").val(data[0].b_name4);
+            $("#B_name5").val(data[0].b_name5);
+            $("#B_name6").val(data[0].b_name6);
+            $("#B_name7").val(data[0].b_name7);
+            $("#B_name8").val(data[0].b_name8);
+            $("#B_name9").val(data[0].b_name9);
+            $("#B_name10").val(data[0].b_name10);
+            $("#B_name11").val(data[0].b_name11);
+            $("#B_name12").val(data[0].b_name12);
+            $("#B_name13").val(data[0].b_name13);
+            $("#Z_name0").val(data[0].z_name0);
+            $("#Z_name1").val(data[0].z_name1);
+            $("#Z_name2").val(data[0].z_name2);
+            $("#Z_name3").val(data[0].z_name3);
+            $("#Z_name4").val(data[0].z_name4);
+            $("#Z_name5").val(data[0].z_name5);
+            $("#Z_name6").val(data[0].z_name6);
+            $("#Z_name7").val(data[0].z_name7);
+            $("#Z_name8").val(data[0].z_name8);
+            $("#Z_name9").val(data[0].z_name9);
+            $("#Z_name10").val(data[0].z_name10);
+            $("#Z_name11").val(data[0].z_name11);
+            $("#Z_name12").val(data[0].z_name12);
+            $("#Z_name13").val(data[0].z_name13);
+            $("#Y_name0").val(data[0].y_name0);
+            $("#Y_name1").val(data[0].y_name1);
+            $("#Y_name2").val(data[0].y_name2);
+            $("#Y_name3").val(data[0].y_name3);
+            $("#Y_name4").val(data[0].y_name4);
+            $("#Y_name5").val(data[0].y_name5);
+            $("#Y_name6").val(data[0].y_name6);
+            $("#Y_name7").val(data[0].y_name7);
+            $("#Y_name8").val(data[0].y_name8);
+            $("#Y_name9").val(data[0].y_name9);
+            $("#Y_name10").val(data[0].y_name10);
+            $("#Y_name11").val(data[0].y_name11);
+            $("#Y_name12").val(data[0].y_name12);
+            $("#Y_name13").val(data[0].y_name13);
+                for (var i = 0; i < 14; i++) {
+                    if ($("#Y_name" + i + "").val() == "&nbsp;") {
+                        $("#Y_name" + i + "").val("");
+                    }
+                    if ($("#B_name" + i + "").val() == "&nbsp;") {
+                        $("#B_name" + i + "").val("");
+                    }
+                    if ($("#Z_name" + i + "").val() == "&nbsp;") {
+                        $("#Z_name" + i + "").val("");
+                    }
+                }
+
+
+          
+            });
+    }
+
+    function btn_DcExcel() {
+        window.location.href = "/OA/OA_PMCSCPG/PRExportExcel?mc=" + s_sb;
+    }
+</script>
+<body link="#0563C1" vlink="#954F72">
+    <form id="form1" style="margin: 1px"></form>
+
+</body>

@@ -1,0 +1,224 @@
+﻿@{
+    ViewBag.Title = "ISS_Skype[ISS_Skype]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    var Nams = "";
+    var avg = 0;
+    var dtt = 0;
+    $(function () {
+        BindDropItem("#groups", "组别", "==请选择==");
+        BindDropItemstr("#task1", "==请选择==");
+        BindDropItem("#opit", "培训级别", "==请选择==");
+    })
+    function groupsChange() {
+        BindDropItemstr("#task1", "==请选择==");
+    }
+    function BindDropItemstr(ControlId, Memo) {
+        
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/FileModule/BM/BinDingItemsJsonTo', { Name: $("#groups").val() }, function (data) {
+            
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").html(data[i].fullname));
+            }
+            Loading(false);
+        });
+    }
+    function btn_Search() {
+        if ($("#groups").val() == "") {
+            tipDialog("组别不能为空！", 3, "-1");
+            return false;
+        }
+        $(".qkb").remove();
+        $("#tbs").html("");
+        $("#sbmc").html("");
+
+        AjaxJson("/FileModule/BM/SBMC", { num: $("#groups").val(), sbmc: $("#task1").val() }, function (row) {
+            
+
+            if (row.Code <= 0) {
+                $("#tbs").append("<td  height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>暂无数据！</strong></td>");
+                return false;
+            }
+            var sum = row.Code * 1 + 1;
+            var ts = row.Code * 1 - 1;
+            if ($("#groups").val() == "1") {
+                Nams = "CW加工";
+                sum -= 1;
+            }
+            else if ($("#groups").val() == "2") {
+                Nams = "SWA加工";
+            } else if ($("#groups").val() == "3") {
+                Nams = "ALL";
+            } else if ($("#groups").val() == "4") {
+                Nams = "基础培训";
+            } else if ($("#groups").val() == "5") {
+                Nams = "风险控制";
+            } else if ($("#groups").val() == "5") {
+                Nams = "质量体系";
+            }
+            if ($("#task1").val() != "") {
+                sum += 1;
+            }
+            $("#tbs").append("<td colspan='" + sum + "' height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>" + Nams + "</strong></td>");
+            $("#sbmc").append("<td colspan='1'  height='20' class='xl66' style='height:30.0pt'><div class='divclass'></div></td>" + row.Message);
+            AjaxJson("/FileModule/BM/SGZGCX", { num: $("#groups").val(), sbmc: $("#task1").val() }, function (two) {
+                avg = row.Code;
+                dtt = two.dts;
+                $("#Sbcz").append(two.Message)
+                debugger
+                ChangeState();
+            });
+
+        });
+    }
+
+
+    function ChangeState() {
+      
+        $(document).on("click", ".labelclick", function () {
+            debugger
+            var $this = $(this);
+            var thisValue = $this.attr("id");
+            var thisArray = thisValue.split('_');
+            var code = thisArray[0];
+            var fullname = thisArray[1];
+
+            var name = thisArray[2];
+            var sbbh = thisArray[3];
+            confirmDialog("提示", "你确定要修改这条数据吗？", function (r) {
+                if (r) {
+                    if (code == undefined && code == "" && fullname == undefined && fullname == "") {
+                        alertDialog("没有选中数据", 0)
+                        return;
+                    }
+                    AjaxJson('/FileModule/BM/ChangeState', { code: code, fullname: fullname, name: name, sbbh: sbbh }, function (response) {
+                        debugger
+                        if (response.Code > 0) {
+                            
+                            $this.parent().removeClass("ChangeState").addClass("ChangeStatedelete").html("<input type='checkbox' value='" + code + "_" + fullname + "_" + name + "_" + sbbh + "' />");
+                            alertDialog("修改成功", 0); 
+                        } else {
+                            alertDialog("修改失败", 0)
+                        }
+                    });
+                }
+
+            });
+        });
+
+        $(document).on("change", "input[type='checkbox']", function () {
+            
+            debugger
+            var $this = $(this);
+            var thisValue = $this.val();
+            var thisArray = thisValue.split('_');
+            var code = thisArray[0];
+            var fullname = thisArray[1];
+
+            var name = thisArray[2];
+            var sbbh = thisArray[3];
+            confirmDialog("提示", "你确定要修改这条数据吗？", function (r) {
+                if (r) {
+                    if (code == undefined && code == "" && fullname == undefined && fullname == "") {
+                        alertDialog("没有选中数据", 0)
+                        return;
+                    }
+                    AjaxJson('/FileModule/BM/ChangeState', { code: code, fullname: fullname, name: name, sbbh: sbbh }, function (response) {
+                        debugger
+                        if (response.Code > 0) {
+                            
+                            $this.parent().removeClass("ChangeStatedelete").addClass("ChangeState").html("<label class='labelclick' id='" + code + "_" + fullname + "_" + name + "_" + sbbh + "'>√<label>");
+                            alertDialog("修改成功", 0)
+
+                        } else {
+                            alertDialog("修改失败", 0)
+                        }
+                    });
+                }
+                
+            });
+
+        });
+
+    }
+</script>
+<style>
+
+    .ChangeState {
+
+        background-color: lightblue;
+        color: white;
+    }
+
+
+     .ChangeStatedelete {
+        background-color: white;
+        color:black;
+    }
+
+
+
+    .divclass {
+        width: 0;
+        height: 0;
+        /*border-bottom: 40px solid #5eff2e;*/
+        border-top: 40px solid #fdaf92;
+        /*border-right: 40px solid #6fa5ff;*/
+        border-left: 120px solid #ffe676;
+    }
+
+    .xl66 {
+        background-color: #fdaf92;
+    }
+</style>
+<form action="#" id="form1" class="">
+
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+        <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+            <div class="portlet-body">
+                <div class="row">
+                    <div class="col-xs-6">
+                        <span style="color:red; font-size:16px">欢迎使用此系统,请在右边的文本框中点击选择需要查询的人员,点击查询按钮,即可查出此人相关的资质数据。</span>
+                    </div>
+
+
+                    <div>
+
+
+                    </div>
+                    <div class="col-xs-2">
+                        <select id="groups" typeof="text" onchange="groupsChange()" class="form-control"></select>
+                    </div>
+                    <div class="col-xs-2">
+                        <select id="task1" typeof="text" class="form-control"></select>
+                    </div>
+                    <div class="col-xs-2">
+                        <div class="input-group">
+                            <span class="input-group-btn">
+                                <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:60px; overflow:scroll;">
+                    <table align='center' border='1' cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse; table-layout:fixed; margin-left:5px; margin-top:10px' id="Sbcz">
+                        <tr height='15' width='400' id='tbs'></tr>
+                        <tr height='15' style='text-align:center' id='sbmc'> </tr>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</form>
+
+
+

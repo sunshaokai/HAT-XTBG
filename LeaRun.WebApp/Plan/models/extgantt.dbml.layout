@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ordesignerObjectsDiagram dslVersion="1.0.0.0" absoluteBounds="0, 0, 11, 8.5" name="extgantt">
+  <DataContextMoniker Name="/extganttDataContext" />
+  <nestedChildShapes>
+    <classShape Id="57d26ad1-ac23-4eee-8a4b-5adc4ace71f9" absoluteBounds="3.5, 3.25, 2, 1.3525109863281246">
+      <DataClassMoniker Name="/extganttDataContext/projects" />
+      <nestedChildShapes>
+        <elementListCompartment Id="c315f249-8cff-4b9b-95ab-18393aede70d" absoluteBounds="3.5149999999999997, 3.71, 1.9700000000000002, 0.792510986328125" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="6a45b096-0e62-45d0-a36c-f0d8eb1f4faf" absoluteBounds="5.875, 1.125, 2, 1.7220992024739581">
+      <DataClassMoniker Name="/extganttDataContext/dependency" />
+      <nestedChildShapes>
+        <elementListCompartment Id="627f2b1c-2040-4c62-aff9-865d35036808" absoluteBounds="5.89, 1.585, 1.9700000000000002, 1.1620992024739583" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="0eb2042b-1534-41ce-a702-ae842a036e99" absoluteBounds="3.5, 1.125, 2, 1.9068933105468751">
+      <DataClassMoniker Name="/extganttDataContext/assignment" />
+      <nestedChildShapes>
+        <elementListCompartment Id="ca6dc8c9-c980-4dba-a90a-4d3103f3cc1b" absoluteBounds="3.5149999999999997, 1.585, 1.9700000000000002, 1.346893310546875" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="d50110f9-763d-4b98-a542-9ea6872764cd" absoluteBounds="5.875, 3.25, 2, 1.1677168782552077">
+      <DataClassMoniker Name="/extganttDataContext/resources" />
+      <nestedChildShapes>
+        <elementListCompartment Id="7da21dd9-2ed2-46f1-b895-8094f4640fa4" absoluteBounds="5.8900000000000006, 3.71, 1.9700000000000002, 0.60771687825520826" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="1ba0a870-2356-47ba-8682-845ae1f183d7" absoluteBounds="0.75, 1.125, 2, 4.8635990397135407">
+      <DataClassMoniker Name="/extganttDataContext/task" />
+      <nestedChildShapes>
+        <elementListCompartment Id="9f989007-f696-4f83-a09c-8a2da560e312" absoluteBounds="0.76500000000000012, 1.585, 1.9700000000000002, 4.3035990397135411" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+  </nestedChildShapes>
+</ordesignerObjectsDiagram>

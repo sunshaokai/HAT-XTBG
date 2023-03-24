@@ -1,0 +1,76 @@
+@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        //BindDropItem("#states", "设备操作", "==请选择==");
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/MFG_SBCZ/SetFormTo", { KeyValue: KeyValue }, function (data) {
+            
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/MFG_SBCZ/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectList(g) {
+        var url = "/OA/OA_PMCSCPG/MSCCZJTZD";
+        openDialog(url, "XZJT", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+          <tr>
+            <th class='formTitle '>件码：</th>
+            <td class='formValue'>
+                <input id="pc" maxlength=50 type="text"  class="txt"   />
+            </td>
+            <th class='formTitle '>日期：</th>
+            <td class='formValue'>
+                <input id="rq" maxlength=50 type="text"  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt" />
+            </td>
+        </tr>
+          <tr>
+           
+            <th class='formTitle '>工序：</th>
+            <td class='formValue'>
+                <input id="gx" maxlength=50 type="text" class="txt" />
+            </td>
+               <th class='formTitle '>班次：</th>
+            <td class='formValue'>
+                <input id="bc" maxlength=50 type="text"  class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备名称：</th>
+            <td class='formValue'>
+                <input id="sb" maxlength=50 type="text" onclick="selectList(0)" class="txt"   />
+            </td>
+            <th class='formTitle '>产量：</th>
+            <td class='formValue'>
+                <input id="cl" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+      
+    </table>
+</form>

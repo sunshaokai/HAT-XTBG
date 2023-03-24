@@ -1,0 +1,227 @@
+@{
+    ViewBag.Title = "HR_SQGLMK[HR_SQGLMK]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_SQGLMK/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '所属公司', name: 'affiliatedcompany', index: 'affiliatedcompany', width: 0, align: 'left', sortable: true },
+                    { label: '申请部门', name: 'apd', index: 'apd', width: 0, align: 'left', sortable: true },
+                    { label: '增补人员岗位', name: 'staffpost', index: 'staffpost', width: 0, align: 'left', sortable: true },
+                    { label: '职位', name: 'position', index: 'position', width: 0, align: 'left', sortable: true },
+                    { label: '成本中心', name: 'costcenter', index: 'costcenter', width: 0, align: 'left', sortable: true },
+                    { label: '年度编制人数', name: 'anpeople', index: 'anpeople', width: 0, align: 'left', sortable: true },
+                    { label: '岗位现有人数', name: 'etgpeople', index: 'etgpeople', width: 0, align: 'left', sortable: true },
+                    { label: '申请人数', name: 'altpeople', index: 'altpeople', width: 0, align: 'left', sortable: true },
+                    { label: '申请是由', name: 'altmade', index: 'altmade', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '理由描述', name: 'reasondp', index: 'reasondp', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '岗位工作描述', name: 'jobdescription', index: 'jobdescription', width: 0, align: 'left', sortable: true,hidden:true },
+                    { label: '教育背景', name: 'education', index: 'education', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '工作经验', name: 'experience', index: 'experience', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '技能要求', name: 'skillrqt', index: 'skillrqt', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '性格要求', name: 'characterrqt', index: 'characterrqt', width: 0, align: 'left', sortable: true, hidden: true },
+                     {
+                         label: '申请日期', name: 'applydate', index: 'applydate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                             return formatDate(cellvalue, 'yyyy-MM-dd');
+                         }
+                     },
+                         {
+                             label: '需求日期', name: 'demanddate', index: 'demanddate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                                 return formatDate(cellvalue, 'yyyy-MM-dd');
+                             }
+                         },
+                    { label: '申请人', name: 'apt', index: 'apt', width: 0, align: 'left', sortable: true },
+                      { label: '状态', name: 'ztstate', index: 'ztstate', width: 0, align: 'left', sortable: true },
+                     //{
+                     //    label: 'HR审核', name: 'HRexamine', index: 'HRexamine', width: 0, align: '', sortable: true,
+                     //    formatter: function (cellvalue, options, rowObject) {
+                     //        if (cellvalue == 0)
+                     //            return "<font color='red'>未提交</font>";
+                     //        else if (cellvalue == 1)
+                     //            return "<font color='blue'>待审核</font>";
+                     //        else if (cellvalue == 2)
+                     //            return "<font color='blue'>同意</font>";
+                     //        else (cellvalue == 3)
+                     //        return "<font color='red'>审核未过</font>";
+                             
+                     //    }
+                     //},
+                    { label: '批准人', name: 'approver', index: 'approver', width: 0, align: 'left', sortable: true },
+                      {
+                          label: 'CEO审核', name: 'cwsh', index: 'cwsh', width: 0, align: '', sortable: true,
+                          formatter: function (cellvalue, options, rowObject) {
+                              if (cellvalue == 0)
+                                  return "<font color='red'>未提交</font>";
+                              else if (cellvalue == 1)
+                                  return "<font color='blue'>待审核</font>";
+                              else if (cellvalue == 2)
+                                  return "<font color='blue'>审核通过</font>";
+                              else (cellvalue == 3)
+                              return "<font color='red'>审核未过</font>";
+                          }
+                      },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'ztstate',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+   
+    function btn_Submit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var state = GetJqGridRowValue("#gridTable", "cwsh");
+        if (state != 1&&state != 2) {
+            AjaxJson("/HR/HR_SQGLMK/SQGLMKSubmitNew", { KeyValue: KeyValue }, function (data) {
+                if (data.strJson != 1) {
+                    tipDialog("已提交审核！", 3, 1);
+                    windowload();
+                } else {
+                    tipDialog("提交失败！", 3, -1);
+                }
+            });
+        }
+        else {
+            tipDialog("不能重复提交！提交失败！", 3, -1);
+        }
+        
+    }
+    
+
+    function btn_Pass() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cwsh = GetJqGridRowValue("#gridTable", "cwsh");
+
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HR/HR_SQGLMK/SalesPass", { KeyValue: KeyValue }, function (data) {
+                if (data.strJson != 1) {
+                    tipDialog("审核通过！", 3, 1);
+                    windowload();
+                } else {
+                    tipDialog("未完成操作！", 3, -1);
+                }
+            });
+        }
+    }
+    function btn_Over() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cwsh = GetJqGridRowValue("#gridTable", "cwsh");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HR/HR_SQGLMK/SQOver", { KeyValue: KeyValue }, function (data) {
+                if (data.strJson != 1) {
+                    tipDialog("该数据已打回！", 3, 1);
+                    windowload();
+                } else {
+                    tipDialog("未完成操作！", 3, -1);
+                }
+            });
+        }
+    }
+    //新增
+    function btn_add() {
+        var url = "/HR/HR_SQGLMK/Form";
+        FullDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_SQGLMK/Form?KeyValue=" + KeyValue;
+            FullDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //招聘信息编辑
+    function btn_zpxx() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_SQGLMK/F_Index?KeyValue=" + KeyValue;
+            openDialog(url, "MSForm", "招聘信息编辑", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/HR/HR_SQGLMK/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_SQGLMK/Detail?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_SQGLMK/GridPageJsonNew")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,72 @@
+@{
+    ViewBag.Title = "OA_ZYGL[OA_ZYGL]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_ZYGL/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+
+            <th class='formTitle '>日期：</th>
+            <td class='formValue'>
+                <label id="date" />
+            </td>
+            <th class='formTitle '>分类：</th>
+            <td class='formValue'>
+                <label id="classification" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>目标合格率：</th>
+            <td class='formValue'>
+                <label id="tqrate" />
+            </td>
+            <th class='formTitle '>实际合格率：</th>
+            <td class='formValue'>
+                <label id="aqrate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>目标生产效率：</th>
+            <td class='formValue'>
+                <label id="tgpe" />
+            </td>
+            <th class='formTitle '>实际生产效率：</th>
+            <td class='formValue'>
+                <label id="atpe" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>目标计划完成率：</th>
+            <td class='formValue'>
+                <label id="tgpcr" />
+            </td>
+            <th class='formTitle '>实际计划完成率：</th>
+            <td class='formValue'>
+                <label id="atpcr" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>目标设备使用率：</th>
+            <td class='formValue'>
+                <label id="tgeu" />
+            </td>
+            <th class='formTitle '>实际设备使用率：</th>
+            <td class='formValue'>
+                <label id="ateue" />
+            </td>
+        </tr>
+    </table>
+</form>

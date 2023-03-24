@@ -1,0 +1,144 @@
+@{
+    ViewBag.Title = "OA_AddrBookCatalog[OA_AddrBookCatalog]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var AbcCatalog = '@ViewBag.AbcCatalog';
+        $("#AbcCatalog").html(AbcCatalog);
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_AddrBookCatalog/GridPageJsonAddr")?abcCatalog=" + AbcCatalog + "",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+             
+                { label: '分类Id', name: 'abcid', index: 'abcid', width: 0, align: '',sortable: true ,hidden: true },
+                { label: '分类名称', name: 'abcname', index: 'abcname', width: 0, align: '',sortable: true  },
+                { label: '分类说明', name: 'abcremark', index: 'abcremark', width: 300, align: '',sortable: true  },
+        ],
+        pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        });
+    }
+    //新增
+        function btn_add() {
+            var AbcCatalog = $("#AbcCatalog").text();
+            var url = "/OA/OA_AddrBookCatalog/FormAddr?AbcCatalog=" + escape(AbcCatalog);
+        openDialog(url, "Form", "新增通讯录", 770, 195, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "abcid");
+       
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_AddrBookCatalog/Form?KeyValue=" + KeyValue ;
+            openDialog(url, "Form", "编辑通讯录", 770, 195, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "abcid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+
+            AjaxJson("/OA/OA_AddrBookCatalog/GetAddrBookInfoByCatalog?KeyValue=" + KeyValue, {}, function (data) {
+                if (parseInt(data.rows) > 0) {
+                    tipDialog("该分类下有人员信息，无法删除！", 3, -1); 
+                    return false;
+                } else {
+                    delConfig('/OA/OA_AddrBookCatalog/Delete', delparm, KeyValue.split(",").length);
+                }
+               
+            });
+           
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "abcid");
+       
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_AddrBookCatalog/Detail?KeyValue=" + KeyValue ;
+            Dialog(url, "Detail", "通讯录明细", 770, 195);
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+        
+    }
+ 
+</script>
+@*<div class="leftline rightline QueryArea" style="margin: 1px; margin-top: 0; margin-bottom: 0;">
+        <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+            <div class="PartialButton">
+                @Html.Partial("_PartialButton")
+            </div>
+            <table border="0" class="form-find" style="height: 45px;">
+                <tr>
+                    <th>关键字：</th>
+                    <td>
+                        <input id="keywords" type="text" class="txt" style="width: 200px" />
+                        <input type="hidden" id="AbcCatalog" />
+                    </td>
+                    <td>
+                        <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div class="topline rightline" style="margin: 1px; margin-top: -1px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>*@
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

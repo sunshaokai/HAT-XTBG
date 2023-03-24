@@ -1,0 +1,37 @@
+@{
+    ViewBag.Title = "PM_PlanTemplete[计划模板]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_PlanTemplete/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>计划模板名称：</th>
+            <td class='formValue'>
+                <label id="name" />
+            </td>
+            <th class='formTitle '>工程类别：</th>
+            <td class='formValue'>
+                <label id="pcategory" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue'>
+                <label id="remark" />
+            </td>
+        </tr>
+    </table>
+</form>

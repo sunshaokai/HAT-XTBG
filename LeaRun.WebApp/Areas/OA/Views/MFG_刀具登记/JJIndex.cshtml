@@ -1,0 +1,100 @@
+﻿@{
+    ViewBag.Title = "OA_XZJTTo[OA_XZJTTo]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var num = GetQuery('num');
+    var lb = GetQuery('lb');//主键
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/MFG_刀具登记/JJPageListJson")?keywords=" +escape(lb),
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+               { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '库位编码', name: '库位编码', index: '库位编码', width: 0, align: 'left', sortable: true },
+                { label: '料号', name: '料号', index: '料号', width: 0, align: 'left', sortable: true },
+                { label: '工具名称', name: '工具名称', index: '工具名称', width: 0, align: 'left', sortable: true },
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+         sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        multiselect: true,
+    });
+}
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var kewoly = $("#kewoly").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/MFG_刀具登记/JJPageListJson")?keywords=" + escape(lb) + "&kewoly=" + escape(kewoly), page: 1
+    }).trigger('reloadGrid');
+
+
+    }
+    function AcceptClick(w_index) {
+        debugger
+        if (!CheckDataValid('#form')) {
+            return false;
+        }
+
+        var id = GetJqGridRowValue("#gridTable", "id");
+        var 刀具编号 = GetJqGridRowValue("#gridTable", "料号");
+        var 刀具名称 = GetJqGridRowValue("#gridTable", "工具名称");
+
+
+        if (IsDelData(id)) {
+            var wid = GetIframeIndex(w_index);
+            //top.frames[wid].document.getElementById("["+num+"].id").value = id;
+            top.frames[wid].document.getElementById("刀具编号").value = 刀具编号;
+            top.frames[wid].document.getElementById("刀具名称").value = 刀具名称;
+            closeDialog();
+        }
+    }
+
+
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+          
+            <div class="col-xs-4">
+                <div class="input-group">
+                    <input id="kewoly" type="text" class="form-control" placeholder="请输入序号或名称">
+                    <span class="input-group-btn">
+                        <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-8">
+                   
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+
+        </div>
+    </div>
+</div>

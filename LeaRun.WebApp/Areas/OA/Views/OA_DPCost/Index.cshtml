@@ -1,0 +1,76 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+   //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_DPCost/PRCSCT")?keywords=" + escape(keywords) , page: 1
+    }).trigger('reloadGrid');
+    }
+
+            //加载表格
+            function GetGrid() {
+            $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_DPCost/PRCSCT")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+            { label: '工艺代码', name: 'mecode', index: 'mecode', width: 0, align: '', sortable: true, hidden: true },
+            { label: '工序代码', name: 'name', index: 'name', width: 70, align: '', sortable: true },
+            { label: '工序描述', name: 'menumdesc', index: 'menumdesc', width: 145, align: '', sortable: true },
+            { label: '工作中心', name: 'workcenter', index: 'workcenter', width: 70, align: '', sortable: true, },
+            { label: '设备代码', name: 'device', index: 'device', width: 70, align: '', sortable: true },
+            { label: '设备描述', name: 'devicedesc', index: 'devicedesc', width: 130, align: '', sortable: true },
+            { label: '准备时间', name: 'preptime', index: 'preptime', width: 70, align: '', sortable: true },
+            { label: '准备人工', name: 'preplcost', index: 'preplcost', width: 80, align: '', sortable: true },
+            { label: '准备制费', name: 'prepmcost', index: 'prepmcost', width: 80, align: '', sortable: true },
+            { label: '生产时间', name: 'prodtime', index: 'prodtime', width: 80, align: '', sortable: true },
+            { label: '生产人工', name: 'prodlcost', index: 'prodlcost', width: 80, align: '', sortable: true },
+            { label: '生产制费', name: 'prodmcost', index: 'prodmcost', width: 80, align: '', sortable: true },
+            { label: '报废率', name: 'scraprate', index: 'scraprate', width: 80, align: '', sortable: true, hidden: true },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            });
+            }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+

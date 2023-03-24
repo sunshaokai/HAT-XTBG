@@ -1,0 +1,148 @@
+@{
+    ViewBag.Title = "参建方信息》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#ccategory", "cjftype", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_CustomerInfo/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/PM_CustomerInfo/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>参建方名称：</th>
+            <td class='formValue'>
+                <input id="cname" maxlength=50 type="text" class="txt" datacol="yes" err="参建方名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle'>参建方编码：</th>
+            <td class='formValue'>
+                <input id="ccode" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>参建方类别：</th>
+            <td class='formValue'>
+                <select id="ccategory" class="txtselect" datacol="yes" err="参建方类别" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle'>注册资金：</th>
+            <td class='formValue'>
+                <input id="zczj" maxlength=20 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>法人代表：</th>
+            <td class='formValue'>
+                <input id="frdb" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>客户联系人：</th>
+            <td class='formValue'>
+                <input id="ccontact" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>联系电话：</th>
+            <td class='formValue'>
+                <input id="contacttel" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>公司地址：</th>
+            <td class='formValue'>
+                <input id="caddress" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>公司电话：</th>
+            <td class='formValue'>
+                <input id="ctelephone" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>营业执照号：</th>
+            <td class='formValue'>
+                <input id="yyzzh" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>开户银行：</th>
+            <td class='formValue'>
+                <input id="khyh" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>开户行地址：</th>
+            <td class='formValue'>
+                <input id="khyhadress" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>帐户名称：</th>
+            <td class='formValue'>
+                <input id="account" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>银行帐号：</th>
+            <td class='formValue'>
+                <input id="accountnumber" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>机构代码证：</th>
+            <td class='formValue'>
+                <input id="jgdmz" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>税号：</th>
+            <td class='formValue'>
+                <input id="dutyparagraph" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>员工数：</th>
+            <td class='formValue'>
+                <input id="employeenumber" maxlength=10 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>公司网址：</th>
+            <td class='formValue'>
+                <input id="website" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>邮政编码：</th>
+            <td class='formValue'>
+                <input id="postalcode" maxlength=10 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>传真号码：</th>
+            <td class='formValue'>
+                <input id="faxnumber" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>企业资质等级：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="qyzzdj" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>公司简介：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="introduction" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

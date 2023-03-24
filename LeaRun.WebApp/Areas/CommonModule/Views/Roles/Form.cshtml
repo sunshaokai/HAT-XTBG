@@ -1,0 +1,116 @@
+﻿@{
+    ViewBag.Title = "角色管理》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindCombobox();
+        BindCombobox_LeaderDesktopCategory();
+        InitControl();
+    })
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //角色分类
+        BindDropItem("#Category", "RoleCategory", "==请选择=");
+    }
+    function BindCombobox_LeaderDesktopCategory() {
+        //领导桌面分类
+        //BindDropItem("#ldzm", "LeaderDesktopCategory", "==请选择=");//正式确认后添加到数据字典
+        $("#ldzm").append("<option value=''>==请选择==</option>");
+        $("#ldzm").append("<option value='无'>无</option>");
+        $("#ldzm").append("<option value='进度管理'>进度管理</option>");
+        $("#ldzm").append("<option value='成本管理'>成本管理</option>");
+        $("#ldzm").append("<option value='质量管理'>质量管理</option>");
+        $("#ldzm").append("<option value='安全管理'>安全管理</option>");
+        $("#ldzm").append("<option value='人力资源'>人力资源</option>");
+        $("#ldzm").append("<option value='客户关系'>客户关系</option>");
+        $("#ldzm").append("<option value='采购管理'>采购管理</option>");
+        $("#ldzm").append("<option value='沟通管理'>沟通管理</option>");
+        $("#ldzm").append("<option value='风险管理'>风险管理</option>");
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/Roles/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        } else {
+            //显示顺序
+            AjaxJson("/CommonModule/Roles/SortCode", {}, function (Data) {
+                $("#SortCode").val(Data);
+            })
+            $("#CompanyId").val(GetQuery('CompanyId'));
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            AjaxJson("/CommonModule/Roles/SubmitForm?KeyValue=" + GetQuery('KeyValue'), postData, function (data) {
+                tipDialog(data.Message, 2, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class="formTitle required">角色编码：
+            </th>
+            <td class="formValue">
+                <input id="CompanyId" type="hidden" />
+                <input id="ParentId" type="hidden" value="0" />
+                <input id="Code" type="text" class="txt" datacol="yes" err="角色编码" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle required">角色名称：
+            </th>
+            <td class="formValue">
+                <input id="FullName" type="text" class="txt" datacol="yes" err="部门名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle required">角色分类：</th>
+            <td class="formValue">
+                <select id="Category" class="txtselect" datacol="yes" err="角色分类" checkexpession="NotNull">
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle required">领导桌面：</th>
+            <td class="formValue">
+                <select id="ldzm" class="txtselect" datacol="yes" err="领导桌面" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle required">显示顺序：</th>
+            <td class="formValue">
+                <input id="SortCode" type="text" onkeyup="IsNumber(this.id)" class="txt" datacol="yes" err="显示顺序" checkexpession="Num" />
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">选项：</th>
+            <td class="formValue">
+                <span class="item">
+                    <input type="checkbox" name="checkbox" checked="checked" id="Enabled" />
+                    <label for="Enabled">有效</label>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">描述：
+            </th>
+            <td class="formValue">
+                <textarea id="Remark" name="Description" maxlength="200" class="txtArea" rows="5"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

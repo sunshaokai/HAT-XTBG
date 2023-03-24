@@ -1,0 +1,154 @@
+﻿@{
+    ViewBag.Title = "OA_TemplateData[OA_TemplateData]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    $(function () {
+        assignment();
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+    //加载表格
+    function GetGrid() {
+        var lastsel2;//之前的rowId
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_TemplateData/GridPageJsonTypeRecord")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '类型', name: 'name', index: 'name', width: 0, align: 'left', hidden: true },
+                    { label: '尺寸序列号', name: 'number', index: 'number', width: 0, align: 'left', sortable: true },
+                    { label: '尺寸代号', name: 'codename', index: 'codename', width: 0, align: 'left',  sortable: true },
+                    { label: '前缀', name: 'prefix', index: 'prefix', width: 0, align: 'left',  sortable: true },
+                    { label: '尺寸', name: 'size', index: 'size', width: 0, align: 'left',  sortable: true },
+                    { label: '符号', name: 'symbol', index: 'symbol', width: 0, align: 'left',  sortable: true },
+                    { label: '公差', name: 'tolerance', index: 'tolerance', width: 0, align: 'left',  sortable: true },
+                    { label: '单位', name: 'company', index: 'company', width: 0, align: 'left', sortable: true },
+                    { label: '备注', name: 'remarks', index: 'remarks', width: 0, align: 'left',  sortable: true },
+            ],
+            gridComplete: function () {
+                var ids = jQuery("#gridTable").jqGrid('getDataIDs');
+                for (var i = 0; i < ids.length; i++) {
+                    var cl = ids[i];
+
+                    se = "<input  class='btn green tooltips' style='margin:0px auto' type='button' value='保存' onclick=\"jQuery('#gridTable').saveRow('"
+                        + cl + "');\" />";
+
+                    jQuery("#gridTable").jqGrid('setRowData', ids[i],
+                        {
+                            act: se
+                        });
+                }
+            },
+            beforeEditCell: function (rowid, cellname, v, iRow, iCol) {
+                console.log(lastrow);
+                console.log(lascell);
+                lastrow = iRow;
+                lastcell = iCol;
+            },
+            onSelectRow: function (rowId, status) {
+                if (rowId && rowId !== lastsel2) {
+                    $('#gridTable').jqGrid('restoreRow', lastsel2);
+                    $('#gridTable').jqGrid('editRow', rowId, true);
+                    lastsel2 = rowId;
+                }
+            },
+            beforeSaveCell: function (rowid, cellname, value, iRow, iCol) {
+                console.log(rowid, cellname, value, iRow, iCol);
+            },
+            editurl: "@Url.Content("~/OA/OA_TemplateData/TemplateData")",
+            pager: "#gridPager",
+            sortname: 'SortNum',
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: false,
+            gridview: true,
+        });
+    }
+
+    //加载数据
+    function btn_TypeName() {
+        var KeyValue = $("#TypeName").val();
+        switch (KeyValue) {
+            case "":
+                tipDialog("请先选择模板类型", 1, "-1");
+                closeDialog();
+                break;
+            default:
+                $("#gridTable").jqGrid('setGridParam', {
+                    url: "@Url.Content("~/OA/OA_TemplateData/GridPageJsonTypeRecord")?KeyValue=" + escape(KeyValue), page: 1
+                }).trigger('reloadGrid');
+                break;
+        }
+    }
+   
+    //生成图纸
+    function btn_export() {
+        var KeyValue = $("#TypeName").val();
+        switch (KeyValue) {
+            case "":
+                tipDialog("请先选择模板类型", 1, "-1");
+                closeDialog();
+                break;
+            default:
+                var DrawingName = KeyValue;
+                AjaxJson("/OA/OA_TemplateData/exportC", { KeyValue: KeyValue, DrawingName: DrawingName }, function (data) {
+                        tipDialog(data.Message, 1, data.Code);
+                        closeDialog();
+                    })
+                break;
+        }
+    }
+
+    function assignment()
+    {
+        AjaxJson("/OA/OA_TemplateData/assignment", {}, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#TypeName").append("<option>" + data.rows[i].mainname + "</option>")
+            }
+        })
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="btn-toolbar">
+                        <button onclick="btn_export()" class="btn green" type="button">生成图纸</button>
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <select id="TypeName" type="text" class="form-control"></select>
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_TypeName()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

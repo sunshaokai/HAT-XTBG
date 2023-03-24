@@ -1,0 +1,170 @@
+@{
+    ViewBag.Title = "DE_Drawing[DE_Drawing]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        //BindDropItem("#state", "是否", "==请选择==");
+
+        uploadify();
+        InitControl();
+      
+    })
+    //得到一个对象实体
+    function InitControl() {
+        GetFileFormAuto(KeyValue + "-XSDD", "FileUpList");
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/Saler/SetFormTo", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        SaveFile(KeyValue + "-XSDD");
+        AjaxJson("/OA/Saler/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+</script>
+
+@*<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>*@
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>类别：</th>
+            <td class='formValue' colspan="3">
+                <input id="类别" maxlength=50 type="text" class="txt" datacol="yes" err="类别"  />
+            </td>
+            <th class='formTitle '>客户：</th>
+            <td class='formValue' colspan="3">
+                <input id="客户" maxlength=50 type="text" class="txt" datacol="yes" err="客户"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>报价产品名称：</th>
+            <td class='formValue' colspan="3">
+                <input id="报价产品名称" maxlength=50 type="text" class="txt" datacol="yes" err="报价产品名称"  />
+            </td>
+            <th class='formTitle '>申请日期：</th>
+            <td class='formValue' colspan="3">
+                <input id="申请日期" maxlength=50 type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" datacol="yes" err="申请日期" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>客户PN：</th>
+            <td class='formValue' colspan="3">
+                <input id="客户PN" maxlength=50 type="text" class="txt" datacol="yes" err="客户PN"  />
+            </td>
+            <th class='formTitle '>汉捷PC：</th>
+            <td class='formValue' colspan="3">
+                <input id="汉捷PC" maxlength=50 type="text" class="txt" datacol="yes" err="汉捷PC"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>大径：</th>
+            <td class='formValue' colspan="3">
+                <input id="大径" maxlength=50 type="text" class="txt" datacol="yes" err="大径"  />
+            </td>
+            <th class='formTitle '>总高：</th>
+            <td class='formValue' colspan="3">
+                <input id="总高" maxlength=50 type="text" class="txt" datacol="yes" err="总高"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>来源：</th>
+            <td class='formValue' colspan="3">
+                <select id="来源" maxlength=50 type="text" class="txt">
+                    <option>==请选择==</option>
+                    <option>客供</option>
+                    <option>自供</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>中孔：</th>
+            <td class='formValue' colspan="3">
+                <input id="中孔" maxlength=50 type="text" class="txt" datacol="yes" err="中孔"  />
+            </td>
+            <th class='formTitle '>材料：</th>
+            <td class='formValue' colspan="3">
+                <input id="材料" maxlength=50 type="text" class="txt" datacol="yes" err="材料"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>客户提供信息：</th>
+            <td class='formValue' colspan="3">
+                <input id="客户提供信息" maxlength=50 type="text" class="txt" datacol="yes" err="客户提供信息"  />
+            </td>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <input id="备注" maxlength=50 type="text" class="txt" datacol="yes" err="备注"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>报价主题：</th>
+            <td class='formValue' colspan="3">
+                <input id="报价主题" maxlength=50 type="text" class="txt" datacol="yes" err="报价主题"  />
+            </td>
+            <th class='formTitle '>需购买工装刀具：</th>
+            <td class='formValue' colspan="3">
+                <input id="需购买工装刀具" maxlength=50 type="text" class="txt" datacol="yes" err="需购买工装刀具"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>订单状况：</th>
+            <td class='formValue' colspan="3">
+                <input id="订单状况" maxlength=50 type="text" class="txt" datacol="yes" err="订单状况"  />
+            </td>
+            <th class='formTitle'>是否关闭：</th>
+            <td class='formValue' colspan="3">
+                <select id="是否关闭" maxlength=50 type="text" class="txt"> 
+                    <option>否</option>
+                    <option>是</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>大叶片：</th>
+            <td class='formValue' colspan="3">
+                <select id="大叶片" maxlength=50 type="text" class="txt">
+                    <option>==请选择==</option>
+                    <option>全点铣</option>
+                    <option>全侧铣</option>
+                    <option>点铣+插铣</option>
+                    <option>侧铣+插铣</option>
+                </select>
+            </td>
+            <th class='formTitle'>小叶片：</th>
+            <td class='formValue' colspan="3">
+                <select id="小叶片" maxlength=50 type="text" class="txt">
+                    <option>==请选择==</option>
+                    <option>全点铣</option>
+                    <option>全侧铣</option>
+                    <option>点铣+插铣</option>
+                    <option>侧铣+插铣</option>
+                </select>
+            </td>
+        </tr>
+    </table>
+    <div style="height: 29px; padding-top: 3px;">
+        <label style="float: left; padding: 4px;">上传附件：</label>
+        <div style="float: left;">
+            <input id="uploadify" name="uploadify" type="file" />
+        </div>
+    </div>
+    <div id="FileUpList" style="padding-left: 60px;">
+    </div>
+</form>

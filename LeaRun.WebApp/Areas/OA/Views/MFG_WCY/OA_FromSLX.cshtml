@@ -1,0 +1,403 @@
+﻿@{
+    ViewBag.Title = "MFG_QXY[MFG-五轴]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var s_ghl = GetQuery('s_ghl');
+    var sid = GetQuery('sid');
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/MFG_WCY/SetFormPMCJHJH", { KeyValue: KeyValue }, function (data) {
+
+                SetWebControls(data);
+            });
+        }
+        if (s_ghl == "2") {
+            $("#a1").css({ "display": "none" });
+            $("#a2").css({ "display": "none" });
+            $("#a3").css({ "display": "none" });
+        } else {
+            $("#s1").css({ "display": "none" });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/MFG_WCY/SubmitFormZKData?KeyValue=" + KeyValue + "&sid=" + sid, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectList(g) {
+        var url = "/MFG/MFG_SCLH/BYMSCCZJT";
+        openDialog(url, "XZJT", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+    function selectMoreName(userid, username, email) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + escape(username) + "&EmailControl=" + email + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+
+
+        <tr>
+            <th class='formTitle' style="width:150px;">登记时间</th>
+            <td class='formValue'>
+                <input id="登记时间" maxlength=50 type="text" class="txt" datacol="yes" err="登记时间"readonly="readonly" />
+            </td>
+            <th class='formTitle '>保养时间</th>
+            <td class='formValue'>
+                <input id="保养时间" maxlength=50 type="text" class="txt" datacol="yes" err="保养时间" readonly="readonly"/>
+            </td>
+            <th class='formTitle '>参与人员</th>
+            <td class='formValue'>
+                <input id="参与人员" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly" />
+            </td>
+        </tr>
+
+        <tr style="display:none;">
+            <th class='formTitle '>经理审核</th>
+            <td class='formValue'>
+                <input id="经理审核" maxlength=50 type="text" class="txt" datacol="yes" err="经理审核"readonly="readonly" />
+            </td>
+        </tr>
+
+        <tr id="a1">
+            <th class='formTitle '>检查主轴润滑油液位补充添加</th>
+            <th class='formTitle ' style="width:50px;">补充添加</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查主轴润滑油液位补充添加1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查主轴润滑油液位补充添加2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+
+        </tr>
+        <tr id="a2">
+            <th class='formTitle '>检查润滑脂是否添加</th>
+            <th class='formTitle '>补充添加</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查润滑脂是否添加1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查润滑脂是否添加2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查润滑管道是否有裂纹</th>
+            <th class='formTitle '>是否有裂纹</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查润滑管道是否有裂纹1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查润滑管道是否有裂纹2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查润滑管道接头是否漏油</th>
+            <th class='formTitle '>是否漏油</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查润滑管道接头是否漏油1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查润滑管道接头是否漏油2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>空气滤芯清理</th>
+            <th class='formTitle '>清理滤芯</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="空气滤芯清理1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="空气滤芯清理2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查空气接头</th>
+            <th class='formTitle '>是否漏气</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查空气接头1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查空气接头2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查空气管道</th>
+            <th class='formTitle '>是否漏气</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查空气管道1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查空气管道2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>排屑器清理</th>
+            <th class='formTitle '>清理排屑器</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="排屑器清理1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="排屑器清理2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>过滤网清理</th>
+            <th class='formTitle '>清理过滤网</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="过滤网清理1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="过滤网清理2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr id="a3">
+            <th class='formTitle '>冷却液更换</th>
+            <th class='formTitle '>更换冷却液</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="冷却液更换1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="冷却液更换2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查水箱滤纸情况手动排屑</th>
+            <th class='formTitle '>手动排屑</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查水箱滤纸情况手动排屑1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查水箱滤纸情况手动排屑2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查过滤纸是否更换</th>
+            <th class='formTitle '>检查滤纸</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查过滤纸是否更换1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查过滤纸是否更换2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查电器元器件是否老化</th>
+            <th class='formTitle '>检查电器元器件</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查电器元器件是否老化1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查电器元器件是否老化2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr id="s1">
+            <th class='formTitle '>检查切削液传感器</th>
+            <th class='formTitle '>清理传感器</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查切削液传感器1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查切削液传感器2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>清理电气箱</th>
+            <th class='formTitle '>电箱清理</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="清理电气箱1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="清理电气箱2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>操作台清洁</th>
+            <th class='formTitle '>清洁操作台</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="操作台清洁1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="操作台清洁2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>主轴清洁</th>
+            <th class='formTitle '>清洁主轴</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="主轴清洁1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="主轴清洁2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>床身清洁</th>
+            <th class='formTitle '>清洁床身</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="床身清洁1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="床身清洁2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查电气箱是否有异常声音</th>
+            <th class='formTitle '>是否有异常声音</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查电气箱是否有异常声音1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查电气箱是否有异常声音2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查排屑器运转是否正常</th>
+            <th class='formTitle '>是否有异常声音</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查排屑器运转是否正常1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查排屑器运转是否正常2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>检查主轴传感器</th>
+            <th class='formTitle '>是否灵敏</th>
+            <th class='formTitle '>是否正常保养</th>
+            <td class='formValue'>
+                <select id="检查主轴传感器1" type="text" class="txt">
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注</th>
+            <td class='formValue'>
+                <input id="检查主轴传感器2" maxlength=50 type="text" class="txt" datacol="yes" err="参与人员"  readonly="readonly"/>
+            </td>
+        </tr>
+
+
+    </table>
+</form>

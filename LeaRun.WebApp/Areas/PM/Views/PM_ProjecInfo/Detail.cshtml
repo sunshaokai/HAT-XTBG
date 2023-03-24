@@ -1,0 +1,199 @@
+@{
+    ViewBag.Title = "项目信息表》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--新jqgrid表格组件start-->
+<link href="~/Content/Scripts/jqgrid/jquery-ui.min.css" rel="stylesheet" />
+<link href="~/Content/Scripts/jqgrid/css/ui.jqgrid.css" rel="stylesheet" />
+<script src="~/Content/Scripts/jqgrid/jquery-ui.min.js"></script>
+<script src="~/Content/Scripts/jqgrid/grid.locale-cn_new.js"></script>
+<script src="~/Content/Scripts/jqgrid/jquery.jqGrid.src.js"></script>
+<!--新表格组件end-->
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+        GetGrid();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_ProjecInfo/SetProjectForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['planbegintime'] = formatDate(data['planbegintime'], 'yyyy-MM-dd');
+                data['planendtime'] = formatDate(data['planendtime'], 'yyyy-MM-dd');
+                data['actualbegintime'] = formatDate(data['actualbegintime'], 'yyyy-MM-dd');
+                if (data['planendtime'] != "" && data['planbegintime'] != "") {
+                    data['plandatelimit'] = DateDiff(data['planendtime'], data['planbegintime']) + "天";
+                }
+                SetWebLable(data);
+            });
+        }
+    }
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_ProjectCustomer/GridPageListJson?ptid=")" + GetQuery('KeyValue'),
+            datatype: "json",
+            height: 350,
+            autowidth: true,
+            colModel: [
+                    { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '项目id', name: 'ptid', index: 'ptid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '参建方id', name: 'cid', index: 'cid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '参建方名称', name: 'cname', index: 'cname', width: 250, align: 'left', sortable: true },
+                    { label: '参建方编码', name: 'ccode', index: 'ccode', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '参建方类别', name: 'ccategory', index: 'ccategory', width: 100, align: 'left', sortable: true },
+                    { label: '客户联系人', name: 'ccontact', index: 'ccontact', width: 100, align: 'left', sortable: true },
+                    { label: '联系电话', name: 'contacttel', index: 'contacttel', width: 100, align: 'left', sortable: true },
+                    { label: '备注', name: 'remark', index: 'remark', width: 150, align: 'left', sortable: true }, 
+                    { label: 'pcid', name: 'pcid', index: 'pcid', width: 150, align: 'left', sortable: true, hidden: true }
+            ],
+            pager: "#gridPager",
+            sortname: 'ptid',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            rowNum: 13,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "pcid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_ProjecInfo/PCDetail?KeyValue=" + KeyValue;
+            Dialog(url, "PCDetail", "项目参建方明细", 820, 500);
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div class="bd" style="border-bottom: none; margin: 1px;">
+        <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+            <div class="tab_list_top" style="position: absolute">
+                <div id="Tabbasic" class="tab_list bd actived" onclick="Tabchange('basic')">基本信息</div>
+                <div id="Tabcustomer" class="tab_list bd " onclick="Tabchange('customer')">参建方</div>
+            </div>
+        </div>
+    </div>
+    <div class="ScrollBar" style="margin: 1px; overflow: hidden;">
+        <div id="basic" class="tabPanel">
+
+            <table class="form">
+                <tr>
+                    <th class='formTitle'>项目名称：</th>
+                    <td class='formValue'>
+                        <label id="pname" />
+                    </td>
+                    <th class='formTitle'>项目编号：</th>
+                    <td class='formValue'>
+                        <label id="pcode" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle'>建设单位：</th>
+                    <td class='formValue'>
+                        <label id="cjfname" />
+                    </td>
+                    <th class='formTitle'>工程类别：</th>
+                    <td class='formValue'>
+                        <label id="pcategory" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle'>结构类型：</th>
+                    <td class='formValue'>
+                        <label id="structurecategory" />
+                    </td>
+                    <th class='formTitle'>建筑面积：</th>
+                    <td class='formValue'>
+                        <label id="parea" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle'>用地面积：</th>
+                    <td class='formValue'>
+                        <label id="landarea" />
+                    </td>
+                    <th class='formTitle'>容积率：</th>
+                    <td class='formValue'>
+                        <label id="floorarearatio" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle'>工程造价：</th>
+                    <td class='formValue'>
+                        <label id="pcost" />
+                    </td>
+                    <th class='formTitle'>工程地点：</th>
+                    <td class='formValue'>
+                        <label id="plocation" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle'>项目经理：</th>
+                    <td class='formValue'>
+                        <label id="pmanager" />
+                    </td>
+                    <th class='formTitle'>计划开工时间：</th>
+                    <td class='formValue'>
+                        <label id="planbegintime" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle'>计划竣工时间：</th>
+                    <td class='formValue'>
+                        <label id="planendtime" />
+                    </td>
+                    <th class='formTitle'>计划工期：</th>
+                    <td class='formValue'>
+                        <label id="plandatelimit" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle'>实际开工时间：</th>
+                    <td class='formValue'>
+                        <label id="actualbegintime" />
+                    </td>
+                    <th class='formTitle'>项目所属公司：</th>
+                    <td class='formValue'>
+                        <label id="CompanyName" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle'>项目经度：</th>
+                    <td class='formValue'>
+                        <label id="longitude" />
+                    </td>
+                    <th class='formTitle'>项目纬度：</th>
+                    <td class='formValue'>
+                        <label id="latitude" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle'>项目概况：</th>
+                    <td class='formValue' colspan="3">
+                        <textarea id="pintroduce" class="txtArea" rows="5" maxlength=500 readonly="readonly"></textarea>
+                    </td>
+
+                </tr>
+                <tr>
+                    <th class='formTitle'>备注：</th>
+                    <td class='formValue' colspan="3">
+                        @*<label id="remark" />*@
+                        <textarea id="remark" class="txtArea" rows="5" maxlength=500 readonly="readonly"></textarea>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div id="customer" class="tabPanel" style="display: none;">
+
+            <div class="topline rightline" style="margin: 1px; margin-top: -1px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+
+        </div>
+    </div>
+</form>

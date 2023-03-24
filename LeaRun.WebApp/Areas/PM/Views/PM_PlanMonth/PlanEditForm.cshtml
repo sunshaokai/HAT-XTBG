@@ -1,0 +1,210 @@
+@{
+    ViewBag.Title = "PM_PlanMonth》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        GetGrid();
+    })
+
+    var i = 1;
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/taskPlan/GridPageListJson?pid=" + GetQuery('KeyValue'), { KeyValue: GetQuery('KeyValue') }, function (data) {
+                $.each(data.rows, function (j) {
+                    $("#tt").append('<tr id="tr' + (j + 1) + '"><td id="number' + (j + 1) + '" style="height:24px;border:1px solid #ccc; text-align:center;">' + (j + 1) + '</td><td class=\'formValue\'><input id="planname' + (j + 1) + '" value=' + data.rows[j].name + ' maxlength=50 type="text" class="txt" datacol="yes" err="任务名称" checkexpession="NotNull"/><input id="taskid' + (j + 1) + '" value="' + data.rows[j].zjhtaskid + '" type=\"hidden\" /><input id="ppid' + (j + 1) + '" value="' + data.rows[j].ppid + '" type=\"hidden\" /><input id="percent_done' + (j + 1) + '" value=' + data.rows[j].percent_done + ' type=\"hidden\" /></td><td class=\'formValue\'><input id="start_date' + (j + 1) + '" type="text" value=' + formatDate(data.rows[j].start_date, 'yyyy-MM-dd') + ' class="txt Wdate" onfocus="WdatePicker()" datacol="yes" err="计划开始时间" checkexpession="NotNull"/></td> <td class=\'formValue\'><input id="end_date' + (j + 1) + '" type="text" value=' + formatDate(data.rows[j].end_date, 'yyyy-MM-dd') + ' class="txt Wdate" onfocus="WdatePicker()" datacol="yes" err="计划完成时间" checkexpession="NotNull"/></td><td class=\'formValue\'><input  id="zrrname' + (j + 1) + '" value=' + data.rows[j].realname + ' type="text" class="txt" datacol="yes" err="责任人" readonly="readonly" checkexpession="NotNull"/><input id="zrrid' + (j + 1) + '" type=\"hidden\" value=' + data.rows[j].zrr + '/></td><td style="height:24px;border:1px solid #ccc; text-align:center;"><input id="Button' + (j + 1) + '" type="button" onclick="zrr(' + (j + 1) + ')" value="选择" class="btnSearch1" /></td><td style="height:24px;border:1px solid #ccc; text-align:center;"><a id="delete' + (j + 1) + '" href=\"javascript:DeleteFile(' + (j + 1) + ');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" /></a></td></tr>');
+                    i++;
+                });
+            })
+        }
+    }
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/task/GetTaskList")?planid=" + KeyValue,
+            datatype: "json",
+            height: 410,
+            autowidth: true,
+            colModel: [
+                 { label: '主键', name: 'ppid', index: 'ppid', width: 80, hidden: true },
+                 { label: 'id', name: 'id', index: 'id', width: 80, hidden: true },
+                { label: '任务名称', name: 'name', index: 'name', width: 500, align: 'left' },
+                {
+                    label: '计划开始时间', name: 'start_date', index: 'start_date', width: 0, align: 'center', formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                 {
+                     label: '计划完成时间', name: 'end_date', index: 'end_date', width: 0, align: 'center', formatter: function (cellvalue, options, rowObject) {
+                         return formatDate(cellvalue, 'yyyy-MM-dd');
+                     }
+                 },
+                 { label: '完成率', name: 'percent_done', index: 'percent_done', width: 0, align: 'left' },
+                 { label: '责任人ID', name: 'zrr', index: 'zrr', width: 0, align: 'left', hidden: true },
+                  { label: '责任人', name: 'realname', index: 'realname', width: 0, align: 'left' },
+            ],
+            pager: false,
+            rowNum: 1000,
+            sortname: 'CreateDate',
+            sortorder: 'asc',
+            multiselect: true,
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true
+        });
+        columnModelData("#gridTable");
+    }
+
+    function addtask() {
+        $("#tt").append('<tr id="tr' + i + '"><td id="number' + i + '" style="height:24px;border:1px solid #ccc; text-align:center;">' + i + '</td><td class=\'formValue\'><input id="planname' + i + '" maxlength=50 type="text" class="txt" datacol="yes" err="任务名称" checkexpession="NotNull"/></td><td class=\'formValue\'><input id="start_date' + i + '" type="text" class="txt Wdate" onfocus="WdatePicker()" datacol="yes" err="计划开始时间" checkexpession="NotNull"/></td> <td class=\'formValue\'><input id="end_date' + i + '" type="text" class="txt Wdate" onfocus="WdatePicker()" datacol="yes" err="计划完成时间" checkexpession="NotNull"/></td><td class=\'formValue\'><input  id="zrrname' + i + '" type="text" class="txt" datacol="yes" err="责任人" readonly="readonly" checkexpession="NotNull"/><input id="zrrid' + i + '" type=\"hidden\" /></td><td style="height:24px;border:1px solid #ccc; text-align:center;"><input id="Button' + i + '" type="button" onclick="zrr(' + i + ')" value="选择" class="btnSearch1" /></td><td style="height:24px;border:1px solid #ccc; text-align:center;"><a id="delete' + i + '" href=\"javascript:DeleteFile(' + i + ');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" /></a></td></tr>');
+        i++;
+    }
+    function DeleteFile(id) {
+        $("#tr" + id).remove();
+        var next = id + 1;
+        for (var j = next; j < i; j++) {
+            $("#number" + j).html(j - 1);
+            $("#number" + j).attr("id", "number" + (j - 1) + "");
+            $("#tr" + j).attr("id", "tr" + (j - 1) + "");
+            $("#delete" + j).attr("id", "delete" + (j - 1) + "");
+            $("#delete" + (j - 1)).attr("href", "javascript:DeleteFile(" + (j - 1) + ")");
+            $("#planname" + j).attr("id", "planname" + (j - 1) + "");
+            $("#start_date" + j).attr("id", "start_date" + (j - 1) + "");
+            $("#end_date" + j).attr("id", "end_date" + (j - 1) + "");
+            $("#zrrname" + j).attr("id", "zrrname" + (j - 1) + "");
+            $("#zrrid" + j).attr("id", "zrrid" + (j - 1) + "");
+            $("#Button" + j).attr("id", "Button" + (j - 1) + "");
+            $("#Button" + (j - 1)).attr("onclick", "zrr(" + (j - 1) + ")");
+        }
+        i--;
+    }
+
+    function leadtask() {
+        var id = $("#gridTable").jqGrid('getGridParam', 'selarrrow');
+        var rowData = $("#gridTable").jqGrid("getRowData", id);
+        for (var k = 0; k < id.length; k++) {
+            var rowData = $("#gridTable").jqGrid("getRowData", id[k]);
+
+            //日期为空字符会出错,设置为当前时间。
+            if (rowData["start_date"] == ""){
+                rowData["start_date"] = formatDate(new Date(), 'yyyy-MM-dd');
+            }
+            if (rowData["end_date"] == "") {
+                rowData["end_date"] = formatDate(new Date(), 'yyyy-MM-dd');
+            }
+
+            $("#tt").append('<tr id="tr' + i + '"><td id="number' + i + '" style="height:24px;border:1px solid #ccc; text-align:center;">' + i + '</td><td class=\'formValue\'><input id="planname' + i + '" value=' + rowData["name"] + ' maxlength=50 type="text" class="txt" datacol="yes" err="任务名称" checkexpession="NotNull"/><input id="taskid' + i + '" value=' + rowData["id"] + ' type=\"hidden\" /><input id="ppid' + i + '" value=' + rowData["ppid"] + ' type=\"hidden\" /><input id="percent_done' + i + '" value=' + rowData["percent_done"] + ' type=\"hidden\" /></td><td class=\'formValue\'><input id="start_date' + i + '" type="text" class="txt Wdate" value=' + rowData["start_date"] + ' onfocus="WdatePicker()" datacol="yes" err="计划开始时间" checkexpession="NotNull"/></td> <td class=\'formValue\'><input id="end_date' + i + '" type="text" value=' + rowData["end_date"] + ' class="txt Wdate" onfocus="WdatePicker()" datacol="yes" err="计划完成时间" checkexpession="NotNull"/></td><td class=\'formValue\'><input  id="zrrname' + i + '" value="' + rowData["realname"] + '" type="text" readonly="readonly" class="txt" datacol="yes" err="责任人" checkexpession="NotNull"/><input id="zrrid' + i + '" value="' + rowData["zrr"] + '" type=\"hidden\" /></td><td style="height:24px;border:1px solid #ccc; text-align:center;"><input id="Button' + i + '" type="button" onclick="zrr(' + i + ')" value="选择" class="btnSearch1" /></td> <td style="height:24px;border:1px solid #ccc; text-align:center;"><a id="delete' + i + '" href=\"javascript:DeleteFile(' + i + ');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" /></a></td></tr>');
+            i++;
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        for (var j = 0; j < i; j++) {
+            var startdate = $("#start_date" + (j + 1) + "").val();
+            var enddate = $("#end_date" + (j + 1) + "").val();
+            if (startdate > enddate) {
+
+                tipDialog('任务项"' + $("#planname" + (j + 1) + "").val() + '"计划完成时间不能小于计划开始时间！', 4, 'warning');
+                return false;;
+            } else {
+
+            }
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            postData["num"] = i - 1;
+            AjaxJson("/PM/PM_PlanMonth/SubmitPlanForm?KeyValue=" + KeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+
+    function zrr(i) {
+        var url = "/PM/PM_PlanMonth/ZrrForm?id=" + i;
+        openDialog(url, "ZrrForm", "责任人设置", 900, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+</script>
+<style>
+    img {
+        vertical-align: middle;
+        border: 0px solid #fff;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table id="tt" class="form">
+        <tr>
+            <td style="height:24px;border:1px solid #ccc; text-align:center;width:50px;">
+                编号
+            </td>
+            <td style="height:24px;border:1px solid #ccc; text-align:center;width:350px;">
+                任务名称
+            </td>
+            <td style="height:24px;border:1px solid #ccc; text-align:center;width:auto;">
+                计划开始时间
+            </td>
+            <td style="height:24px;border:1px solid #ccc; text-align:center;width:auto;">
+                计划完成时间
+            </td>
+            <td style="height:24px;border:1px solid #ccc; text-align:center;width:60px;">
+                责任人
+            </td>
+            <td style="height:24px;border:1px solid #ccc; text-align:center;width:50px;">
+                选择
+            </td>
+            <td style="height:24px;border:1px solid #ccc; text-align:center;width:50px;">
+                <input id="Button1" type="button" value="添加" onclick="addtask()" class="btnSearch1" />
+            </td>
+        </tr>
+        @*<tr id="tr1">
+                <td style="height:24px;border:1px solid #ccc; text-align:center;">
+                    1
+                </td>
+                <td class='formValue'>
+                    <input id="planname1" maxlength=50 readonly="readonly" type="text" class="txt" datacol="yes" err="任务名称" checkexpession="NotNull" />
+                </td>
+                <td class='formValue'>
+                    <input id="start_date1" type="text" class="txt Wdate" onfocus="WdatePicker()" datacol="yes" err="计划开始时间" checkexpession="NotNull" />
+                </td>
+                <td class='formValue'>
+                    <input id="end_date1" type="text" class="txt Wdate" onfocus="WdatePicker()" datacol="yes" err="计划完成时间" checkexpession="NotNull" onblur="checkdate()" />
+                </td>
+                <td style="height:24px;border:1px solid #ccc; text-align:center;">
+                    <a href="javascript:DeleteFile('tr1');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" /></a>
+                </td>
+            </tr>*@
+    </table>
+</form>
+
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;height:28px;">
+        <table border="0" class="form-find" style="height:25px;">
+            <tr>
+                <th>
+                    @*<input id="Button3" type="button" value="引入总计划" onclick="GetGrid()" class="btnSearch1" />*@
+                    总计划列表                    
+                </th>                
+                <td >
+                    <input id="Button2" type="button" value="引入总计划" onclick="leadtask()" class="btnSearch1" />
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List" style=" width:850px;">
+        <table id="gridTable"></table>
+    </div>
+</div>

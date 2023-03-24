@@ -1,0 +1,297 @@
+@{
+    ViewBag.Title = "4D协同管理表》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/pm_4dxtgl/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>背景资料：</th>
+            <td class='formValue'>
+                <label id="BeiJingZiLiao" />
+            </td>
+            <th class='formTitle '>CDT：</th>
+            <td class='formValue'>
+                <label id="CDT" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>FID：</th>
+            <td class='formValue'>
+                <label id="FID" />
+            </td>
+            <th class='formTitle '>FK_Dept：</th>
+            <td class='formValue'>
+                <label id="FK_Dept" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>FK_NY：</th>
+            <td class='formValue'>
+                <label id="FK_NY" />
+            </td>
+            <th class='formTitle '>MyNum：</th>
+            <td class='formValue'>
+                <label id="MyNum" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>OID：</th>
+            <td class='formValue'>
+                <label id="OID" />
+            </td>
+            <th class='formTitle '>RDT：</th>
+            <td class='formValue'>
+                <label id="RDT" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>Rec：</th>
+            <td class='formValue'>
+                <label id="Rec" />
+            </td>
+            <th class='formTitle '>发起时间：</th>
+            <td class='formValue'>
+                <label id="ShiJian" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>所属项目：</th>
+            <td class='formValue'>
+                <label id="SuoShuXiangMu" />
+            </td>
+            <th class='formTitle '>Emps：</th>
+            <td class='formValue'>
+                <label id="Emps" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>工作项名称：</th>
+            <td class='formValue'>
+                <label id="GongZuoXiangMingCheng" />
+            </td>
+            <th class='formTitle '>主题描述：</th>
+            <td class='formValue'>
+                <label id="ZhuTiMiaoShu" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>补充描述填表人：</th>
+            <td class='formValue'>
+                <label id="bcms_Checker" />
+            </td>
+            <th class='formTitle '>补充描述：</th>
+            <td class='formValue'>
+                <label id="bcms_Note" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>补充描述填表时间：</th>
+            <td class='formValue'>
+                <label id="bcms_RDT" />
+            </td>
+            <th class='formTitle '>技术意见填表人：</th>
+            <td class='formValue'>
+                <label id="js_Checker" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>技术意见：</th>
+            <td class='formValue'>
+                <label id="js_Note" />
+            </td>
+            <th class='formTitle '>技术意见填表时间：</th>
+            <td class='formValue'>
+                <label id="js_RDT" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审技术意见填表人：</th>
+            <td class='formValue'>
+                <label id="js2_Checker" />
+            </td>
+            <th class='formTitle '>再次评审技术意见：</th>
+            <td class='formValue'>
+                <label id="js2_Note" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审技术意见填表时间：</th>
+            <td class='formValue'>
+                <label id="js2_RDT" />
+            </td>
+            <th class='formTitle '>发起部门名称：</th>
+            <td class='formValue'>
+                <label id="FaQiBuMen" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>发起人名称：</th>
+            <td class='formValue'>
+                <label id="FaQiRen" />
+            </td>
+            <th class='formTitle '>分公司初步意见填表人：</th>
+            <td class='formValue'>
+                <label id="fgs_Checker" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>分公司初步意见：</th>
+            <td class='formValue'>
+                <label id="fgs_Note" />
+            </td>
+            <th class='formTitle '>分公司初步意见填表时间：</th>
+            <td class='formValue'>
+                <label id="fgs_RDT" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>项目部初步意见填表人：</th>
+            <td class='formValue'>
+                <label id="xmb_Checker" />
+            </td>
+            <th class='formTitle '>项目部初步意见：</th>
+            <td class='formValue'>
+                <label id="xmb_Note" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>项目部初步意见填表时间：</th>
+            <td class='formValue'>
+                <label id="xmb_RDT" />
+            </td>
+            <th class='formTitle '>运营意见填表人：</th>
+            <td class='formValue'>
+                <label id="yy_Checker" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>运营意见填表人：</th>
+            <td class='formValue'>
+                <label id="yy_Note" />
+            </td>
+            <th class='formTitle '>运营意见填表时间：</th>
+            <td class='formValue'>
+                <label id="yy_RDT" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审运营意见填表人：</th>
+            <td class='formValue'>
+                <label id="yy2_Checker" />
+            </td>
+            <th class='formTitle '>再次评审运营意见：</th>
+            <td class='formValue'>
+                <label id="yy2_Note" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审运营意见填表时间：</th>
+            <td class='formValue'>
+                <label id="yy2_RDT" />
+            </td>
+            <th class='formTitle '>工程意见填表人：</th>
+            <td class='formValue'>
+                <label id="gc_Checker" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>工程意见：</th>
+            <td class='formValue'>
+                <label id="gc_Note" />
+            </td>
+            <th class='formTitle '>工程意见填表时间：</th>
+            <td class='formValue'>
+                <label id="gc_RDT" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审工程意见填表人：</th>
+            <td class='formValue'>
+                <label id="gc2_Checker" />
+            </td>
+            <th class='formTitle '>再次评审工程意见：</th>
+            <td class='formValue'>
+                <label id="gc2_Note" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审工程意见填表时间：</th>
+            <td class='formValue'>
+                <label id="gc2_RDT" />
+            </td>
+            <th class='formTitle '>处理结果填表人：</th>
+            <td class='formValue'>
+                <label id="cljg_Checker" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>处理结果：</th>
+            <td class='formValue'>
+                <label id="cljg_Note" />
+            </td>
+            <th class='formTitle '>处理结果填表时间：</th>
+            <td class='formValue'>
+                <label id="cljg_RDT" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>成本意见填表人：</th>
+            <td class='formValue'>
+                <label id="cb_Checker" />
+            </td>
+            <th class='formTitle '>成本意见：</th>
+            <td class='formValue'>
+                <label id="cb_Note" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>成本意见填表时间：</th>
+            <td class='formValue'>
+                <label id="cb_RDT" />
+            </td>
+            <th class='formTitle '>再次评审成本意见填表人：</th>
+            <td class='formValue'>
+                <label id="cb2_Checker" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审成本意见：</th>
+            <td class='formValue'>
+                <label id="cb2_Note" />
+            </td>
+            <th class='formTitle '>再次评审成本意见填表时间：</th>
+            <td class='formValue'>
+                <label id="cb2_RDT" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>所属项目id：</th>
+            <td class='formValue'>
+                <label id="ptid" />
+            </td>
+            <th class='formTitle '>工作项id：</th>
+            <td class='formValue'>
+                <label id="gongzuoxiangid" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>是否结题：</th>
+            <td class='formValue'>
+                <label id="ShiFouJieTi" />
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,92 @@
+﻿@{
+    ViewBag.Title = "OA_checkbll[上下冈]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+
+    debugger
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#state", "是否", "==请选择==");
+
+   
+
+
+
+        InitControl();
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MFG/SXG/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/MFG/SXG/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+
+</script>
+<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+
+
+    <!--基本信息-->
+    <div id="basic" class="tabPanel">
+        <table class="form">
+            <tr>
+
+         
+                <th class='formTitle '>机台码：</th>
+                <td class='formValue'>
+                    <input id="device" name="device" maxlength=50 type="text" class="txt" datacol="yes" err="wrong" checkexpession="NotNull" disabled="disabled" />
+             </td>
+                   
+           <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+
+                <input id="lasttime" type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss ' })" datacol="yes" err="lasttime" checkexpession="NotNull" />
+
+            </td>
+        
+
+                <th class='formTitle '>结束时间：</th>
+                <td class='formValue'>
+
+                    <input id="stoptime" type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" datacol="yes" err="stoptime" checkexpession="NotNull" />
+
+                </td>
+
+
+
+        </table>
+    </div>
+</form>

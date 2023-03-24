@@ -1,0 +1,107 @@
+﻿@{
+    ViewBag.Title = "QuestionGoodsForm";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');
+    var sKeyValue = GetQuery('sKeyValue');//生产计划id
+    var gx = GetQuery('gx');
+    var cpxh = GetQuery('cpxh');
+    var gdh = GetQuery('gdh');
+    $(function () {
+        InitControl();
+    });
+    //得到一个对象实体
+    function InitControl() {
+
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetQuestionGoodsForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["生产计划ID"] = sKeyValue;
+        AjaxJson("/OA/OA_PMCSCPG/SubmitQuestionGoodsForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectMoreName(userid, username, email) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + escape(username) + "&EmailControl=" + email + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectList(g) {
+        var url = "/OA/OA_PMCSCPG/MSCCZJT?num=" + g + "&gx=" + gx + "&cpxh=" + cpxh + "&gdh=" + gdh;
+        openDialog(url, "XZJT", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>登记数量：</th>
+            <td class='formValue' colspan="3">
+                <input id="登记数量" maxlength=10 type="text" class="txt" datacol="yes" err="登记数量" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>经手人：</th>
+            <td class='formValue' colspan="3">
+                <input id="经手人" maxlength=10 type="text" class="txt" datacol="yes" err="经手人" readonly="readonly" onclick="selectMoreName('', '经手人', '');" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>登记类型：</th>
+            <td class='formValue' colspan="3">
+                <select id="登记类型" class="txtselect" datacol="yes" err="登记类型" checkexpession="NotNull">
+                    <option value="">==请选择==</option>
+                    <option value="调试">调试</option>
+                    <option value="可疑">可疑</option>
+                    <option value="不合格">不合格</option>
+                </select>
+            </td>
+        </tr>
+
+
+        <tr>
+            <th class='formTitle required'>问题处理结果：</th>
+            <td class='formValue' colspan="3">
+                <select id="问题处理" class="txtselect" checkexpession="NotNull">
+                    <option value="">==请选择==</option>
+                    <option value="报废">报废</option>
+                    <option value="返工">返工</option>
+                    <option value="偏移接收">偏移接收</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>设备编号：</th>
+            <td class="formValue">
+                          <input id="设备名称" maxlength=10 type="text"  onclick="selectList()" class="txt" datacol="yes" err="设备名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+
+        <tr>
+            <th class='formTitle required'>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="备注" maxlength=50 type="text" style="height:50px" class="txt" datacol="yes" err="备注" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

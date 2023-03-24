@@ -1,0 +1,87 @@
+﻿@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var ppid = GetQuery('KeyValue');//主键
+    var taskid = GetQuery('id');//任务id
+    $(function () {
+        GetGrid();
+    })
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_ApplicationCar/GridPageListJsonNoSel")",
+        datatype: "json",
+        height: 500,
+        autowidth: true,
+        colModel: [
+                  { label: '用车申请', name: 'acid', index: 'acid', width: 0, align: 'left', sortable: true, hidden: true, key: true },
+                  { label: '标题', name: 'title', index: 'title', width: 0, align: 'left', sortable: true },
+                  { label: '用车开始时间', name: 'applicationstartdate', index: 'applicationstartdate', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh-mm');
+                    }
+                  },
+                  {
+                    label: '用车结束时间', name: 'applicationenddate', index: 'applicationenddate', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh-mm');
+                    }
+                  },
+                 { label: '公司名称', name: 'companyname', index: 'companyname', width: 0, align: 'left', sortable: true },
+                
+                { label: '部门名称', name: 'departmentname', index: 'departmentname', width: 0, align: 'left', sortable: true },
+                { label: '申请人', name: 'createusername', index: 'createusername', width: 0, align: 'left', sortable: true },
+               
+        ],
+        pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        });
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+        
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var acid = GetJqGridRowValue("#gridTable", "acid");
+        var title = GetJqGridRowValue("#gridTable", "title");
+        var applicationstartdate = GetJqGridRowValue("#gridTable", "applicationstartdate");
+        var applicationenddate = GetJqGridRowValue("#gridTable", "applicationenddate");
+        var companyname = GetJqGridRowValue("#gridTable", "companyname");
+        var departmentname = GetJqGridRowValue("#gridTable", "departmentname");
+        var createusername = GetJqGridRowValue("#gridTable", "createusername");
+       
+        if (IsChecked(acid)) {
+            //top.frames["Form"].document.getElementById("AcId").value = acid;
+            //top.frames["Form"].document.getElementById("AcName").value = title;
+            //top.frames["Form"].document.getElementById("ApplicationStartDate").value = applicationstartdate;
+            //top.frames["Form"].document.getElementById("ApplicationEndDate").value = applicationenddate;
+            //top.frames["Form"].document.getElementById("ApplicationCompanyName").value = companyname;
+            //top.frames["Form"].document.getElementById("ApplicationDepartmentName").value = departmentname;
+            //top.frames["Form"].document.getElementById("ApplicationCreateUserName").value = createusername;
+            var wid = GetIframeIndex(w_index);
+            top.frames[wid].document.getElementById("AcId").value = acid;
+            top.frames[wid].document.getElementById("AcName").value = title;
+            top.frames[wid].document.getElementById("ApplicationStartDate").value = applicationstartdate;
+            top.frames[wid].document.getElementById("ApplicationEndDate").value = applicationenddate;
+            top.frames[wid].document.getElementById("ApplicationCompanyName").value = companyname;
+            top.frames[wid].document.getElementById("ApplicationDepartmentName").value = departmentname;
+            top.frames[wid].document.getElementById("ApplicationCreateUserName").value = createusername;
+            closeDialog();
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style=" width:700px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

@@ -1,0 +1,69 @@
+@{
+    ViewBag.Title = "OA_ZWDJ[职位等级]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#type", "PostCategory", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_ZWDJ/SetForm", { KeyValue: KeyValue }, function (data) {
+                debugger
+
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_ZWDJ/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>类型：</th>
+            <td class='formValue'>
+                <select id="type" class="txt" />
+            </td>
+            <th class='formTitle '>职级：</th>
+            <td class='formValue'>
+                <input id="zj" maxlength=50 type="text" class="txt" />
+            </td>
+            
+        </tr>
+        <tr>
+            <th class='formTitle '>职位：</th>
+            <td class='formValue'>
+                <input id="zw" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle '>薪酬类型：</th>
+            <td class='formValue'>
+                <select id="xctype" class="txt">
+                    <option>S</option>
+                    <option>W</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>类型说明：</th>
+            <td class='formValue' colspan="3">
+                <input id="typeremark" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

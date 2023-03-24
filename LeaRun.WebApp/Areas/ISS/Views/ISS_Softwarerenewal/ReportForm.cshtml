@@ -1,0 +1,48 @@
+﻿@{
+        ViewBag.Title = "";
+        Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+    }
+    <script src="~/Content/Scripts/grid/CreateControl.js"></script>
+    <script>
+        $(function () {
+            BindDropItem("#yearSelect", "年度", "==请选择==");
+            var reportname = '';
+            btn_Search();
+        })
+
+        //搜索
+        function btn_Search() {
+            reportname = 'ISS_Softwarerenewal' + (new Date().getFullYear()) + '' + (parseInt(new Date().getMonth()) + 1) + '' + (new Date().getSeconds()) + '' + (new Date().getMilliseconds()) + '' + parseInt(Math.random(100));
+            ReportViewer.Stop();
+            var year = $("#yearSelect").val();
+
+            Loading(true, "正在提交数据...");
+            window.setTimeout(function () {
+                AjaxJson("/ISS/ISS_Softwarerenewal/GetQXYReportData", { reportname: reportname, year: year }, function (data) {
+                    debugger
+                    if (data != "") {
+                        var DataURL = encodeURI("/Content/Report/RLBB/" + reportname + ".xml");
+                        //ReportViewer.Report.ParameterByName("ny").AsString = hdnf + "年" + hdjd;
+                        ReportViewer.Stop();
+                        console.log(DataURL);
+                        ReportViewer.DataURL = DataURL;
+                        ReportViewer.Start();
+                    }
+                });
+            }, 200);
+        }
+    </script>
+
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+        <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+            <div class="portlet-body">
+                <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:10px;z-index:0">
+                    <script type="text/javascript">
+                        CreateDisplayViewerEx("100%", "100%", "/Content/Report/MFG/rjxm.grf", "", true, "<param name=ny value=1>");
+                    </script>
+                </div>
+                <div style="width:100%;height:20px;position:absolute;top:0;bottom:0"></div>
+        </div>
+    </div>
+</div>
+

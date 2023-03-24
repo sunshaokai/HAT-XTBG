@@ -1,0 +1,396 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{644D58B9-1467-416C-B031-00B6F4B385D4}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>LeaRun.Business</RootNamespace>
+    <AssemblyName>LeaRun.Business</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BP.En30, Version=2014.11.8.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\WorkFlow\BP.En30.dll</HintPath>
+    </Reference>
+    <Reference Include="BP.WF, Version=5.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\WorkFlow\BP.WF.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="LeaRun.Cache, Version=4.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\WebApp\LeaRun.Cache.dll</HintPath>
+    </Reference>
+    <Reference Include="LeaRun.DataAccess, Version=4.1.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\WebApp\LeaRun.DataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="LeaRun.Repository, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\Lib\WebApp\LeaRun.Repository.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Exchange.WebServices, Version=15.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\LeaRun.WebApp\bin\Microsoft.Exchange.WebServices.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Classes\S_TimerTaskBll.cs" />
+    <Compile Include="Classes\S_TimerTask_RunBll.cs" />
+    <Compile Include="CommonModule\Base_ChatMessageBll.cs" />
+    <Compile Include="CommonModule\Base_User_PayBll.cs" />
+    <Compile Include="CommonModule\OnlineBll.cs" />
+    <Compile Include="CommonModule\CHARTBll.cs" />
+    <Compile Include="CommonModule\XFJLBll.cs" />
+    <Compile Include="CommonModule\Base_CommonAccessoryBll.cs" />
+    <Compile Include="CommonModule\Base_FormAttributeBll.cs" />
+    <Compile Include="CommonModule\Base_InterfaceManageBll.cs" />
+    <Compile Include="CommonModule\Base_ServerBll.cs" />
+    <Compile Include="CommonModule\Base_ShortcutsBll.cs" />
+    <Compile Include="CommonModule\Base_CodeRuleBll.cs" />
+    <Compile Include="CommonModule\Base_SuppliesBll.cs" />
+    <Compile Include="CommonModule\Base_SXZDBll.cs" />
+    <Compile Include="CommonModule\Sys_SMSBll.cs" />
+    <Compile Include="DOC\DOC_NetworkFileBll.cs" />
+    <Compile Include="DOC\DOC_NetworkFolderQXBll.cs" />
+    <Compile Include="DOC\Doc_WDJYBll.cs" />
+    <Compile Include="dorm\employee_roomBll.cs" />
+    <Compile Include="dorm\roomBll.cs" />
+    <Compile Include="dorm\floorBll.cs" />
+    <Compile Include="dorm\buildingBll.cs" />
+    <Compile Include="dorm\building_areaBll.cs" />
+    <Compile Include="Email\XTEmailUtil.cs" />
+    <Compile Include="Email\LogUtil.cs" />
+    <Compile Include="EM\EM_EquipmentBll.cs" />
+    <Compile Include="EM\EM_InspectionPlanBll.cs" />
+    <Compile Include="EM\EM_InspectionPlanDistributionBll.cs" />
+    <Compile Include="EM\EM_InspectionPlanPointBll.cs" />
+    <Compile Include="EM\EM_InspectionPointBll.cs" />
+    <Compile Include="EM\EM_InspectionResultBll.cs" />
+    <Compile Include="EM\EM_InspectionResultItemBll.cs" />
+    <Compile Include="EM\Gis_buildBll.cs" />
+    <Compile Include="ExampleModule\Base_EmailAccessoryBll.cs" />
+    <Compile Include="ExampleModule\Base_EmailBll.cs" />
+    <Compile Include="ExampleModule\Base_NetworkFileBll.cs" />
+    <Compile Include="CommonModule\Base_ButtonPermissionBll.cs" />
+    <Compile Include="CommonModule\Base_DataBaseBll.cs" />
+    <Compile Include="CommonModule\Base_DataScopePermissionBll.cs" />
+    <Compile Include="CommonModule\Base_ExcelImportBll.cs" />
+    <Compile Include="CommonModule\Base_ModulePermissionBll.cs" />
+    <Compile Include="CommonModule\Base_ViewPermissionBll.cs" />
+    <Compile Include="CommonModule\Base_DepartmentBll.cs" />
+    <Compile Include="CommonModule\Base_GroupUserBll.cs" />
+    <Compile Include="CommonModule\Base_ObjectUserRelationBll.cs" />
+    <Compile Include="CommonModule\Base_PostBll.cs" />
+    <Compile Include="CommonModule\Base_RolesBll.cs" />
+    <Compile Include="CommonModule\Base_UserBll.cs" />
+    <Compile Include="CommonModule\Base_CompanyBll.cs" />
+    <Compile Include="CommonModule\Base_ProvinceCityBll.cs" />
+    <Compile Include="CommonModule\Base_QueryRecordBll.cs" />
+    <Compile Include="CommonModule\Base_SysLogBll.cs" />
+    <Compile Include="CommonModule\Base_DataDictionaryBll.cs" />
+    <Compile Include="CommonModule\Base_ModuleBll.cs" />
+    <Compile Include="CommonModule\CodeMaticBll.cs" />
+    <Compile Include="CommonModule\Base_ButtonBll.cs" />
+    <Compile Include="CommonModule\Base_ViewBll.cs" />
+    <Compile Include="CommonModule\Base_ViewWhereBll.cs" />
+    <Compile Include="ExampleModule\Base_PhoneNoteBll.cs" />
+    <Compile Include="ExampleModule\PettyCashBll.cs" />
+    <Compile Include="ExampleModule\POOrderBll.cs" />
+    <Compile Include="ExampleModule\ReportBll.cs" />
+    <Compile Include="FileModule\FileModule_fileBll.cs" />
+    <Compile Include="FileModule\FileModule_ExceBll.cs" />
+    <Compile Include="FileModule\FileModule_pxjhBll.cs" />
+    <Compile Include="FileModule\FileModule_pxjlBll.cs" />
+    <Compile Include="FileModule\FileModule_sxpxBll.cs" />
+    <Compile Include="FIN\Fin_DepartmentalExpenditureBudgetBll.cs" />
+    <Compile Include="FlowModule\FlowHelper.cs" />
+    <Compile Include="FlowModule\Flow_FormAttrBll.cs" />
+    <Compile Include="FlowModule\Flow_FormBll.cs" />
+    <Compile Include="FlowModule\Flow_FormContentStepCheckStateBll.cs" />
+    <Compile Include="FlowModule\Flow_FormContentStepCheckBll.cs" />
+    <Compile Include="FlowModule\Flow_FormContentBll.cs" />
+    <Compile Include="FlowModule\Flow_StepBll.cs" />
+    <Compile Include="FlowModule\Flow_StepRuleBll.cs" />
+    <Compile Include="HR\HR_AFPIPBll.cs" />
+    <Compile Include="HR\HR_QBJLBll.cs" />
+    <Compile Include="HR\HR_AssessmentBll.cs" />
+    <Compile Include="HR\HR_GWZJXBll.cs" />
+    <Compile Include="HR\HR_DBCZBll .cs" />
+    <Compile Include="HR\HR_DBCXBll.cs" />
+    <Compile Include="HR\HR_HTQDBll.cs" />
+    <Compile Include="HR\HR_CCCXBll.cs" />
+    <Compile Include="HR\HR_BonusBll.cs" />
+    <Compile Include="HR\HR_ResumeScreeningBll.cs" />
+    <Compile Include="HR\HR_Resume_58Bll.cs" />
+    <Compile Include="HR\HR_Resume_zhilianBll.cs" />
+    <Compile Include="HR\HR_RYJTBll.cs" />
+    <Compile Include="HR\HR_SeleDateBll.cs" />
+    <Compile Include="HR\HR_KQDJBll.cs" />
+    <Compile Include="HR\HR_MAchievementsBll.cs" />
+    <Compile Include="HR\HR_MSPJBll.cs" />
+    <Compile Include="HR\HR_PayHDBll.cs" />
+    <Compile Include="HR\HR_ProbationReportBll.cs" />
+    <Compile Include="HR\HR_PXJHBll.cs" />
+    <Compile Include="HR\HR_TaxBll.cs" />
+    <Compile Include="HR\HR_Trial_examinationBll.cs" />
+    <Compile Include="HR\HR_GWWCBll .cs" />
+    <Compile Include="HR\HR_YGDDBll.cs" />
+    <Compile Include="HR\HR_YGJXBll.cs" />
+    <Compile Include="HR\HR_YGPXBll.cs" />
+    <Compile Include="HR\HR_YGXZBll.cs" />
+    <Compile Include="HR\HR_YGZSBll.cs" />
+    <Compile Include="HR\HR_ZPJHBll.cs" />
+    <Compile Include="HR\HR_ZPSQBll.cs" />
+    <Compile Include="HR\HR_SQGLMKBll.cs" />
+    <Compile Include="HR\HR_XinZhiPlayBll.cs" />
+    <Compile Include="HR\HR_JBCXBll.cs" />
+    <Compile Include="HR\MFG_调班倒班记录Bll.cs" />
+    <Compile Include="HSE\HSE_TemperatureBll.cs" />
+    <Compile Include="HSE\TaskTrackingBll.cs" />
+    <Compile Include="HSE\RiskAssessmentBll.cs" />
+    <Compile Include="ISS\ISS_SkypeBll.cs" />
+    <Compile Include="ISS\ISS_SoftwarerenewalBll.cs" />
+    <Compile Include="MFG\MFG_JBMKBll.cs" />
+    <Compile Include="MFG\MFG_JBMKSubBll.cs" />
+    <Compile Include="MFG\MFG_SCLHBll.cs" />
+    <Compile Include="MFG\MFG_SCLHSubBll.cs" />
+    <Compile Include="MFG\MFG_SBCZBll.cs" />
+    <Compile Include="MFG\OA_DeviceUserInfoBll.cs" />
+    <Compile Include="MFG\MFG_刀具登记Bll.cs" />
+    <Compile Include="MFG\OA_PMCSCPGToWrongtoBll.cs" />
+    <Compile Include="MFG\T_Crib_CellBll.cs" />
+    <Compile Include="MFG\T_Crib_ToolBll.cs" />
+    <Compile Include="MFG\设备状态Bll.cs" />
+    <Compile Include="MLT\InvMasterLocationDetailBll.cs" />
+    <Compile Include="OA\Base_FlowDBBll.cs" />
+    <Compile Include="OA\DE_DrawingBll.cs" />
+    <Compile Include="OA\DL_CDBll.cs" />
+    <Compile Include="OA\OA_checkbll.cs" />
+    <Compile Include="OA\PMC_LCDDBll.cs" />
+    <Compile Include="OA\MFG_WCYBll.cs" />
+    <Compile Include="OA\OA_ALquotationBll.cs" />
+    <Compile Include="OA\OA_BudgetcycleBll.cs" />
+    <Compile Include="OA\OA_CashFlowBll.cs" />
+    <Compile Include="OA\OA_CashflowsurfaceBll.cs" />
+    <Compile Include="OA\OA_CostCodeBll.cs" />
+    <Compile Include="OA\OA_CostSubjectsBll.cs" />
+    <Compile Include="OA\OA_CPSJGLBll.cs" />
+    <Compile Include="OA\OA_CurrencyBll.cs" />
+    <Compile Include="OA\OA_FirstSubjectBll.cs" />
+    <Compile Include="OA\OA_GYSCPXXBll.cs" />
+    <Compile Include="OA\OA_HatAutomationBll.cs" />
+    <Compile Include="OA\OA_HSDDBll.cs" />
+    <Compile Include="OA\MFG_ProductInfoBll.cs" />
+    <Compile Include="OA\MFG_QXYBll.cs" />
+    <Compile Include="OA\OA_DYJZCBll.cs" />
+    <Compile Include="OA\OA_FinancePaymentBll.cs" />
+    <Compile Include="OA\FeedbackBll.cs" />
+    <Compile Include="OA\Base_PurchaseBll.cs" />
+    <Compile Include="OA\OA_FinancePriceTableBll.cs" />
+    <Compile Include="OA\OA_GDZCFSBll.cs" />
+    <Compile Include="OA\OA_informationBll.cs" />
+    <Compile Include="OA\OA_JKSJBll.cs" />
+    <Compile Include="OA\OA_MpointmgtBll.cs" />
+    <Compile Include="OA\OA_ProductClassificationBll.cs" />
+    <Compile Include="OA\OA_projectinformationBll.cs" />
+    <Compile Include="OA\OA_ProjectPlanBll.cs" />
+    <Compile Include="OA\OA_ProjectReportBll.cs" />
+    <Compile Include="OA\OA_ReceivableBll.cs" />
+    <Compile Include="OA\OA_SalesmanBll.cs" />
+    <Compile Include="OA\OA_temporaryBll.cs" />
+    <Compile Include="OA\OA_weeklyGLBll.cs" />
+    <Compile Include="OA\OA_XZJTBll.cs" />
+    <Compile Include="OA\OA_PMCSCPGBll.cs" />
+    <Compile Include="OA\OA_ProformaInvoiceBll.cs" />
+    <Compile Include="OA\OA_SQDKFBll.cs" />
+    <Compile Include="OA\OA_WXZCBll.cs" />
+    <Compile Include="OA\OA_ZYGLBll.cs" />
+    <Compile Include="OA\OfficeSuppliesBll.cs" />
+    <Compile Include="OA\PMC_WIP生产计划Bll.cs" />
+    <Compile Include="OA\SalerBll.cs" />
+    <Compile Include="OA\OA_KeyWordBll.cs" />
+    <Compile Include="OA\OA_LYWZBll.cs" />
+    <Compile Include="OA\OA_GDZCBll.cs" />
+    <Compile Include="OA\OA_BMGZLXBll.cs" />
+    <Compile Include="OA\OA_CCLCBll.cs" />
+    <Compile Include="OA\OA_CollarRegistrationCKBll.cs" />
+    <Compile Include="OA\OA_CollarRegistrationCKMainBll.cs" />
+    <Compile Include="OA\OA_ConferenceBll.cs" />
+    <Compile Include="OA\OA_DCJLBll.cs" />
+    <Compile Include="OA\OA_DLRSDBll.cs" />
+    <Compile Include="OA\OA_FixedAssetBll.cs" />
+    <Compile Include="OA\OA_GWWCBll.cs" />
+    <Compile Include="OA\OA_GZLXBll.cs" />
+    <Compile Include="OA\OA_HTLZBll.cs" />
+    <Compile Include="OA\OA_JBLCBll.cs" />
+    <Compile Include="OA\OA_LCDJBll.cs" />
+    <Compile Include="OA\OA_OfficeSupplySQBll.cs" />
+    <Compile Include="OA\OA_OfficeSupplySQMainBll.cs" />
+    <Compile Include="OA\OA_QJLCBll.cs" />
+    <Compile Include="OA\OA_SWFKBll.cs" />
+    <Compile Include="OA\OA_SWJBBll.cs" />
+    <Compile Include="OA\OA_WJDCBll.cs" />
+    <Compile Include="OA\OA_XJLCBll.cs" />
+    <Compile Include="OA\OA_BGSGBll.cs" />
+    <Compile Include="OA\OA_YDHBBll.cs" />
+    <Compile Include="OA\OA_YDHBHZBll.cs" />
+    <Compile Include="OA\OA_YGJQWHBll.cs" />
+    <Compile Include="OA\OA_YJZHBHZBll.cs" />
+    <Compile Include="OA\OA_YJZHBBll.cs" />
+    <Compile Include="OA\OA_YZGLBll.cs" />
+    <Compile Include="OA\OA_YZWJBll.cs" />
+    <Compile Include="OA\OA_AddrBookCatalogBll.cs" />
+    <Compile Include="OA\OA_AddrBookInfoBll.cs" />
+    <Compile Include="OA\OA_ApplicationCarBll.cs" />
+    <Compile Include="OA\OA_AutomobileArchivesBll.cs" />
+    <Compile Include="OA\OA_CollarRegistrationBll.cs" />
+    <Compile Include="OA\OA_CostManagerBll.cs" />
+    <Compile Include="OA\OA_DriverBll.cs" />
+    <Compile Include="OA\OA_FixedAssetCatalogBll.cs" />
+    <Compile Include="OA\OA_FixedAssetConfirmBll.cs" />
+    <Compile Include="OA\OA_InformationAccessoryBll.cs" />
+    <Compile Include="OA\OA_InformationAddresseeBll.cs" />
+    <Compile Include="OA\OA_InformationPublishBll.cs" />
+    <Compile Include="OA\OA_MeetingArrangeBll.cs" />
+    <Compile Include="OA\OA_OfficeSupplyBll.cs" />
+    <Compile Include="OA\OA_ScheduleBll.cs" />
+    <Compile Include="OA\OA_SendCarOrderBll.cs" />
+    <Compile Include="OA\OA_WFTaskBll.cs" />
+    <Compile Include="OA\OA_XZSGBll.cs" />
+    <Compile Include="OA\OA_ZCFLBll.cs" />
+    <Compile Include="OA\OA_ZJBFBll.cs" />
+    <Compile Include="OA\OA_ZWDJBll.cs" />
+    <Compile Include="OA\SalesOrderMonitoringBll.cs" />
+    <Compile Include="OA\S_HR_CheckRecordBll.cs" />
+    <Compile Include="OA\testaaaBll.cs" />
+    <Compile Include="OA\ZTUI_AttrMainBll.cs" />
+    <Compile Include="OA\物料_问题物料登记记录Bll.cs" />
+    <Compile Include="OA\问卷_答卷Bll.cs" />
+    <Compile Include="PMC\PMC_LightListBll.cs" />
+    <Compile Include="PMC\PMC_MFileFroductionBll.cs" />
+    <Compile Include="PMC\PMC_NewProductionGreenLightBll.cs" />
+    <Compile Include="PMC\PMC_ProductionGreenLightListBll.cs" />
+    <Compile Include="PMC\PMC_ProductionGreenLightBll.cs" />
+    <Compile Include="PM\PM_4DModelBll.cs" />
+    <Compile Include="PM\PM_4dxtglBll.cs" />
+    <Compile Include="PM\PM_AssessBll.cs" />
+    <Compile Include="PM\PM_AssessTemplateBll.cs" />
+    <Compile Include="PM\PM_cljcBll.cs" />
+    <Compile Include="PM\PM_ConferenceBll.cs" />
+    <Compile Include="PM\PM_ContractAssessBll.cs" />
+    <Compile Include="PM\PM_ContractInformationBll.cs" />
+    <Compile Include="PM\PM_CostBll.cs" />
+    <Compile Include="PM\PM_CostItemBll.cs" />
+    <Compile Include="PM\PM_CostItemTemplateBll.cs" />
+    <Compile Include="PM\PM_CostItemTemplate_dBll.cs" />
+    <Compile Include="PM\PM_CustomerAssessBll.cs" />
+    <Compile Include="PM\PM_CustomerInfoBll.cs" />
+    <Compile Include="PM\PM_gcjcBll.cs" />
+    <Compile Include="PM\PM_gcrzBll.cs" />
+    <Compile Include="PM\PM_htbgBll.cs" />
+    <Compile Include="PM\PM_htsjBll.cs" />
+    <Compile Include="PM\PM_htfkBll.cs" />
+    <Compile Include="PM\PM_htjsBll.cs" />
+    <Compile Include="PM\PM_htzfBll.cs" />
+    <Compile Include="PM\PM_htzfsqBll.cs" />
+    <Compile Include="PM\PM_MonthlyPlanExecutePeportBll.cs" />
+    <Compile Include="PM\PM_PlanBll.cs" />
+    <Compile Include="PM\PM_CostAnalysisReportBll.cs" />
+    <Compile Include="PM\PM_PlanExecuteReportBll.cs" />
+    <Compile Include="PM\PM_PlanMonthBll.cs" />
+    <Compile Include="PM\PM_PlanReportBll.cs" />
+    <Compile Include="PM\PM_PlanReportMonthBll.cs" />
+    <Compile Include="PM\PM_PlanTempleteBll.cs" />
+    <Compile Include="PM\PM_ProjecInfoBll.cs" />
+    <Compile Include="PM\PM_ProjectCustomerBll.cs" />
+    <Compile Include="PM\PM_tdgl_fileBll.cs" />
+    <Compile Include="PM\PM_tdgl_filePermissionBll.cs" />
+    <Compile Include="PM\PM_videoBll.cs" />
+    <Compile Include="PM\PM_xxjdBll.cs" />
+    <Compile Include="PM\PM_zbjgBll.cs" />
+    <Compile Include="PM\PM_zbjhBll.cs" />
+    <Compile Include="PM\PM_zblxBll.cs" />
+    <Compile Include="PM\taskBll.cs" />
+    <Compile Include="PM\taskPlanBll.cs" />
+    <Compile Include="PPAP\PPAP_ApprovalBll.cs" />
+    <Compile Include="PPAP\PPAP_ContentBll.cs" />
+    <Compile Include="PPAP\PPAP_EditionBll.cs" />
+    <Compile Include="PPAP\PPAP_MainBll.cs" />
+    <Compile Include="PPAP\PPAP_RecordBll.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="BaseUtility\BaseFactory.cs" />
+    <Compile Include="BaseUtility\BaseManager.cs" />
+    <Compile Include="BaseUtility\IBaseManager.cs" />
+    <Compile Include="PR\PR_ApplyBll.cs" />
+    <Compile Include="QA\三维扫描Bll.cs" />
+    <Compile Include="QA\工装汇总Bll.cs" />
+    <Compile Include="QA\质检_内部过程检验Bll.cs" />
+    <Compile Include="Workflow\Workflow_TaskBll.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="WX\WX_CropTokenBll.cs" />
+    <Compile Include="WX\WX_UserInfoBll.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LeaRun.Entity\LeaRun.Entity.csproj">
+      <Project>{fe90ed79-3221-4c96-9361-9019a17be9f7}</Project>
+      <Name>LeaRun.Entity</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LeaRun.Utilities\LeaRun.Utilities.csproj">
+      <Project>{7a9e54b1-d54d-4af2-99e9-06e9baff4846}</Project>
+      <Name>LeaRun.Utilities</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="CompanyModule\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

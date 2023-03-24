@@ -1,0 +1,285 @@
+@{
+    ViewBag.Title = "PM_xxjd》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        uploadify();
+        if (GetQuery('KeyValue') != "") {
+            GetGrid();
+        }
+        //BindProject();
+        $("#form1").attr("style", "margin:1px;");
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_xxjd/SetForm", { KeyValue: KeyValue }, function (data) {///PM/PM_xxjd/SetxxjdForm
+                @*
+                $.each(data['fujian'].rows, function(j) {
+                    $("#grid tbody").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)<input type=\'hidden\' value=' + data['fujian'].rows[j].filename + ' name=\'subBoxedit\'/><a href=\"javascript:DeleteFileDataBase(\'' + data['fujian'].rows[j].networkfileid + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+                });
+                *@
+                SetWebControls(data);
+                BindProject();
+                $("#ptid").val(data.ptid);
+            });
+
+        } else {
+            BindProject();
+            if (!!GetQuery('ptid')) {
+                $("#ptid").val(GetQuery('ptid'));
+            }
+        }
+    }
+    /*
+    function DeleteFileDataBase(id) {
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(id)) {
+            delConfirm1('/ExampleModule/Document/DeleteFile', { NetworkFileId: id }, Prompt);
+        }
+    }
+    */
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/ExampleModule/Document/GridListJson")?FolderId=" + GetQuery('KeyValue'),
+            datatype: "json",
+            height: 100,
+            //width: 600,
+            autowidth: true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', align: 'left', sortable: true, hidden: true },
+                { label: '附件名称', name: 'filename', index: 'filename', width: 400, align: 'left', sortable: true },
+                { label: '文字说明', name: 'filedetail', index: 'filedetail', width: 400, align: 'left', sortable: true },
+                 {
+                     label: '删除', name: 'ppid', index: 'ppid', align: 'center', width: 50, sortable: false,
+                     formatter: function (cellvalue, options, rowObject) {
+                         return "<a href='javascript:btn_delete()');\"><img src='@Url.Content("~/Content/Metronic/Custom/images/delete.png")' /></a>";
+                     }
+                 }
+            ],
+            pager: false,
+            rowNum: 1000,
+            sortname: 'CreateDate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true
+        });
+        columnModelData("#gridTable");
+    }
+    //删除附件
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(KeyValue)) {
+            delConfirm('/ExampleModule/Document/DeleteFile', { NetworkFileId: KeyValue }, Prompt);
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            var id_group = "";
+            var _id_group = "";
+            var imgDetail_group = "";
+            $('input[name="subBox"]').each(function (i) {
+                id_group += "'" + $(this).val() + "'" + ",";
+            });
+            $('input[name="subBox"]').each(function (i) {
+                _id_group += $(this).val() + "*";
+            });
+            $('input[name="imgDetail"]').each(function (i) {
+                imgDetail_group += $(this).val() + "*";
+            });
+            postData["fujianid"] = id_group.substr(0, id_group.length - 1);
+            //postData["_fujianid"] = _id_group.substr(0, id_group.length - 1);
+            //postData["fujianDetail"] = imgDetail_group.substr(0, id_group.length - 1);
+            postData["_fujianid"] = _id_group.substr(0);
+            postData["fujianDetail"] = imgDetail_group.substr(0);
+            AjaxJson("/PM/PM_xxjd/SubmitxxjdForm?KeyValue=" + KeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+    //上传文件
+    var index_uploadify = 1;
+    var iMaxUpdateFileSize = 2048000;
+    function uploadify() {
+        $("#uploadify").uploadify({
+            uploader: '/ExampleModule/Document/SubmitUploadify?FolderId=' + GetQuery('FolderId'),
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加附件",
+            height: 26,
+            width: 80,
+            queueSizeLimit: 5,
+            fileTypeExts: '*.jpg;*.jpeg;*.gif;*.png;',//限制上传文件格式
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @*@Html.Raw( ViewBag.formData)*@
+            @{
+                LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+            }
+            onUploadSuccess: function (file, data, response) {
+                $('.drag-tip').remove();
+                var DataJson = JSON.parse(data);
+                var html = "";
+                html += '<tr id="' + DataJson.NetworkFile.NetworkFileId + '">';
+                if (DataJson.NetworkFile.Icon == "new") {
+                    html += '<td style="width: 16px;"><img src="@Url.Content("~/Content/Images/Icon32/page_white.png")" /></td>';
+                } else {
+                    html += '<td style="width: 16px;"><img src="../../Content/Images/Icon32/file_extension_' + DataJson.NetworkFile.Icon + '.png"/></td>';
+                }
+                html += '<td><div id="divFileName">' + DataJson.NetworkFile.FileName + '</div></td>';
+                //html += '<td style="width: 120px;">大小：' + DataJson.NetworkFile.FileSize + '<input type=\'hidden\' value=' + DataJson.NetworkFile.NetworkFileId + ' name=\'subBox\'/></td>';
+                html += '<td style="width: 120px;">大小：' + renderSize(DataJson.NetworkFile.FileSize) + '<input type=\'hidden\' value=' + DataJson.NetworkFile.NetworkFileId + ' name=\'subBox\'/></td>';
+                if (DataJson.Status = 0) {
+                    //if (DataJson.Status > 0) {
+                    html += '<td title="上传成功" style="width: 26px;"><img src="@Url.Content("~/Content/Images/Icon16/accept.png")" /></td>';
+                } else {
+                    html += '<td title="添加文字说明"><img src="@Url.Content("~/Content/Images/Icon16/image_edit.png")" />&nbsp;<input name="imgDetail" maxlength=100 type="text" class="txt" style="width:300px;" datacol="yes" err="文字说明" checkexpession="NotNull" placeholder="请填写文字说明" /></td>';
+                    html += '<td title="删除" style="width: 26px;"><a href=\"javascript:DeleteFile(\'' + DataJson.NetworkFile.NetworkFileId + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" /></a></td>';
+
+                }
+                html += '</tr>';
+                $("#grid tbody").prepend(html);
+
+            }
+        });
+    }
+    function renderSize(value) {
+        if (null == value || value == '') {
+            return "0 Bytes";
+        }
+        var unitArr = new Array("Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB");
+        var index = 0;
+
+        var srcsize = parseFloat(value);
+        var quotient = srcsize;
+        while (quotient > 1024) {
+            index += 1;
+            quotient = quotient / 1024;
+        }
+        quotient = Math.round(quotient);
+        return quotient + " " + unitArr[index];
+    }
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+    function DeleteFile(id) {
+        $("#" + id).remove();
+    }
+    //项目下拉框
+    function BindProject() {
+        $("#ptid").html("");
+        $("#ptid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#ptid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#ptid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+        })
+    }
+</script>
+<style>
+    #grid td {
+        text-align: left;
+        border-bottom: 1px solid #ccc;
+        padding: 0px 0px;
+    }
+
+    #divFileName {
+        width: 150px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        -o-text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    #grid td img {
+        vertical-align: middle;
+        border: 0px solid #fff;
+    }
+
+    .uploadify-queue {
+        margin-top: 6px;
+    }
+
+    .uploadify-queue-item {
+        width: 685px;
+        padding-top: 0px;
+        padding-bottom: 0px;
+        margin-top: 0px;
+        border-top: none;
+    }
+
+        .uploadify-queue-item .cancel a {
+            display: none;
+        }
+</style>
+<form id="form1" style="margin:1px;display:none;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>项目：</th>
+            <td class="formValue" colspan="3">
+                <select id="ptid" class="txtselect" datacol="yes" err="项目" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>主题：</th>
+            <td class="formValue" colspan="3">
+                <input id="ptheme" maxlength=50 type="text" class="txt" datacol="yes" err="主题不能为空" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>汇报内容：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="pcontent" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+    </table>
+    <div style="height: 29px;">
+        <div style="float: left;">
+            <input id="uploadify" name="uploadify" type="file" />
+        </div>
+        <div style="float: right; line-height: 26px; color: #3083eb; cursor: pointer;">
+
+        </div>
+    </div>
+    <div class="border background" style="height: 140px; overflow:auto; overflow-x: hidden">
+        <div class="upload-item">
+            <table id="grid" style="width: 100%; border-collapse: collapse; ">
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</form>
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;height:28px;">
+        <table border="0" class="form-find" style="height:25px;">
+            <tr>
+                <th>
+                    附件列表：
+                </th>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List" style=" width:700px;">
+        <table id="gridTable"></table>
+    </div>
+</div>

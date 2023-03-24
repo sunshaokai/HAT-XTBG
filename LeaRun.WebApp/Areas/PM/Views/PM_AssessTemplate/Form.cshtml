@@ -1,0 +1,489 @@
+@{
+    ViewBag.Title = "履约评估模板》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--新jqgrid表格组件start-->
+
+<link href="~/Content/Scripts/jqgrid/jquery-ui.min.css" rel="stylesheet" />
+<link href="~/Content/Scripts/jqgrid/css/ui.jqgrid.css" rel="stylesheet" />
+<script src="~/Content/Scripts/jqgrid/jquery-ui.min.js"></script>
+<script src="~/Content/Scripts/jqgrid/grid.locale-cn_new.js"></script>
+<script src="~/Content/Scripts/jqgrid/jquery.jqGrid.src.js"></script>
+<!--新表格组件end-->
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_AssessTemplate/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/PM_AssessTemplate/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_AssessTemplate/GetTemplateDetailGridPageJson?atid=")" + KeyValue,
+            datatype: "json",
+            height: $(window).height() - 205,
+            autowidth: true,
+            colModel: [
+
+                    { label: '模板内容id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true, key: true, editable: true },
+                    { label: '所属模板ID', name: 'atid', index: 'atid', width: 0, align: 'left', sortable: true, hidden: true, editable: true, editoptions: { defaultValue: KeyValue } },
+                    { label: '序号', name: 'tcnumber', index: 'tcnumber', width: 50, align: 'left', sortable: true, editable: true, editrules: { required: true, number: true }, edittype: 'text' },
+                    { label: '评价项目', name: 'tcitem', index: 'tcitem', width: 180, align: 'left', sortable: true, editable: true, editrules: { required: true }, edittype: 'text' },
+                    { label: '权重', name: 'tcscore', index: 'tcscore', width: 50, align: 'left', sortable: true, editable: true, editrules: { required: true, number: true, }, edittype: 'text' },
+                    { label: '说明', name: 'tcinstruction', index: 'tcinstruction', width: 150, align: 'left', sortable: true, editable: true, edittype: 'text' },
+                    //{ label: '删除标志', name: 'DeleteMark', index: 'DeleteMark', width: 0, align: 'left', sortable: true, hidden: true },
+                    //{ label: '创建时间', name: 'CreateDate', index: 'CreateDate', width: 0, align: 'left', sortable: true, hidden: true },
+                    //{ label: '创建用户主键', name: 'CreateUserId', index: 'CreateUserId', width: 0, align: 'left', sortable: true, hidden: true },
+                    //{ label: '创建用户', name: 'CreateUserName', index: 'CreateUserName', width: 0, align: 'left', sortable: true, hidden: true },
+                    //{ label: '修改时间', name: 'ModifyDate', index: 'ModifyDate', width: 0, align: 'left', sortable: true, hidden: true },
+                    //{ label: '修改用户主键', name: 'ModifyUserId', index: 'ModifyUserId', width: 0, align: 'left', sortable: true, hidden: true },
+                    //{ label: '修改用户', name: 'ModifyUserName', index: 'ModifyUserName', width: 0, align: 'left', sortable: true, hidden: true },
+
+            ],
+            pager: "#gridPager",
+            sortname: 'tcnumber',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            //caption: "模板明细",
+            pagerpos: "center",
+            viewrecords: true,
+            editurl: "/PM/PM_AssessTemplate/SubmitDetailForm",
+            multiselect: true,
+
+            //onSelectRow: function () {
+            //    $("#ButtonDelete").show();
+            //},
+            //onCellSelect: function (rowid,iCol,cellcontent,e) {
+            //    $("#gridTable").jqGrid('setSelection', rowid);
+            //}
+        });
+    }
+
+    //var lastSelection;
+    //function editRow(id) {
+    //    if (id && id !== lastSelection) {
+    //        var grid = $("#gridTable");
+    //        grid.jqGrid('restoreRow', lastSelection);
+    //        //grid.jqGrid('saveRow', id);
+    //        grid.jqGrid('editRow', id, { keys: true });
+    //        lastSelection = id;
+    //    }
+    //}
+
+
+    var temp_key = 1;
+    //新增
+    function btn_add() {
+        //var url = "/PM/PM_AssessTemplate/DetailForm"
+        //openDialog(url, "Form", "新增考评模板内容", 770, 395, function (iframe) {
+        //    iframe.AcceptClick();
+        //});
+        parameters =
+     {
+
+         rowID: "new" + temp_key.toString(),
+         initdata: {},
+         position: "last",
+         useDefValues: true,
+         useFormatter: false,
+         addRowParams: {
+
+             "keys": true,
+
+         }
+     };
+        $("#gridTable").jqGrid('addRow', parameters);
+        temp_key++;
+
+    }
+    ////编辑
+    //function btn_edit() {
+    //    var KeyValue = $("#gridTable").jqGrid('getGridParam', 'selrow');
+    //    if (!IsChecked(KeyValue)) return false;
+
+    //    parameters = {
+    //        "keys": true,
+    //        "oneditfunc": null,
+    //        "successfunc": null,
+    //        "url": null,
+    //        "extraparam": {},
+    //        "aftersavefunc": null,
+    //        "errorfunc": null,
+    //        "afterrestorefunc": null,
+    //        "restoreAfterError": true,
+    //        "mtype": "POST"
+    //    };
+    //    jQuery("#gridTable").jqGrid('editRow', KeyValue, parameters);
+
+    //}
+    //删除
+    function btn_delete() {
+        var grid = $("#gridTable");
+        var arrow = grid.jqGrid('getGridParam', 'selarrrow');
+        //alert(KeyValue);
+        if (arrow.length === 0) {
+            tipDialog("请选择要删除的记录！", 2, 0);
+            return false
+        };
+        //options = {
+
+        //    caption: "提示",
+        //    msg: "是否删除该条记录？",
+        //    bSubmit: "是",
+        //    bCancel: "否",
+        //    top: document.documentElement.clientHeight / 2 - 62,
+        //    left: document.documentElement.clientWidth / 2 - 120,
+        //    reloadAfterSubmit: true,
+        //    modal: true,
+        //    url: '/PM/PM_AssessTemplate/DetailDelete',
+        //    mtype: "POST",
+        //    afterSubmit: function (response, postdata, formid) {
+        //        //alert(response.Message);
+
+        //        re = jQuery.parseJSON(response.responseText);
+        //        tipDialog(re.Message, 3, re.Code);
+        //        return [re.Success, re.Message];
+        //    }
+
+        //};
+        //$("#gridTable").jqGrid('delGridRow', KeyValue, options);
+        // var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+
+       
+        //for (var i = 0; i < arrow.length ; i++) {
+        //    if (arrow[i].substring(0, 3)==="new") {
+        //        //arrow.splice(i, 1);                
+        //        grid.jqGrid("delRowData", arrow[i]);
+        //        i = -1;
+        //    } 
+            
+           
+        //}
+        //if (arrow.length===0) {
+        //    return;
+        //}
+        
+        //delConfig('/PM/PM_AssessTemplate/DetailDelete', delparm, arrow.length);
+
+       
+        confirmDialog("提示", "注：您确定要删除 " + arrow.length + " 笔记录？", function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+
+                for (var i = 0; i < arrow.length ; i++) {
+                    if (arrow[i].substring(0, 3) === "new") {
+                        //arrow.splice(i, 1);                
+                        grid.jqGrid("delRowData", arrow[i]);
+                        i = -1;
+                    }
+
+
+                }
+                if (arrow.length === 0) {
+                    Loading(false);
+                    tipDialog("删除成功", 3, 1);
+                    
+                    return;
+                }
+                var delparm = 'KeyValue=' + arrow.join(",");
+                window.setTimeout(function () {
+                    AjaxJson('/PM/PM_AssessTemplate/DetailDelete', delparm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            windowload();
+                        }
+                    });
+                }, 200);
+            }
+        });
+
+       
+        
+    
+
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_AssessTemplate/DetailDetail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "考评模板内容明细", 820, 500);
+        }
+    }
+
+    //function getTextFromCell(cellNode) {
+    //    return cellNode.childNodes[0].nodeName === "INPUT" ?
+    //        cellNode.childNodes[0].value :
+    //        cellNode.textContent || cellNode.innerText;
+    //}
+    //function getActualRowData(rowid) {
+    //    var row = [];
+    //    $('#' + rowid).find('td').each(function () {
+    //        row.push(getTextFromCell(this));
+    //    });
+    //    return row;
+    //}
+
+
+    //function btn_save() {
+    //    var grid = $("#gridTable");
+    //    var rowid = grid.jqGrid('getGridParam', 'selrow');
+    //    //colmodel = grid.jqGrid('getGridParam', 'colModel');
+
+    //    var tcscore = grid.getCol("tcscore", true);
+    //    var total = 0;
+    //    //grid.saveRow(rowid, false, 'clientArray');
+    //    $.each(tcscore, function (i, item) {
+    //        //alert(getRealValue(item));
+    //        //rs = grid.p.checkValues(item.id, 'tcscore');
+    //        rs = $.jgrid.checkValues.call(grid[0], "1r", 5);
+    //        //rs = grid[0].checkValues( "1r", 5);
+    //       // rs = $. grid.checkValues(item.id, 'tcscore')
+    //        alert(rs);
+    //        rowdata1 = getActualRowData(item.id);
+    //        total += parseInt(rowdata1[5]);
+    //    });
+    //    // alert(total);
+    //    // aaaa= $("#atscore").val()
+    //    if (parseInt($("#atscore").val()) !== total) {
+    //        tipDialog("权重值总和必须等于满分值！", 3, 0);
+    //        return;
+    //    }
+    //    saveparameters = {
+    //        "successfunc": function (data) {
+    //            re = jQuery.parseJSON(data.responseText);
+    //            // return [re.Success, re.Message];
+    //            tipDialog(re.Message, 3, re.Code);
+    //            if (re.Success) {
+    //                $("#gridTable").trigger("reloadGrid");
+    //            }
+    //            return re.Success;
+    //        },
+    //        "url": null,
+    //        "extraparam": {},
+    //        "aftersavefunc": null,
+    //        "errorfunc": null,
+    //        "afterrestorefunc": null,
+    //        "restoreAfterError": false,
+    //        "mtype": "POST"
+    //    };
+    //    grid.jqGrid('saveRow', rowid, saveparameters);
+    //}
+
+
+    //设置全部可编辑
+    function startEdit() {
+        var grid = $("#gridTable");
+        var ids = grid.jqGrid('getDataIDs');
+
+        for (var i = 0; i < ids.length; i++) {
+            grid.jqGrid('editRow', ids[i]);
+        }
+        $("#ButtonEdit").hide();
+        $("#ButtonSave").show();
+        $("#ButtonDelete").show();
+        $("#ButtonAdd").show();
+
+
+    };
+
+    ///保存全部
+    function saveRows() {
+        var grid = $("#gridTable");
+
+        //var ret = grid.getChangedCells('dirty');
+
+        var ids = grid.jqGrid('getDataIDs');
+
+        saveparameters = {
+            "successfunc": function (data) {
+                re = jQuery.parseJSON(data.responseText);
+                // return [re.Success, re.Message];
+                tipDialog(re.Message, 3, re.Code);
+                return re.Success;
+            },
+            "url": null,
+            "extraparam": {},
+            "aftersavefunc": null,
+            "errorfunc": null,
+            "afterrestorefunc": null,
+            "restoreAfterError": false,
+            "mtype": "POST"
+        };
+
+        ///校验全部字段
+        colmodel = grid.jqGrid('getGridParam', 'colModel');
+        for (var i = 0; i < ids.length; i++) {
+            //alert(ids.length);
+            var onerow = getActualRowData(ids[i])
+            for (var k = 1; k < onerow.length; k++) {
+                rs = $.jgrid.checkValues.call(grid[0], onerow[k], k);
+                if (rs[0] === false) {
+                    $("#" + $.jgrid.jqID(ids[i]) + "_"+colmodel[k].index).focus();
+                    tipDialog(rs[1], 2, rs[2]);
+                    return false;
+                }
+
+            }
+
+        }
+        ///权重值总和必须等于满分值
+        var tcscore = grid.getCol("tcscore", true);
+        var total = 0;
+
+        $.each(tcscore, function (i, item) {
+            //rs = $.jgrid.checkValues.call(grid[0], "1r", 5);
+            rowdata1 = getActualRowData(item.id);
+            total += parseInt(rowdata1[6]);
+        });
+
+        if (parseInt($("#atscore").val()) !== total) {
+            tipDialog("权重值总和必须等于满分值！", 3, 0);
+            return false;
+        }
+
+
+
+        //获取全部数据       
+        var BuildFormJson = "";
+        for (var i = 0; i < ids.length; i++) {
+
+            var onerow = getActualRowData(ids[i]);
+            var onerowObject = {};
+            for (var k = 1; k < onerow.length; k++) {
+                rs = $.jgrid.checkValues.call(grid[0], onerow[k], k);
+                if (rs[0] === false) {
+                    $("#" + $.jgrid.jqID(ids[i]) + "_" + colmodel[k].index).focus();
+                    tipDialog(rs[1], 2, rs[2]);
+                    return false;
+                }
+                if (colmodel[k].index===undefined) {
+                    continue;
+                }
+                temp_name = colmodel[k].index;
+                onerowObject[temp_name] = onerow[k];
+            }
+            
+            if (BuildFormJson==="") {
+                BuildFormJson =  JSON.stringify(onerowObject);
+            } else {
+                BuildFormJson += "," + JSON.stringify(onerowObject);
+            }
+            
+        }
+        var postData = GetWebControls("#form1");
+        postData["BuildFormJson"] = "[" + BuildFormJson + "]";        
+        AjaxJson("/PM/PM_AssessTemplate/SaveDetailAll?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            $("#ButtonEdit").show();
+            $("#ButtonSave").hide();
+            $("#ButtonDelete").hide();
+            $("#ButtonAdd").hide();
+            KeyValue = data.OtherInfo;
+           
+            grid.setGridParam({  url: "@Url.Content("~/PM/PM_AssessTemplate/GetTemplateDetailGridPageJson?atid=")" + KeyValue });
+            grid.trigger("reloadGrid"); //重新载入
+
+            return true;
+        });
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+    $(document).ready(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width() - 2);
+            $("#gridTable").setGridHeight($(window).height() - 205);
+        });
+        $("#ButtonSave").hide();
+        $("#ButtonDelete").hide();
+        $("#ButtonAdd").hide();
+
+    });
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>模板名称：</th>
+            <td class='formValue'>
+                <input id="atname" maxlength=50 type="text" class="txt required" datacol="yes" err="模板名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle'>满分：</th>
+            <td class='formValue'>
+                <input id="atscore" maxlength=10 type="text" class="txt required" datacol="yes" err="满分" checkexpession="NumOrNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>考评项目说明：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="atinstruction" class="txtArea" rows="3"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>
+
+<div class="layoutPanel layout-center">
+
+    <div style="border-top: none; height:26px; padding:2px;float:right">
+        <input id="ButtonAdd" type="button" value="添加" onclick="btn_add()" class="btnSearch1" />
+        @*<input id="Button2" type="button" value="编辑" onclick="btn_edit()" class="btnSearch1" />
+    <input id="Button3" type="button" value="保存" onclick="btn_save()" class="btnSearch1" />*@
+        <input id="ButtonDelete" type="button" value="删除" onclick="btn_delete()" class="btnSearch1" />
+        <input id="ButtonEdit" type="button" value="编辑" onclick="startEdit()" class="btnSearch1" />
+        <input id="ButtonSave" type="button" value="保存" onclick="saveRows()" class="btnSearch1" />
+        <input id="ButtonReflash" type="button" value="刷新" onclick="windowload()" class="btnSearch1" />
+    </div>
+
+    <div style="clear:both;"></div>
+    @*<div class="tools_bar" style="border-top: none; margin-bottom: 0px;height:28px; padding-bottom:5px;">*@
+
+    @*<table border="0"  style="height:25px;"> @*class="form-find"
+            <tr>
+                <th >
+
+
+
+
+
+
+                </th>
+            </tr>
+        </table>*@
+    @*</div>
+        <div style="clear:both;"></div>*@
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>
+
+
+

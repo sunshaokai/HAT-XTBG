@@ -1,0 +1,456 @@
+﻿
+@{
+    ViewBag.Title = "MDelit";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        uploadifyAuto('uploadify0', 'FileUpList0');
+        uploadifyAuto('uploadify1', 'FileUpList1');
+        uploadifyAuto('uploadify2', 'FileUpList2');
+        uploadifyAuto('uploadify3', 'FileUpList3');
+        uploadifyAuto('uploadify4', 'FileUpList4');
+        uploadifyAuto('uploadify5', 'FileUpList5');
+        uploadifyAuto('uploadify6', 'FileUpList6');
+        uploadifyAuto('uploadify7', 'FileUpList7');
+        uploadifyAuto('uploadify8', 'FileUpList8');
+        uploadifyAuto('uploadify9', 'FileUpList9');
+        uploadifyAuto('uploadify10', 'FileUpList10');
+        uploadifyAuto('uploadify11', 'FileUpList11');
+        uploadifyAuto('uploadify12', 'FileUpList12');
+        uploadifyAuto('uploadify13', 'FileUpList13');
+        uploadifyAuto('uploadify14', 'FileUpList14');
+        $("#Button_Add").click(function () {
+            for (var i = 1; i < 15; i++) {
+                AddCC(i);
+            }
+            $("#Button_Add").attr("style", "display:none;");
+        });
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        debugger
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PPAP/PPAP_Main/SetFormTo", { KeyValue: KeyValue }, function (data) {
+                debugger
+                SetWebControls(data);
+                SetCC();
+                $("#Button_Add").attr("style", "display:none;");
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = new Array();
+        var postData = GetWebControls("#form1");
+        for (var j = 0; j < 19; j++) {
+            postData['[' + j + '].Number'] = postData['Number' + j];
+            postData['[' + j + '].Name'] = postData['Name' + j];
+            postData['[' + j + '].First'] = postData['First' + j];
+            postData['[' + j + '].Second'] = postData['Second' + j];
+            postData['[' + j + '].Third'] = postData['Third' + j];
+            postData['[' + j + '].Reason'] = postData['Reason' + j];
+
+        }
+        AjaxJson("/PPAP/PPAP_Main/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            debugger
+            tipDialog("成功保存", 3, data.Code);
+            var subId = data.Message.split(',');
+            for (var i = 0; i < subId.length; i++) {
+                SaveFileAuto(subId[i], 'FileUpList' + i);
+            }
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function SetCC() {
+
+        AjaxJson("/PPAP/PPAP_Main/SetSubForm", { KeyValue: KeyValue }, function (data) {
+            debugger
+            for (var j = 0; j < data.length; j++) {
+                if (j>0) {
+                    AddCCD(j);
+                }
+                //附件显示
+                GetFileFormAuto(data[j].id, 'FileUpList' + j);
+                if (data[j].number != "&nbsp;") {
+                    $("#Number" + j).val(data[j].number);
+                }
+                if (data[j].name != "&nbsp;") {
+                    $("#Name" + j).val(data[j].name);
+                }
+                if (data[j].first != "&nbsp;") {
+                    $("#First" + j).val(data[j].first);
+                }
+                if (data[j].second != "&nbsp;") {
+                    $("#Second" + j).val(data[j].second);
+                }
+                if (data[j].third != "&nbsp;") {
+                    $("#Third" + j).val(data[j].third);
+                }
+                if (data[j].reason != "&nbsp;") {
+                    $("#Reason" + j).val(data[j].reason);
+                }
+                //if (data[j].uploadify != "&nbsp;") {
+                //    $("#uploadify" + j).val(data[j].uploadify);
+                //}
+
+
+
+
+
+            }
+
+
+            });
+
+    }
+    function Show(g) {
+        if (g==1) {
+            $("#Number" + g).val("HAT-PE-08");
+            $("#Name" + g).val("零件提交保证书（PSW)");
+        }
+        if (g == 2) {
+            $("#Number" + g).val("HAT-PE-09");
+            $("#Name" + g).val("初始过程能力分析报告");
+        }
+        if (g == 3) {
+            $("#Number" + g).val("HAT-PE-10");
+            $("#Name" + g).val("潜在失效模式和后果分析（设计FMEA）");
+        }
+        if (g == 4) {
+            $("#Number" + g).val("HAT-PE-11");
+            $("#Name" + g).val("特殊特性清单");
+        }
+        if (g == 5) {
+            $("#Number" + g).val("HAT-PE-12");
+            $("#Name" + g).val("设计验证计划和报告（DVP&R）");
+        }
+        if (g == 6) {
+            $("#Number" + g).val("HAT-PE-13");
+            $("#Name" + g).val("性能试验结果");
+        }
+        if (g == 7) {
+            $("#Number" + g).val("HAT-PE-14");
+            $("#Name" + g).val("材料试验结果");
+        }
+        if (g == 8) {
+            $("#Number" + g).val("HAT-PE-15");
+            $("#Name" + g).val("尺寸检测结果");
+        }
+        if (g == 9) {
+            $("#Number" + g).val("HAT-PE-16");
+            $("#Name" + g).val("测量系统分析（MSA)");
+        }
+        if (g == 10) {
+            $("#Number" + g).val("HAT-PE-17");
+            $("#Name" + g).val("过程流程图");
+        }
+        if (g == 11) {
+            $("#Number" + g).val("HAT-PE-18");
+            $("#Name" + g).val("潜在失效模式和后果分析（过程FMEA）");
+        }
+        if (g == 12) {
+            $("#Number" + g).val("HAT-PE-19");
+            $("#Name" + g).val("控制计划");
+        }
+        if (g == 13) {
+            $("#Number" + g).val("HAT-PE-20");
+            $("#Name" + g).val("量检具清单");
+        }
+        if (g == 14) {
+            $("#Number" + g).val("HAT-PE-21");
+            $("#Name" + g).val("设备、工装清单");
+        }
+
+    }
+    function AddCC(i) {
+
+        $("#CC").append('<div id="CC'+i+'" data-repeater-list="group-c">'+
+                                    '<div id="CC" data-repeater-item class="mt-repeater-item">'+
+                                       ' <div class="row mt-repeater-row">'+
+                                            '<div class="col-xs-2">'+
+                                                '<label class="control-label">编号</label>'+
+                                               ' <span class="required" aria-required="true"> * </span>'+
+                                                '<input type="text" id="Number' + i + '" name="Number' + i + '" class="form-control" readonly="readonly"  />' +
+                                            '</div>'+
+                                           ' <div class="col-xs-2">'+
+                                               ' <label class="control-label">名称</label>'+
+                                              '  <span class="required" aria-required="true"> * </span>'+
+                                              '  <input type="text" id="Name' + i + '" name="Name' + i + '" class="form-control" value="生产件批准控制程序 B1"readonly="readonly"  />' +
+                                          '  </div>'+
+                                            '<div class="col-xs-4">'+
+                                              '  <label class="control-label">一级审批人员</label>'+
+                                              '  <span class="required" aria-required="true"> * </span>'+
+                                             '   <input type="text" id="First' + i + '" name="First' + i + '" onclick="selectMultiName1(' + i + ')" class="form-control" value=""readonly="readonly"  />' +
+                                           ' </div>'+
+                                           ' <div class="col-xs-4">'+
+                                               ' <label class="control-label">二级审批人员</label>'+
+                                              '  <input type="text" id="Second' + i + '" name="Second' + i + '" onclick="selectMultiName2(' + i + ')" class="form-control"  value=""readonly="readonly"  />' +
+                                           ' </div>'+
+                                           ' <div class="col-xs-2">'+
+                                               ' <label class="control-label">三级审批人员</label>'+
+                                               ' <input type="text" id="Third' + i + '" name="Third' + i + '" onclick="selectMultiName3(' + i + ')" class="form-control" value="" readonly="readonly" />' +
+                                           ' </div>'+
+                                           ' <div class="col-xs-4">'+
+                                             '   <label class="control-label">原因</label>'+
+                                               ' <input id="Reason' + i + '" type="text" name="Reason' + i + '" class="form-control" readonly="readonly"  />' +
+                                          '  </div>'+
+                                          '</div> </div></div>');
+        uploadifyAuto('uploadify' + i, 'FileUpList' + i);
+        Show(i)
+        i++;
+    }
+
+    function AddCCD(i) {
+
+        $("#CC").append('<div id="CC' + i + '" data-repeater-list="group-c">' +
+                                    '<div id="CC" data-repeater-item class="mt-repeater-item">' +
+                                       ' <div class="row mt-repeater-row">' +
+                                            '<div class="col-xs-2">' +
+                                                '<label class="control-label">编号</label>' +
+                                               ' <span class="required" aria-required="true"> * </span>' +
+                                                '<input type="text" id="Number' + i + '" name="Number' + i + '" class="form-control"readonly="readonly"   />' +
+                                            '</div>' +
+                                           ' <div class="col-xs-2">' +
+                                               ' <label class="control-label">名称</label>' +
+                                              '  <span class="required" aria-required="true"> * </span>' +
+                                              '  <input type="text" id="Name' + i + '" name="Name' + i + '" class="form-control" value="生产件批准控制程序 B1" readonly="readonly"  />' +
+                                          '  </div>' +
+                                            '<div class="col-xs-4">' +
+                                              '  <label class="control-label">一级审批人员</label>' +
+                                              '  <span class="required" aria-required="true"> * </span>' +
+                                             '   <input type="text" id="First' + i + '" name="First' + i + '" onclick="selectMultiName1(' + i + ')" class="form-control" readonly="readonly"  value="" />' +
+                                           ' </div>' +
+                                           ' <div class="col-xs-4">' +
+                                               ' <label class="control-label">二级审批人员</label>' +
+                                              '  <input type="text" id="Second' + i + '" name="Second' + i + '" onclick="selectMultiName2(' + i + ')" class="form-control" readonly="readonly"   value="" />' +
+                                           ' </div>' +
+                                           ' <div class="col-xs-2">' +
+                                               ' <label class="control-label">三级审批人员</label>' +
+                                               ' <input type="text" id="Third' + i + '" name="Third' + i + '" onclick="selectMultiName3(' + i + ')" class="form-control" readonly="readonly"  value="" />' +
+                                           ' </div>' +
+                                           ' <div class="col-xs-4">' +
+                                             '   <label class="control-label">原因</label>' +
+                                               ' <input id="Reason' + i + '" type="text" name="Reason' + i + '" class="form-control"readonly="readonly"   />' +
+                                          '  </div>' +
+                                            '</div></div>');
+        uploadifyAuto('uploadify' + i, 'FileUpList' + i);
+        i++;
+    }
+
+    function selectMultiName1(g) {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=First"+g+"";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectMultiName2(g) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=Second" + g + "";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectMultiName3(g) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=Third" + g + "";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<!--上传文件组件start-->
+<script src="~/Content/Scripts/AccessoryUpload/AutoAccessoryUpload.js"></script>
+<!--上传文件组件end-->
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1400px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="timeline1-item">
+                <div class="timeline1-badge">
+                    <div class="timeline1-icon">
+                    </div>
+                </div>
+                <div class="timeline1-body">
+                    <div class="timeline1-body-arrow"> </div>
+                    <div class="timeline1-body-head">
+                        <div class="timeline1-body-head-caption">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">PPAP信息</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <hr style="color:red">
+                    <div class="timeline1-body-content">
+                        <div class="row" style="margin-top:20px;">
+                            <div class="col-xs-4" style="padding-right:0;">
+                                <div class="form-group">
+                                    <label class="control-label">
+                                        <span class="required" aria-required="true"> * </span>
+                                        PPAP项目名称
+                                    </label>
+                                    <div class="input-icon right">
+                                        <i class="fa"></i>
+                                        <input id="EntrName" name="EntrName" type="text" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br>
+            <div class="timeline1-item">
+                <div class="timeline1-badge">
+                    <div class="timeline1-icon">
+                    </div>
+                </div>
+                <div class="timeline1-body">
+                    <div class="timeline1-body-arrow"> </div>
+                    <div class="timeline1-body-head">
+                        <div class="timeline1-body-head-caption">
+                            <span class="timeline1-body-alerttitle font-blue-madison">详细信息</span>
+                            <span class="timeline1-body-time font-grey-cascade"></span>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="timeline1-body-content">
+                    <div class="row">
+                        <div class="form-group mt-repeater">
+                            <div id="CC" data-repeater-list="group-c">
+                                <div id="CC" data-repeater-item class="mt-repeater-item">
+                                    <div class="row mt-repeater-row">
+                                        <div class="col-xs-2">
+                                            <label class="control-label">编号</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Number0" name="Number0" class="form-control" value="HAMP-QP-28" readonly="readonly" />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">名称</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="Name0" name="Name0" class="form-control" value="生产件批准控制程序 B1" readonly="readonly" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">一级审批人员</label>
+                                            <span class="required" aria-required="true"> * </span>
+                                            <input type="text" id="First0" name="First0" onclick="selectMultiName1(0)" class="form-control" value="" readonly="readonly" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">二级审批人员</label>
+                                            <input type="text" id="Second0" name="Second0" onclick="selectMultiName2(0)" class="form-control" value=""readonly="readonly"  />
+                                        </div>
+                                        <div class="col-xs-2">
+                                            <label class="control-label">三级审批人员</label>
+                                            <input type="text" id="Third0" name="Third0" onclick="selectMultiName3(0)" class="form-control" value="" readonly="readonly" />
+                                        </div>
+                                        <div class="col-xs-4">
+                                            <label class="control-label">原因</label>
+                                            <input id="Reason0" type="text" name="Reason0" class="form-control"readonly="readonly"  />
+                                        </div>
+                                        <div class="col-xs-4" style="padding-top:10px">
+                                            <input id="uploadify0" name="uploadify0" type="file" class="form-control"readonly="readonly"  />
+                                            <div id="FileUpList0" name="FileUpList0">
+                                                <div id="FileUpList0" name="FileUpList0">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        @*<div style="height: 29px; padding-top: 3px;">
+                                                <label style="float: left; padding: 4px;">附 件：</label>
+                                                <div style="float: left;">
+                                                    <input id="uploadify" name="uploadify" type="file" />
+                                                </div>
+                                            </div>
+                                            <div id="FileUpList" style="padding-left: 60px;">
+                                            </div>*@
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </form>
+    </div>
+</div>

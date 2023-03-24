@@ -1,0 +1,63 @@
+@{
+    ViewBag.Title = "Base_SXZD[Base_SXZD]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var type = GetQuery('type');//主键
+    var Parentid = GetQuery('Parentid');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/Base_SXZD/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        } else {
+            $('#parentid').val(Parentid);
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["stype"] = type;
+        AjaxJson("/CommonModule/Base_SXZD/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>编码：</th>
+            <td class='formValue'>
+                <input id="id" maxlength=36 type="text" class="txt" hidden="hidden" />
+                <input id="code" maxlength=50 type="text" class="txt" datacol="yes" err="编码" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>名称：</th>
+            <td class='formValue'>
+                <input id="name" maxlength=50 type="text" class="txt" datacol="yes" err="名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>排序：</th>
+            <td class='formValue'>
+                <input id="sort" maxlength=50 type="text" class="txt" datacol="yes" err="排序" checkexpession="NotNull" />
+                <input id="parentid" maxlength=36 type="text" class="txt" hidden="hidden" />
+            </td>
+            <th class='formTitle required'> </th>
+            <td class='formValue'>
+               
+            </td>
+        </tr>
+        
+    </table>
+</form>

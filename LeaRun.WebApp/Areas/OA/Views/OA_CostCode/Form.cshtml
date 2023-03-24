@@ -1,0 +1,74 @@
+@{
+    ViewBag.Title = "OA_CostCode[OA_CostCode]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_CostCode/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_CostCode/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=Leader&FrameName=Form&CodeControl=Code";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectNameNew() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?NameControl=ReportReceiving&FrameName=Form&IdControl=CodeNew";
+        openDialog(url, "UserMoreSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <input id="Code" maxlength=50 class="txt" datacol="yes"  hidden="hidden" />
+    <input id="CodeNew" maxlength=50 class="txt" datacol="yes" hidden="hidden" />
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>收益成本中心：</th>
+            <td class='formValue'>
+                <input id="CostCode" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>科目：</th>
+            <td class='formValue'>
+                <input id="Subject" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>部门负责人：</th>
+            <td class='formValue'>
+                <input id="Leader" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="部门负责人" checkexpession="NotNull"   />
+            </td>
+            @*<th class='formTitle '>部门负责人工号：</th>
+            <td class='formValue'>
+            </td>*@
+            <th class='formTitle '>报表接受人：</th>
+            <td class='formValue'>
+                <input id="ReportReceiving" maxlength=50 type="text" class="txt" onclick="selectNameNew()" readonly="readonly" datacol="yes" err="报表接受人" checkexpession="NotNull" />
+            </td>
+        </tr>
+    </table>
+</form>

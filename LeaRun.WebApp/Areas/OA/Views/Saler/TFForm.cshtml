@@ -1,0 +1,177 @@
+@{
+    ViewBag.Title = "DE_Drawing[DE_Drawing]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#Ordertype", "订单类型", "==请选择==");
+        //BindDropItem("#state", "是否", "==请选择==");
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/Saler/SetFormToo", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        debugger
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/OA/Saler/SubmitFormToo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+</script>
+
+@*<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>*@
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>类别：</th>
+            <td class='formValue' colspan="3">
+                <input id="类别" maxlength=50 type="text" class="txt" datacol="yes" err="类别" />
+            </td>
+            <th class='formTitle '>客户：</th>
+            <td class='formValue' colspan="3">
+                <input id="客户" maxlength=50 type="text" class="txt" datacol="yes" err="客户" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>客户PN：</th>
+            <td class='formValue' colspan="3">
+                <input id="客户PN" maxlength=50 type="text" class="txt" datacol="yes" err="客户PN" />
+            </td>
+            <th class='formTitle '>汉捷PC：</th>
+            <td class='formValue' colspan="3">
+                <input id="汉捷PC" maxlength=50 type="text" class="txt" datacol="yes" err="汉捷PC" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>销售订单：</th>
+            <td class='formValue' colspan="3">
+                <input id="销售订单" maxlength=50 type="text" class="txt" datacol="yes" err="销售订单" />
+            </td>
+            <th class='formTitle '>数量：</th>
+            <td class='formValue' colspan="3">
+                <input id="数量" maxlength=50 type="text" class="txt" datacol="yes" err="数量" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>交期：</th>
+            <td class='formValue' colspan="3">
+                <input id="交期" maxlength=50 type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="交期" />
+            </td>
+            <th class='formTitle '>材料：</th>
+            <td class='formValue' colspan="3">
+                <input id="材料" maxlength=50 type="text" class="txt" datacol="yes" err="材料" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>生产排序：</th>
+            <td class='formValue' colspan="3">
+                <input id="生产排序" maxlength=50 type="text" class="txt" datacol="yes" placeholder="填写数值类型、不能为空" />
+            </td>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <input id="备注" maxlength=50 type="text" class="txt" datacol="yes" err="备注"  readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>预计交期：</th>
+            <td class='formValue' colspan="3">
+                <input id="预计交期" maxlength=50 type="text" class="txt" datacol="yes" err="预计交期"  readonly="readonly" />
+            </td>
+            <th class='formTitle '>实际交期：</th>
+            <td class='formValue' colspan="3">
+                <input id="实际交期" maxlength=50 type="text" class="txt" datacol="yes" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" err="实际交期" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>是否关闭：</th>
+            <td class='formValue' colspan="3">
+                <select id="是否关闭" maxlength=50 type="text" class="txt" >
+                    <option>否</option>
+                    <option>是</option>
+                </select>
+            </td>
+            <th class='formTitle '>状态：</th>
+            <td class='formValue' colspan="3">
+                <select id="状态" maxlength=50 type="text" class="txt">
+                    <option>==请选择==</option>
+                    <option>开灯中</option>
+                    <option>排产中</option>
+                    <option>下单中</option>
+                    <option>排班中</option>
+                    <option>生产中</option>
+                    <option>已入库</option>
+                    <option>已出货</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>项目号：</th>
+            <td class='formValue' colspan="3">
+                <input id="项目号" maxlength=50 type="text" class="txt" datacol="yes" />
+            </td>
+            <th class='formTitle'>订单类型：</th>
+            <td class='formValue' colspan="3">
+                <select id="Ordertype" maxlength=50 type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>类别排序：</th>
+            <td class='formValue' colspan="3">
+                <select id="类别排序" maxlength=50 type="text" class="txt">
+                    <option>==请选择==</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>7</option>
+                    <option>8</option>
+                    <option>9</option>
+                </select>
+            </td>
+            <th class='formTitle '>客户排序：</th>
+            <td class='formValue' colspan="3">
+                <select id="客户排序" maxlength=50 type="text" class="txt">
+                    <option>==请选择==</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>7</option>
+                    <option>8</option>
+                    <option>9</option>
+                </select>
+            </td>
+        </tr>
+
+        <tr style="display:none">
+            <td>
+                <input id="MFG时间" name="MFG时间" value=""  style="vertical-align: middle;" />
+                <input id="自动关闭时间" name="自动关闭时间" value="" style="vertical-align: middle;" />
+                </td>
+            </tr>
+    </table>
+</form>

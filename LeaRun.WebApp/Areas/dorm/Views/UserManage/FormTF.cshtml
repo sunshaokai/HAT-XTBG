@@ -1,0 +1,40 @@
+﻿@{
+    ViewBag.Title = "办理入住";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var identitycardnumber = GetQuery('identitycardnumber');
+    //保存事件
+    function AcceptClick() {
+        if (IsDelData(identitycardnumber)) {
+            confirmDialog("提示", "注：您确定要给该员工办理退房吗？", function (r) {
+                if (r) {
+                    Loading(true, "正在处理数据...");
+                    window.setTimeout(function () {
+                        var tfrq = $("#handle_at").val();
+                        AjaxJson("/dorm/building_area/DeleteEmployeeByCode?identitycardnumber=" + identitycardnumber, { tfrq: tfrq }, function (data) {
+                            tipDialog(data.Message, 3, data.Code);
+                            top.frames[tabiframeId()].btn_Search();
+                            closeDialog();
+                        });
+                    }, 200);
+                }
+            });
+        }
+    }
+
+</script>
+<form id="form1">
+    <div id="message" style="display: none; padding: 1px; padding-bottom: 0px;"></div>
+    <div class="ScrollBar" style="margin: 1px; overflow: hidden;">
+        <!--基本信息-->
+        <table class="form">
+            <tr>
+                <th class="formTitle">退房日期：</th>
+                <td class="formValue">
+                    <input id="handle_at" type="text" class="txt Wdate" onfocus="WdatePicker({maxDate:'%y-%M-%d'})"  value="@LeaRun.Utilities.DateTimeHelper.GetToday()"/>
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

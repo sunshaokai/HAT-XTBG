@@ -1,0 +1,230 @@
+﻿@{
+    ViewBag.Title = "处理页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+@*<script src="~/Content/Scripts/ueditor/ueditor.all.min.js"></script>*@
+
+<!--编辑器组件start-->
+@*<script src="~/Content/Scripts/ckeditor/ckeditor.js"></script>*@
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var con = GetQuery('con');//主键
+    $(function () {
+        InitConter();
+    })
+    function Bind(g) {
+        AjaxJson("/PMC/PMC_ProductionGreenLight/CLUpdate", { KeyValue: KeyValue, num: g, con: con }, function (data) {
+            alert("操作成功！");
+            window.top.opener = null;
+            window.top.open('', '_self');
+            window.top.close();
+        });
+    }
+
+    //得到一个对象实体
+
+    function InitConter() {
+        AjaxJson("/PMC/PMC_ProductionGreenLight/InShow", { KeyValue: KeyValue }, function (data) {
+            var html = '';
+            html +=
+     '<tr><td><input id="salesord" name="salesord" type="text" class="form-control" value="' + data[0].salesord + '" readonly="readonly" /></td>' +
+     '<td><input id="itemnum" name="itemnum" type="text" class="form-control" value="' + data[0].itemnum + '" readonly="readonly" /></td>' +
+     '<td><input id="process" name="process" type="text" class="form-control" value="' + data[0].process + '" readonly="readonly" /></td>' +
+     '</tr>';
+            $("#isd").append(html);
+        });
+    }
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #67809F;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1000px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    table.gridtable {
+        width: 100%;
+        font-family: verdana,arial,sans-serif;
+        font-size: 11px;
+        color: #333333;
+        border-width: 1px;
+        border-color: #666666;
+        border-collapse: collapse;
+    }
+
+        table.gridtable th {
+            border-width: 1px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #dedede;
+        }
+
+        table.gridtable td {
+            border-width: 1px;
+            padding: 8px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #ffffff;
+        }
+
+    .myselect i {
+        position: absolute;
+        left: 5px;
+        top: 3px;
+        width: 25px;
+        height: 25px;
+        border-radius: 20px;
+        background-color: #d2d2d2;
+        -webkit-transition: .1s linear;
+        transition: .1s linear;
+    }
+
+    .myselect {
+        float: left;
+        width: 60px;
+        position: relative;
+        height: 35px;
+        line-height: 22px;
+        min-width: 35px;
+        padding: 0 5px;
+        margin-top: 8px;
+        border: 1px solid #d2d2d2;
+        border-radius: 20px;
+        cursor: pointer;
+        background-color: #fff;
+        -webkit-transition: .1s linear;
+        transition: .1s linear;
+    }
+
+    .form-onswitch {
+        border-color: #5FB878;
+        background-color: #5FB878 !important;
+    }
+
+        .form-onswitch i {
+            left: 100% !important;
+            margin-left: -30px;
+            background-color: #fff !important;
+        }
+</style>
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+
+                </div>
+                <br>
+                <div class="timeline1-item">
+
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <table class="gridtable" id="isd">
+                                <tr>
+                                    <th>销售单号</th>
+                                    <th>件码</th>
+                                    <th>工序</th>
+                                </tr>
+                            </table><br>
+                            <div style="text-align:center">
+                                <input id="complsete" type="button" style="width:70px;height:30px;" value="同  意" onclick="Bind(1)" />
+                                <input id="complete" type="button" style="width:70px;height:30px;" value="不同意" onclick="Bind(2)" />
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

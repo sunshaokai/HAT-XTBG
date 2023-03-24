@@ -1,0 +1,130 @@
+@{
+    ViewBag.Title = "合同支付表》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!IsNullOrEmpty(KeyValue)) {
+            AjaxJson("/PM/PM_htzfsq/SetContractForm", { KeyValue: KeyValue}, function (data) {
+                data['addtime'] = formatDate(data['addtime'], 'yyyy-MM-dd');
+                $.each(data['fujian'].rows, function (j) {
+                    $("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px;"><a href=\"javascript:btn_download(\'' + data['fujian'].rows[j].networkfileid + '\');\">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)</a></p>');
+                })
+                $.each(data['km'].rows, function (j) {
+                    $("#tt").append('<tr id="tr' + (j + 1) + '"><td class=\'formValue\'><input id="piid' + (j + 1) + '" type="hidden" value=' + data['km'].rows[j].piid + ' /><input id="piname' + (j + 1) + '" value=' + data['km'].rows[j].piname + ' type="text" class="txt" readonly="readonly" datacol="yes" err="科目名称" checkexpession="NotNull" /></td><td class=\'formValue\'><input id="pibudget' + (j + 1) + '" maxlength=23 type="text" class="txt" readonly="readonly" value=' + data['km'].rows[j].pibudget + ' /></td><td class=\'formValue\'><input id="actualamount' + (j + 1) + '" maxlength=23 type="text" class="txt" value=' + data['km'].rows[j].actualamount + ' /></td></tr>');
+                })
+                SetWebLable(data);
+            });
+        }
+    }
+    function btn_download(KeyValue) {
+        if (IsChecked(KeyValue)) {
+            var url = '/ExampleModule/Document/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+</script>
+<style>
+    .form .formTitle {
+        width: 150px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>合同名称：</th>
+            <td id="ppp" class='formValue'>
+                <label id="ciname" />
+            </td>
+            <th class='formTitle'>合同编号：</th>
+            <td  class='formValue'>
+                <label id="cicode" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle'>所属项目：</th>
+            <td class='formValue'>
+                <label id="projectname" />
+            </td>
+            <th class='formTitle'>乙方：</th>
+            <td class='formValue'>
+                <label id="cjfname" />
+            </td>
+            
+        </tr>
+        <tr>
+            <th class='formTitle'>合同金额（元）：</th>
+            <td class='formValue'>
+                <label id="amount" />
+            </td>
+            <th class='formTitle'>累计支付金额（元）：</th>
+            <td class='formValue'>
+                <label id="ljzfje" />
+            </td>
+           
+        </tr>
+        <tr>
+            <th class='formTitle'>本次申请支付金额（元）：</th>
+            <td class='formValue'>
+                <label id="zfje" />
+            </td>
+            <th class='formTitle'>尾欠金额约（元）：</th>
+            <td class='formValue'>
+                <label id="wqje" />
+            </td>
+            @*<th class='formTitle'>累计申请支付金额（元）：</th>
+            <td class='formValue'>
+                <label id="ljsqzfje" />
+            </td>*@
+            
+        </tr>
+        <tr>
+            <th class='formTitle'>经办人：</th>
+            <td class='formValue'>
+                <label id="operatename" />
+            </td>
+            
+            <th class='formTitle'>填报日期：</th>
+            <td class='formValue' >
+                <label id="addtime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="remark" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>附件：</th>
+            <td class='formValue' colspan="3">
+                <div id="FileUpList" style="padding-left:5px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+    <div style="height:3px;"></div>
+    <table id="tt" class="form">
+        <tr>
+            <td class='formValue' style="width:400px;text-align:center;">
+                科目名称
+            </td>
+            <td class='formValue' style="width:150px;text-align:center;">
+                预算金额
+            </td>
+            <td class='formValue' style="width:150px;text-align:center;">
+                发生金额
+            </td>
+        </tr>
+    </table>
+</form>

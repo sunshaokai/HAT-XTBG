@@ -1,0 +1,318 @@
+﻿@{
+    ViewBag.Title = "MFG[mfg]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Scripts/kalendaeJs/kalendae.css" rel="stylesheet" />
+
+
+<script src="~/Content/Scripts/kalendaeJs/kalendae.standalone.js"></script>
+<script type="text/javascript">
+    var arryObj = []; var lastrow; var lastcell;
+    $(document).ready(function () {
+        BindDropItem("#year", "年度", "==年度==");
+        BindDropItem("#month", "月度", "==月度==");
+        //BindDropItemstr1("#saleOrd", "==请选择设备==");
+
+        $("#year").val((new Date).getFullYear());
+        $("#month").val((new Date).getMonth() + 1);
+
+        InitGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    function InitGrid() {
+        var saleOrd = $("#saleOrd").val();
+        AjaxJson("/MFG/SBJD/GetGridColModelTo", { saleOrd: saleOrd }, function (data) {
+            debugger
+            GetGrid(data);
+        });
+    }
+    //加载表格
+    function GetGrid(data) {
+        var lastsel2;//之前的rowId
+        var $this = $(this);
+        var thisValue = $this.attr("id");
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/MFG/SBJD/GridPageListJsonNew")?thisValue=" + thisValue,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: data.colModel,
+            beforeEditCell: function (rowid, cellname, v, iRow, iCol) {
+                lastrow = iRow;
+                lastcell = iCol;
+            },
+            onSelectRow: function (rowId, status) {
+                if (rowId != null) {
+                    $('#gridTable').jqGrid('restoreRow', lastsel2);
+                    $('#gridTable').jqGrid('editRow', rowId, true);
+                    lastsel2 = rowId;
+                }
+            },
+
+            gridComplete: function () {
+                tianjia();
+            },
+            editurl: "@Url.Content("~/MFG/SBJD/SaveRowData")?dr=" + GetJqGridRowIndx("#gridPager"),
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [10, 25, 50, 100, 1000],
+            sortname: 's_so desc,s_gx ',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: false,
+            autoScroll: true,
+            gridview: true,
+            multiselect: true,
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+
+    function tianjia() {
+        debugger
+        var ids = jQuery("#gridTable").jqGrid('getDataIDs');
+        for (var i = 0; i < ids.length; i++) {
+            var cl = ids[i];
+            var se = "<input  class='btn green tooltips' style='margin:0px auto' type='button' value='保存' onclick=\"jQuery('#gridTable').saveRow('"
+                + cl + "');\" />";
+            jQuery("#gridTable").jqGrid('setRowData', ids[i],
+                {
+                    act: se
+                });
+        }
+    }
+
+    function ReGetGrid() {
+        var saleOrd = $("#saleOrd").val();
+        var so = $("#so").val();
+        var wo = $("#wo").val();
+        var pc = $("#pc").val();
+        AjaxJson("/MFG/SBJD/GetGridColModelTo", { saleOrd: saleOrd }, function (data) {
+            $("#grid_List").empty();
+            $("#grid_List").append('<table id="gridTable" ></table>');
+            debugger
+            var row = GetJqGridRowIndx(jgrid('id'));
+
+
+            $("#gridTable").jqGrid({
+                url: "@Url.Content("~/MFG/SBJD/GridPageListJsonNew")?saleOrd=" + escape(saleOrd) ,
+                datatype: "json",
+                height: 'auto',
+                autowidth: true,
+                colModel: data.colModel,
+
+
+
+                onSelectRow: function (rowId, status) {
+                    if (rowId && rowId !== lastsel2) {
+                        $('#gridTable').jqGrid('restoreRow', lastsel2);
+                        $('#gridTable').jqGrid('editRow', rowId, true);
+                        lastsel2 = rowId;
+                    }
+                },
+
+
+                editurl: "@Url.Content("~/MFG/SBJD/SaveRowData")",
+                pager: "#gridPager",
+                viewrecords: true,
+                rowNum: 100,
+                rowList: [10, 25, 50, 100, 1000],
+                sortname: 's_so desc,s_gx ',
+                sortorder: 'asc',
+                rownumbers: true,
+                shrinkToFit: false,
+                autoScroll: true,
+                gridview: true,
+                multiselect: true,
+            });
+
+            $("#gridTable").jqGrid('setFrozenColumns');
+        });
+
+    }
+
+    //自定义列格式
+    jQuery.extend($.fn.fmatter, {
+        fontFormatter: function (cellvalue, options, rowdata) {
+            if (cellvalue == undefined)//先判断null值，cellvalue如果为int?则可以放在switch中判断
+            {
+                return "0";
+            }
+            else {
+                return cellvalue;
+            }
+        }
+    });
+    //搜索
+    function btn_Search() {
+        debugger
+        ReGetGrid();
+    }
+
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_PMCSCPG/S_From";
+        openDialog(url, "Form", "新增", 900, 400, function (iframe) {
+
+            iframe.AcceptClick();
+            //ReGetGrid();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/S_From?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 900, 400, function (iframe) {
+                iframe.AcceptClick();
+                //ReGetGrid();
+            });
+        }
+    }
+    //Code
+    function btn_code() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/Code_Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "复制", 900, 400, function (iframe) {
+                iframe.AcceptClick();
+                //ReGetGrid();
+            });
+        }
+    }
+
+
+    function btn_dcExcel() {
+        window.location.href = "/OA/OA_PMCSCPG/ExcelNew";
+
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_PMCSCPG/DeleteSCJH', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/S_Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 900, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //下拉框 设备
+    //function BindDropItemstr1(ControlId, Memo) {
+    //    debugger
+    //    $(ControlId).html("");
+    //    if (!IsNullOrEmpty(Memo)) {
+    //        $(ControlId).append("<option value=''>" + Memo + "</option>");
+    //    }
+    //    AjaxJson('/OA/OA_PMCSCPG/BinDingItemsJsonToo', {}, function (data) {
+    //        debugger
+    //        for (var i = 0; i < data.length; i++) {
+    //            $(ControlId).append($("<option></option>").html(data[i].devicedesc));
+    //        }
+    //        Loading(false);
+    //    });
+    //}
+
+
+    function Isshows(id) {
+        var isOK = true;
+        if (id == undefined || id == "" || id == 'null' || id == 'undefined') {
+            isOK = false;
+            tipDialog('您没有选中任何项,请您选中后再操作。', 4, 'warning');
+        } else if (id.split(",").length > 5) {
+            isOK = false;
+            tipDialog('很抱歉,最多只能选择五条记录。', 4, 'warning');
+        }
+        return isOK;
+    }
+
+    function Isshowts(id) {
+        var isOK = true;
+        if (id == undefined || id == "" || id == 'null' || id == 'undefined') {
+            isOK = false;
+            tipDialog('您没有选中任何项,请您选中后再操作。', 4, 'warning');
+        } else if (id.split(",").length > 1) {
+            isOK = false;
+            tipDialog('编辑,只能选择一条记录。', 4, 'warning');
+        }
+        return isOK;
+    }
+
+    //导出
+    function btn_dpr() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var s_sb = GetJqGridRowValue("#gridTable", "s_sb");
+        if (Isshows(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/S_DPr?KeyValue=" + KeyValue + "&s_sb=" + escape(s_sb);
+            FullDialog(url, "S_Pr", "查看导出", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                @*<div class="col-xs-1">
+                    <select id="so" type="text" class="form-control"></select>
+                </div>
+                <div class="col-xs-1">
+                    <select id="wo" type="text" class="form-control"></select>
+                </div>
+                <div class="col-xs-1">
+                    <select id="pc" type="text" class="form-control"></select>
+                </div>*@
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <select id="saleOrd" type="text" class="form-control"></select>
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+

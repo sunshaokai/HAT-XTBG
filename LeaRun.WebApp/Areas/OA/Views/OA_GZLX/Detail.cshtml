@@ -1,0 +1,60 @@
+@{
+    ViewBag.Title = "OA_GZLX[工作联系]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/HR/OA_GZLX/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['fqsj'] = formatDate(data['fqsj'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebLable(data);
+                GetFile(KeyValue);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>发起人：</th>
+            <td class='formValue'>
+                <label id="username" />
+            </td>
+            <th class='formTitle '>发起时间：</th>
+            <td class='formValue'>
+                <label id="fqsj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>标题：</th>
+            <td class='formValue' colspan="3">
+                <label id="title" />
+            </td>
+            
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <td style="width: 60px;">
+                                <label>工作联系函：</label>
+                            </td>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

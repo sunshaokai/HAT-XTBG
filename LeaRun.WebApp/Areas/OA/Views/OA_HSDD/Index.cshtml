@@ -1,0 +1,115 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_HSDD/PRCSCT")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+            { label: '销售订单', name: '销售订单', index: '销售订单', width: 80, align: 'right', sortable: true },
+            { label: '下单量', name: '下单量', index: '下单量', width: 50, align: 'right', sortable: true },
+            { label: '行号', name: '行号', index: '行号', width: 40, align: 'right', sortable: true },
+            { label: '件码', name: '件码', index: '件码', width: 100, align: 'right', sortable: true, },
+            { label: '升级行号', name: '升级行号', index: '升级行号', width: 70, align: 'right', sortable: true,hidden:true },
+            { label: '升级件码', name: '升级件码', index: '升级件码', width: 100, align: 'right', sortable: true, hidden: true },
+            {
+                label: '发货日期', name: '发货日期', index: '发货日期', width: 80, align: 'right', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    return formatDate(cellvalue, 'yyyy-MM-dd');
+                } },
+            {
+                label: '预计交货日期', name: '预计交货日期', index: '预计交货日期', width: 90, align: 'right', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    return formatDate(cellvalue, 'yyyy-MM-dd');
+                }
+            },
+            { label: '是否延迟', name: '是否延迟', index: '是否延迟', width: 70, align: 'right', sortable: true },
+            { label: '项目', name: '项目', index: '项目', width: 40, align: 'right', sortable: true, hidden: true },
+            { label: '发货数量', name: '发货数量', index: '发货数量', width: 70, align: 'right', sortable: true },
+            { label: '单价', name: '单价', index: '单价', width: 100, align: 'right', sortable: true },
+            { label: '收入', name: '收入', index: '收入', width: 100, align: 'right', sortable: true },
+              { label: '物料成本', name: '物料成本', index: '物料成本', width: 80, align: 'right', sortable: true },
+              { label: '人工成本', name: '人工成本', index: '人工成本', width: 80, align: 'right', sortable: true },
+              { label: '附加成本', name: '附加成本', index: '附加成本', width: 80, align: 'right', sortable: true },
+              { label: '管理成本', name: '管理成本', index: '管理成本', width: 80, align: 'right', sortable: true },
+              { label: '转包成本', name: '转包成本', index: '转包成本', width: 80, align: 'right', sortable: true },
+               { label: '单位成本合计', name: '单位成本合计', index: '单位成本合计', width: 100, align: 'right', sortable: true },
+              { label: '标准成本', name: '标准成本', index: '标准成本', width: 100, align: 'right', sortable: true },
+              { label: '标准毛利', name: '标准毛利', index: '标准毛利', width: 100, align: 'right', sortable: true },
+              { label: '标准毛利率', name: '标准毛利率', index: '标准毛利率', width: 100, align: 'right', sortable: true },
+              {
+                  label: '采购成本差异', name: '采购成本差异', index: '采购成本差异', width: 100, align: 'right', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                      if (cellvalue < 0) {
+                          return "<font color='red'>"+cellvalue+"</font>";
+                      } else {
+                          return cellvalue;
+                      }
+                  }
+              },
+              { label: '生产使用量差异', name: '生产使用量差异', index: '生产使用量差异', width: 100, align: 'right', sortable: true },
+              { label: '实际毛利', name: '实际毛利', index: '实际毛利', width: 100, align: 'right', sortable: true },
+              { label: '贡献毛利', name: '贡献毛利', index: '贡献毛利', width: 100, align: 'right', sortable: true },
+              { label: '实际毛利率', name: '实际毛利率', index: '实际毛利率', width: 100, align: 'right', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 200, 300, 400, 1000],
+            sortname: '销售订单',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: false,
+            gridview: true,
+        });
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_HSDD/PRCSCT")?keywords=" + escape(keywords), page: 1
+        }).trigger('reloadGrid');
+    }
+    //导出Excel
+    function btn_derive() {
+        SetDeriveExcel("#gridTable", "订单核算信息");
+        openDialog("/CommonModule/ExcelImport/DeriveDialog", "DeriveDialog", "订单核算信息导出", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

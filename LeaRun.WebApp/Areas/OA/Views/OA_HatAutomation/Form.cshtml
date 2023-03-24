@@ -1,0 +1,819 @@
+﻿@{
+    ViewBag.Title = "Form";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var ht = new HashTable();
+    $(function () {
+        uploadify();
+        uploadifyK('zp');
+        $("#zpUploadify-button").css("margin-left", "52px");
+        $("#zpyc").hide();
+        calculationPL();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_HatAutomation/SetForm", { KeyValue: KeyValue }, function (data) {
+                GetFileFormK(data, 'zp');
+                $("#PL").val(data['PL']);
+                $("#Delivery").val(data['Delivery']);
+                $("#Client").val(data['Client']);
+                $("#SO").val(data['SO']);
+                $("#PO").val(data['PO']);
+                $("#HATPC").val(data['HATPC']);
+                $("#Item").val(data['Item']);
+                $("#Qty").val(data['Qty']);
+                $("#Time").val(data['Time']);
+                $("#DeliveryDate").val(data['DeliveryDate']);
+                $("#CustomerPN").val(data['CustomerPN']);
+                $("#Tracking").val(data['Tracking']);
+                $("#sfile").val(data['sfile']);
+                $("#WeightKg").val(data['WeightKg']);
+                $("#Volume").val(data['Volume']);
+                $("#Shipper").val(data['Shipper']);
+                $("#YwFile").val(data['YwFile']);
+                $("#zp").val(data['zp']);
+                for (var i = 1; i < 17; i++) {
+                    if (data['CHNR' + i] != null) {
+                        $("#CHNR" + i).val(data['CHNR' + i]);
+                    }
+                }
+               
+                if ($("#sfile").val()=="") {
+                    $("#sfile").val("/QA/QA/2021年资料/提交顾客报告、顾客资料");
+                }
+                var photo = data['zp'];
+                var photoArray = photo.split(',');
+                for (var i = 0; i < photoArray.length; i++) {
+                    if (!ht.containsKey(i)) {
+                        ht.add(i, photoArray[i]);
+                    }
+                }
+            });
+        }
+        GetFileFormAuto(KeyValue + "-CCX", "FileUpList");
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        debugger
+        SaveFile(KeyValue + "-CCX");
+        var AccessoryJson = new Array();
+        var Accessory = {
+            id: GetQuery('KeyValue'),
+            PL: $("#PL").val(),
+            Delivery: $("#Delivery").val(),
+            Client: $("#Client").val(),
+            SO: $("#SO").val(),
+            PO: $("#PO").val(),
+            HATPC: $("#HATPC").val(),
+            Item: $("#Item").val(),
+            Qty: $("#Qty").val(),
+            Time: $("#Time").val(),
+            DeliveryDate: $("#DeliveryDate").val(),
+            CustomerPN: $("#CustomerPN").val(),
+            Tracking: $("#Tracking").val(),
+            sfile: $("#sfile").val(),
+            WeightKg: $("#WeightKg").val(),
+            Volume: $("#Volume").val(),
+            Shipper: $("#Shipper").val(),
+            YwFile: $("#YwFile").val(),
+            zp: $("#zp").val(),
+            CHNR1: $("#CHNR1").val(),
+            CHNR2: $("#CHNR2").val(),
+            CHNR3: $("#CHNR3").val(),
+            CHNR4: $("#CHNR4").val(),
+            CHNR5: $("#CHNR5").val(),
+            CHNR6: $("#CHNR6").val(),
+            CHNR7: $("#CHNR7").val(),
+            CHNR8: $("#CHNR8").val(),
+            CHNR9: $("#CHNR9").val(),
+            CHNR10: $("#CHNR10").val(),
+            CHNR11: $("#CHNR11").val(),
+            CHNR12: $("#CHNR12").val(),
+            CHNR13: $("#CHNR13").val(),
+            CHNR14: $("#CHNR14").val(),
+            CHNR15: $("#CHNR15").val(),
+            CHNR16: $("#CHNR16").val()
+        };
+        AccessoryJson.push(JSON.stringify(Accessory));
+        var AccessoryData = {
+            AccessoryJson: "[" + eval(AccessoryJson) + "]"
+        }
+        AjaxJson("/OA/OA_HatAutomation/SubmitFormBc?KeyValue=" + KeyValue, AccessoryData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function calculationPL() {
+        if (!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_HatAutomation/CalculationPL", {}, function (data) {
+                $("#PL").val(data.rows);
+            });
+        }
+    }
+    //上传文件
+    var k = 0;
+    function uploadifyK(obj) {
+        debugger
+        $("#" + obj + 'Uploadify').uploadify({
+            uploader: '/OA/OA_HatAutomation/UploadFile',
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "上传图片",
+            height: 24,
+            width: 70,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            onUploadSuccess: function (file, data, response) {
+                
+                var DataJson = JSON.parse(data);
+                var luji = $("#zp").val();
+                k = k + 1
+                if (DataJson.Path != "") {
+                    dd.innerHTML += "<div style='float:left' ><img  id='img" + k + "'src='" + DataJson.Path + "'style=\"display: block; width: 200px; height: 180px;\"><button id = \"Delete" + k + "\" onclick=\"btn_Delete(" + k + ")\" style=\"color: red;margin:0 auto\" type=\"button\">删除</button></div>";
+                }
+                $("#zp").val(luji + "," + DataJson.Path);
+            }
+        });
+    }
+    function GetFileFormK(data, objId) {
+        debugger
+        if (data[objId] != null) {
+            var dd = document.getElementById("dd");
+            dd.innerHTML = "";
+            var cars = data['zp'].split(",");
+            for (var i = 0; i < cars.length; i++) {
+                if (cars[i] != "") {
+                    dd.innerHTML += "<div style='float:left' ><img  id='img" + i + "'src='" + cars[i] + "'style=\"display: block; width: 200px; height: 180px;\"><button id = \"Delete" + i + "\" onclick=\"btn_Delete(" + i + ")\" style=\"color: red;margin:0 auto\" type=\"button\">删除</button></div>";
+                }
+            }
+            k = cars.length;
+        }
+    }
+
+    function btn_Delete(potoid)
+    {
+        debugger
+        $("#img" + potoid).remove(); //删除图片
+        $("#Delete" + potoid).remove();//删除按钮
+        //var luji = $("#zp").val();//将值赋给luji
+        var NewLuJi = "";//定义变量
+        //var cars = luji.split(",");//根据逗号将值拆分
+        
+        ht.remove(potoid);
+        var htVal = ht.getValues();
+        //cars.splice(potoid, 1);
+        for (var i = 0; i < htVal.length ; i++) {
+            //if (cars[i]!="") {
+            NewLuJi += htVal[i] + ",";
+            //}
+        }
+        $("#zp").val(NewLuJi);
+    }
+
+</script>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">HAT每日发货信息</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">客户信息</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            客户
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Client" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            客户件码
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CustomerPN" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">销售信息</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            箱单号/送货单号
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="PL" type="text" class="form-control" value="" style='font-size:17px;color:red;' />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            发货单号
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Delivery" type="text" class="form-control" value="" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            采购单号
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="PO" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            销售订单号
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="SO" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">产品信息</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            产品名称
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Item" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            产品件号
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="HATPC" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            发货日期
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="DeliveryDate" maxlength=50 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            发货数量
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Qty" name="Qty" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            总重量
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="WeightKg" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            总体积
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Volume" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">物流信息</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            物流/快递公司名称
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Shipper" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            快递单号
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Tracking" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            顾客文件随货发运
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <select id="YwFile" maxlength=50 type="text" class="form-control">
+                                                <option value="有">有</option>
+                                                <option value="无">无</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            路径
+                                            <span class="required" aria-required="true"> *注：\ 请用/代替 </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="sfile" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">出货确认清单</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号1.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR1" maxlength=100 type="text" value="产品有打标且尺寸和内容符合客户要求" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号2.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR2" maxlength=50 type="text" class="form-control" value="产品打标位置和尺寸是否正确"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号3.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR3" maxlength=100 type="text" class="form-control" value="出货资料有材质报告"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号4.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR4" maxlength=50 type="text" class="form-control" value="出货资料有全尺寸检验报告"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号5.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR5" maxlength=100 type="text" class="form-control" value="出货资料有GOM扫描报告"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号6.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR6" maxlength=50 type="text" class="form-control" value="出货外观进行全检（无毛刺，铝屑，划伤等）"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号7.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR7" maxlength=100 type="text" class="form-control" value="量产产品数量符合250个每箱（必须用透明胶带封住，并以红色的永久墨笔画上禁限量记号）"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号8.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR8" maxlength=50 type="text" class="form-control" value="样品数量按照订单要求"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号9.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR9" maxlength=100 type="text" class="form-control" value="包装时QA使用手机对包装过程和数量拍照确认"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号10.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR10" maxlength=50 type="text" class="form-control" value="标签内容符合要求，客户编码和图纸一致"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号11.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR11" maxlength=100 type="text" class="form-control" value="发货前检查所有的工单结束报告都存在"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号12.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR12" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号13.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR13" maxlength=100 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号14.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR14" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号15.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR15" maxlength=100 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            序号16.
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CHNR16" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <br>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">图片信息</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <div style="border-bottom-color:transparent;background:#F7F7F7;text-align:center;">
+                                            <input id="zpUploadify" name="zpUploadify" type="file" style="text-align:center;" />
+                                        </div>
+                                        <div class="input-icon right" id="zpyc">
+                                            <i class="fa"></i>
+                                            <input id="zp" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <div style="margin :0px auto; width:990px;">
+
+                                                <div id="dd" style="width:990px;"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">尺寸检查报告上传</span>
+                            </div>
+                            <div class="timeline-body-head-actions"> </div>
+                        </div>
+                        <hr>
+                        <div class="timeline-body-content">
+                                <div style="height: 29px; padding-top: 3px;">
+                                    <label style="float: left; padding: 4px;">尺寸检查报告上传：</label>
+                                    <div style="float: left;">
+                                        <input id="uploadify" name="uploadify" type="file" />
+                                    </div>
+                                </div>
+                                <div id="FileUpList" style="padding-left: 60px;">
+                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">操作</span>
+                            </div>
+                            <div class="timeline-body-head-actions"> </div>
+                        </div>
+                        <hr>
+                        <div class="timeline-body-content">
+                            <div class="row" style="text-align:center">
+                                <button type="button" class="btn green" style="width:96px;margin-right:10px;" onclick="AcceptClick()">保存</button>
+                                <button type="button" class="btn default" style="width:96px;" onclick="closeDialog()">返回</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

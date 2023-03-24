@@ -1,0 +1,245 @@
+@{
+    ViewBag.Title = "S_TimerTask[定时任务表]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        //两个下拉框开始
+        var taskstate = 0;
+        var url = "";
+        $("#taskState").bind("change", function () {
+            taskstate = $("#taskState").val();
+            $.ajax({
+                async: false,
+                url: "/Classes/S_TimerTask/getMethodList?taskstate=" + taskstate,
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+                    $("#methodName").empty();
+                    if (taskstate == 0) {
+                        $("#methodName").append("<option   value='0'  selected='selected' >" + "—请选择—" + "</option>");
+                    }
+                    else {
+                        $("#methodName").append("<option  value='0'  selected='selected'>" + "——All——" + "</option>");
+                    }
+                    for (var i = 0; i < data.HSMethodName.length; i++) {
+
+                        $("#methodName").append("<option>" + data.HSMethodName[i] + "</option>");
+                    }
+
+                }
+
+            }
+      )
+        }),
+
+            $.ajax({
+                async: false,
+                url: "/Classes/S_TimerTask/getMethodList?taskstate=" + taskstate,
+                type: "POST",
+                dataType: "json",
+                success: function (data) {
+
+                    for (var i = 0; i < data.HSMethodName.length; i++) {
+
+                        $("#methodName").append("<option>" + data.HSMethodName[i] + "</option>");
+                    }
+                }
+            });
+
+        //两个下拉框结束
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/Classes/S_TimerTask/GridPageListJson")?keywords=" + " " + "&taskState=" + 0 + "&methodName=" + "0",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '编号', name: 'tasknumber', index: 'tasknumber', width: 30, align: 'left', sortable: true },
+                    { label: '任务', name: 'taskname', index: 'taskname', width: 200, align: 'left', sortable: true },
+                    { label: '周期', name: 'tasktype', index: 'tasktype', width: 50, align: 'left', sortable: true },
+                    { label: '时间', name: 'tasktime', index: 'tasktime', width: 50, align: 'left', sortable: true },
+                    { label: '提醒', name: 'messageusersname', index: 'messageusersname', width: 280, align: 'left', sortable: true },
+                    { label: '超送', name: 'messagesendname', index: 'messagesendname', width: 120, align: 'left', sortable: true },
+                    { label: '密送', name: 'messagebccsendname', index: 'messagebccsendname', width: 80, align: 'left', sortable: true },
+                    {
+                        label: '启用？', name: 'taskstate', index: 'taskstate', width: 30, align: 'left', sortable: true, formatter: function (value, rec) {
+                            if (value == "启用") {
+                                return "<span style='color:green;'>启用</span>";
+                            }
+                            return "<span style='color:red;'>停用</span>";
+                        }
+                    },
+                    { label: '通知类型', name: 'messagetype', index: 'messagetype', width: 40, align: 'left', sortable: true },
+                    {
+                        label: '操作', name: 'CZ', index: 'CZ', width: 40, align: 'left', sortable: true, formatter: function (value, rec) {
+                            return "<a onclick='CXJL()'>查看记录</a>";
+                        }
+                    },
+                        { label: '备注', name: 'context', index: 'context', width: 120, align: 'left', sortable: true },
+                  {
+                      label: '状态？', name: 'laststate', index: 'laststate', width: 30,
+                      align: 'center', sortable: true, formatter: function (value, rec) {
+                          if (value == "1") {
+                              return "<span style='color:green;'>正常</span>";
+                          }
+                          return "<span style='color:red;'>异常</span>";
+                      }
+                  }
+            ],
+            pager: "#gridPager",
+            sortname: 'tasktype asc,tasktime ',
+            sortorder: 'desc',
+            rownumbers: true,
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/Classes/S_TimerTask/Form"
+        openDialog(url, "Form", "新增", 770, 495, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/Classes/S_TimerTask/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 495, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/Classes/S_TimerTask/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/Classes/S_TimerTask/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 555);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var taskState = $("#taskState").val();
+        var methodName = $("#methodName").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/Classes/S_TimerTask/GridPageListJson")?keywords=" + escape(keywords) + "&taskState=" + taskState + "&methodName=" + methodName, page: 1
+        }).trigger('reloadGrid');
+    }
+
+    //手动执行定时任务
+    function runTimerTask() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/Classes/S_TimerTask/TimerTaskRun", { KeyValue: KeyValue }, function (data) {
+                alert(data.Message);
+            });
+        }
+    }
+    //查询记录
+    function CXJL() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/Classes/S_TimerTask/Index1?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "执行记录", 1000, 600);
+        }
+    }
+    //删除三个月前记录
+    function btn_deleteRZ() {
+        AjaxJson("/Classes/S_TimerTask/Deleterecord", {}, function (data) {
+            if (data.strJson != 1) {
+                tipDialog("已删除3个月前执行记录！", 3, 1);
+                windowload();
+            } else {
+                tipDialog("未完成操作！", 3, -1);
+            }
+        });
+
+    }
+    //
+
+</script>
+<style>
+    .ui-jqgrid tr.jqgrow td {
+        white-space: normal !important;
+        height: auto;
+        vertical-align: text-top;
+        padding-top: 2px;
+        display: table-cell;
+        vertical-align: middle;
+    }
+</style>
+<!--工具栏-->
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="select-icon right">
+
+                        <select id="taskState" name="taskState" class="form-control">
+                            <option value="0" selected="selected">—请选择状态—</option>
+                            <option value="1">—启用—</option>
+                            <option value="2">—已停用—</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-xs-2">
+                    <select id="methodName" name="methodName" class="form-control">
+                        <option value="0" selected="selected">—请选择方法—</option>
+                    </select>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+            <table id="gridTable"></table>
+            <div id="gridPager"></div>
+        </div>
+    </div>
+</div>

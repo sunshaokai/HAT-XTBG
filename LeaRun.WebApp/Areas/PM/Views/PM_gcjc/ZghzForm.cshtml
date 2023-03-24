@@ -1,0 +1,240 @@
+@{
+    ViewBag.Title = "整改回执》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindProject()
+        BindDropItem("#result", "result", "==请选择==");
+        BindDropItem("#pctype", "pctype", "==请选择==");
+        InitControl();
+        uploadify();
+        $("#form1").attr("style", "margin:1px;");
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            $("#zglistid").attr("disabled", "disabled");
+            AjaxJson("/PM/PM_gcjc/SetgcjcForm?type=3", { KeyValue: KeyValue }, function (data) {
+                data['hzdate'] = formatDate(data['hzdate'], 'yyyy-MM-dd');
+                @*
+                $.each(data['fujian'].rows, function (j) {
+                    $("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)<input type=\'hidden\' value=' + data['fujian'].rows[j].filename + ' name=\'subBoxedit\'/><a href=\"javascript:DeleteFileDataBase(\'' + data['fujian'].rows[j].networkfileid + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+                })
+                *@
+                $.each(data['fujian'].rows, function (j) {
+                    $("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)' + ' 【文字说明： ' + data['fujian'].rows[j].filedetail + ' 】 <input type=\'hidden\' value=' + data['fujian'].rows[j].filename + ' name=\'subBoxedit\'/><a href=\"javascript:DeleteFileDataBase(\'' + data['fujian'].rows[j].networkfileid + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+                });
+                SetWebControls(data);
+            });
+        }
+    }
+
+    function DeleteFileDataBase(id) {
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(id)) {
+            delConfirm1('/ExampleModule/Document/DeleteFile', { NetworkFileId: id }, Prompt);
+        }
+    }
+    function delConfirm1(url, parm, msg) {
+        confirmDialog("提示", msg, function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+                window.setTimeout(function () {
+                    AjaxJson(url, parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            $("#" + parm.NetworkFileId).remove();
+                        }
+                    });
+                }, 200);
+            }
+        });
+    }
+
+    //上传文件
+    var index_uploadify = 1;
+    var iMaxUpdateFileSize = 2048000;
+
+    @*
+    function uploadify() {
+        $("#uploadify").uploadify({
+            //uploader: '/ExampleModule/Document/SubmitUploadify?ptid=' + $("#ptid").val() + '&FolderId=7c03b425-7677-4434-9286-4b76631a3b76',
+            uploader: '/ExampleModule/Document/SubmitUploadify?ptid=' + $("#ptid").val() + '&FolderId=' + GetQuery('KeyValue'),
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加附件",
+            height: 26,
+            width: 80,
+            //uploadLimit: 5,
+            queueSizeLimit: 5,
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @{
+                LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+    }
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                $("#FileUpList").append('<p id=' + DataJson.NetworkFile.NetworkFileId + ' style="padding-bottom: 5px;">' + DataJson.NetworkFile.FileName + ' (' + DataJson.NetworkFile.FileSize + 'K)<input type=\'hidden\' value=' + DataJson.NetworkFile.NetworkFileId + ' name=\'subBox\'/><a href=\"javascript:DeleteFile(\'' + DataJson.NetworkFile.NetworkFileId + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+            }
+        });
+    }
+    *@
+    function uploadify() {
+        $("#uploadify").uploadify({
+            uploader: '/ExampleModule/Document/SubmitUploadify?ptid=' + $("#ptid").val() + '&FolderId=' + GetQuery('KeyValue') + '&type=3',
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加附件",
+            height: 26,
+            width: 80,
+            queueSizeLimit: 5,
+            //fileTypeExts: '*.jpg;*.jpeg;*.gif;*.png;',//限制上传文件格式
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @*@Html.Raw( ViewBag.formData)*@
+            @{
+                LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+            }
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                var html = "";
+                html += '<tr id="' + DataJson.NetworkFile.NetworkFileId + '">';
+                @*
+                if (DataJson.NetworkFile.Icon == "new") {
+                    html += '<td style="width: 16px;"><img src="@Url.Content("~/Content/Images/Icon16/page_white.png")" /></td>';
+                } else {
+                    html += '<td style="width: 16px;"><img src="../../Content/Images/Icon16/file_extension_' + DataJson.NetworkFile.Icon + '.png"/></td>';
+                }
+                *@
+                html += '<td style="width:150px; white-space:nowrap;"><div id="divFileName">' + DataJson.NetworkFile.FileName + '</div></td>';
+                html += '<td style="width:60px; white-space:nowrap;">大小：' + DataJson.NetworkFile.FileSize + '<input type=\'hidden\' value=' + DataJson.NetworkFile.NetworkFileId + ' name=\'subBox\'/></td>';
+                if (DataJson.Status = 0) {
+                    //if (DataJson.Status > 0) {
+                    html += '<td title="上传成功" style="width: 26px;"><img src="@Url.Content("~/Content/Images/Icon16/accept.png")" /></td>';
+                } else {
+                    html += '<td style="width:300px; white-space:nowrap; padding-left:30px;" title="添加文字说明"><img src="@Url.Content("~/Content/Metronic/Custom/images/edit.png")" />&nbsp;<input name="imgDetail" maxlength=100 type="text" class="txt" datacol="yes" err="文字说明" checkexpession="NotNull" placeholder="请填写文字说明" /></td>';
+                    html += '<td style="width:26px; padding-left:50px;" title="删除"><a href=\"javascript:DeleteFile(\'' + DataJson.NetworkFile.NetworkFileId + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" /></a></td>';
+
+                }
+                html += '</tr>';
+                $("#FileUpList").append(html);
+            }
+        });
+    }
+    function DeleteFile(id) {
+        $("#" + id).remove();
+    }
+
+    function BindProject() {
+        $("#ptid").html("");
+        $("#ptid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#ptid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#ptid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+        });
+    };
+
+    function selectchecklistid() {
+        var url = "/PM/PM_gcjc/ZglistSelect";
+        openDialog(url, "ZglistSelect", "整改单选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        KeyValue = postData["pcid"];
+
+        var id_group = "";
+        var _id_group = "";
+        var imgDetail_group = "";
+        $('input[name="subBox"]').each(function (i) {
+            id_group += "'" + $(this).val() + "'" + ",";
+        });
+        $('input[name="subBox"]').each(function (i) {
+            _id_group += $(this).val() + "*";
+        });
+        $('input[name="imgDetail"]').each(function (i) {
+            imgDetail_group += $(this).val() + "*";
+        });
+        postData["fujianid"] = id_group.substr(0, id_group.length - 1);
+        postData["_fujianid"] = _id_group.substr(0);
+        postData["fujianDetail"] = imgDetail_group.substr(0);
+
+        AjaxJson("/PM/PM_gcjc/SubmitReportForm?KeyValue=" + KeyValue + "&type=3", postData, function (data) {
+            //AjaxJson("/PM/PM_gcjc/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectjsrName() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?FrameName=Form&IdControl=hzjsrid&NameControl=hzjsrName&UserNumControl=";
+        openDialog(url, "UserSelect", "人员选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin:1px;display:none;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>整改单号：</th>
+            <td class='formValue'>
+                <input id="pcid" type="hidden" />
+                <input id="zglistid" type="text" class="txt icontree" readonly="readonly" onclick="selectchecklistid()" datacol="yes" err="整改单号" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle'>项目名称：</th>
+            <td class='formValue'>
+                <input id="ptid" type="hidden" />
+                <input id="projectname" type="text" class="txt" readonly="readonly" disabled="disabled" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>回执单号：</th>
+            <td class='formValue'>
+                <input id="hzlistid" maxlength=50 type="text" class="txt required" datacol="yes" err="回执单号" checkexpession="NotNull" value="@ViewBag.pcode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>整改日期：</th>
+            <td class='formValue'>
+                <input id="hzdate" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+            <th class='formTitle'>消息接收人：</th>
+            <td class='formValue'>
+
+                <input id="hzjsrid" type="hidden" />
+                <input id="hzjsrName" type="text" class="txt icontree" readonly="readonly" onclick="selectjsrName()" datacol="yes" err="消息接收人" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>整改情况：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="zgqk" class="txtArea" rows="15" maxlength=500 datacol="yes" err="整改情况" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>附件：</th>
+            <td class='formValue' colspan="3">
+                <input id="uploadify" name="uploadify" type="file" />
+                <div id="FileUpList" style="padding-left:5px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

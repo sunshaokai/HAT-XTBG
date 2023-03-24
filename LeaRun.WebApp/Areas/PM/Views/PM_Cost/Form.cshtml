@@ -1,0 +1,101 @@
+@{
+    ViewBag.Title = "PM_Cost[项目成本预算信息]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/PM_Cost/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/CommonModule/PM_Cost/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>成本预算ID：</th>
+            <td class='formValue'>
+                <input id="costid" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>项目ID：</th>
+            <td class='formValue'>
+                <input id="ptid" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>成本预算状态：</th>
+            <td class='formValue'>
+                <input id="status" maxlength=10 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>成本预算版本：</th>
+            <td class='formValue'>
+                <input id="version" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>版本说明：</th>
+            <td class='formValue'>
+                <input id="versionremark" maxlength=100 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>删除标志：</th>
+            <td class='formValue'>
+                <input id="DeleteMark" maxlength=10 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <input id="CreateDate" maxlength=23 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>创建用户主键：</th>
+            <td class='formValue'>
+                <input id="CreateUserId" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <input id="CreateUserName" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>修改时间：</th>
+            <td class='formValue'>
+                <input id="ModifyDate" maxlength=23 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改用户主键：</th>
+            <td class='formValue'>
+                <input id="ModifyUserId" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>修改用户：</th>
+            <td class='formValue'>
+                <input id="ModifyUserName" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>当前预算标记：</th>
+            <td class='formValue'>
+                <input id="CurrentMark" maxlength=10 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

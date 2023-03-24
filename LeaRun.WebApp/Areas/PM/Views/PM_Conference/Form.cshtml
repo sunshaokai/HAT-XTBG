@@ -1,0 +1,200 @@
+@{
+    ViewBag.Title = "会议纪要表》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindProject()
+        BindDropItem("#ctype", "ConferenceType", "==请选择==");
+        InitControl();
+        uploadify();
+        $("#form1").attr("style", "margin:1px;");
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_Conference/SetConferenceForm", { KeyValue: KeyValue }, function (data) {
+                data['ctime'] = formatDate(data['ctime'], 'yyyy-MM-dd');
+                $.each(data['fujian'].rows, function (j) {
+                    $("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)<input type=\'hidden\' value=' + data['fujian'].rows[j].filename + ' name=\'subBoxedit\'/><a href=\"javascript:DeleteFileDataBase(\'' + data['fujian'].rows[j].networkfileid + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+                })
+                SetWebControls(data);
+            });
+        }
+    }
+
+    function DeleteFileDataBase(id) {
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(id)) {
+            delConfirm1('/ExampleModule/Document/DeleteFile', { NetworkFileId: id }, Prompt);
+        }
+    }
+
+    function delConfirm1(url, parm, msg) {
+        confirmDialog("提示", msg, function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+                window.setTimeout(function () {
+                    AjaxJson(url, parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            $("#" + parm.NetworkFileId).remove();
+                        }
+                    });
+                }, 200);
+            }
+        });
+    }
+
+    function BindProject() {
+        $("#ptid").html("");
+        $("#ptid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#ptid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#ptid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+            $("#ptid").change(function () {
+                uploadify();
+            });
+        });
+    };
+    //function selectCustomer() {
+    //    var url = "/PM/PM_gcjc/SelectCustomer";
+    //    openDialog(url, "SelectCustomer", "参建方选择", 700, 457, function (iframe) {
+    //        iframe.AcceptClick();
+    //    });
+    //}
+
+    //function selectName() {
+    //    var url = "/PM/PM_gcjc/UserSelect";
+    //    openDialog(url, "UserSelect", "检查人选择", 700, 457, function (iframe) {
+    //        iframe.AcceptClick();
+    //    });
+    //}
+
+    //上传文件
+    var index_uploadify = 1;
+    var iMaxUpdateFileSize = 2048000;
+
+    function uploadify() {
+        $("#uploadify").uploadify({ 
+            uploader: '/ExampleModule/Document/SubmitUploadify?ptid=' + $("#ptid").val() + '&FolderId=7d6beefd-4f47-4103-ae91-1d27eaae6ae8',
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加附件",
+            height: 26,
+            width: 80,
+            //uploadLimit: 5,
+            queueSizeLimit: 5,
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @{
+                LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+    }
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                $("#FileUpList").append('<p id=' + DataJson.NetworkFile.NetworkFileId + ' style="padding-bottom: 5px;">' + DataJson.NetworkFile.FileName + ' (' + DataJson.NetworkFile.FileSize + 'K)<input type=\'hidden\' value=' + DataJson.NetworkFile.NetworkFileId + ' name=\'subBox\'/><a href=\"javascript:DeleteFile(\'' + DataJson.NetworkFile.NetworkFileId + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+            }
+        });
+    }
+    function selectName() {
+        var url = "/PM/PM_Conference/UserSelect";
+        openDialog(url, "UserSelect", "用户选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function DeleteFile(id) {
+        $("#" + id).remove();
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        var id_group = "";
+        $('input[name="subBox"]').each(function (i) {
+            id_group += "'" + $(this).val() + "'" + ","
+        });
+        postData["fujianid"] = id_group.substr(0, id_group.length - 1);
+        postData["adressuserid"] = $("#operateid").val();
+        //postData["adressusername"] = $("#operatename").val();
+        AjaxJson("/PM/PM_Conference/SubmitConferenceForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin:1px;display:none;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle  required'>会议名称：</th>
+            <td class='formValue'>
+                <input id="cname" maxlength=50 type="text" class="txt" datacol="yes" err="会议名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle  required'>会议编号：</th>
+            <td class='formValue'>
+                <input id="ccode" maxlength=50 type="text" class="txt" datacol="yes" err="会议编号" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle  required'>会议类型：</th>
+            <td class='formValue'>
+                <select id="ctype" class="txtselect" datacol="yes" err="会议类型" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle  required'>项目名称：</th>
+            <td class='formValue'>
+                <select id="ptid" class="txtselect" datacol="yes" err="项目名称" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle  required'>会议时间：</th>
+            <td class='formValue'>
+                <input id="ctime" type="text" class="txt Wdate" datacol="yes" err="会议时间" checkexpession="NotNull" onclick="WdatePicker()" />
+            </td>
+            <th class='formTitle  required'>会议地点：</th>
+            <td class='formValue'>
+                <input id="cplace" maxlength=50 type="text" class="txt" datacol="yes" err="会议地点" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle  required'>与会人员：</th>
+            <td class='formValue'>
+                <input id="cperson" maxlength=200 type="text" class="txt" datacol="yes" err="与会人员" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle'>发送相关人员：</th>
+            <td class='formValue'>
+                <input id="operateid" type="hidden" />
+                <input id="operatename" type="text" class="txt icontree" readonly="readonly" onclick="selectName()" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle  required'>会议主题：</th>
+            <td class="formValue" colspan="3">
+                <input id="ctheme" maxlength=200 type="text" class="txt" datacol="yes" err="与会人员" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle  required'>会议内容：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="ccontent" class="txtArea" rows="14" maxlength=500 datacol="yes" err="会议内容" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>附件：</th>
+            <td class='formValue' colspan="3">
+                <input id="uploadify" name="uploadify" type="file" />
+                <div id="FileUpList" style="padding-left:5px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

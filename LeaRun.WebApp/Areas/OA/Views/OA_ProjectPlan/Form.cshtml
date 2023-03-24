@@ -1,0 +1,207 @@
+@{
+    ViewBag.Title = "OA_ProjectPlan[OA_ProjectPlan]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var ParentId = GetQuery('ParentId');
+    $(function () {
+        InitControl();
+        $("#Button_Add").click(addcjf);
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_ProjectPlan/SetForm", { KeyValue: KeyValue }, function (data) {
+                data["Planstarttime"] = formatDate(data["Planstarttime"], 'yyyy-MM-dd');
+                data["Planendtime"] = formatDate(data["Planendtime"], 'yyyy-MM-dd');
+                SetWebLable(data);
+                SetWebControls(data);
+                SetSubFrom()
+            });
+        } else {
+            //$('#parentid').val(Parentid);
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/OA/OA_ProjectPlan/SubmitxmslForm?KeyValue=" + KeyValue + "&ParentId=" + ParentId + "&Plannumber=" + GetQuery("Plannumber"), postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+        
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_ProjectPlan/SetSubForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                addcjf();
+                var Actualstarttime = $("input[name='Actualstarttime" + j + "']");
+                if (Actualstarttime.attr('id')) {
+                    var value = $.trim(formatDate(data[j].Actualstarttime, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    Actualstarttime.val(value);
+                }
+                var Actualendtime = $("input[name='Actualendtime" + j + "']");
+                if (Actualendtime.attr('id')) {
+                    var value = $.trim(formatDate(data[j].Actualendtime, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    Actualendtime.val(value);
+                }
+                var Percentagecompleted = $("input[name='Percentagecompleted" + j + "']");
+                if (Percentagecompleted.attr('id')) {
+                    var value = $.trim(data[j].Percentagecompleted).replace("&nbsp;", "");
+                    Percentagecompleted.val(value);
+                }
+                var Edition = $("input[name='Edition" + j + "']");
+                if (Edition.attr('id')) {
+                    var value = $.trim(data[j].Edition).replace("&nbsp;", "");
+                    Edition.val(value);
+                }
+            });
+        });
+    }
+
+    var i = 0;
+
+    function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+             '<td class="formValue">' +
+                                        '  <input id="[' + i + '].Actualstarttime' + '" name ="Actualstarttime' + i + '" onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd\' })" maxlength=50 type="text" class="txt Wdate" />' +
+                                       '</td>' +
+                                         '<td class="formValue">' +
+                                        '  <input id="[' + i + '].Actualendtime' + '" name ="Actualendtime' + i + '" onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd\' })" maxlength=50 type="text" class="txt Wdate" />' +
+                                       '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <input id="[' + i + '].Percentagecompleted' + '" name ="Percentagecompleted' + i + '" maxlength=50 type="text" class="txt" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Edition' + '" name ="Edition' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        i++;
+    }
+    function Deletecjf(id) {
+        if (i == 0) {
+            tipDialog("必须有一条数据", 3, -1);
+            return false;
+        }
+        if (id < i - 1) {
+            tipDialog("请先删除最下面的行！", 3, -1);
+            return false;
+        }
+        $("#tr" + id).remove();   //删除节点
+        arrobj = $("input[name^='Actualstarttime']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Actualstarttime');
+            $(arrobj[j]).attr('name', 'Actualstarttime' + j);
+        });
+        arrobj = $("input[name^='Actualendtime']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Actualendtime');
+            $(arrobj[j]).attr('name', 'Actualendtime' + j);
+        });
+        arrobj = $("input[name^='Percentagecompleted']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Percentagecompleted');
+            $(arrobj[j]).attr('name', 'Percentagecompleted' + j);
+        });
+        arrobj = $("input[name^='Edition']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Edition');
+            $(arrobj[j]).attr('name', 'Edition' + j);
+        });
+        i--;
+    }
+</script>
+<style>
+    .backcolor {
+        background: #F5F5F6;
+    }
+
+    .cls {
+        background: #F5F5F6;
+        border-top: 1px solid #EBEBEB;
+        border-left: 1px solid #EBEBEB;
+        border-bottom: 1px solid #EBEBEB;
+        padding: 0px;
+        margin: 0px;
+        height: 24px;
+        white-space: nowrap;
+        font-weight: normal;
+    }
+</style>
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            
+
+            <th class='formTitle '>计划名称：</th>
+            <td class='formValue'>
+                <input id="Planname" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>计划基线开始时间：</th>
+            <td class='formValue'>
+                <input id="Planstarttime" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle '>计划基线结束时间：</th>
+            <td class='formValue'>
+                <input id="Planendtime" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue'colspan="3">
+                <input id="Remarks" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>负责人：</th>
+            <td class='formValue'>
+                <input id="Personcharge" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>前置任务：</th>
+            <td class='formValue'>
+                <input id="predecessors" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>等级：</th>
+            <td class='formValue'>
+                <input id="slevel" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>编号：</th>
+            <td class='formValue'>
+                <input id="stype" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr style="text-align:center">
+                                    <th class='cls '>实际开始时间</th>
+                                    <th class='cls '>实际结束时间</th>
+                                    <th class='cls '>完成百分比</th>
+                                    <th class='cls '>版本</th>
+                                    <th class='cls ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Images/Icon16/add.png")" title="添加" /></a></th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

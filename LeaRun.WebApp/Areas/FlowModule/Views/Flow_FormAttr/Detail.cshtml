@@ -1,0 +1,67 @@
+@{
+    ViewBag.Title = "Flow_FormAttr[Flow_FormAttr]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FlowModule/Flow_FormAttr/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>Id：</th>
+            <td class='formValue'>
+                <label id="Id" />
+            </td>
+            <th class='formTitle '>Title：</th>
+            <td class='formValue'>
+                <label id="Title" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>Name：</th>
+            <td class='formValue'>
+                <label id="Name" />
+            </td>
+            <th class='formTitle '>AttrType：</th>
+            <td class='formValue'>
+                <label id="AttrType" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>CheckRule：</th>
+            <td class='formValue'>
+                <label id="CheckRule" />
+            </td>
+            <th class='formTitle '>CheckJS：</th>
+            <td class='formValue'>
+                <label id="CheckJS" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>TypeId：</th>
+            <td class='formValue'>
+                <label id="TypeId" />
+            </td>
+            <th class='formTitle '>CreateTime：</th>
+            <td class='formValue'>
+                <label id="CreateTime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>OptionList：</th>
+            <td class='formValue'>
+                <label id="OptionList" />
+            </td>
+        </tr>
+    </table>
+</form>

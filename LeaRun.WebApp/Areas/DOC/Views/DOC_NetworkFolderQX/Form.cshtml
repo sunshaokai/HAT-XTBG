@@ -1,0 +1,91 @@
+@{
+    ViewBag.Title = "DOC_NetworkFolderQX[DOC_NetworkFolderQX]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/DOC/DOC_NetworkFolderQX/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/DOC/DOC_NetworkFolderQX/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>id：</th>
+            <td class='formValue'>
+                <input id="id" maxlength=36 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>文件夹主键：</th>
+            <td class='formValue'>
+                <input id="FolderId" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>userid：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=36 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>username：</th>
+            <td class='formValue'>
+                <input id="username" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>qx：</th>
+            <td class='formValue'>
+                <input id="qx" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <input id="createdate" maxlength=23 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建用户主键：</th>
+            <td class='formValue'>
+                <input id="createuserid" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <input id="createusername" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改时间：</th>
+            <td class='formValue'>
+                <input id="modifydate" maxlength=23 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>修改用户主键：</th>
+            <td class='formValue'>
+                <input id="modifyuserid" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改用户：</th>
+            <td class='formValue'>
+                <input id="modifyusername" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

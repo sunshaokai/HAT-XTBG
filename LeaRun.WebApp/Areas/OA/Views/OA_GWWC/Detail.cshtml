@@ -1,0 +1,152 @@
+@{
+    ViewBag.Title = "OA_GWWC[公务外出]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_GWWC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['tbrq'] = formatDate(data['tbrq'], 'yyyy-MM-dd');
+                data['wcksrq'] = formatDate(data['wcksrq'], 'yyyy-MM-dd hh:mm');
+                data['wcjssj'] = formatDate(data['wcjssj'], 'yyyy-MM-dd hh:mm');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请单号：</th>
+            <td class='formValue' colspan="3">
+                <label id="sqdh" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>填表人部门：</th>
+            <td class='formValue'>
+                <label id="tbrbm" />
+            </td>
+
+            <th class='formTitle '>填表人工号：</th>
+            <td class='formValue'>
+                <label id="tbrgh" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>填表人姓名：</th>
+            <td class='formValue'>
+                <label id="tbrxm" />
+            </td>
+        
+            <th class='formTitle '>填表人职位：</th>
+            <td class='formValue'>
+                <label id="tbrzw" />
+            </td>
+          
+        </tr>
+        <tr>
+            <th class='formTitle '>申请人姓名：</th>
+            <td class='formValue'>
+                <label id="sqrusername" />
+            </td>
+            <th class='formTitle '>申请人工号：</th>
+            <td class='formValue'>
+                <label id="sqrcode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请人职位：</th>
+            <td class='formValue'>
+                <label id="sqrzw" />
+            </td>
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue'>
+                <label id="cbzx" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>外出城市：</th>
+            <td class='formValue'>
+                <label id="wccs" />
+            </td>
+            <th class='formTitle '>随行人员：</th>
+            <td class='formValue'>
+                <label id="sxry" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>外出起始时间：</th>
+            <td class='formValue'>
+                <label id="wcksrq" />
+            </td>
+            <th class='formTitle '>外出截止时间：</th>
+            <td class='formValue'>
+                <label id="wcjssj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>共计（小时）：</th>
+            <td class='formValue'>
+                <label id="gj" />
+            </td>
+            <th class='formTitle '>预使用的交通工具：</th>
+            <td class='formValue'>
+                <label id="ysydjtgj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>拜访公司名称和详细地址：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="bfgsmchxxdz" class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>外出类型：</th>
+            <td class='formValue'>
+                <label id="wclx" />
+            </td>
+            <th class='formTitle '>预计来回里程（公里）：</th>
+            <td class='formValue'>
+                <label id="yjlhlc" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>返回地点：</th>
+            <td class='formValue'>
+                <label id="fhdd" />
+            </td>
+            <th class='formTitle '>需订公司当日午餐：</th>
+            <td class='formValue'>
+                <label id="xdgsdrwc" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>外出事项说明：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="wcsxsm" class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+           
+            <th class='formTitle '>代理部门名称：</th>
+            <td class='formValue'>
+                <label id="dlbmdeptname" />
+            </td>
+        
+            <th class='formTitle '>代理人姓名：</th>
+            <td class='formValue'>
+                <label id="dlrusername" />
+            </td>
+        </tr>
+       
+    </table>
+</form>

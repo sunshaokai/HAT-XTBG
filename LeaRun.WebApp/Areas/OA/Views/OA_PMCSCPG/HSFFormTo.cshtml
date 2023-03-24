@@ -1,0 +1,76 @@
+﻿@{
+    ViewBag.Title = "HSFFormTo";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var cpxh = GetQuery('cpxh');//主键
+    $(function () {
+        //InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/HSSetFormGX", { KeyValue: KeyValue }, function (data) {
+
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if ($("#gx").val()!="50") {
+            if ($("#设备名称").val() == "" || $("#设备名称").val() == null) {
+                alert("设备不能为空！请先输入工单号")
+                return false;
+            }
+        }
+       
+
+        AjaxJson("/OA/OA_PMCSCPG/HSLCSubmitFormGXTo?KeyValue=" + KeyValue, { gx: $("#gx").val(), xhl: $("#xhl").val(), jgd: $("#jgd").val(), sbbh: $("#设备名称").val() }, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectList(g) {
+        var gx = $("#gx").val();
+        var jgd = $("#jgd").val();
+        var url = "/OA/OA_PMCSCPG/MSCCZJT?num=" + g + "&gx=" + gx + "&cpxh=" + cpxh+"&gdh="+jgd;
+        openDialog(url, "XZJT", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+        <tr>
+            <th class='formTitle '>工序：</th>
+            <td class='formValue'>
+                <select id="gx" maxlength=50 type="text" class="txt">
+                    <option>4</option>
+                    <option>5</option>
+                    <option>20</option>
+                    <option>30</option>
+                    <option>40</option>
+                    <option>50</option>
+                </select>
+            </td>
+
+            <th class='formTitle '>消耗量：</th>
+            <td class='formValue'><input id="xhl" maxlength=50 type="text" class="txt" datacol="yes" /></td>
+        </tr>
+        <tr>
+            <th class='formTitle '>加工单：</th>
+            <td class='formValue'><input id="jgd" maxlength=50 type="text" class="txt" datacol="yes" /></td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备编号：</th>
+            <td class='formValue'><input id="设备名称" maxlength=50 type="text" class="txt" onclick="selectList(0)" datacol="yes" /></td>
+        </tr>
+    </table>
+
+</form>

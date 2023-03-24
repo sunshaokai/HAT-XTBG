@@ -1,0 +1,972 @@
+﻿
+<!DOCTYPE html>
+<!--[if IE 8]> <html class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html>
+<!--<![endif]-->
+<head>
+    <title>营智4D项目管理云平台</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <!--<link href="http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700&subset=all" rel="stylesheet" type="text/css" />-->
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-switch/css/bootstrap-switch.min.css" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <link href="~/Content/Metronic/global/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2-bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/cubeportfolio/css/cubeportfolio.css" rel="stylesheet" type="text/css" />
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="~/Content/Metronic/global/css/components.min.css" rel="stylesheet" id="style_components" type="text/css" />
+    <link href="~/Content/Metronic/global/css/plugins.min.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    <link href="~/Content/Metronic/pages/css/portfolio.min.css" rel="stylesheet" type="text/css" />
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME LAYOUT STYLES -->
+    <link href="~/Content/Metronic/layouts/layout2/css/layout.css" rel="stylesheet" type="text/css" />
+    <!--<link href="~/Content/Metronic/layouts/layout2/css/themes/grey.css" rel="stylesheet" type="text/css" id="style_color" />-->
+    <link href="~/Content/Metronic/layouts/layout2/css/themes/blue.css" rel="stylesheet" type="text/css" id="style_color" />
+    <link href="~/Content/Metronic/layouts/layout2/css/custom.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME LAYOUT STYLES -->
+    <link rel="shortcut icon" href="~/Content/Metronic/Custom/images/favicon.ico" />
+
+    <!--<link href="~/Content/Styles/learunui-startmenu.css" rel="stylesheet" />-->
+    <link href="~/Content/Metronic/Custom/StyleSheetCustom.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body class="page-container-bg-solid" style="position:absolute!important;top:0;left:0;right:0;bottom:0;overflow-y:auto;">
+    <!-- BEGIN CONTAINER -->
+    <div class="page-container">
+        <!-- BEGIN CONTENT -->
+        <div class="page-content-wrapper">
+            <!-- BEGIN CONTENT BODY -->
+            <div class="page-content" style="margin-left:0!important;padding:10px 30px;">
+                <div class="profile">
+                    <div id="pmlddTab" class="tabbable-line tabbable-full-width">
+                        <ul class="nav nav-tabs">
+                            <li class="active">
+                                <a href="#tab_1_1" data-toggle="tab"> 项目概况 </a>
+                            </li>
+                            <li>
+                                <a href="#tab_1_2" data-toggle="tab"> 项目汇报 </a>
+                            </li>
+                            <li>
+                                <a href="#tab_1_3" data-toggle="tab"> 形象进度 </a>
+                            </li>
+                        </ul>
+                        <div class="tab-content">
+                            <div class="tab-pane active" id="tab_1_1">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-success">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="东方新都三区一期">
+                                                <label for="form_control_1">项目名称</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-info">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="20150928000019">
+                                                <label for="form_control_1">项目编号</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-success">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="金坛市国发国际投资发展有限公司">
+                                                <label for="form_control_1">建设单位</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-info">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="民用建筑">
+                                                <label for="form_control_1">工程类别</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-success">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="框架">
+                                                <label for="form_control_1">结构类型</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-info">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="368663">
+                                                <label for="form_control_1">建筑面积</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-success">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="687532">
+                                                <label for="form_control_1">用地面积</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-info">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="60">
+                                                <label for="form_control_1">容积率</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-success">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="545483909">
+                                                <label for="form_control_1">工程造价</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-info">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="北至良常路，西至金宜路，南至兴河路，东至经八路">
+                                                <label for="form_control_1">工程地点</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-success">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="蒋乐">
+                                                <label for="form_control_1">项目经理</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-info">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="2015-05-30">
+                                                <label for="form_control_1">计划开工时间</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-success">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="2017-04-20">
+                                                <label for="form_control_1">计划竣工时间</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-info">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="691天">
+                                                <label for="form_control_1">计划工期</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-success">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="2015-05-30">
+                                                <label for="form_control_1">实际开工时间</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-info">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="工程部">
+                                                <label for="form_control_1">项目所属公司</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-success">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="119.626">
+                                                <label for="form_control_1">项目经度</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form-group form-md-line-input has-info">
+                                            <div class="input-icon">
+                                                <input type="text" class="form-control" placeholder="" readOnly="readonly" value="31.75791">
+                                                <label for="form_control_1">项目纬度</label>
+                                                <span class="help-block"></span>
+                                                <i class="fa fa-circle-o"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane" id="tab_1_2">
+                                <div class="timeline  white-bg white-bg">
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-briefcase font-red-haze"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">施工阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2016年10月20日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">室外给水工程</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-calendar font-green-turquoise"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">施工阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2016年9月6日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">室内管道、设备安装工程</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-note font-green-haze"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">施工阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2016年8月20日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">装饰工程</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-docs font-yellow-gold"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">施工阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2016年7月7日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">主体结构验收</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-envelope-letter font-blue-steel"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">施工阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2016年6月16日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">主体封顶</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-briefcase font-red-haze"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">施工阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2015年12月5日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">试桩及桩基施工</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-calendar font-green-turquoise"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">施工准备阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2015年11月6日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">办理《建筑工程施工许可证》</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-note font-green-haze"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">工程招标阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2015年10月16日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">工程总承包单位招标及签订合同</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-docs font-yellow-gold"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">施工图设计阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2015年9月28日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">施工图审查（审图中心）</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-envelope-letter font-blue-steel"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">施工图设计阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2015年9月16日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">建筑、结构、水、电、暖通等施工图设计</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-briefcase font-red-haze"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">规划及建筑方案设计阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2015年8月18日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">取得《国有土地使用证》</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-calendar font-green-turquoise"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">规划及建筑方案设计阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2015年8月16日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">取得《建设用地规划许可证》</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-badge">
+                                            <div class="timeline-icon">
+                                                <i class="icon-docs font-purple-wisteria"></i>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-body">
+                                            <div class="timeline-body-arrow"> </div>
+                                            <div class="timeline-body-head">
+                                                <div class="timeline-body-head-caption">
+                                                    <span class="timeline-body-alerttitle font-green-haze">项目启动阶段</span>
+                                                    <span class="timeline-body-time font-grey-cascade">2015年6月16日</span>
+                                                </div>
+                                                <div class="timeline-body-head-actions">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-circle green btn-outline btn-sm dropdown-toggle" type="button" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                                            操作
+                                                            <i class="fa fa-angle-down"></i>
+                                                        </button>
+                                                        <!--
+                                                        <ul class="dropdown-menu pull-right" role="menu">
+                                                            <li>
+                                                                <a href="javascript:;">Action </a>
+                                                            </li>
+                                                            <li>
+                                                                <a href="javascript:;">Another action </a>
+                                                            </li>
+                                                            <li>
+                                                                <a href="javascript:;">Something else here </a>
+                                                            </li>
+                                                            <li class="divider"> </li>
+                                                            <li>
+                                                                <a href="javascript:;">Separated link </a>
+                                                            </li>
+                                                        </ul>
+                                                        -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-body-content">
+                                                <span class="font-grey-cascade">
+                                                    <a href="javascript:;">编制建设项目实施计划</a>
+                                                    已完成
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane" id="tab_1_3">
+                                <div class="portfolio-content portfolio-3">
+                                    <div class="clearfix">
+                                        <div id="js-filters-lightbox-gallery2" class="cbp-l-filters-button cbp-l-filters-left">
+                                            <div data-filter="*" class="cbp-filter-item-active cbp-filter-item btn blue btn-outline uppercase">全部</div>
+                                            <div data-filter=".graphic" class="cbp-filter-item btn blue btn-outline uppercase">一号楼</div>
+                                            <div data-filter=".logos" class="cbp-filter-item btn blue btn-outline uppercase">二号楼</div>
+                                            <div data-filter=".motion" class="cbp-filter-item btn blue btn-outline uppercase">其他</div>
+                                        </div>
+                                    </div>
+                                    <div id="js-grid-lightbox-gallery" class="cbp">
+                                        <div class="cbp-item graphic">
+                                            <a href="javascript:openImg('jpgid1');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid1" src="~/Content/Metronic/Custom/images/jpg/1号楼6层结平模版铺设.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">一号楼6层结平模版铺设</div>
+                                                            <div class="cbp-l-caption-desc">2016.3.5</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="cbp-item graphic">
+                                            <a href="javascript:openImg('jpgid2');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid2" src="~/Content/Metronic/Custom/images/jpg/1号楼三层结平.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">一号楼三层结平</div>
+                                                            <div class="cbp-l-caption-desc">2016.2.20</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="cbp-item graphic">
+                                            <a href="javascript:openImg('jpgid3');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid3" src="~/Content/Metronic/Custom/images/jpg/1号楼结平.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">一号楼结平</div>
+                                                            <div class="cbp-l-caption-desc">2016.3.20</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="cbp-item graphic">
+                                            <a href="javascript:openImg('jpgid4');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid4" src="~/Content/Metronic/Custom/images/jpg/1号楼结平1.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">一号楼结平</div>
+                                                            <div class="cbp-l-caption-desc">2016.3.20</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="cbp-item logos">
+                                            <a href="javascript:openImg('jpgid5');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid5" src="~/Content/Metronic/Custom/images/jpg/2号楼三层结平.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">二号楼三层结平</div>
+                                                            <div class="cbp-l-caption-desc">2016.4.5</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="cbp-item logos">
+                                            <a href="javascript:openImg('jpgid6');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid6" src="~/Content/Metronic/Custom/images/jpg/2号楼二层结平.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">二号楼二层结平</div>
+                                                            <div class="cbp-l-caption-desc">2016.4.15</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="cbp-item logos">
+                                            <a href="javascript:openImg('jpgid7');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid7" src="~/Content/Metronic/Custom/images/jpg/2号楼屋面封顶.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">二号楼屋面封顶</div>
+                                                            <div class="cbp-l-caption-desc">2016.5.19</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="cbp-item logos">
+                                            <a href="javascript:openImg('jpgid8');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid8" src="~/Content/Metronic/Custom/images/jpg/2号楼结平钢筋绑扎.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">二号楼结平钢筋绑扎</div>
+                                                            <div class="cbp-l-caption-desc">2016.5.25</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="cbp-item motion">
+                                            <a href="javascript:openImg('jpgid9');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid9" src="~/Content/Metronic/Custom/images/jpg/塔吊.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">塔吊</div>
+                                                            <div class="cbp-l-caption-desc">2016.2.8</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="cbp-item motion">
+                                            <a href="javascript:openImg('jpgid10');" class="cbp-caption cbp-singlePageInline" data-title="" rel="nofollow">
+                                                <div class="cbp-caption-defaultWrap">
+                                                    <img class="jpgid10" src="~/Content/Metronic/Custom/images/jpg/脚手架搭建.jpg" alt="">
+                                                </div>
+                                                <div class="cbp-caption-activeWrap">
+                                                    <div class="cbp-l-caption-alignLeft">
+                                                        <div class="cbp-l-caption-body">
+                                                            <div class="cbp-l-caption-title">脚手架搭建</div>
+                                                            <div class="cbp-l-caption-desc">2016.2.12</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END CONTENT BODY -->
+        </div>
+        <!-- END CONTENT -->
+    </div>
+    <!-- END CONTAINER -->
+    <!--[if lt IE 9]>
+    <script src="~/Content/Metronic/global/plugins/respond.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/excanvas.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/ie8.fix.min.js"></script>
+    <![endif]-->
+    <!-- BEGIN CORE PLUGINS -->
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/js.cookie.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-slimscroll/jquery.slimscroll.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.blockui.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js" type="text/javascript"></script>
+    <!-- END CORE PLUGINS -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <script src="~/Content/Metronic/global/plugins/jquery.sparkline.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/jquery.validate.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/additional-methods.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/select2/js/select2.full.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/moment.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.waypoints.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.counterup.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/horizontal-timeline/horizontal-timeline.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.sparkline.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/cubeportfolio/js/jquery.cubeportfolio.min.js" type="text/javascript"></script>
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL SCRIPTS -->
+    <script src="~/Content/Metronic/global/scripts/app.js" type="text/javascript"></script>
+    <!-- END THEME GLOBAL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <!--<script src="~/Content/Metronic/pages/scripts/portfolio-3.js" type="text/javascript"></script>-->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/layouts/layout2/scripts/layout.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/layout2/scripts/demo.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-sidebar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-nav.min.js" type="text/javascript"></script>
+    <!-- END THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/Scripts/Index.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#pmlddTab a[href="#tab_1_3"]').on('shown.bs.tab', function (e) {
+                $('#js-grid-lightbox-gallery').cubeportfolio({
+                    filters: '#js-filters-lightbox-gallery1, #js-filters-lightbox-gallery2',
+                    loadMore: '#js-loadMore-lightbox-gallery',
+                    loadMoreAction: 'click',
+                    layoutMode: 'grid',
+                    mediaQueries: [{
+                        width: 1500,
+                        cols: 5
+                    }, {
+                        width: 1100,
+                        cols: 4
+                    }, {
+                        width: 800,
+                        cols: 3
+                    }, {
+                        width: 480,
+                        cols: 2
+                    }, {
+                        width: 320,
+                        cols: 1
+                    }],
+                    defaultFilter: '*',
+                    animationType: 'rotateSides',
+                    gapHorizontal: 10,
+                    gapVertical: 10,
+                    gridAdjustment: 'responsive',
+                    caption: 'zoom',
+                    displayType: 'sequentially',
+                    displayTypeSpeed: 100,
+
+                    // lightbox
+                    lightboxDelegate: '.cbp-lightbox',
+                    lightboxGallery: true,
+                    lightboxTitleSrc: 'data-title',
+                    lightboxCounter: '<div class="cbp-popup-lightbox-counter">{{current}} of {{total}}</div>',
+
+                    // singlePageInline
+                    singlePageInlineDelegate: '.cbp-singlePageInline___',//点击功能去掉
+                    singlePageInlinePosition: 'below',
+                    singlePageInlineInFocus: true,
+                    singlePageInlineCallback: function (url, element) {
+                        // to update singlePageInline content use the following method: this.updateSinglePageInline(yourContent)
+                        var t = this;
+                        $.ajax({
+                            url: url,
+                            type: 'GET',
+                            dataType: 'html',
+                            timeout: 10000
+                        })
+                        .done(function (result) {
+
+                            t.updateSinglePageInline(result);
+
+                        })
+                        .fail(function () {
+                            t.updateSinglePageInline('AJAX Error! Please refresh the page!');
+                        });
+                    },
+                });
+            });
+        });
+
+        function openImg(c) {
+            //var html = $('.' + c).html();
+            //top.layer.open({
+            //    type: 1,
+            //    //skin: 'layui-layer-rim', //加上边框
+            //    area: ['800px', '500px'], //宽高
+            //    content: html
+            //});
+
+            var url = $('.' + c).attr('src');
+            Dialog(url,"","形象进度",1000,720);
+        }
+    </script>
+</body>
+</html>

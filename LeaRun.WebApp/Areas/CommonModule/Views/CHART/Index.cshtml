@@ -1,0 +1,188 @@
+@{
+    ViewBag.Title = "XFJL[下发记录监控表]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/CommonModule/CHART/GridPageJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '主库名', name: 'mainlibrary', index: 'mainlibrary', width: 180, align: 'left', sortable: true },
+                    { label: '主库表名', name: 'mainlibrarytable', index: 'mainlibrarytable', width: 120, align: 'left', sortable: true },
+                    { label: '子库名', name: 'childlibrary', index: 'childlibrary', width: 70, align: 'left', sortable: true },
+                    { label: '子库表名', name: 'childlibrarytable', index: 'childlibrarytable', width: 110, align: 'left', sortable: true },
+                    { label: '启用', name: 'startUsing', index: 'startUsing', width: 60, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            sortname: 'createdate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            multiselect: true,
+            gridview: true,
+        });
+    }
+
+    //新增
+    function btn_add() {
+        var url = "/CommonModule/CHART/Form"
+        openDialog(url, "Form", "新增", 900, 420, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/CHART/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 420, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfigNew('/CommonModule/CHART/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    function delConfigNew(url, parm, count) {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (count == undefined) {
+            count = 1;
+        }
+        confirmDialog("提示", "注：您确定要删除 " + count + " 笔记录？", function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+                window.setTimeout(function () {
+                    AjaxJson(url, parm, function (data) {
+                        if (data.Code > 0) {
+                            AjaxJson('/CommonModule/XFJL/PublicDeleteSon', { KeyValue: KeyValue ,SonTable:'CHARTSon'}, function (data) {
+                                tipDialog(data.Message, 3, data.Code);
+                                if (data.Code > 0) {
+                                    windowload();
+                                }
+                            });
+                        }
+                    });
+                }, 200);
+            }
+        });
+    }
+
+    //一键下发
+    function Issued() {
+        var KeyValue = GetJqGridRowValue('#gridTable', 'id');
+
+        var count = KeyValue.split(',').length;
+
+        confirmDialog("提示", "注：您确定要下发 " + count + " 条记录？", function (r) {
+            if (r) {
+                Loading(true, "正在下发...");
+                window.setTimeout(function () {
+                            AjaxJson('/CommonModule/CHART/IssuedFactory', { KeyValue: KeyValue}, function (data) {
+                                tipDialog(data.Message, 3, data.Code);
+                                if (data.Code > 0) {
+                                    windowload();
+                                }
+                            });
+                }, 200);
+            }
+        });
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/CHART/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 420);
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/CommonModule/CHART/GridPageListJson")?keywords=" + escape(keywords) + "&StartTime=" + StartTime + "&EndTime=" + EndTime, page: 1
+        }).trigger('reloadGrid');
+    }
+
+    //function startUsing() {
+    //    var selectedRowIds =
+    //    $("#gridTable").jqGrid("getGridParam", "selarrrow");
+    //    var len = selectedRowIds.length;
+    //    for (var i = 0; i < len ; i++) {
+    //        var rowData = $("#gridTable").getRowData(selectedRowIds[0]);
+    //        rowData.startUsing
+
+
+
+
+    //    }
+    //}
+    //function endUsing() {
+    //    var selectedRowIds =
+    //    $("#gridTable").jqGrid("getGridParam", "selarrrow");
+    //    var len = selectedRowIds.length;
+    //    for (var i = 0; i < len ; i++) {
+    //        var rowData = $("#gridTable").getRowData(selectedRowIds[0]);
+    //        //rowData.startUsing
+
+
+
+
+    //    }
+    //}
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+      
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,264 @@
+@{
+    ViewBag.Title = "HR_PayHD[HR_PayHD]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        BindDropItem("#offer", "offer状态", "==请选择==");
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_PayHD/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                   { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                 { label: '所属公司', name: 'acompany', index: 'acompany', width: 0, align: 'left', sortable: true },
+                  {
+                      label: '面试日期', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                          return formatDate(cellvalue, 'yyyy-MM-dd');
+                      }
+
+                  },
+                {
+                    label: '入职日期', name: 'dateofentry', index: 'dateofentry', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '姓名', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                { label: '部门', name: 'department', index: 'department', width: 0, align: 'left', sortable: true },
+                { label: '成本中心', name: 'costcenter', index: 'costcenter', width: 0, align: 'left', sortable: true },
+                { label: '直属主管', name: 'reportsto', index: 'reportsto', width: 0, align: 'left', sortable: true },
+                { label: '薪酬类型', name: 'typeofsalary', index: 'typeofsalary', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '岗位名称', name: 'position', index: 'position', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '职位名称', name: 'positionname', index: 'positionname', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '职位等级', name: 'positiontype', index: 'positiontype', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '工作地点', name: 'workingplace', index: 'workingplace', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '电脑配备', name: 'computerequipment', index: 'computerequipment', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: 'MIN', name: 'min', index: 'min', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: 'MID', name: 'mid', index: 'mid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: 'MAX', name: 'max', index: 'mid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '基本工资', name: 'basepay', index: 'basepay', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '绩效工资', name: 'meritpay', index: 'meritpay', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '职务津贴', name: 'dutyallowance', index: 'dutyallowance', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '各项补贴', name: 'varioussubsidies', index: 'varioussubsidies', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '税前月合计', name: 'pretaxmonthly', index: 'pretaxmonthly', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '基本工资', name: 'basepayz', index: 'basepayz', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '绩效工资', name: 'meritpayz', index: 'meritpayz', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '职务津贴', name: 'dutyallowancez', index: 'dutyallowancez', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '各项补贴', name: 'varioussubsidiesz', index: 'varioussubsidiesz', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '税前月合计', name: 'pretaxmonthlyz', index: 'pretaxmonthlyz', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '学历背景', name: 'background', index: 'background', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '工作经验', name: 'experience', index: 'experience', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '专业水平', name: 'levelp', index: 'levelp', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '外部市场供署', name: 'demand', index: 'demand', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '岗位紧急程度', name: 'urgent', index: 'urgent', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '评价得分', name: 'evaluationscore', index: 'evaluationscore', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '税前年薪', name: 'annualsalary', index: 'annualsalary', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '公积金', name: 'accumulationfund', index: 'accumulationfund', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '以基数', name: 'basenumber', index: 'basenumber', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '合同期限', name: 'contractperiod', index: 'contractperiod', width: 0, align: 'left', sortable: true },
+                { label: '试用期限', name: 'probationperiod', index: 'probationperiod', width: 0, align: 'left', sortable: true },
+                    { label: '批准人', name: 'approver', index: 'approver', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '主管审核', name: 'zgapprover', index: 'zgapprover', width: 0, align: '', sortable: true,
+                    },
+                     {
+                         label: 'CEO审核', name: 'ceoapprover', index: 'ceoapprover', width: 0, align: '', sortable: true,
+                     },
+                      { label: '发布offer', name: 'foffer', index: 'foffer', width: 0, align: 'left', sortable: true },
+                       { label: '接受offer', name: 'offer', index: 'offer', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+
+    }
+    //提交申请
+    function btn_Submit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        AjaxJson("/HR/HR_PayHD/PayHDSubmit", { KeyValue: KeyValue }, function (data) {
+            tipDialog(data.Message, data.Code, data.Success);
+            windowload();
+        });
+    }
+    //CEO审核
+    function btn_Pass() {
+        var zgapprover = GetJqGridRowValue("#gridTable", "ceoapprover");
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            if (zgapprover!="同意"&&zgapprover!=null) {
+                AjaxJson("/HR/HR_PayHD/SalesPass", { KeyValue: KeyValue }, function (data) {
+                    tipDialog(data.Message, data.Code, data.Success);
+                    windowload();
+                });
+            } else {
+                tipDialog("已同意，请勿重复提交！", 1, true);
+            }
+            
+        }
+    }
+    function btn_Over() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HR/HR_PayHD/SQOver", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, data.Code, data.Success);
+                windowload();
+            });
+        }
+    }
+    function btn_tjzg() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HR/HR_PayHD/PayZgSubmit", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, data.Code, data.Success);
+                windowload();
+            });
+        }
+    }
+    //主管审核
+    function btn_ZGPass() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HR/HR_PayHD/ZGPass", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data, 1, true);
+                windowload();
+            });
+        }
+    }
+    function btn_ZGOver() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HR/HR_PayHD/ZGOver", { KeyValue: KeyValue }, function (data) {
+            });
+        }
+    }
+
+    //发布offer
+    function btn_offer() {
+        var foffer = GetJqGridRowValue("#gridTable", "foffer");
+        if (foffer == "已发布") {
+            tipDialog("Offer已发布，请勿重复操作！", 3, -1);
+            return;
+        }
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");   
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HR/HR_PayHD/OfferJson", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, data.Code, data.Success);
+                windowload();
+            });
+        }
+    }
+    //接受offer
+    function btn_offer2() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HR/HR_PayHD/OfferJson2", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, data.Code, data.Success);
+                windowload();
+            });
+        }
+    }
+    //接受offer
+    function btn_offer3() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HR/HR_PayHD/OfferJson3", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, data.Code, data.Success);
+                windowload();
+            });
+        }
+    }
+    //新增
+    function btn_add() {
+        var url = "/HR/HR_PayHD/Form";
+        FullDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_PayHD/Form?KeyValue=" + KeyValue;
+            FullDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/HR/HR_PayHD/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_PayHD/Detail?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+   
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var offer = $("#offer").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_PayHD/GridPageJsonNew")?keywords=" + keywords + "&offer=" + offer, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-8">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsss">
+                    <div class="input-icon right">
+                        <select id="offer" class="form-control"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

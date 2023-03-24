@@ -1,0 +1,97 @@
+﻿@{
+    ViewBag.Title = "进度执行报表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+@*<script src="~/Content/Scripts/lodop/LodopFuncs.js"></script>*@
+<script type="text/javascript">
+    $(document).ready(function () {
+        BindProject();
+    });
+
+    //下拉框绑定项目
+    function BindProject() {
+        $("#projectid").html("");
+        $("#projectid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#projectid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#projectid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+        });
+    };
+
+    function btn_QueryReport() {
+        var ptid = $("#projectid").val();
+        if (ptid == "") {
+            tipDialog('请选择项目！', 4, 'warning');
+            return;
+        }
+        var ReportUserName = "@ViewBag.ReportUserName";
+        var projectname = $("#projectid").find("option:selected").text();
+        var fil = "?ptid=" + ptid + "&ReportUserName=" + ReportUserName + "&projectname=" + projectname;
+        var urlstr = "@Href("~/PM/PM_CostAnalysisReport/PM_CostAnalysisReportSub")";
+        var urlstr = encodeURI(urlstr + fil);
+        $("#ifr_report").attr("src", urlstr);
+    }
+    window.onresize = function () {
+
+        setAutoHeight();
+    }
+
+    window.onload = function () {
+
+        setAutoHeight();
+    }
+    function setAutoHeight() {
+        $("#ifr_report").height($(window).height() - 50);
+    }
+
+</script>
+<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>
+                    项目名称：
+                </th>
+                <td class="formValue">
+                    <select id="projectid" class="txtselect" datacol="yes" style="width:200px; height:22px;"></select>
+                </td>
+                <td class="formValue">
+                    <input id="query" type="button" value="查询" onclick="btn_QueryReport()" class="btnSearch1" />
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <iframe id="ifr_report" name="ifr_report" width="100%" height="440" frameborder="0"></iframe>
+    </div>
+</div>
+@*<script language="javascript" type="text/javascript">
+        var LODOP; //声明为全局变量
+        function prn1_preview() {
+            CreateOneFormPage();
+            LODOP.PREVIEW();
+        };
+        function prn1_print() {
+            CreateOneFormPage();
+            LODOP.PRINT();
+        };
+        function prn1_printA() {
+            CreateOneFormPage();
+            LODOP.PRINTA();
+        };
+        function CreateOneFormPage() {
+            LODOP = getLodop();
+            LODOP.ADD_PRINT_HTM("2%", "1%", "96%", "98%", $(window.frames["ifr_report"].document).find("#PlanExecuteReportView_ReportViewer").html()); //document.getElementById("my_area").innerHTML
+            window.frames["ifr_report"].contentDocument
+
+        };
+        function prn2_preview() {
+            CreateTwoFormPage();
+            LODOP.PREVIEW();
+        };
+    </script>*@

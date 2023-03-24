@@ -1,0 +1,107 @@
+﻿@{
+    ViewBag.Title = "OA_SQDKF[OA_SQDKF]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetFormGX", { KeyValue: KeyValue }, function (data) {
+                //debugger
+                //var name = "lx1";
+                //var inputs = document.getElementsByName("lx1");
+                //inputs[0].checked = true;
+
+                SetWebControls(data);
+            });
+        }
+    }
+    function selectList() {
+        var url = "/OA/OA_PMCSCPG/XZJTGX";
+        openDialog(url, "XZJT", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        debugger
+        var postData = GetWebControls("#form1");
+
+        var cl = "";
+        if (postData["lx1"] == "1") {
+            cl += "CW,";
+        }
+        if (postData["lx2"] == "1") {
+            cl += "SWA,";
+        }
+        if (postData["lx3"] == "1") {
+            cl += "行星轮,";
+        }
+        if (postData["lx4"] == "1") {
+            cl += "工装,";
+        }
+        if (postData["lx5"] == "1") {
+            cl += "包装,";
+        }
+        if (postData["lx6"] == "1") {
+            cl += "装配,";
+        }
+        postData["S_CPL"] = cl;
+        AjaxJson("/OA/OA_PMCSCPG/SubmitFormGX?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+        <tr>
+            <th class='formTitle '>工序：</th>
+            <td class='formValue'>
+                <input id="S_GX" type="text" class="txt" datacol="yes">
+            </td>
+            <th class='formTitle required'>机台：</th>
+            <td class='formValue'>
+                <input id="mainId" type="text" class="txt" datacol="yes" style="display: none">
+                <input id="S_NR" type="text" class="txt" onclick="selectList()">
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备名称：</th>
+            <td class='formValue'>
+                <input id="S_SBMC" type="text" class="txt" datacol="yes">
+            </td>
+            <th class='formTitle '>产品类型：</th>
+            <td class='formValue'>
+                <label for="lx1" hidden="hidden">CW</label>
+                <input type="checkbox" name="lx1" id="lx1" class="txt Wdate" />
+                <label for="lx2" hidden="hidden">SWA</label>
+                <input type="checkbox" name="lx2" id="lx2" class="txt Wdate" />
+                <label for="lx3" hidden="hidden">行星轮</label>
+                <input type="checkbox" name="lx3" id="lx3" class="txt Wdate" />
+                <label for="lx4" hidden="hidden">工装</label>
+                <input type="checkbox" name="lx4" id="lx4" class="txt Wdate" />
+                <label for="lx5" hidden="hidden">包装</label>
+                <input type="checkbox" name="lx5" id="lx5" class="txt Wdate" />
+                <label for="lx6" hidden="hidden">装配</label>
+                <input type="checkbox" name="lx6" id="lx6" class="txt Wdate" />
+                <input id="S_CPL" type="text" class="txt" datacol="yes" style="display: none">
+            </td>
+        </tr>
+    </table>
+
+</form>

@@ -1,0 +1,57 @@
+@{
+    ViewBag.Title = "OA_InformationAccessory[OA_InformationAccessory]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/OA_InformationAccessory/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>AccessoryId：</th>
+            <td class='formValue'>
+                <label id="AccessoryId" />
+            </td>
+            <th class='formTitle '>InformationID：</th>
+            <td class='formValue'>
+                <label id="InformationID" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>FileName：</th>
+            <td class='formValue'>
+                <label id="FileName" />
+            </td>
+            <th class='formTitle '>FilePath：</th>
+            <td class='formValue'>
+                <label id="FilePath" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>FileSize：</th>
+            <td class='formValue'>
+                <label id="FileSize" />
+            </td>
+            <th class='formTitle '>FileType：</th>
+            <td class='formValue'>
+                <label id="FileType" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>CreateDate：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+    </table>
+</form>

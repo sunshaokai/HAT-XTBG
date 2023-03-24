@@ -1,0 +1,37 @@
+﻿@{
+    ViewBag.Title = "uetest";
+}
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head id="Head1" runat="server">
+    <title>Ueditor测试</title>
+    <script src="~/Content/Scripts/ueditor/editor_config.js"></script>
+    <script src="~/Content/Scripts/ueditor/editor_all_min.js"></script>
+    <link href="~/Content/Scripts/ueditor/themes/default/ueditor.css" rel="stylesheet" />
+ 
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div id="editorValuedata" style="display: none;">
+            进入信息
+        </div>
+        <div id="editorValue">
+        </div>
+        @*<asp:Button ID="btnSubmit" runat="server" Text="点击我一下告诉你提交的内容" OnClick="btnSubmit_Click" />
+        <asp:Label ID="Label1" runat="server" Text="Label"></asp:Label>*@
+    </form>
+</body>
+
+<script type="text/javascript">
+    var editor = new baidu.editor.ui.Editor({//实例化编辑器
+        UEDITOR_HOME_URL: 'ueditor/',
+        iframeCssUrl: 'ueditor/themes/default/iframe.css'
+    });
+    editor.render('editorValue'); //将编译器渲染到容器
+    editor.setContent(document.getElementById('editorValuedata').innerHTML); //设置初始值，你可以将初始值放到<div id="editorValuedata" style="display:none"></div>内
+    document.getElementById('editorValuedata').innerHTML = "";
+</script>
+
+</html>

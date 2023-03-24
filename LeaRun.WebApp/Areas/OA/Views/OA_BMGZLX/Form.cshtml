@@ -1,0 +1,156 @@
+@{
+    ViewBag.Title = "OA_BMGZLX[OA_BMGZLX]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        BindDropItem("#zycd", "印章重要程度", "==请选择==");
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_BMGZLX/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['rq'] = formatDate(data['rq'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_BMGZLX/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_BMGZLX/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                   + "&KeyValue=" + encodeURIComponent(KeyValue)
+                    + "&bh=" + encodeURIComponent($("#bh").val())
+                    + "&sxzy=" + encodeURIComponent($("#sxzy").val())
+                    + "&fsdw=" + encodeURIComponent($("#fsdw").val())
+                    + "&jsdw=" + encodeURIComponent($("#jsdw").val())
+                    + "&sxjyq=" + encodeURIComponent($("#sxjyq").val())
+                    + "&jbr=" + encodeURIComponent($("#jbr").val())
+                    + "&rq=" + encodeURIComponent($("#rq").val())
+                    + "&ZYCD=" + encodeURIComponent($("#zycd").val())
+                      + "&deptid=" + encodeURIComponent($("#jsdwid").val())
+
+                   + "&hetongUrl=" + encodeURIComponent("/OA/OA_YZWJ/Detail");
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+
+        });
+    }
+    function selectDepartment(id, name) {
+        var url = "/SelectPageInfo/SelectUtility/DepartmentSelect?phksid=" + id + "&phksname=" + name;
+        openDialog(url, "DepartmentSelectForm", "选择部门", 450, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectName(userid, username) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=" + userid + "&NameControl=" + username + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>重要程度：</th>
+            <td class='formValue'>
+                <select id="zycd" class="txtselect" datacol="yes" err="重要程度" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>编号：</th>
+            <td class='formValue'>
+                <input id="bh" maxlength=50 type="text" class="txt"  datacol="yes" err="编号" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>事项摘要：</th>
+            <td class='formValue' colspan="3">
+                <input id="sxzy" maxlength=1000 type="text" class="txt" datacol="yes" err="事项摘要" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>发送单位：</th>
+            <td class='formValue' colspan="3">
+                <input id="fsdwid" maxlength=50 type="text" class="txt" value='@ViewBag.departid' hidden="hidden" />
+                <input id="fsdw" maxlength=100 type="text" class="txt" readonly="readonly" value='@ViewBag.departname' datacol="yes" err="发送单位" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>接收单位：</th>
+            <td class='formValue' colspan="3">
+                <input id="jsdwid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="jsdw" maxlength=100 type="text" class="txt" onclick="selectDepartment('jsdwid', 'jsdw')" datacol="yes" err="接收单位" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>事项及要求：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="sxjyq" class="txt" style="height:200px" datacol="yes" err="事项及要求" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>经办人：</th>
+            <td class='formValue'>
+                <input id="jbrid" maxlength=50 type="text" class="txt" hidden="hidden" value='@ViewBag.userid' />
+                <input id="jbr" maxlength=50 type="text" class="txt" readonly="readonly" value='@ViewBag.username' datacol="yes" err="经办人" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>日期：</th>
+            <td class='formValue'>
+                <input id="rq" maxlength=23 type="text" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" datacol="yes" err="所在部门" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">附 件：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

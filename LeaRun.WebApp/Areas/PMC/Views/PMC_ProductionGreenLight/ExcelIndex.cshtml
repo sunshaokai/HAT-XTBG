@@ -1,0 +1,113 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>jQuery简单仿Excel表格功能插件</title>
+    <link href="~/Scripts/Excelcss/excel.css" rel="stylesheet" />
+    <link href="~/Scripts/Excelcss/font-awesome.4.6.0.css" rel="stylesheet" />
+    <link href="~/Scripts/Excelcss/font-awesome.min.css" rel="stylesheet" />
+    <script src="~/Scripts/jquery-1.10.2.js"></script>
+    <script src="~/Scripts/excel.min.js"></script> 
+    <script type="text/javascript">
+
+$(function(){
+    $(".wyb-excel").setExcelHtml(" <table width='100%'><tbody><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr><tr style='height: 36px;'><td style='width: 91px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 92px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 93px;'></td><td style='width: 94px;'></td><td style='width: 96px;'></td></tr></tbody></table> ");
+    //$(".wyb-excel").wybExcel();
+
+
+    AjaxJson("/HSE/HACT/SetFormTo", { KeyValue: KeyValue }, function (data) {
+        SetWebControls(data);
+        Salet();
+    });
+});
+
+function getHtml(){
+	var t=$(".wyb-excel").getExcelHtml();
+	$("#test").html(t);
+}
+function getHtmlTo() {
+    $("#test").html("");
+}
+    </script>
+
+    <style type="text/css">
+        #test {
+            width: 1200px;
+            height: 600px;
+            margin: 0 auto;
+            margin-top: 20px;
+            padding: 17px;
+        }
+    </style>
+
+
+</head>
+<body>
+
+    <div class="wyb-excel" style="width:1000px;margin: 0 auto;">
+        <table width="100%"><tbody><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;"></td><td class="drug-ele-td" style="text-align: center; width: 92px;">A</td><td class="drug-ele-td" style="text-align: center; width: 93px;">B</td><td class="drug-ele-td" style="text-align: center; width: 93px;">C</td><td class="drug-ele-td" style="text-align: center; width: 93px;">D</td><td class="drug-ele-td" style="text-align: center; width: 93px;">E</td><td class="drug-ele-td" style="text-align: center; width: 94px;">F</td><td class="drug-ele-td" style="text-align: center; width: 94px;">G</td><td class="drug-ele-td" style="text-align: center; width: 94px;">H</td><td class="drug-ele-td" style="text-align: center; width: 95px;">I</td><td class="drug-ele-td" style="text-align: center; width: 97px;">J</td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">1</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">2</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">3</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">4</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">5</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">6</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">7</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">8</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">9</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr><tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">10</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr></tbody></table>
+    </div>
+    @*<table width="100%">
+        <tbody>
+            <tr style="height: 36px;">
+                <td class="drug-ele-td" style="width: 49px; text-align: center;"></td>
+                <td class="drug-ele-td" style="text-align: center; width: 92px;">A</td>
+                <td class="drug-ele-td" style="text-align: center; width: 93px;">B</td>
+                <td class="drug-ele-td" style="text-align: center; width: 93px;">C</td>
+                <td class="drug-ele-td" style="text-align: center; width: 93px;">D</td>
+                <td class="drug-ele-td" style="text-align: center; width: 93px;">E</td>
+                <td class="drug-ele-td" style="text-align: center; width: 94px;">F</td>
+                <td class="drug-ele-td" style="text-align: center; width: 94px;">G</td>
+                <td class="drug-ele-td" style="text-align: center; width: 94px;">H</td>
+                <td class="drug-ele-td" style="text-align: center; width: 95px;">I</td>
+                <td class="drug-ele-td" style="text-align: center; width: 97px;">J</td>
+            </tr>
+            <tr style="height: 36px;">
+                <td class="drug-ele-td" style="width: 49px; text-align: center;">1</td>
+                <td style="width: 91px;"></td>
+                <td style="width: 92px;"></td>
+                <td style="width: 92px;"></td>
+                <td style="width: 92px;"></td>
+                <td style="width: 92px;"></td>
+                <td style="width: 93px;"></td>
+                <td style="width: 93px;"></td>
+                <td style="width: 93px;"></td>
+                <td style="width: 94px;"></td>
+                <td style="width: 96px;"></td>
+            </tr>
+            <tr style="height: 36px;">
+                <td class="drug-ele-td" style="width: 49px; text-align: center;">2</td>
+                <td style="width: 91px;"></td>
+                <td style="width: 92px;"></td>
+                <td style="width: 92px;"></td>
+                <td style="width: 92px;"></td>
+                <td style="width: 92px;"></td>
+                <td style="width: 93px;"></td>
+                <td style="width: 93px;"></td>
+                <td style="width: 93px;"></td>
+                <td style="width: 94px;"></td>
+                <td style="width: 96px;"></td>
+            </tr>
+            <tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">3</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr>
+            <tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">4</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr>
+            <tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">5</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr>
+            <tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">6</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr>
+            <tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">7</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr>
+            <tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">8</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr>
+            <tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">9</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr>
+            <tr style="height: 36px;"><td class="drug-ele-td" style="width: 49px; text-align: center;">10</td><td style="width: 91px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 92px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 93px;"></td><td style="width: 94px;"></td><td style="width: 96px;"></td></tr>
+        </tbody>
+    </table>*@
+    <input type="button" value="网页预览" onClick="getHtml()">
+    <input type="button" value="网页清空" onClick="getHtmlTo()">
+    <div id="test" class="wyb-excel-table"></div>
+
+    <div style="text-align:center;margin:-600px 0; font:normal 14px/24px 'MicroSoft YaHei';">
+    </div>
+</body>
+</html>
+
+

@@ -1,0 +1,256 @@
+@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        BindDropItem("select[name='bllx0']", "变量类型", "==请选择==");
+        InitControl();
+        $("#Button_Add").click(AddCC);
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_Equipment/SetSubForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControlsNew(data);
+                SetCC();
+            });
+        }
+        var rules = {
+            Position: {
+                required: true
+            },
+            Name: {
+                required: true,
+                maxlength: 50
+            },
+            Email: {
+                required: true,
+                email: true
+            },
+         
+        };
+        handleValidation(rules);
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        var postData = GetWebControlsNew("#form1");
+
+        AjaxJson("/EM/EM_Equipment/SubmitFormBL?KeyValue=" + KeyValue , postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //初始化绑定下拉框
+    i = 1; 
+    //教育经历
+    function DeleteCC(id) {
+        if (id == 0) return;
+        $("#CC" + id).remove();
+        arrobj = $("input[name^='blmc']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].blmc');
+            $(arrobj[j]).attr('name', 'blmc' + j);
+        });
+        arrobj = $("input[name^='blbm']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].blbm');
+            $(arrobj[j]).attr('name', 'blbm' + j);
+        });
+        arrobj = $("select[name^='bllx']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].bllx');
+            $(arrobj[j]).attr('name', 'bllx' + j);
+        });
+        arrobj = $("input[name^='jcdz']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].jcdz');
+            $(arrobj[j]).attr('name', 'jcdz' + j);
+        });
+        i--;
+    }
+    function AddCC() {
+        $("#CC").append('<div id="CC' + i + '" data-repeater-item class="mt-repeater-item">' +
+            '<div class="row mt-repeater-row">' +
+            '<div class="col-xs-2">' +
+            '<label class="control-label">变量名称</label>' +
+            '<input type="text" id="[' + i + '].blmc' + '" name ="blmc' + i + '" class="form-control" placeholder="变量名称" />' +
+            '</div>' +
+            '<div class="col-xs-3">' +
+            '<label class="control-label">变量别名</label>' +
+            '<input type="text" id="[' + i + '].blbm' + '" name ="blbm' + i + '" class="form-control" placeholder="变量别名"/>' +
+            '</div>' +
+            '<div class="col-xs-2">' +
+            '<label class="control-label">变量类型</label>' +
+            '<select type="text" id="[' + i + '].bllx' + '" name ="bllx' + i + '"  class="form-control" ></select>' +
+            '</div>' +
+            '<div class="col-xs-4">' +
+            '<label class="control-label">寄存地址</label>' +
+            '<input type="text" id="[' + i + '].jcdz' + '" name ="jcdz' + i + '" class="form-control" placeholder="寄存地址"/>' +
+            '</div>' +
+            '<div class="col-xs-1">' +
+            '<a href="javascript:DeleteCC(' + i + ');" data-repeater-delete class="btn btn-danger mt-repeater-delete" style="margin-top:23px;"><i class="fa fa-close"></i></a>' +
+            '</div>' +
+            '</div>' +
+            '</div>');
+
+        BindDropItem("select[name='bllx" + i + "']", "变量类型", "==请选择==");
+
+        i++;
+    }
+    function SetCC() {
+        AjaxJson("/EM/EM_Equipment/SetSubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddCC();
+                }
+                var blmc = $("input[name = 'blmc" + j + "']");
+                if (blmc.attr('id')) {
+                    var value = $.trim(data[j].blmc).replace("&nbsp;", "");
+                    blmc.val(value);
+                }
+                var blbm = $("input[name = 'blbm" + j + "']");
+                if (blbm.attr('id')) {
+                    var value = $.trim(data[j].blbm).replace("&nbsp;", "");
+                    blbm.val(value);
+                }
+                var bllx = $("select[name = 'bllx" + j + "']");
+                if (bllx.attr('id')) {
+                    var value = $.trim(data[j].bllx).replace("&nbsp;", "");
+                    bllx.val(value);
+                }
+                var jcdz = $("input[name = 'jcdz" + j + "']");
+                if (jcdz.attr('id')) {
+                    var value = $.trim(data[j].jcdz).replace("&nbsp;", "");
+                    jcdz.val(value);
+                }
+                
+              
+            });
+        });
+    }
+  
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #67809F;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+  .timeline1 .timeline1-body {
+    position: relative;
+    padding: 20px;
+    margin-top: 20px;
+    margin:0 auto;
+    width: 1000px;
+    background-color: #f5f6fa;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    border-radius: 4px;
+}
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">设备信息维护表</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline1-item">
+                <div class="timeline1-badge">
+                    <div class="timeline1-icon">
+                    </div>
+                </div>
+                <div class="timeline1-body">
+                    <div class="timeline1-body-content">
+                        <div class="row">
+                            <div class="form-group mt-repeater">
+                                <div id="CC" data-repeater-list="group-c">
+                                    <div id="CC0" data-repeater-item class="mt-repeater-item">
+                                        <div class="row mt-repeater-row">
+                                            <div class="col-xs-2">
+                                                <label class="control-label">变量名称</label>
+                                                <input type="text" id="[0].blmc" name="blmc0" placeholder="变量名称" class="form-control" />
+                                            </div>
+                                            <div class="col-xs-3">
+                                                <label class="control-label">变量别名</label>
+                                                <input type="text" id="[0].blbm" name="blbm0" placeholder="变量别名" class="form-control" />
+                                            </div>
+                                            <div class="col-xs-2">
+                                                <label class="control-label">变量类型</label>
+                                                <select type="text" id="[0].bllx" name="bllx0" placeholder="变量类型" class="form-control"></select>
+                                            </div>
+                                            <div class="col-xs-4">
+                                                <label class="control-label">寄存地址</label>
+                                                <input type="text" id="[0].jcdz" name="jcdz0" placeholder="寄存地址" class="form-control" />
+                                            </div>
+                                            <div class="col-xs-1">
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <a id="Button_Add" href="javascript:;" data-repeater-create class="btn btn-info mt-repeater-add">
+                                    <i class="fa fa-plus"></i> 添加更多
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+

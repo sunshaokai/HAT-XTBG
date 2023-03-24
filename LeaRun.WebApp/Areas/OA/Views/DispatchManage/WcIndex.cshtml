@@ -1,0 +1,134 @@
+﻿@{
+    ViewBag.Title = "发文已完成的流程";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+    //加载表格
+    function GetGrid() {
+        var flowNo = $("#flowNo").val();
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/Workflow/Task/FlowCompleteListJsonWithSearch")?flowNo=" + flowNo+"&keywords=" + escape(keywords),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+
+                    { label: '标题', name: 'Title', index: 'Title', width: 250, align: '', sortable: true },
+                    { label: '流程', name: 'FlowName', index: 'FlowName', width: 100, align: '', sortable: true },
+                    { label: '发起时间', name: 'RDT', index: 'RDT', width: 50, align: '', sortable: true },
+                    { label: '发起人', name: 'StarterName', index: 'StarterName', width: 50, align: '', sortable: true },
+                    { label: '停留节点', name: 'NodeName', index: 'NodeName', width: 50, align: '', sortable: true },
+                    //{ label: '当前处理人', name: 'TodoEmps', index: 'TodoEmps', width: 50, align: '', sortable: true },
+                    { label: '流程备注', name: 'FlowNote', index: 'FlowNote', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'FK_Flow', name: 'FK_Flow', index: 'FK_Flow', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'FK_Node', name: 'FK_Node', index: 'FK_Node', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'WorkID', name: 'WorkID', index: 'WorkID', width: 100, align: '', sortable: true, hidden: true, key: true },
+                    { label: 'FID', name: 'FID', index: 'FID', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'Type', name: 'Type', index: 'Type', width: 100, align: '', sortable: true, hidden: true },
+            ],
+            pager: "#gridPager",
+            shrinkToFit: true,
+            rownumbers: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_track();
+            }
+        });
+    }
+
+    //查看流程过程
+    function btn_track() {
+        var wf_FK_Flow = GetJqGridRowValue("#gridTable", "FK_Flow");
+        var wf_FK_WorkID = GetJqGridRowValue("#gridTable", "WorkID");
+        if (IsChecked(wf_FK_Flow)) {
+            var url = "/WF/WFRpt.aspx?FK_Flow=" + wf_FK_Flow + "&WorkID=" + wf_FK_WorkID
+            FullDialog(url, "workflowtrack", "流程日志");
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+    function btn_Search() {
+        debugger
+        var keywords = $("#keywords").val();
+        var flowNo = $("#flowNo").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/Workflow/Task/FlowCompleteListJsonWithSearch")?flowNo=" + flowNo+"&keywords=" + escape(keywords), page: 1
+            }).trigger('reloadGrid');
+    }
+</script>
+@*<div class="layoutPanel layout-">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <input type="hidden" id="flowNo" value="@ViewBag.flowNo" />
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>
+                    关键字：
+                </th>
+                <td class="formValue">
+                     
+                    <input id="keywords" type="text" class="txt" value="" style="width: 200px" />
+                </td>
+                <td class="formValue">
+
+                   
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>*@
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">车辆档案</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="flowNo" value="@ViewBag.flowNo" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

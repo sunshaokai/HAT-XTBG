@@ -1,0 +1,202 @@
+﻿@{
+    ViewBag.Title = "KqHuIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_XinZhiPlay/GridPageJsonNewToo")?Year=" + dateWork + '&playear=' + playear,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 300, align: 'left', sortable: true, frozen: true, hidden: true },
+                    { label: '邮箱地址', name: 'email', index: 'email', width: 250, align: 'left', sortable: true, frozen: true },
+                    { label: '部门', name: 'departmentname', index: 'departmentname', width: 120, align: 'left', sortable: true, frozen: true },
+                    { label: '姓名', name: 'realname', index: 'realname', width: 80, align: 'left', sortable: true, frozen: true },
+                    { label: '薪酬类型', name: 'xctype', index: 'xctype', width: 50, align: 'left', sortable: true },
+                    { label: '入职时间', name: 'entrytime', index: 'entrytime', width: 100, align: 'left', sortable: true },
+                    { label: '计薪天数', name: 'jxts', index: 'jxts', width: 60, align: 'left', sortable: true },
+                    { label: '工作天数', name: 'gzts', index: 'gzts', width: 60, align: 'left', sortable: true, },
+                    { label: '扣除天数', name: 'kcts', index: 'kcts', width: 60, align: 'left', sortable: true },
+                    { label: '事假天数', name: 'sjts', index: 'sjts', width: 60, align: 'left', sortable: true },
+    { label: '病假天数', name: 'bjts', index: 'bjts', width: 60, align: 'left', sortable: true },
+    { label: '餐补天数', name: 'cbts', index: 'cbts', width: 60, align: 'left', sortable: true },
+    { label: '转正日期', name: 'positivetime', index: 'positivetime', width: 60, align: 'left', sortable: true },
+    { label: '转正天数', name: 'zzts', index: 'zzts', width: 60, align: 'left', sortable: true },
+    {
+        label: '当月离职日期', name: 'dylz', index: 'dylz', width: 60, align: 'left', sortable: true
+    },
+    { label: '入职前', name: 'rzq', index: 'rzq', width: 60, align: 'left', sortable: true },
+    { label: '离职后', name: 'lzh', index: 'lzh', width: 60, align: 'left', sortable: true },
+    { label: '事假时数', name: 'sjss', index: 'sjss', width: 60, align: 'left', sortable: true },
+    { label: '病假时数', name: 'bjss', index: 'bjss', width: 60, align: 'left', sortable: true },
+    { label: '加班时数', name: 'jbss', index: 'jbss', width: 60, align: 'left', sortable: true },
+    { label: '中班次数', name: 'zbcs', index: 'zbcs', width: 60, align: 'left', sortable: true },
+    { label: '晚班次数', name: 'wbcs', index: 'wbcs', width: 60, align: 'left', sortable: true },
+    { label: '倒班补助', name: 'dbbz', index: 'dbbz', width: 60, align: 'left', sortable: true },
+    { label: '平时加班H', name: 'ps', index: 'ps', width: 70, align: 'left', sortable: true },
+    { label: '周末加班H', name: 'zm', index: 'zm', width: 70, align: 'left', sortable: true },
+    { label: '法定加班H', name: 'fd', index: 'fd', width: 70, align: 'left', sortable: true },
+    { label: '奖金', name: 'jj', index: 'jj', width: 60, align: 'left', sortable: true },
+    { label: '身份证号', name: 'identitycardnumber', index: 'identitycardnumber', width: 150, align: 'left', sortable: true },
+    { label: '公积金号', name: 'housingfund', index: 'housingfund', width: 120, align: 'left', sortable: true },
+    { label: '个人邮箱', name: 'ownemail', index: 'ownemail', width: 250, align: 'left', sortable: true },
+    { label: '银行卡号', name: 'bankcard', index: 'bankcard', width: 160, align: 'left', sortable: true },
+            { label: '序号', name: 'xh', index: 'xh', width: 160, align: 'left', sortable: true,hidden:true }
+            ],
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            pager: "#gridPager",
+            //sortname: 'CompanyId,DepartmentId,sortcode',
+            sortname: 'xh',
+            sortorder: 'asc',
+            //rownumbers: true,
+            shrinkToFit: false,
+            gridview: true,
+            onSelectRow: function () {
+                SelectRowIndx = GetJqGridRowIndx("#" + this.id);
+            }
+
+        });
+        columnModelData("#gridTable");
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_XinZhiPlay/GridPageJsonNewToo")?keywords=" + keywords + "&Year=" + dateWork + "&playear=" + playear, page: 1
+        }).trigger('reloadGrid');
+    }
+    //更新当前
+    function btn_show() {
+        var keywords = $("#keywords").val();
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        AjaxJson("/HR/HR_XinZhiPlay/DataBind", { Year: dateWork, playear: playear }, function (data) {
+            if (data.strJson != 1) {
+                tipDialog(data.Message, 3, 1);
+            } else {
+                tipDialog("更新失败！", 3, -1);
+            }
+        });
+    }
+    //导出Excel
+    function btn_excel() {
+        var dateWork = $("#useyear").val();
+        var keywords = $("#keywords").val();
+        var playear = $("#playear").val();
+        window.location.href = "/HR/HR_XinZhiPlay/ExportExceTo?keywords=" + keywords + "&Year=" + dateWork + "&playear=" + playear;
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_XinZhiPlay/KqHuFrom?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //新增
+    function btn_add() {
+        var url = "/HR/HR_XinZhiPlay/KqHuFrom";
+        openDialog(url, "Form", "新增", 700, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //详情
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_XinZhiPlay/KqHuFrom?KeyValue=" + KeyValue;
+            Dialog(url, "Form", "明细", 770, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    ////删除
+    //function btn_delete() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "id");
+    //    if (IsDelData(KeyValue)) {
+    //        AjaxJson("/HR/HR_XinZhiPlay/SDelete", { KeyValue: KeyValue }, function (data) {
+    //                alert(data.Message);
+    //        });
+    //    }
+    //}
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/HR/HR_XinZhiPlay/SDelete', delparm, KeyValue.split(",").length);
+        }
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsss">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="useyear" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",-1)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="playear" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",0)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="请输入员工姓名">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

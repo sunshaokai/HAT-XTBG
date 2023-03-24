@@ -1,0 +1,307 @@
+﻿@{
+    ViewBag.Title = "负责人处理页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+@*<script src="~/Content/Scripts/ueditor/ueditor.all.min.js"></script>*@
+
+<!--编辑器组件start-->
+@*<script src="~/Content/Scripts/ckeditor/ckeditor.js"></script>*@
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var agreeMsg = '';
+    var leaderName = '';
+    var i = 0;
+    var arr3 = new Array();
+    var arr = '';
+    var arrto = '';
+    var lengths = 0;
+    $(function () {
+        InitConter();
+        uploadify();
+    })
+    function Print(d) {
+        debugger
+        i = i + 1;
+        if (i % 2 == 0) {
+            $("#leaderSelect" + d + "").removeClass("form-onswitch");
+            $("#ZGState").val("0")
+
+        } else {
+            $("#leaderSelect" + d + "").addClass("form-onswitch");
+            $("#ZGState" + d + "").val("1")
+        }
+    }
+    var k = 0;
+    var sta = 0;
+    function Bind() {
+        k = k + 1;
+        if (k % 2 == 0) {
+            
+            for (var i = 0; i < lengths; i++) {
+                $("#leaderSelect" + i + "").removeClass("form-onswitch");
+                $("#ZGState"+i+"").val("0")
+            }
+            
+        } else {
+            for (var i = 0; i < lengths; i++) {
+                $("#leaderSelect" + i + "").addClass("form-onswitch");
+                $("#ZGState" + i + "").val("1")
+            }
+        }
+       
+    }
+    function InoState(num) {
+        debugger
+        if (sta == 0) {
+            sta++;
+            for (var i = 0; i < lengths; i++) {
+                arr += $("#ZGState" + i + "").val() + ",";
+                arrto += $("#bid" + i + "").val() + ",";
+            }
+
+            SaveFile1(KeyValue);
+            AjaxJson1("/HSE/Task/upFZR", { KeyValue: KeyValue, Context: $("#X_Context").val(), num: num, arrt: arr, arro: arrto }, function (data) {
+                
+            });
+            alert("提交成功！")
+            window.top.opener = null;
+            window.top.open('', '_self');
+            window.top.close();
+        }
+        else {
+            alert("已提交、请勿重复提交！")
+            window.top.opener = null;
+            window.top.open('', '_self');
+            window.top.close();
+        }
+    }
+
+    //得到一个对象实体
+   
+    function InitConter() {
+        AjaxJson("/HSE/Task/ZGPass", { KeyValue: KeyValue }, function (data) {
+            debugger
+            var html = '';
+            lengths = data.length;
+            for (var i = 0; i < data.length; i++) {
+                html += '<tr id="oks"> <td><input id="id' + i + '" name="id" type="text" class="form-control" value="' + data[i].id + '" readonly="readonly" /><input id="bid' + i + '" name="bid" type="text" class="form-control" value="' + data[i].bid + '"  style="display:none"  readonly="readonly" /></td>' +
+         '<td><input id="S_RWFL" name="S_RWFL" type="text" class="form-control" value="' + data[i].s_rwfl + '" readonly="readonly" /></td>' +
+         '<td><input id="S_RWNR" name="S_RWNR" type="text" class="form-control" value="' + data[i].s_rwnr + '" readonly="readonly" /></td>' +
+         '<td><input id="S_FZR" name="S_FZR" type="text" class="form-control" value="' + data[i].s_fzr + '" readonly="readonly" /></td>' +
+         '<td><input id="S_WCRQ" name="S_WCRQ" type="text" class="form-control" value="' + data[i].s_wcrq + '" readonly="readonly" /></td>' +
+         '<td><div><div id="leaderSelect'+i+'" name="leader" state="0" class="myselect" onclick="Print('+i+')" >'+
+         '<i></i></div><input id="ZGState'+i+'"  hidden="hidden" value="0" /><h5 class="select-text"></h5></div></td>' +
+         '</tr>';
+            }
+            
+            $("#isd").append(html);
+        });
+    }
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #67809F;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1000px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    table.gridtable {
+        width: 100%;
+        font-family: verdana,arial,sans-serif;
+        font-size: 11px;
+        color: #333333;
+        border-width: 1px;
+        border-color: #666666;
+        border-collapse: collapse;
+    }
+
+        table.gridtable th {
+            border-width: 1px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #dedede;
+        }
+
+        table.gridtable td {
+            border-width: 1px;
+            padding: 8px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #ffffff;
+        }
+
+    .myselect i {
+        position: absolute;
+        left: 5px;
+        top: 3px;
+        width: 25px;
+        height: 25px;
+        border-radius: 20px;
+        background-color: #d2d2d2;
+        -webkit-transition: .1s linear;
+        transition: .1s linear;
+    }
+
+    .myselect {
+        float: left;
+        width: 60px;
+        position: relative;
+        height: 35px;
+        line-height: 22px;
+        min-width: 35px;
+        padding: 0 5px;
+        margin-top: 8px;
+        border: 1px solid #d2d2d2;
+        border-radius: 20px;
+        cursor: pointer;
+        background-color: #fff;
+        -webkit-transition: .1s linear;
+        transition: .1s linear;
+    }
+
+    .form-onswitch {
+        border-color: #5FB878;
+        background-color: #5FB878 !important;
+    }
+
+        .form-onswitch i {
+            left: 100% !important;
+            margin-left: -30px;
+            background-color: #fff !important;
+        }
+</style>
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+
+                </div>
+                <br>
+                <div class="timeline1-item">
+
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <table class="gridtable" id="isd" >
+                                <tr>
+                                    <th width="8%">序号</th>
+                                    <th width="8%">任务分类</th>
+                                    <th width="50%">完成内容</th>
+                                    <th>负责人</th>
+                                    <th>完成时间</th>
+                                    <th>是否同意</th>
+                                </tr>
+                                
+                            </table><br>
+                            <div style="text-align:center">
+                               <span>原因：</span> <textarea id="X_Context" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px"></textarea>
+                                <br />
+                                <input id="complete" type="button" style="width:70px;height:30px;" value="全部同意" onclick="Bind()" />
+                                <input id="complete" type="button" style="width:70px;height:30px;" value="申请提交" onclick="InoState(1)" />
+                                <div style="height: 29px; padding-top: 3px;">
+                                    <label style="float: left; padding: 4px;">文件上传：</label>
+                                    <div style="float: left;">
+                                        <input id="uploadify" name="uploadify" type="file" />
+                                    </div>
+                                </div>
+                                <div id="FileUpList" style="padding-left: 60px;">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,85 @@
+﻿@{
+    ViewBag.Title = "InvMasterLocationDetail[InvMasterLocationDetail]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MLT/InvMasterLocationDetail/MESetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/MLT/InvMasterLocationDetail/MESubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>产品件码：</th>
+            <td class='formValue'>
+                <input id="产品件码" maxlength=24 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>改为砂轮切深截面积：</th>
+            <td class='formValue'>
+                <input id="不平衡量" maxlength=15 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>切割深度：</th>
+            <td class='formValue'>
+                <input id="切割深度" maxlength=15 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>最大半径：</th>
+            <td class='formValue'>
+                <input id="最大半径" maxlength=8 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>最小半径：</th>
+            <td class='formValue'>
+                <input id="最小半径" maxlength=24 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>材料密度：</th>
+            <td class='formValue'>
+                <input id="材料密度" maxlength=8 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修正系数：</th>
+            <td class='formValue'>
+                <input id="修正系数" maxlength=15 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>类型：</th>
+            <td class='formValue'>
+                <select id="类型" maxlength=15 type="text" class="txt">
+                    <option>鼻头</option>
+                    <option>背板</option>
+                </select>
+            </td>
+        </tr>
+         <tr>
+            <th class='formTitle '>最大切割角度：</th>
+            <td class='formValue'>
+                <input id="最大切割角度" maxlength=15 type="text" class="txt" />
+            </td>
+          
+        </tr>
+    </table>
+</form>

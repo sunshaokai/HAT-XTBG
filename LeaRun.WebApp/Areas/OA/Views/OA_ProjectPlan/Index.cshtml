@@ -1,0 +1,526 @@
+@{
+    ViewBag.Title = "OA_ProjectPlan[OA_ProjectPlan]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script src="~/Content/Scripts/Highcharts-6.1.2/code/highcharts.js"></script>
+<script src="~/Content/Scripts/Highcharts-6.1.2/code/modules/oldie.js"></script>
+<script src="~/Content/Scripts/Highcharts-6.1.2/code/modules/xrange.js"></script>
+
+<script type="text/javascript">
+
+    var dom = {
+        width: 0,
+        height: 0,
+
+        //
+        leftS: 50,
+        topS: 50,
+        rightS: 50,
+        bottomS: 50,
+
+        overW: 10,
+
+        xAndY: function (id, style) {
+            //x轴两点位置
+            var x1 = this.leftS;
+            var y1 = this.height - this.bottomS;
+            var x2 = this.width - this.rightS;
+            var y2 = this.height - this.bottomS;
+            var xD = 'M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2;
+
+            //y轴两点位置
+            y2 = this.topS
+            var yD = 'M ' + x1 + ' ' + y1 + ' L ' + x1 + ' ' + y2;
+
+            //拥有多余x
+            var moreNum = 10;
+            var x1 = this.leftS - moreNum;
+            var y1 = this.height - this.bottomS;
+            var x2 = this.width - this.rightS;
+            var y2 = this.height - this.bottomS;
+            var xD = 'M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2;
+
+            x1 = this.leftS;
+            y1 = this.height - this.bottomS + moreNum;
+            y2 = this.topS
+            var yD = 'M ' + x1 + ' ' + y1 + ' L ' + x1 + ' ' + y2;
+
+            var html = '<path id="' + id + '" fill="none" stroke="#000000" stroke-width="1" d="' + xD + '" opacity="1"></path>';
+            html += '<path id="' + id + '" fill="none" stroke="#000000" stroke-width="1" d="' + yD + '" opacity="1"></path>'
+            return html;
+            //"<path id="123" fill="none" stroke="#000000" stroke-width="1" d="M 10 590 L 740 590" opacity="1"></path><path id="123" fill="none" stroke="#000000" stroke-width="1" d="M 10 590 L 10 10" opacity="1"></path>"
+        },
+
+        //与x轴平行的线,传入y设置位置
+        xPath: function (id, y, sWidth) {
+            var x1 = this.leftS;
+            var x2 = this.width - this.rightS ;
+            return '<path id = "' + id + '" fill="none" stroke="#000000" stroke-width="' + sWidth + '" data-z-index="0" d="M ' + x1 + ' ' + y + ' L ' + x2 + ' ' + y + '" opacity="1"></path>'
+        },
+
+        path: function (id, opacity, stroke, strokeW, d) {
+            var html = '<path id="'+id+'" fill="none" opacity="'+opacity+'" stroke="'+stroke+'" stroke-width="'+strokeW+'" d="'+d+'"></path>'
+            return html;
+        },
+
+        pathPoint:function(){
+            var html = '<path fill="#90ed7d" d="M 174.5 121.5 L 166.5 125.5 L 174.5 129.5 Z" transform="translate(0,0) rotate(-180 170.5 125.5)" opacity="1"></path>';
+        },
+
+        
+        //画矩形
+        rect: function (id, x, y, width, height, fill,strokeW) {
+            var html = '<rect id="' + id + '" x="' + x + '" y="' + y + '" width="' + width + '" height="' + height + '" fill="' + fill + '" stroke="#ffffff" stroke-width="'+strokeW+'"></rect>'
+            return html;
+        },
+
+        //text
+        text:function(id,x,y,content){
+            var html = '<text id="' + id + '" x="' + x + '" y="' + y + '" fill="#666666" text-anchor="middle" opacity="1">' + content + '</text>'
+            return html;
+        },
+
+        renderGanttBase:function(){
+            var AxisSize = new GetAxisSize();
+        },
+    }
+
+    //用来获取当前实际的坐标轴的位置与长宽
+    var GetAxisSize = function () {
+        this.x1; //左上x
+        this.y1; //左上y
+
+        this.x2; //右下x
+        this.y2; //右下y
+
+        this.xLength;    //x axis Length
+        this.yLength;    //y axis Length
+
+        this.x1 = dom.leftS;
+        this.y1 = dom.topS;
+        this.x2 = dom.width - dom.rightS;
+        this.y2 = dom.height - dom.bottomS;
+
+        this.xLength = this.x2 - this.x1;
+        this.yLength = this.y2 - this.y1;
+
+    };
+
+    //SVG Rect 对象
+    var SVGRect = function (id, x, y, width, hight, fill, strokeW) {
+        this.id = id;
+        this.x = x;         //左上x
+        this.y = y;         //左上y
+        this.width = width; 
+        this.height = hight;
+        this.fill = fill;     
+        this.strokeW = strokeW;   //stroke width
+        this.stroke = '#ffffff';
+        this.progress = 0;
+
+        //
+        this.retHtml = function () {
+            var html = '<rect id="' + this.id + '" x="' + this.x + '" y="' + this.y + '" width="' + this.width + '" height="' + this.height + '" fill="' + this.fill + '" stroke="' + this.stroke + '" stroke-width="' + strokeW + '"></rect>'
+            return html;
+        };
+
+        //rect 进度 
+        this.retProgressHtml = function () {
+            var tempW = this.width * this.progress;
+            var html = '<rect id="' + this.id + '" x="' + this.x + '" y="' + this.y + '" width="' + tempW + '" height="' + this.height + '" fill="' + this.fill + '" stroke="' + this.stroke + '" stroke-width="' + this.strokeW + '"></rect>'
+            return html;
+        };
+
+    }
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+        tabiframeName();
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+
+        //得到container大小
+        var contaninerW = $("#container").width();
+        var contaninerH = $("#container").height();
+
+        dom.width = contaninerW-20;
+        dom.height = contaninerH;
+        dom.leftS = 100;
+        dom.rightS = 30;
+        dom.topS = 50;
+        dom.bottomS = 50;
+
+        //计算坐标轴的位置和大小
+        //
+        
+        AjaxJson("/OA/OA_ProjectPlan/GetChartsData", {}, function (data) {
+            //console.log(data);
+
+            //遍历得到最大时间和最小时间,和有几个任务，并将数组分类好放进taskList中
+            var maxDate = 0;    
+            var minDate = 0;
+            var taskList = new Array();
+            var rectList = new Array();     //rect obj array
+            var index = -1;
+            minDate = Date.parse(data[0].planstarttime);
+
+            //将数组分类 
+            for (var i = 0; i < data.length; i++) {
+                //var taskObj = new Object;
+                if (Date.parse(data[i].planendtime) > maxDate) {
+                    maxDate = Date.parse(data[i].planendtime);
+                }
+                if (Date.parse(data[i].planstarttime) < minDate) {
+                    minDate = Date.parse(data[i].planstarttime);
+                }
+
+                if (data[i].stype != index) {
+                    taskList[taskList.length] = new Array();
+                    taskList[taskList.length -1].push(data[i]);
+                    index = data[i].stype;
+                    //taskObj.stype = data[i].style;
+                    //taskObj.dataArray = new Array();
+                } else {
+                    taskList[taskList.length - 1].push(data[i]);
+                }
+                //taskList.dataArray.push(data[i].id);
+            }
+            //console.log("11111111111111111111");
+            
+
+            var AxisSize = new GetAxisSize();
+
+            var html = '<svg id="svgContainer" width="' + dom.width + '" height="' + dom.height + '" style="position:absolute; right:20px;" version="1.1" xmlns="http://www.w3.org/2000/svg">';
+            html += '<defs>';
+            html +='<marker id="markerArrow" markerWidth="8" markerHeight="8" refx="2" refy="5" orient="auto">';
+            html +='<path d="M2,2 L2,8 L8,5 L2,2" style="fill: #61a8e0;" /> ';
+            html +='</marker>';
+            html +='</defs>';
+            
+            html += dom.xAndY('123', '');
+            //x轴分割线
+            var sum = maxDate - minDate;    //时间总长度
+            var someDate = new Date(maxDate);
+            //console.log(someDate.toLocaleDateString());
+            var someDate = new Date(minDate);
+            //console.log(someDate.toLocaleDateString());
+            
+            var dayCount = sum /1000 / 60 / 60 / 24;
+            //console.log(dayCount);
+
+            html += '<g id="xCutLine">';
+            for (var i = 0; i < taskList.length; i++) {
+                html += dom.xPath("111", i * AxisSize.yLength / taskList.length + dom.topS, 1);
+                //y text
+                html += dom.text("111", 50, AxisSize.yLength / 3 * i + AxisSize.y1 + AxisSize.yLength / 3 / 2, taskList[i][0].planname);
+            }
+
+            //在这里放x轴text
+            var xTextCount = 6;
+            //var minDateArr = minDate.split('-');
+
+            for (var i = 0; i <= xTextCount; i++) {
+                var dateStr = new Date(minDate + i * (maxDate - minDate) / xTextCount);
+                html+=dom.text('111', i * (AxisSize.xLength / xTextCount) + AxisSize.x1, AxisSize.y2 + 15, dateStr.toLocaleDateString());
+            }
+            
+            html += '</g>';
+
+            //遍历添加rect
+            html += '<g id="xRect">';
+            for (var i = 0; i < taskList.length; i++) {
+                //
+                for (var j = 0; j < taskList[i].length; j++) {
+                    var endDate = Date.parse(taskList[i][j].planendtime);   //
+                    var startDate = Date.parse(taskList[i][j].planstarttime);
+                    var x = AxisSize.xLength * ((startDate - minDate) / sum) + 100;   //x
+                    var y = i * AxisSize.yLength / taskList.length + dom.topS + 10 + j * 15;    //y
+                    var width = AxisSize.xLength * ((endDate - startDate) / sum);   //width
+                    var height = 8;
+
+                    var svgRect = new SVGRect('rect_' + taskList[i][j].id, x, y, width, height, 'rgb(124,181,236)', 1);
+                    html += svgRect.retHtml();
+                    svgRect.id = 'rectP_' + taskList[i][j].id;
+                    svgRect.progress = 0.5;
+                    svgRect.strokeW = 0;
+                    svgRect.fill = '#4682B4';
+                    html += svgRect.retProgressHtml();
+
+                    taskList[i][j]['svgRect'] = svgRect;
+                    //html += dom.rect('rect_' + taskList[i][j].id, x, y, width, height, 'rgb(124,181,236)',1);
+                    //html += dom.rect('rect_' + taskList[i][j].id, x, y, width / 2, height, '#4682B4',0);
+
+                }
+            }
+            html += '</g>';
+
+            //连接线
+            for (var i = 0; i < taskList.length; i++) {
+                for (var j = 0; j < taskList[i].length; j++) {
+                    var rect = taskList[i][j].svgRect;
+                    if (taskList[i][j + 1] != null){
+                        var nextRect = taskList[i][j + 1].svgRect;
+                        if (nextRect != null) {
+                            var pointOne = (rect.x + rect.width) + ' ' + (rect.y + rect.height / 2);
+                            var pointTwo = (rect.x + rect.width + 20) + ' ' + (rect.y + rect.height / 2);
+                            var pointThree = (rect.x + rect.width + 20) + ' ' + (rect.y + rect.height + 3);
+                            var pointFour = (nextRect.x - 20) + ' ' + (rect.y + rect.height + 3);
+                            var pointFive = (nextRect.x - 20) + ' ' + (nextRect.y + nextRect.height / 2);
+                            var pointSix = (nextRect.x) + ' ' + (nextRect.y + nextRect.height / 2);
+                            html += dom.path('111', '1', '#90ed7d', '1', 'M ' + pointOne + ' ' + 'L ' + pointTwo + 'L ' + pointThree + 'L ' + pointFour + 'L ' + pointFive + 'L ' + pointSix);
+
+                            //箭头
+
+                        }
+                    }
+                    
+                }
+            }
+
+            html += '</svg>';
+            $('#container').append(html);
+
+            console.log(taskList);
+
+            $("rect").mouseover(function () {
+                //alert(111);
+                //$("#mouseEvent").text("鼠标事件");
+            });
+            $("rect").mouseout(function () {
+                //$("#mouseEvent").text("");
+            });
+
+            //console.log("日期最大值" + maxDate);
+            //console.log("最小值" + minDate);
+            //console.log(taskList);
+
+            /* highcharts
+            Highcharts.chart('container', {
+                chart: {
+                    type: 'xrange'
+                }, 
+                title: {
+                    text: '甘特图'
+                },
+                credits: {
+                    enabled: false  //去水印
+                },
+                xAxis: {
+                    title: {
+                        text: 'x轴'
+                    },
+                    type: 'datetime',
+                    dateTimeLabelFormats: {
+                        week: '%m/%d'
+                    },
+                    gridLineWidth: 1,
+                    gridLineDashStyle: 'dot',
+                    gridLineColor: '#197F07',
+                },
+                yAxis: {
+                    title: {
+                        text: ''
+                    },
+                    categories: ['任务1', '开发', '测试'],
+                    reversed: true,
+
+                },
+                plotOptions: {
+                    bar: {
+                        dataLabels: {
+                            enabled: true,
+                            allowOverlap: true // 允许数据标签重叠
+                        }
+                    }
+                },
+                tooltip: {
+                    formatter: function () {
+                        console.log(this);
+                        var dateStr = new Date(this.y).toLocaleDateString() + '---' + new Date(this.point.high).toLocaleDateString();
+
+                        return '<span style="color:#A52A2A">' + this.x + '</span>' + '<br/>' + dateStr;
+                    }
+                },
+                //数据列
+                series: data,
+            });
+            */
+
+        });
+        
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            treeGrid: true,
+            treeGridModel: 'adjacency', //treeGrid模式，跟json元数据有关 ,adjacency/nested
+            ExpandColumn: 'Plannumber',   //下拉选项
+            height: jqGridHp(),
+            scroll: "true",
+            url: "@Url.Content("~/OA/OA_ProjectPlan/TreeGridListJson")",
+            datatype: "json",
+            autowidth: true,
+            sort:false,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '计划编号', name: 'Plannumber', index: 'plannumber', width: 0, align: 'left', sortable: false },
+                { label: '计划名称', name: 'Planname', index: 'Planname', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                {
+                    label: '计划基线开始时间', name: 'Planstarttime', index: 'Planstarttime', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                {
+                    label: '计划基线结束时间', name: 'Planendtime', index: 'Planendtime', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                        return  formatDate(cellvalue,'yyyy-MM-dd')
+                    }
+                },
+                { label: '负责人', name: 'Personcharge', index: 'Personcharge', width: 0, align: 'left', sortable: false },
+                { label: '备注', name: 'Remarks', index: 'Remarks', width: 0, align: 'left', sortable: false },
+                { label: '前置任务', name: 'predecessors', index: 'predecessors', width: 0, align: 'left', sortable: false },
+                //{ label: '排序', name: 'sort', index: 'sort', width: 0, align: 'center', sortable: true },
+                { label: '父级编码', name: 'parentid', index: 'parentid', width: 0, align: 'center', sortable: false, hidden: true },
+            ],
+            pager: "false",
+            sortable: "false",
+            //sortname: 'Plannumber',
+            //sortorder: "desc",
+            treeReader: {
+                level_field: "level",
+                parent_id_field: "parentid",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded"
+            },
+            mtype: "POST",
+            rowNum: "-1",     // 显示全部记录
+            shrinkToFit: true,  // 控制水平滚动条
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                //btn_detail();
+            },
+            onSelectRow: function (id) {
+                $('#rect_' + id).attr('fill', 'pink');
+                //console.log(id);
+            }
+        }).trigger('reloadGrid');
+}
+    //自定义计划列格式
+    function alarmFormatter(cellvalue, options, rowdata) {
+        switch (rowdata.level) {
+            case 0:
+                return "<b style=\"color:green\">" + cellvalue + "</b>";
+                break
+            case 1:
+                return "<b style=\"color:red\">" + cellvalue + "</b>";
+                break;
+            case 2:
+                return "<b style=\"color:gray\">" + cellvalue + "</b>";
+                break;
+            case 3:
+                return "<b style=\"color:black\">" + cellvalue + "</b>";
+                break;
+            default:
+                return "";
+        }
+    }
+
+    function btn_add() {
+        var ParentId = GetJqGridRowValue("#gridTable", "id");
+        var keyValue = ParentId;
+        var parentPlanNum = GetJqGridRowValue("#gridTable", "Plannumber");
+        var level = "";
+        level = GetJqGridRowValue("#gridTable", "level");
+        var url = "/OA/OA_ProjectPlan/Form?ParentId=" + ParentId + "&type=" + type + "&Plannumber=" + parentPlanNum;
+            openDialog(url, "Form", "新增", 680, 400, function (iframe) {
+                iframe.AcceptClick()
+            });
+    }
+
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var level = "";
+        level = GetJqGridRowValue("#gridTable", "level");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_ProjectPlan/Form?KeyValue=" + KeyValue  + "&level=" + level + "&btnType=edit";
+            openDialog(url, "Form", "编辑", 680, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_ProjectPlan/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 680, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var isLeaf = GetJqGridRowValue("#gridTable", "isLeaf");
+        if (IsDelData(KeyValue)) {
+            if (isLeaf == "true") {
+                var delparm = 'KeyValue=' + KeyValue;
+                delConfig('/OA/OA_ProjectPlan/Delete', delparm, KeyValue.split(",").length);
+            } else {
+                tipDialog('存在子节点，无法删除数据！', 4, 'warning');
+            }
+        }
+    }
+
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+
+                </div>
+                <div class="col-xs-3">
+                    <div class="btn-group btn-group-solid">
+                        <button type="button" id="button1" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级1">1</button>
+                        <button type="button" id="button2" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级2">2</button>
+                        <button type="button" id="button3" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级3">3</button>
+                        <button type="button" id="button4" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级4">4</button>
+                        <button type="button" id="button5" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级5">5</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px; width:50%;float:left">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+            <div id="container" style="float:right; right:20px; height: 400px;  width:50%"></div>
+
+        </div>
+    </div>
+</div>

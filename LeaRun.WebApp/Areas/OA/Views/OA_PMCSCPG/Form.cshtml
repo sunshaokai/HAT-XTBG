@@ -1,0 +1,392 @@
+@{
+    ViewBag.Title = "OA_PMCSCPG[OA_PMCSCPG]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var machineplatform = GetQuery('machineplatform');//主键
+    var Num = "1";
+    $(function () {
+        BindDropItem("#Shift", "班次", "==请选择==");
+        AjaxJson("/OA/OA_PMCSCPG/BindShow", {}, function (ms) {
+            debugger
+            $("#SzdId").val(ms.Message);
+        });
+        if (KeyValue != "") {
+            AjaxJson('/OA/OA_PMCSCPG/GetJtById', { machineplatform: machineplatform }, function (data) {
+                $("#ControlCode").val(data.controlCode[0].devicenumber);
+                $("#Workcenter").val(data.controlCode[0].workcenter);
+                $("#HCodek").val(data.controlCode[0].devicerednumber);
+                $("#zz").val(data.controlCode[0].zz);
+                $("#Device").val(data.controlCode[0].Device);
+            });
+        }
+        InitControl();
+        $('#Partnumber').blur(function () {
+            debugger
+            $("#Processingnumber").empty();
+            AjaxJson("/OA/OA_PMCSCPG/Ljhsr", { KeyValue: $(this).val() }, function (data) {
+                debugger
+                for (var i = 0; i < data.workOrd.length; i++) {
+                    $("#Processingnumber").append("<option>" + data.workOrd[i].workord + "</option>");
+                }
+                if (data != null) {
+                    debugger
+                    AjaxJson("/OA/OA_PMCSCPG/Selection", { KeyValue: $("#Partnumber").val(), ter: $("#Processingnumber").val() }, function (data) {
+                        $("#Processname").empty();
+                        for (var i = 0; i < data.rows.length; i++) {
+                            $("#Processname").append("<option>" + data.rows[i].op + "</option>");
+                            $("#Quantitysheet").val(data.rows[i].qtyorded);
+                            $("#Saleno").val(data.rows[i].salesjob);
+                        }
+                        AjaxJson("/OA/OA_PMCSCPG/SHowGX", { KeyValue: data.rows[0].op }, function (data) {
+                            $("#Devicename").empty();
+                            for (var i = 0; i < data[0].s_nr.split(',').length; i++) {
+                                $("#Machineplatform").val();
+                                $("#Devicename").append("<option>" + data[0].s_sbmc.split(',')[i] + "</option>");
+                                $("#Machineplatform").val(data[0].s_nr.split(',')[0]);
+                            }
+                            $("#producttype").empty();
+                            for (var i = 0; i < data[0].s_cpl.split(',').length; i++) {
+                                $("#producttype").append("<option>" + data[0].s_cpl.split(',')[i] + "</option>");
+                            }
+                            if ($("#Machineplatform").val() != "") {
+                                AjaxJson('/OA/OA_PMCSCPG/GetJtById', { machineplatform: $("#Machineplatform").val() }, function (data) {
+                                    debugger
+                                    $("#ControlCode").val(data.controlCode[0].devicenumber);
+                                    $("#Workcenter").val(data.controlCode[0].workcenter);
+                                    $("#HCodek").val(data.controlCode[0].devicerednumber);
+                                    $("#zz").val(data.controlCode[0].zz);
+                                    $("#Device").val(data.controlCode[0].Device);
+                                });
+                            }
+                        });
+                    });
+                    AjaxJson("/OA/OA_PMCSCPG/BCL", { KeyValue: $("#Processname").val(), ter: $("#Processingnumber").val(), stti: $("#Processname").val() }, function (data) {
+                        if (data.rows[0].stdruntime != 0) {
+                            $("#Classproduction").val(parseInt(8 / data.rows[0].stdruntime));
+                        }
+                        else {
+                            $("#Classproduction").val("0");
+                        }
+                    });
+                }
+            });
+        });
+
+    });
+
+    function gradeChange() {
+        AjaxJson("/OA/OA_PMCSCPG/BCL", { KeyValue: $("#Processname").val(), ter: $("#Processingnumber").val(), stti: $("#Processname").val() }, function (data) {
+            if (data.rows[0].stdruntime != 0) {
+                $("#Classproduction").val(parseInt(8 / data.rows[0].stdruntime));
+            }
+            else {
+                $("#Classproduction").val("0");
+            }
+            AjaxJson("/OA/OA_PMCSCPG/SHowGX", { KeyValue: $("#Processname").val() }, function (data) {
+
+                $("#Devicename").empty();
+                for (var i = 0; i < data[0].s_nr.split(',').length; i++) {
+                    $("#Devicename").append("<option>" + data[0].s_sbmc.split(',')[i] + "</option>");
+                    $("#Machineplatform").val(data[0].s_nr.split(',')[0]);
+                }
+
+                $("#producttype").empty();
+                for (var i = 0; i < data[0].s_cpl.split(',').length; i++) {
+                    $("#producttype").append("<option>" + data[0].s_cpl.split(',')[i] + "</option>");
+                }
+                if ($("#Machineplatform").val() != "") {
+                    AjaxJson('/OA/OA_PMCSCPG/GetJtById', { machineplatform: $("#Machineplatform").val() }, function (data) {
+                        $("#ControlCode").val(data.controlCode[0].devicenumber);
+                        $("#Workcenter").val(data.controlCode[0].workcenter);
+                        $("#HCodek").val(data.controlCode[0].devicerednumber);
+                        $("#zz").val(data.controlCode[0].zz);
+                        $("#Device").val(data.controlCode[0].Device);
+                    });
+                }
+            });
+            debugger
+            AjaxJson("/OA/OA_PMCSCPG/SHowGXTo", { KeyValue: $("#Processname").val() }, function (adata) {
+                $("#Devicename").empty();
+                for (var i = 0; i < adata.length; i++) {
+                    $("#Devicename").append("<option>" + adata[i].devicedesc + "</option>");
+                    $("#Machineplatform").val(adata[0].sbbh);
+                }
+            });
+        });
+    }
+    function selectWorkOrd() {
+        AjaxJson("/OA/OA_PMCSCPG/Selection", { KeyValue: $("#Partnumber").val(), ter: $("#Processingnumber").val() }, function (data) {
+            debugger
+            $("#Processname").empty();
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#Processname").append("<option>" + data.rows[i].op + "</option>");
+                $("#Quantitysheet").val(data.rows[i].qtyorded);
+                $("#Saleno").val(data.rows[i].salesjob);
+            }
+            gradeChange();
+        });
+    }
+    //得到一个对象实体
+    function InitControl() {
+        debugger
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetForm", { KeyValue: KeyValue }, function (data) {
+                debugger
+                $("#producttype").append("<option>" + data.producttype + "</option>");
+                $("#Machineplatform").val(data.Machineplatform);
+                $("#Devicename").append("<option>" + data.Devicename + "</option>");
+
+                $("#Partnumber").val(data["Partnumber"]);
+                AjaxJson("/OA/OA_PMCSCPG/Ljhsr", { KeyValue: $("#Partnumber").val() }, function (data) {
+                    for (var i = 0; i < data.workOrd.length; i++) {
+                        $("#Processingnumber").append("<option>" + data.workOrd[i].workord + "</option>");
+                    }
+                });
+                $("#Processingnumber").val(data["Processingnumber"]);
+                AjaxJson("/OA/OA_PMCSCPG/Selection", { KeyValue: $("#Partnumber").val(), ter: $("#Processingnumber").val() }, function (data) {
+                    $("#Processname").empty();
+                    for (var i = 0; i < data.rows.length; i++) {
+                        $("#Processname").append("<option>" + data.rows[i].op + "</option>");
+                        $("#Quantitysheet").val(data.rows[i].qtyorded);
+                    }
+                });
+                AjaxJson('/OA/OA_PMCSCPG/SHowGX', { KeyValue: data.Processname }, function (data) {
+                    for (var i = 0; i < data[0].s_nr.split(',').length; i++) {
+                        if ($("#Devicename").val() != data[0].s_sbmc.split(',')[i]) {
+                            $("#Devicename").append("<option>" + data[0].s_sbmc.split(',')[i] + "</option>");
+                        }
+                    }
+                    for (var i = 0; i < data[0].s_cpl.split(',').length; i++) {
+                        if ($("#producttype").val() != data[0].s_cpl.split(',')[i]) {
+                            $("#producttype").append("<option>" + data[0].s_cpl.split(',')[i] + "</option>");
+                        }
+                    }
+                });
+
+                data["Datework"] = formatDate(data["Datework"], 'yyyy-MM-dd');
+                SetWebControls(data);
+                debugger
+                if (data.Processname != "") {
+
+                    if ($("#Machineplatform").val() != "") {
+                        AjaxJson('/OA/OA_PMCSCPG/GetJtById', { machineplatform: $("#Machineplatform").val() }, function (data) {
+
+                            $("#ControlCode").val(data.controlCode[0].devicenumber);
+                            $("#Workcenter").val(data.controlCode[0].workcenter);
+                            $("#HCodek").val(data.controlCode[0].devicerednumber);
+                            $("#zz").val(data.controlCode[0].zz);
+                            $("#Device").val(data.controlCode[0].Device);
+                        });
+                    }
+                }
+            });
+
+
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_PMCSCPG/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 4, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectName() {
+        //var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=Nameid&NameControl=Name&FrameName=Form&CodeControl=Worknumber&CodeProductControl=111";
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=Nameid&NameControl=Name&FrameName=Form&CodeControl=Worknumber";
+        openDialog(url, "UserSelect", "选择员工", 700, 500, function (iframe) {
+
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+    function selectList() {
+        var url = "/OA/OA_PMCSCPG/XZJT";
+        openDialog(url, "XZJT", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function gradeChangeTo() {
+        debugger
+        AjaxJson("/OA/OA_PMCSCPG/GetJtByIdGX", { sbb: $("#Devicename").val() }, function (rows) {
+            $("#Machineplatform").val(rows[0].sbbh)
+            if ($("#Machineplatform").val() != "") {
+                AjaxJson('/OA/OA_PMCSCPG/GetJtById', { machineplatform: $("#Machineplatform").val() }, function (data) {
+                    debugger
+                    //BindDropDownList(data.controlCode);
+                    $("#ControlCode").val(data.controlCode[0].devicenumber)
+                    $("#Workcenter").val(data.controlCode[0].workcenter);
+                    $("#HCodek").val(data.controlCode[0].devicerednumber);
+                    $("#zz").val(data.controlCode[0].zz);
+                    $("#Device").val(data.controlCode[0].Device);
+                });
+
+            } else {
+                $("#ControlCode").val("")
+                $("#HCodek").val("")
+                $("#zz").val("");
+                $("#Device").val("");
+            }
+        });
+
+
+    }
+    function BindDropDownList(ControlCode) {
+        $("#ControlCode").html("");
+        var strControlCode = ControlCode.split('-');
+        for (var i = 0; i < strControlCode.length; i++) {
+            $("#ControlCode").append($("<option></option>").val(strControlCode[i]).html(strControlCode[i]));
+        }
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>派工单号：</th>
+            <td class='formValue'>
+                <input id="SzdId" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle required'>派工日期：</th>
+            <td class='formValue'>
+                <input id="Datework" maxlength=23 type="text" class="txt Wdate" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="派工单号" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>零件号：</th>
+            <td class='formValue'>
+                <input id="Partnumber" maxlength=50 type="text" class="txt" datacol="yes" err="零件号" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>产品类型：</th>
+            <td class='formValue'>
+                <select id="producttype" maxlength=50 type="text" class="txt" datacol="yes" err="产品类型" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>加工单号：</th>
+            <td class='formValue'>
+                <select id="Processingnumber" maxlength=50 type="text" class="txt" onchange="selectWorkOrd()" datacol="yes" err="加工单号" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>销售单号：</th>
+            <td class='formValue'>
+                <input id="Saleno" maxlength=50 type="text" class="txt" datacol="yes" err="销售单号" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>工序名称：</th>
+            <td class='formValue'>
+                <select id="Processname" maxlength=50 type="text" class="txt" onchange="gradeChange()" datacol="yes" err="工序名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>班次：</th>
+            <td class='formValue'>
+                <select id="Shift" maxlength=50 type="text" class="txt" readonly="readonly" datacol="yes" err="班次" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle '>理论班产：</th>
+            <td class='formValue'>
+                <input id="Classproduction" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>排产：</th>
+            <td class='formValue'>
+                <input id="ClassPaiCha" maxlength=50 type="text" class="txt" />
+            </td>
+            @*<th class='formTitle'>实际班产：</th>
+                <td class='formValue'>
+                    <input id="ClassproductionTo" maxlength=50 type="text" class="txt" />
+                </td>*@
+        </tr>
+        <tr>
+            <th class='formTitle '>姓名：</th>
+            <td class='formValue'>
+                <input id="Nameid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="Name" maxlength=50 type="text" class="txt" onclick="selectName()" />
+            </td>
+            <th class='formTitle '>工号：</th>
+            <td class='formValue'>
+                <input id="Worknumber" maxlength=50 type="text" class="txt" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>机台：</th>
+            <td class='formValue'>
+                <input id="Machineplatform" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+
+            <th class='formTitle '>卡号：</th>
+            <td class='formValue'>
+                <input id="ControlCode" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备名称：</th>
+            <td class='formValue'>
+                <select id="Devicename" maxlength=50 type="text" class="txt" readonly="readonly" datacol="yes" checkexpession="NotNull" onchange="gradeChangeTo()" />
+            </td>
+
+            <th class='formTitle '>工作中心：</th>
+            <td class='formValue'>
+                <input id="Workcenter" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>加工单数量：</th>
+            <td class='formValue'>
+                <input id="Quantitysheet" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle '>报废数量：</th>
+            <td class='formValue'>
+                <input id="Scrapnumber" maxlength=50 type="text" class="txt" value="0" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>实际耗时：</th>
+            <td class='formValue'>
+                <input id="SJHS" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle '>MFG反馈：</th>
+            <td class='formValue'>
+                <input id="MFGFK" maxlength=50 type="text" class="txt" value="0" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>主轴：</th>
+            <td class='formValue'>
+                <input id="zz" maxlength=50 type="text" class="txt"/>
+            </td>
+        </tr>
+        <tr style="display:none">
+            <th class='formTitle '>红卡：</th>
+            <td class='formValue'>
+                <input id="HCodek" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        
+        </tr>
+        <tr style="display:none">
+            <th class='formTitle '>设备编号：</th>
+            <td class='formValue'>
+                <input id="Device" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+           
+        </tr>
+    </table>
+</form>

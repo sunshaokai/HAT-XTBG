@@ -1,0 +1,171 @@
+@{
+    ViewBag.Title = "OA_XJLC[销假流程]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var FlowID = GetQuery('FlowID');//流程ID
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_XJLC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['xjkssj'] = formatDate(data['xjkssj'], 'yyyy-MM-dd  hh:mm');
+                data['xjjssj'] = formatDate(data['xjjssj'], 'yyyy-MM-dd  hh:mm');
+                SetWebControls(data);
+            });
+        } else {
+            $("#sqdh").val('XJLC' + formatDate(new Date(), 'yyyyMMddhhmmssS'));
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_XJLC/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_XJLC/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                     + "&KeyValue=" + encodeURIComponent(KeyValue)
+
+                   + "&hetongUrl=" + encodeURIComponent("/OA/OA_XJLC/Detail");
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+
+        });
+    }
+    function selectName(uid, uname, code, departmentid, departmentname) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=" + uid + "&NameControl=" + uname + "&FrameName=Form&CodeControl=" + code + "&DepartmentIdControl=" + departmentid + "&DepartmentNameControl=" + departmentname;
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function onblurcount() {
+        if ($("#xjkssj").val() == "") {
+            tipDialog("销假开始时间不能为空", 3, -1);
+            return;
+        }
+        if ($("#xjjssj").val() == "") {
+            tipDialog("销假结束时间不能为空", 3, -1);
+            return;
+        }
+        var starttime = new Date($("#xjkssj").val());
+        var endtime = new Date($("#xjjssj").val());
+        var timpspan = endtime.getTime() - starttime.getTime(); //时间差的毫秒数
+        var days = (timpspan / (3600 * 1000)).toFixed(2);
+        $("#gjxjsj").val(days);
+    }
+    function selectOA_QJLCListid() {
+        var url = "/OA/OA_XJLC/OA_QJLCListSelect?FlowID=208";
+        openDialog(url, "OA_QJLCListSelect", "已审批请假记录选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请单号：</th>
+            <td class='formValue' colspan="3">
+                <input id="sqdh" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle required'>申请人姓名：</th>
+            <td class='formValue'>
+                <input id="sqruserid" maxlength=36 type="hidden" class="txt" />
+                <input id="sqrusername" maxlength=50 type="text" class="txt" datacol="yes" err="申请人姓名" checkexpession="NotNull" readonly="readonly" onclick="selectName('sqruserid', 'sqrusername', 'sqrcode', 'deptid', 'deptname')" />
+            </td>
+            <th class='formTitle'>申请人工号：</th>
+            <td class='formValue'>
+                <input id="sqrcode" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>部门名称：</th>
+            <td class='formValue' colspan="3">
+                <input id="deptid" maxlength=36 type="hidden" class="txt" />
+                <input id="deptname" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>请假流程：</th>
+            <td class='formValue'>
+                <input id="qjlcid" type="hidden"/>
+                <input id="qjlcdh" maxlength=36 type="text" class="txt icontree" readonly="readonly" onclick="selectOA_QJLCListid()" datacol="yes" err="请假流程" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>假别：</th>
+            <td class='formValue'>
+                <input id="jb" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>请假开始时间：</th>
+            <td class='formValue'>
+                <input id="qjkssj" maxlength=23 type="text" class="txt Wdate" readonly="readonly" />
+            </td>
+
+            <th class='formTitle'>请假结束时间：</th>
+            <td class='formValue'>
+                <input id="qjjssj" maxlength=23 type="text" class="txt Wdate" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>销假开始时间：</th>
+            <td class='formValue'>
+                <input id="xjkssj" maxlength=23 type="text" datacol="yes" err="销假开始时间" checkexpession="NotNull" onchange="onblurcount()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle required'>销假结束时间：</th>
+            <td class='formValue'>
+                <input id="xjjssj" maxlength=23 type="text" datacol="yes" err="销假结束时间" checkexpession="NotNull" onchange="onblurcount()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>共计销假小时：</th>
+            <td class='formValue'  colspan="3">
+                <input id="gjxjsj" maxlength=9 type="text" class="txt"  readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>销假原因：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="xjyy" class="txt" style="height:100px" datacol="yes" err="销假原因" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

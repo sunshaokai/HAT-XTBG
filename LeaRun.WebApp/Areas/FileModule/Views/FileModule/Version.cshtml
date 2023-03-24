@@ -1,0 +1,149 @@
+﻿@{
+    ViewBag.Title = "图档管理-版本变更表单";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+    LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+
+        $("#log").hide();
+        uploadify();
+        InitUploadBtn();
+        $("#form1").attr("style", "margin:1px;");
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FileModule/FileModule/SetFileForm", { KeyValue: KeyValue }, function (data) {//SetForm
+                var ver = Number(data['Version']) + 1;
+                data['Version'] = ver.toString() + ".0";
+                data['VersionMark'] = "";
+                SetWebControls(data);
+                $("#pname").val(data['pj'].pname);
+            });
+        }
+    }
+
+    //上传按钮是否使能
+    function InitUploadBtn() {
+        if ($("#VersionMark").val() == "") {
+            $("#_upload").removeAttr("hidden");
+            $("#uploadify").attr("hidden", "hidden");
+        }
+        else {
+            $("#_upload").attr("hidden", "hidden");
+            $("#uploadify").removeAttr("hidden");
+        }
+
+        setTimeout("InitUploadBtn();", 500);
+    }
+
+    //上传文件
+    //var index_uploadify = 1;
+    var iMaxUpdateFileSize = 2048000;
+    function uploadify() {
+        var postData = GetWebControls("#form1");
+        $("#uploadify").uploadify({
+            uploader: '/FileModule/FileModule/VerUploadFile?id=' + KeyValue + '&version=' + $("#Version").val(),
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加文件",
+            height: 26,
+            width: 80,
+            queueSizeLimit: 5,
+            //fileTypeExts: '*.jpg;*.jpeg;*.gif;*.png;',//限制上传文件格式
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @*@Html.Raw( ViewBag.formData)*@
+            @{
+                //LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+            }
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+
+                $("#FileId").val(DataJson.File.FileId);
+                $("#Version").val(DataJson.File.Version);
+                AcceptClick();
+            }
+        });
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/FileModule/FileModule/VerFileSubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload_fol();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin:1px;display:none;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>主文档名称：</th>
+            <td class='formValue' colspan="3">
+                <!--
+                <input id="id" type="hidden" />
+                -->
+                <input id="FileId" type="hidden" />
+                <input id="Name" maxlength=100 type="text" class="txt" datacol="yes" err="主文档名称" checkexpession="NotNull" readonly="readonly" />
+            </td>
+            @*<th class='formTitle '>所属项目：</th>
+            <td class='formValue'>
+                <input id="ptid" type="hidden" />
+                <input id="pname" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>*@
+        </tr>
+        <tr>
+            <th class='formTitle '>当前版本：</th>
+            <td class='formValue' colspan="3">
+                <input id="Version" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>版本说明：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="VersionMark" class="txtArea" rows="3" maxlength=1000 datacol="yes" err="版本说明" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>文件：</th>
+            <td class='formValue' colspan="3">
+                <label id="_upload" style="color:red">请输入版本说明。</label>
+                <input id="uploadify" name="uploadify" type="file" />
+                <div id="FileUpList" style="padding-left:5px;">
+                </div>
+            </td>
+        </tr>
+        <!--
+        <tr>
+            <th class='formTitle '>文件共享：</th>
+            <td class='formValue'>
+                <input id="Sharing" maxlength=10 type="text" class="txt" />
+            </td>
+        </tr>
+        -->
+        <tr id="log">
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <input id="CreateDate" maxlength=23 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <input id="CreateUserId" type="hidden" />
+                <input id="CreateUserName" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+    </table>
+</form>

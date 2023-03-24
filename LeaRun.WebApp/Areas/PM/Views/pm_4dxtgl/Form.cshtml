@@ -1,0 +1,311 @@
+@{
+    ViewBag.Title = "4D协同管理表》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/pm_4dxtgl/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/pm_4dxtgl/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>背景资料：</th>
+            <td class='formValue'>
+                <input id="BeiJingZiLiao" maxlength=400 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>CDT：</th>
+            <td class='formValue'>
+                <input id="CDT" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>FID：</th>
+            <td class='formValue'>
+                <input id="FID" maxlength=10 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>FK_Dept：</th>
+            <td class='formValue'>
+                <input id="FK_Dept" maxlength=100 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>FK_NY：</th>
+            <td class='formValue'>
+                <input id="FK_NY" maxlength=300 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>MyNum：</th>
+            <td class='formValue'>
+                <input id="MyNum" maxlength=10 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>OID：</th>
+            <td class='formValue'>
+                <input id="OID" maxlength=10 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>RDT：</th>
+            <td class='formValue'>
+                <input id="RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>Rec：</th>
+            <td class='formValue'>
+                <input id="Rec" maxlength=300 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>发起时间：</th>
+            <td class='formValue'>
+                <input id="ShiJian" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>所属项目：</th>
+            <td class='formValue'>
+                <input id="SuoShuXiangMu" maxlength=300 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>Emps：</th>
+            <td class='formValue'>
+                <input id="Emps" maxlength=300 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>工作项名称：</th>
+            <td class='formValue'>
+                <input id="GongZuoXiangMingCheng" maxlength=300 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>主题描述：</th>
+            <td class='formValue'>
+                <input id="ZhuTiMiaoShu" maxlength=400 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>补充描述填表人：</th>
+            <td class='formValue'>
+                <input id="bcms_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>补充描述：</th>
+            <td class='formValue'>
+                <input id="bcms_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>补充描述填表时间：</th>
+            <td class='formValue'>
+                <input id="bcms_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>技术意见填表人：</th>
+            <td class='formValue'>
+                <input id="js_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>技术意见：</th>
+            <td class='formValue'>
+                <input id="js_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>技术意见填表时间：</th>
+            <td class='formValue'>
+                <input id="js_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审技术意见填表人：</th>
+            <td class='formValue'>
+                <input id="js2_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>再次评审技术意见：</th>
+            <td class='formValue'>
+                <input id="js2_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审技术意见填表时间：</th>
+            <td class='formValue'>
+                <input id="js2_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>发起部门名称：</th>
+            <td class='formValue'>
+                <input id="FaQiBuMen" maxlength=300 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>发起人名称：</th>
+            <td class='formValue'>
+                <input id="FaQiRen" maxlength=300 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>分公司初步意见填表人：</th>
+            <td class='formValue'>
+                <input id="fgs_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>分公司初步意见：</th>
+            <td class='formValue'>
+                <input id="fgs_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>分公司初步意见填表时间：</th>
+            <td class='formValue'>
+                <input id="fgs_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>项目部初步意见填表人：</th>
+            <td class='formValue'>
+                <input id="xmb_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>项目部初步意见：</th>
+            <td class='formValue'>
+                <input id="xmb_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>项目部初步意见填表时间：</th>
+            <td class='formValue'>
+                <input id="xmb_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>运营意见填表人：</th>
+            <td class='formValue'>
+                <input id="yy_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>运营意见填表人：</th>
+            <td class='formValue'>
+                <input id="yy_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>运营意见填表时间：</th>
+            <td class='formValue'>
+                <input id="yy_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审运营意见填表人：</th>
+            <td class='formValue'>
+                <input id="yy2_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>再次评审运营意见：</th>
+            <td class='formValue'>
+                <input id="yy2_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审运营意见填表时间：</th>
+            <td class='formValue'>
+                <input id="yy2_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>工程意见填表人：</th>
+            <td class='formValue'>
+                <input id="gc_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>工程意见：</th>
+            <td class='formValue'>
+                <input id="gc_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>工程意见填表时间：</th>
+            <td class='formValue'>
+                <input id="gc_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审工程意见填表人：</th>
+            <td class='formValue'>
+                <input id="gc2_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>再次评审工程意见：</th>
+            <td class='formValue'>
+                <input id="gc2_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审工程意见填表时间：</th>
+            <td class='formValue'>
+                <input id="gc2_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>处理结果填表人：</th>
+            <td class='formValue'>
+                <input id="cljg_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>处理结果：</th>
+            <td class='formValue'>
+                <input id="cljg_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>处理结果填表时间：</th>
+            <td class='formValue'>
+                <input id="cljg_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>成本意见填表人：</th>
+            <td class='formValue'>
+                <input id="cb_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>成本意见：</th>
+            <td class='formValue'>
+                <input id="cb_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>成本意见填表时间：</th>
+            <td class='formValue'>
+                <input id="cb_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>再次评审成本意见填表人：</th>
+            <td class='formValue'>
+                <input id="cb2_Checker" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>再次评审成本意见：</th>
+            <td class='formValue'>
+                <input id="cb2_Note" maxlength=4000 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>再次评审成本意见填表时间：</th>
+            <td class='formValue'>
+                <input id="cb2_RDT" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>所属项目id：</th>
+            <td class='formValue'>
+                <input id="ptid" maxlength=300 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>工作项id：</th>
+            <td class='formValue'>
+                <input id="gongzuoxiangid" maxlength=300 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>是否结题：</th>
+            <td class='formValue'>
+                <input id="ShiFouJieTi" maxlength=10 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

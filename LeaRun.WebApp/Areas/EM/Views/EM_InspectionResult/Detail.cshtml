@@ -1,0 +1,187 @@
+@{
+    ViewBag.Title = "EM_InspectionResult[消防巡检-巡检结果]》明细页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        InitControl();
+        
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_InspectionPlanDistribution/SetFormNew", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['planimplementdate'] = formatDate(data['planimplementdate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['plancompletedate'] = formatDate(data['plancompletedate'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebLable(data);
+            });
+        }
+    }
+    //加载表格
+    function GetGrid() {
+        var KeyValue = GetQuery('KeyValue');
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/EM/EM_InspectionResult/GridPageListJsonForEquipment")?KeyValue=" + KeyValue,
+        datatype: "json",
+        height: 330,
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'center',sortable: true, hidden:true  },
+                { label: '巡检点名称', name: 'inspectionpointname', index: 'inspectionpointname', width: 0, align: 'center', sortable: true },
+                { label: '设备名称', name: 'equipmentname', index: 'equipmentname', width: 0, align: 'center', sortable: true },
+                  { label: '巡检人员', name: 'realname', index: 'realname', width: 0, align: 'center', sortable: true },
+                     {
+                         label: '不合格项数量', name: 'unqualifieditem', index: 'unqualifieditem', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                             
+                             return "<a href='javascript:;'onclick=\"btn_ResultDetail('" + rowObject.id + "')\"  >" + cellvalue + "</a>";
+                             
+                         }
+                     },
+                {
+                    label: '巡检时间', name: 'inspectiontime', index: 'inspectiontime', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm');
+                    }
+                },
+               
+                {
+                    label: '是否巡检', name: 'ischeck', index: 'ischeck', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        switch (cellvalue) {
+                            case "1": 
+                                return "已巡检";
+                                break;
+                            case "2":
+                                return "未巡检";
+                                break;
+                           
+                            default:
+                                return "未巡检";
+                                break;
+                        }
+                    }
+                },
+                 {
+                     label: '是否整改', name: 'isrectification', index: 'isrectification', width: 0, align: 'center', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                         switch (cellvalue) {
+                             case "0":
+                                 return "无需整改";
+                                 break;
+                             case "1":
+                                 return "整改";
+                                 break;
+
+                             default:
+                                 return "无需整改";
+                                 break;
+                         }
+                     }
+                 },
+                
+        ],
+        pager: "#gridPager",
+        
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        });
+    }
+    function btn_ResultDetail(rowObject) {
+        debugger
+        var KeyValue = rowObject;  
+
+        if (IsChecked(KeyValue)) {
+            var url = "/EM/EM_InspectionResult/ResultDetail?KeyValue=" + KeyValue;
+            Dialog(url, "ResultDetail", "设备检查项明细", 780, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+</script>
+<style>
+    #grid td {
+        text-align: left;
+        border-bottom: 1px solid #ccc;
+        padding: 0 0;
+    }
+
+    #divFileName {
+        width: 310px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        -o-text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    #grid td img {
+        vertical-align: middle;
+        border: 0 solid #fff;
+    }
+
+    .uploadify-queue {
+        margin-top: 6px;
+    }
+
+    .uploadify-queue-item {
+        width: 885px;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-top: 0;
+        border-top: none;
+    }
+
+        .uploadify-queue-item .cancel a {
+            display: none;
+        }
+</style>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>巡检单编号 </th>
+            <td class='formValue'>
+                <label id="distributionno" />
+            </td>
+            <th class='formTitle '>分配计划名称：</th>
+            <td class='formValue'>
+                <label id="distributionplanname" />
+                <a href='javascript:;' onclick="btn_ResultDetail()"> </a>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>计划执行时间：</th>
+            <td class='formValue'>
+                <label id="planimplementdate" />
+            </td>
+            <th class='formTitle '>计划完成时间：</th>
+            <td class='formValue'>
+                <label id="plancompletedate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>巡检计划：</th>
+            <td class='formValue'>
+                <label id="inspectionplanname" />
+            </td>
+            <th class='formTitle '>巡检人员：</th>
+            <td class='formValue'>
+                <label id="username" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>协同人员：</th>
+            <td class='formValue'>
+                <label id="xtryuserName" />
+            </td>
+            <th class='formTitle '> </th>
+            <td class='formValue'>
+                
+            </td>
+        </tr>
+    </table>
+    <div class="layoutPanel layout-center">
+       
+        <!--列表-->
+        <div id="grid_List">
+            <table id="gridTable"></table>
+        </div>
+    </div>
+</form>

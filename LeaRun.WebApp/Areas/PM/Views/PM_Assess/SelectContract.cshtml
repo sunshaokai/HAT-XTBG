@@ -1,0 +1,80 @@
+@{
+    ViewBag.Title = "合同变更表》合同选择";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var ppid = GetQuery('KeyValue');//主键
+    var taskid = GetQuery('id');//任务id
+    $(function () {
+        GetGrid();
+    })
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_ContractInformation/GridPageListJson")",
+            datatype: "json",
+            height: 400,
+            autowidth: true,
+            colModel: [
+                    { label: '合同ID', name: 'ciid', index: 'ciid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '合同名称', name: 'ciname', index: 'ciname', width: 0, align: 'left', sortable: true },
+                    { label: '所属项目ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '所属项目', name: 'projectname', index: 'projectname', width: 0, align: 'left', sortable: true },
+                    { label: '合同编码', name: 'cicode', index: 'cicode', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '合同类型', name: 'citype', index: 'citype', width: 0, align: 'left', sortable: true },
+                    { label: '乙方', name: 'cjfname', index: 'cjfname', width: 0, align: 'left', sortable: true },
+                    { label: '合同金额', name: 'amount', index: 'amount', width: 0, align: 'left', sortable: true, hidden: true },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var ciid = GetJqGridRowValue("#gridTable", "ciid");
+        var ciname = GetJqGridRowValue("#gridTable", "ciname");
+        var amount = GetJqGridRowValue("#gridTable", "amount");
+        var cjfname = GetJqGridRowValue("#gridTable", "cjfname");
+        var projectname = GetJqGridRowValue("#gridTable", "projectname");
+        var ptid = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsChecked(ciid)) {
+            //top.frames["Form"].document.getElementById("ciid").value = ciid;
+            //top.frames["Form"].document.getElementById("ciname").value = ciname;
+            //top.frames["Form"].document.getElementById("amount").value = amount;
+            //top.frames["Form"].document.getElementById("cjfname").value = cjfname;
+            //top.frames["Form"].document.getElementById("projectname").value = projectname;
+            //top.frames["Form"].document.getElementById("ptid").value = ptid;
+
+            //var body = top.layer.getChildFrame('body', w_index);
+            //body.find('#ciid').val(ciid);
+            //body.find('#ciname').val(ciname);
+            //body.find('#amount').val(amount);
+            //body.find('#cjfname').val(cjfname);
+            //body.find('#projectname').val(projectname);
+            //body.find('#ptid').val(ptid);
+            var wid = GetIframeIndex(w_index);
+            top.frames[wid].document.getElementById("ciid").value = ciid;
+            top.frames[wid].document.getElementById("ciname").value = ciname;
+            top.frames[wid].document.getElementById("amount").value = amount;
+            top.frames[wid].document.getElementById("cjfname").value = cjfname;
+            top.frames[wid].document.getElementById("projectname").value = projectname;
+            top.frames[wid].document.getElementById("ptid").value = ptid;
+            closeDialog();
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style=" width:700px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

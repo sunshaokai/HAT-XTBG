@@ -1,0 +1,95 @@
+@{
+    ViewBag.Title = "OA_XJLC[销假流程]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_XJLC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['qjkssj'] = formatDate(data['qjkssj'], 'yyyy-MM-dd  hh:mm');
+                data['qjjssj'] = formatDate(data['qjjssj'], 'yyyy-MM-dd  hh:mm');
+                data['xjkssj'] = formatDate(data['xjkssj'], 'yyyy-MM-dd  hh:mm');
+                data['xjjssj'] = formatDate(data['xjjssj'], 'yyyy-MM-dd  hh:mm');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请单号：</th>
+            <td class='formValue' colspan="3">
+                <label id="sqdh" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请人姓名：</th>
+            <td class='formValue'>
+                <label id="sqrusername" />
+            </td>
+            <th class='formTitle '>申请人工号：</th>
+            <td class='formValue'>
+                <label id="sqrcode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>部门名称：</th>
+            <td class='formValue' colspan="3">
+                <label id="deptname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>请假流程：</th>
+            <td class='formValue'>
+                <label id="qjlcdh" />
+            </td>
+            <th class='formTitle '>假别：</th>
+            <td class='formValue'>
+                <label id="jb" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>请假开始时间：</th>
+            <td class='formValue'>
+                <label id="qjkssj" />
+            </td>
+            <th class='formTitle '>请假结束时间：</th>
+            <td class='formValue'>
+                <label id="qjjssj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>销假开始时间：</th>
+            <td class='formValue'>
+                <label id="xjkssj" />
+            </td>
+            <th class='formTitle '>销假结束时间：</th>
+            <td class='formValue'>
+                <label id="xjjssj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>共计销假小时：</th>
+            <td class='formValue' colspan="3">
+                <label id="gjxjsj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>销假原因：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="xjyy" class="txt" style="height:100px" readonly="readonly" datacol="yes" err="销假原因" checkexpession="NotNull"></textarea>
+            </td>
+           
+        </tr>
+       
+    </table>
+</form>

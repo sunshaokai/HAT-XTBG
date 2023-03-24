@@ -1,0 +1,66 @@
+﻿@{
+    ViewBag.Title = "OA_SQDKF[OA_SQDKF]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/HSSetFormGX", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/OA/OA_PMCSCPG/HSLCSubmitFormGX?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+        <tr>
+            <th class='formTitle '>产品型号：</th>
+            <td class='formValue'><input id="cpxh" maxlength=50 type="text" class="txt"  datacol="yes" /></td>
+
+            <th class='formTitle '>工单号：</th>
+            <td class='formValue'><input id="gdh" maxlength=50 type="text" class="txt" datacol="yes"  /></td>
+        </tr>
+        <tr>
+            <th class='formTitle '>OP04库存：</th>
+            <td class='formValue'><input id="op04" maxlength=50 type="text" class="txt" datacol="yes"  /></td>
+            <th class='formTitle '>OP05库存：</th>
+            <td class='formValue'><input id="op05" maxlength=50 type="text" class="txt" datacol="yes"/></td>
+        </tr>
+        <tr>
+            <th class='formTitle '>OP20库存：</th>
+            <td class='formValue'><input id="op20" maxlength=50 type="text" class="txt" datacol="yes"  /></td>
+            <th class='formTitle '>OP30库存：</th>
+            <td class='formValue'><input id="op30" maxlength=50 type="text" class="txt" datacol="yes"  /></td>
+        </tr>
+        <tr>
+            <th class='formTitle '>OP40库存：</th>
+            <td class='formValue'><input id="op40" maxlength=50 type="text" class="txt" datacol="yes" /></td>
+            <th class='formTitle '>OP50库存：</th>
+            <td class='formValue'><input id="op50" maxlength=50 type="text" class="txt" datacol="yes"  /></td>
+        </tr>
+    </table>
+
+</form>

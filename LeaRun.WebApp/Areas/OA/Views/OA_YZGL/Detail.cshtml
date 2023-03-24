@@ -1,0 +1,160 @@
+@{
+    ViewBag.Title = "OA_YZGL[印章使用申请]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_YZGL/SetFormNew", { KeyValue: KeyValue }, function (data) {
+                data['sqrq'] = formatDate(data['sqrq'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebLable(data);
+                GetFile(KeyValue);
+                SetSubFrom();
+            });
+        }
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_YZGL/SetXxslsubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                addcjf();
+
+                var dwmc = $("select[name = 'dwmc" + j + "']");
+                if (dwmc.attr('id')) {
+                    var value = $.trim(data[j].dwmc).replace("&nbsp;", "");
+                    dwmc.val(value);
+                    dwmc.find("option:selected").attr("selected", "selected");
+                }
+                var yzid = $("input[name = 'yzid" + j + "']");
+                if (yzid.attr('id')) {
+                    var value = $.trim(data[j].yzid).replace("&nbsp;", "");
+                    yzid.val(value);
+                    yzid.attr("value", value);
+                }
+                var yzmc = $("input[name = 'yzmc" + j + "']");
+                if (yzmc.attr('id')) {
+                    var value = $.trim(data[j].yzmc).replace("&nbsp;", "");
+                    yzmc.val(value);
+                    yzmc.attr("value", value);
+                }
+            });
+        });
+    }
+    var i = 0;
+  
+    function addcjf() {
+        if ($("#lclb").val() == "") {
+            tipDialog("请先选择流程类别！", 3, -1);
+            return false;
+        }
+        $("#tm").append('<tr id="tr' + i + '">' +
+
+                                        '<td class="formValue">' +
+                                        '  <select id="[' + i + '].dwmc" read datacol="yes"  disabled err="单位名称" checkexpession="NotNull" name ="dwmc' + i + '" class="txtselect"></select>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                          '    <input id="[' + i + '].yzid' + '" name ="yzid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].yzmc' + '" name ="yzmc' + i + '" maxlength=50 type="text" datacol="yes" err="印章名称" checkexpession="NotNull" class="txt" onclick="selectCommonName(\'fabc0746-75dd-4e72-b2d8-e91e7a10e995\',\'[' + i + '].yzid\',\'[' + i + '].yzmc\')" />' +
+                                        '</td>' +
+                                     '</tr>');
+        if ($("#lclbname").text() == "管委会") {
+            BindDropItem("select[name='dwmc" + i + "']", "管委会下属部门", "==请选择==");
+        } else if ($("#lclbname").text() == "国有公司") {
+            BindDropItem("select[name='dwmc" + i + "']", "国有公司下属单位", "==请选择==");
+        }
+        else if ($("#lclbname").text() == "党群工作") {
+            BindDropItem("select[name='dwmc" + i + "']", "党群工作", "==请选择==");
+        }
+
+        i++;
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>流程类别：</th>
+            <td class='formValue'>
+                <label id="lclbname" />
+            </td>
+            <th class='formTitle required'>重要程度：</th>
+            <td class='formValue'>
+                <label id="zycd" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请日期：</th>
+            <td class='formValue'>
+                <label id="sqrq" />
+            </td>
+            <th class='formTitle '>申请人：</th>
+            <td class='formValue'>
+                <label id="username" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>公司名称：</th>
+            <td class='formValue'>
+                <label id="companyname" />
+            </td>
+            <th class='formTitle '>部门名称：</th>
+            <td class='formValue'>
+                <label id="departmentname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>盖章份数：</th>
+            <td class='formValue' colspan="3">
+                <label id="gzfs" />
+            </td>
+            @*<th class='formTitle '>印章类别：</th>
+            <td class='formValue'>
+                <label id="yzlb" />
+            </td>*@
+        </tr>
+        <tr>
+            <th class='formTitle required'>申请事由：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="sqsy" class="txtArea" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table style="width:100%;">
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='formTitle ' style="text-align:left;">盖章单位</th>
+                                    <th class='formTitle ' style="text-align:left;">印章</th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <td style="width: 60px;">
+                                <label>相关附件：</label>
+                            </td>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

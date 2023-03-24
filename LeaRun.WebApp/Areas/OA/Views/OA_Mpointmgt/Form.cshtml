@@ -1,0 +1,75 @@
+@{
+    ViewBag.Title = "OA_Mpointmgt[OA_Mpointmgt]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#MonitorType", "监控分类", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_Mpointmgt/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_Mpointmgt/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>点位名称：</th>
+            <td class='formValue'>
+                <input id="PTname" maxlength=50 type="text" class="txt" datacol="yes" err="点位名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>点位IP：</th>
+            <td class='formValue'>
+                <input id="PTIP" maxlength=50 type="text" class="txt" datacol="yes" err="点位IP" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>点位大小：</th>
+            <td class='formValue'>
+                <input id="PTsize" maxlength=50 type="text" class="txt" datacol="yes" err="点位大小" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>点位XPoint：</th>
+            <td class='formValue'>
+                <input id="XPoint" maxlength=50 type="text" class="txt" datacol="yes" err="点位XPoint" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>点位YPoint：</th>
+            <td class='formValue'>
+                <input id="YPoint" maxlength=50 type="text" class="txt" datacol="yes" err="点位YPoint" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>点位Color：</th>
+            <td class='formValue'>
+                <input id="PTColor" maxlength=50 type="text" class="txt" datacol="yes" err="点位Color" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>监控分类：</th>
+            <td class='formValue'>
+                <select id="MonitorType" class="txt" datacol="yes" err="监控类型" checkexpession="NotNull">                  
+                </select>
+                
+            </td>
+        </tr>
+
+    </table>
+</form>

@@ -1,0 +1,171 @@
+@{
+    ViewBag.Title = "OA_weeklyGL[OA_weeklyGL]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        AjaxJson("/OA/OA_weeklyGL/UserPost", {}, function (data) {
+            $("#DepartmentName").empty();
+            $("#DepartmentName").append("<option>" + "==部门选择==" + "</option>");
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#DepartmentName").append("<option>" + data.rows[i].code + "</option>");
+            }
+        });
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_weeklyGL/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                     { label: '第几周', name: 'week', index: 'week', width: 0, align: 'left', sortable: true },
+                    { label: '部门ID', name: 'DepartmentId', index: 'DepartmentId', width: 0, align: 'left',sortable: true,hidden:true  },
+                    { label: '部门', name: 'departmentname', index: 'departmentname', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '下载', name: 'filename', index: 'filename', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return '<a onclick="btn_download(\'' + rowObject.id + '\')">' + cellvalue + "</a>";
+                        }
+                    },
+                    { label: '地址', name: 'filepath', index: 'filepath', width: 0, align: 'left',sortable: true,hidden:true  },
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_weeklyGL/Form";
+        openDialog(url, "Form", "新增", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_weeklyGL/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_weeklyGL/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_weeklyGL/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //function SelectDepartmentName()
+    //{
+    //    AjaxJson("/OA/OA_weeklyGL/SelectName", {}, function (data) {
+    //        $("#DepartmentName").append("<option>" + "==部门选择=="+ "</option>");
+    //        for (var i = 0; i < data.rows.length; i++) {
+    //            $("#DepartmentName").append("<option>" + data.rows[i].fullname + "</option>");
+    //        }
+           
+    //    });
+    //}
+
+    //下载
+    function btn_download(id) {
+        var KeyValue = id;
+        if (IsChecked(KeyValue)) {
+        var url = '/OA/OA_weeklyGL/Download?KeyValue=' + KeyValue;
+        location.href = url;
+        }
+    }
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    function funccc() {
+        var getDate = getMonthWeek($dp.cal.getP('y'), $dp.cal.getP('M'), $dp.cal.getP('d'));
+        $dp.$('strz').value = getDate.getYear + '年' + getDate.getMonth + "月第" + getDate.getWeek + "周";
+        //$dp.$('strz').value = $dp.cal.getP('y') + '年' + $dp.cal.getP('W', 'WW') + "周";
+    }
+    var getMonthWeek = function (a, b, c) {
+        /**
+        * a = d = 当前日期
+        * b = 6 - w = 当前周的还有几天过完(不算今天)
+        * a + b 的和在除以7 就是当天是当前月份的第几周
+        */
+        var date = new Date(a, parseInt(b) - 1, c),
+            w = date.getDay(),
+            d = date.getDate();
+        if (w == 0) {
+            w = 7;
+        }
+        var config = {
+            getMonth: date.getMonth() + 1,
+            getYear: date.getFullYear(),
+            getWeek: Math.ceil((d + 6 - w) / 7),
+        }
+        return config;
+    };
+    //搜索
+    function btn_Search() {
+        var KeyValue = $("#strz").val();
+        var DepartmentName = $("#DepartmentName").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_weeklyGL//GridPageJsonNew")?KeyValue=" + escape(KeyValue) + "&DepartmentName=" + escape(DepartmentName), page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                        <select id="DepartmentName" type="text" class="form-control" ></select>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="strz" type="text" class="form-control" value="@LeaRun.Utilities.DateTimeHelper.GetWeekNumInMonth()" onclick="WdatePicker({ isShowWeek: true, isShowClear: false , readOnly: true,  onpicked: funccc, errDealMode: 3 })" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:67px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

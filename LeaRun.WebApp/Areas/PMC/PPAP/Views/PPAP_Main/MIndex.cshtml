@@ -1,0 +1,245 @@
+﻿@{
+    ViewBag.Title = "MIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        debugger
+        GetTree();
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+    var Fileid = "", FileName = "", mainid = "";
+    function GetTree() {
+        var itemtree = {
+            onnodeclick: function (item) {
+                Fileid = item.id;         //文件夹Id
+                FileName = item.text;     //文件夹名称
+                mainid = item.value;   //父节点Id
+                GridFolderEvent(Fileid);
+                $("#CenterTitle").text(FileName);
+            },
+            url: "@Url.Content("~/PPAP/PPAP_Main/TreeJson")"
+        };
+        $("#ItemsTree").treeview(itemtree);
+    }
+    //表格文件夹点击事件
+    function GridFolderEvent(id) {
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PPAP/PPAP_Main/GridListJson")?mainid=" + id, page: 1
+        }).trigger('reloadGrid');
+    }
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PPAP/PPAP_Main/GridListJson")?mainid=" + mainid,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+
+                    { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '项目ID', name: 'mainid', index: 'mainid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '编号', name: 'number', index: 'number', width: 0, align: 'left', sortable: true },
+                    { label: '名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '开始时间', name: 'starttime', index: 'starttime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    {
+                        label: '结束时间', name: 'endtime', index: 'endtime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '负责人', name: 'xmfzr', index: 'xmfzr', width: 0, align: 'left', sortable: true },
+                    { label: '一级审批人员', name: 'first', index: 'first', width: 0, align: 'left', sortable: true },
+                     {
+                         label: '一级审批状态', name: 'onesp', index: 'onesp', width: 0, align: 'left', sortable: true,
+
+                     },
+                    { label: '二级审批人员', name: 'second', index: 'second', width: 0, align: 'left', sortable: true },
+                       { label: '二级审批状态', name: 'twosp', index: 'twosp', width: 0, align: 'left', sortable: true },
+                    { label: '三级审批人员', name: 'third', index: 'third', width: 0, align: 'left', sortable: true },
+                       { label: '三级审批状态', name: 'threesp', index: 'threesp', width: 0, align: 'left', sortable: true },
+                    { label: '原因', name: 'reason', index: 'reason', width: 0, align: 'left', sortable: true },
+                      {
+                          label: '文件上传', name: 'filename', index: 'filename', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                              if (cellvalue != "暂无") {
+                                  return '<a onclick="btn_download(\'' + rowObject.id + '\')">' + cellvalue + "</a>";
+                              } else {
+                                  return "";
+                              }
+
+                          }
+                      },
+
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PPAP/PPAP_Main/MFrom";
+        FullopenDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //下载
+    function btn_download(id) {
+        debugger
+        var KeyValue = id;
+        if (IsChecked(KeyValue)) {
+            var url = '/PPAP/PPAP_Main/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "mainid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PPAP/PPAP_Main/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "mainid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PPAP/PPAP_Main/MFrom?KeyValue=" + KeyValue;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "mainid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PPAP/PPAP_Main/MDelit?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //发送邮件
+    function btn_Eamil() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "mainid");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/PPAP/PPAP_Main/EamilTo", { KeyValue: KeyValue }, function (data) {
+                if (data.strJson != 1) {
+                    tipDialog(data.Message, 3, 1);
+                    windowload();
+                } else {
+                    tipDialog("发送失败！", 3, -1);
+                }
+            });
+        }
+
+    }
+
+    //历史版本
+    function btn_lsbb() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+          
+            var url = "/PPAP/PPAP_Main/History?KeyValue=" + KeyValue;
+            Dialog(url, "History", "历史版本", 950, 450);
+        }
+    }
+
+    //版本变更
+    function btn_bbbg() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var onesp = GetJqGridRowValue("#gridTable", "onesp");
+        var twosp = GetJqGridRowValue("#gridTable", "twosp");
+        var threesp = GetJqGridRowValue("#gridTable", "threesp");
+        if (IsChecked(KeyValue)) {
+            if (twosp == "同意" || twosp == "不同意") {
+                var url = "/PPAP/PPAP_Main/Version?KeyValue=" + KeyValue;
+                openDialog(url, "Version", "版本变更",500,
+                    300, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            } else {
+                var str = '文件未审批：无法变更版本！';
+                tipDialog(str, 2, 'warning');
+            }
+
+            //var url = "/PPAP/PPAP_Main/MDelit?KeyValue=" + KeyValue;
+            //FullDialog(url, "Detail", "明细", function (iframe) {
+            //    iframe.AcceptClick();
+            //});
+        }
+    }
+
+    //下载
+    function btn_download(id) {
+        debugger
+        var KeyValue = id;
+        if (IsChecked(KeyValue)) {
+            var url = '/PPAP/PPAP_Main/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:1300px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;width:250px;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption" data-toggle="collapse" data-target="">
+                <span class="caption-subject font-green-sharp bold uppercase">PPAP目录</span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="ScrollBar" id="ItemsTree" style="position:absolute;top:75px;left:20px;bottom:10px;right:20px;"></div>
+        </div>
+    </div>
+    <div class="portlet light" style="position:absolute;top:0;left:260px;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:120px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

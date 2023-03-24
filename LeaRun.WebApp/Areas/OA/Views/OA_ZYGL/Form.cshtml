@@ -1,0 +1,86 @@
+@{
+    ViewBag.Title = "OA_ZYGL[OA_ZYGL]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#classification", "效率资源分类", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_ZYGL/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_ZYGL/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>日期：</th>
+            <td class='formValue'>
+                <input id="date" type="text" readonly="readonly" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="日期" checkexpession="NotNull">
+            </td>
+            <th class='formTitle required '>分类：</th>
+            <td class='formValue'>
+                <select id="classification" class="txtselect" datacol="yes" err="分类" checkexpession="NotNull"></select>
+            </td>
+        <tr>
+            <th class='formTitle required'>目标合格率(%)：</th>
+            <td class='formValue'>
+                <input id="tqrate" maxlength=50 type="text" class="txt" datacol="yes" err="目标合格率" checkexpession="isZs" />
+            </td>
+            <th class='formTitle required'>实际合格率(%)：</th>
+            <td class='formValue'>
+                <input id="aqrate" maxlength=50 type="text" class="txt" datacol="yes" err="实际合格率" checkexpession="isZs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>目标生产效率(%)  ：</th>
+            <td class='formValue'>
+                <input id="tgpe" maxlength=50 type="text" class="txt" datacol="yes" err="目标生产效率" checkexpession="isZs" />
+            </td>
+            <th class='formTitle '>实际生产效率(%)  ：</th>
+            <td class='formValue'>
+                <input id="atpe" maxlength=50 type="text" class="txt" datacol="yes" err="实际生产效率" checkexpession="isZs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>目标计划完成率(%)：</th>
+            <td class='formValue'>
+                <input id="tgpcr" maxlength=50 type="text" class="txt" datacol="yes" err="目标计划完成率" checkexpession="isZs" />
+            </td>
+            <th class='formTitle '>实际计划完成率(%)：</th>
+            <td class='formValue'>
+                <input id="atpcr" maxlength=50 type="text" class="txt" datacol="yes" err="实际计划完成率" checkexpession="isZs"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>目标设备使用率(%)：</th>
+            <td class='formValue'>
+                <input id="tgeu" maxlength=50 type="text" class="txt" datacol="yes" err="目标设备使用率" checkexpession="isZs"/>
+            </td>
+            <th class='formTitle '>实际设备使用率(%)：</th>
+            <td class='formValue'>
+                <input id="ateue" maxlength=50 type="text" class="txt" datacol="yes" err="实际设备使用率" checkexpession="isZs"/>
+            </td>
+        </tr>
+    </table>
+</form>

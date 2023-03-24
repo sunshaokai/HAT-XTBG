@@ -1,0 +1,66 @@
+@{
+    ViewBag.Title = "MFG_WCY[MFG-五轴]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/MFG_WCY/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['S_SCGHSJ'] = formatDate(data['S_SCGHSJ'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>设备名称：</th>
+            <td class='formValue' >
+                <label id="S_SBMC" />
+            </td>
+            <th class='formTitle '>设备型号：</th>
+            <td class='formValue' >
+                <label id="S_SBXH" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备编号：</th>
+            <td class='formValue'>
+                <label id="S_SBBH" />
+            </td>
+            <th class='formTitle '>上次更换时间：</th>
+            <td class='formValue'>
+                <label id="S_SCGHSJ" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>保养时长：</th>
+            <td class='formValue'>
+                <label id="S_BYSC" />
+            </td>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>更换周期：</th>
+            <td class='formValue'>
+                <label id="S_GHZQ" />
+            </td>
+            <th class='formTitle '>更换量：</th>
+            <td class='formValue'>
+                <select id="S_GHL" maxlength=50 type="text" err="保养级别" checkexpession="NotNull">
+                    <option value="0">--请选择--</option>
+                    <option value="2">二级保养</option>
+                    <option value="3">三级保养</option>
+                </select>
+            </td>
+        </tr>
+       
+    </table>
+</form>

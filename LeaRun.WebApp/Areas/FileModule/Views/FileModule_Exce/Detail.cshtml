@@ -1,0 +1,102 @@
+@{
+    ViewBag.Title = "FileModule_sxpx[FileModule_sxpx]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        //AjaxJson("/FileModule/FileModule_Exce/information", { KeyValue: KeyValue }, function (data) {
+        //    debugger
+        //    $("#Auditor").val(data.RealName);
+        //});
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FileModule/FileModule_Exce/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/FileModule/FileModule_Exce/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=Name&CodeControl=Code&DepartmentNameControl=DepartName";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>姓名：</th>
+            <td class='formValue'>
+                <input id="Name" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="姓名" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>部门：</th>
+            <td class='formValue'>
+                <input id="DepartName" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>工号：</th>
+            <td class='formValue'>
+                <input id="Code" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>发证日期：</th>
+            <td class='formValue'>
+                <input id="FZTime" maxlength=50 type="text" class="txt" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>有效期(月)：</th>
+            <td class='formValue'>
+                <select id="YXQ" type="text" class="txt" readonly="readonly" >
+                    <option value="">==请选择==</option>
+                    <option value="一">一</option>
+                    <option value="二">二</option>
+                    <option value="三">三</option>
+                    <option value="四">四</option>
+                    <option value="五">五</option>
+                    <option value="六">六</option>
+                </select>
+
+            </td>
+            <th class='formTitle '>可操作设备：</th>
+            <td class='formValue'>
+                <input id="CZSB" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>评定等级：</th>
+            <td class='formValue'>
+                <select id="PDDJ" type="text" class="txt" readonly="readonly">
+                    <option value="">==请选择==</option>
+                    <option value="低">低</option>
+                    <option value="中">中</option>
+                    <option value="高">高</option>
+                </select>
+            </td>
+            <th class='formTitle '>证书编号：</th>
+            <td class='formValue'>
+                <input id="ZSBH" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+    </table>
+</form>

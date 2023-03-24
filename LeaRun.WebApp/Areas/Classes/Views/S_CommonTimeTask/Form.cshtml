@@ -1,0 +1,249 @@
+﻿@{
+    ViewBag.Title = "通用定时任务Form";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+
+<script>
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        debugger;
+        BindDropItem("#FieldDateName", "天眼日期字段", "==请选择==");
+        if (KeyValue != "") {
+            AjaxJson("/Classes/S_CommonTimeTask/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControlsNew(data);
+            });
+        }
+        
+    });
+
+    //保存事件
+    function AcceptClick() {
+        debugger;
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/Classes/S_CommonTimeTask/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            debugger;
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+
+    }
+
+    function selectMoreName(userid, username, email) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + username + "&EmailControl=" + email + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #67809F;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <!-- 标题 -->
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">通用定时任务</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <!-- 验证提示信息 -->
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+
+            <!-- 时间线开始 -->
+            <div class="timeline">
+                <!-- 基本信息 -->
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">基本</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row" style="margin-top:0px; height:0px"></div>
+                            <div class="row" style="margin-top:10px;">
+                                <!-- EmailName -->
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            Email名称
+                                        </label>
+                                        <input id="EmailName" name="EmailName" type="text" class="form-control"/>
+                                        <input id="emailTest" type="hidden"/>
+                                    </div>
+                                </div>
+                                <!-- FieldDateName -->
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            日期字段名
+                                        </label>
+                                        <select id="FieldDateName" name="FieldDateName" type="text" class="form-control"><</select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <!-- RemindDays -->
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            提醒天数
+                                        </label>
+                                        <input id="RemindDays" name="RemindDays" type="text" class="form-control"  />
+                                    </div>
+                                </div>
+                                <!-- MessageUsersName -->
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            接受用户
+                                        </label>
+                                        <input id="MessageUsers" maxlength=4000 type="hidden" class="txt" />
+                                        <input id="MessageUsersName" name="MessageUsersName" maxlength=23 type="text"  class="form-control" onclick="selectMoreName('MessageUsers', 'MessageUsersName', 'emailTest')" />
+                                    </div>
+                                </div>
+                                <!-- MessageSendName -->
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            抄送用户
+                                        </label>
+                                        <input id="MessageSend" maxlength=4000 type="hidden" class="txt" />
+                                        <input id="MessageSendName" name="MessageSendName" maxlength=50 type="text" class="form-control"  onclick="selectMoreName('MessageSend', 'MessageSendName', 'emailTest')" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            日期字段名
+                                        </label>
+                                        <select id="State" name="State" type="text" class="form-control">
+                                            <option value="1">开启</option>
+                                            <option value="0">关闭</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!-- MessageBccSendName -->
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        @*<label class="control-label">
+                                            密送用户
+                                        </label>*@
+                                        <input id="MessageBccSend" maxlength=4000 type="hidden" class="txt" />
+                                        <input id="MessageBccSendName" name="MessageBccSendName" maxlength=50 type="hidden" class="form-control"  onclick="selectMoreName('MessageBccSend', 'MessageBccSendName', 'emailTest')" />
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            <div class="row">
+                                <div class="" style="padding-right:0;">
+                                    <div class="form-group">
+                                        @*<label class="control-label">
+                                            方法名称
+                                        </label>*@
+                                        <input id="MethodName" name="MethodName" type="hidden" class="form-control" />
+                                    </div>
+                                </div>
+                                
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 操作 -->
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-cursor font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">操作</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                            <div class="timeline-body-head-actions"> </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <button id="submitBtn" onclick="AcceptClick();" type="submit" class="btn green" style="width:96px;margin-right:10px;">确认</button>
+                                <button type="button" class="btn default" style="width:96px;" onclick="closeDialog()">返回</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+

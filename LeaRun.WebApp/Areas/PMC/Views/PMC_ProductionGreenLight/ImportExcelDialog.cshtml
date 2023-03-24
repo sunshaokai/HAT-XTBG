@@ -1,0 +1,117 @@
+﻿@{
+    ViewBag.Title = "ImportExcelDialog";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script src="../../Content/Scripts/jquery.form.js"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#form1").parents("body").css("background", "#fff");
+        $("#form1").parents("body").css("overflow-y", "auto");
+        var options = {
+            success: function (data) {
+                var data = JSON.parse(data);
+                if (data.Status == 'true') {
+                    tipDialog('导入成功', 2, 1)
+                }
+                else {
+                    var JsonData = data.ResultData;
+                    $.each(JsonData, function (i) {
+                        var SetData = JsonData[i];
+                        var rowid = SetData.rowid;
+                        var locate = SetData.locate;
+                        var reason = SetData.reason;
+                        CreateRow(rowid, locate, reason);
+                    });
+                    tipDialog('导入时出现错误', 2, 0)
+                }
+                Loading(false);
+            }
+        };
+
+        $("#form1").ajaxForm(options);
+    });
+
+    function ValidatorFun() {
+            $("#form1").prop("action", "/PMC/PMC_ProductionGreenLight/ImportExel");
+            $("#form1").submit();
+            Loading(true, '正在导入数据...');
+    }
+
+    //提交表单
+    function AcceptClick() {
+        top.frames[tabiframeId()].windowload();
+        closeDialog();
+    }
+    function CreateRow(rowid, locate, reason) {
+        var tr = '<tr>';
+        tr += '<td style="width: 30px;">' + rowid + '</td>'
+        tr += '<td style="width: 300px;">' + locate + '</td>'
+        tr += '<td style="width: 300px;">' + reason + '</td>'
+        tr += '</tr>';
+        $(tr).appendTo("#Error_Detail");
+    }
+</script>
+<form id="form1" action="~/HR/HR_Report/ImportExel" method="post" enctype="multipart/form-data">
+    <div class="border" style="border-top: none; margin-top: 0px; margin-left: 1px; margin-right: 1px;">
+        <div class="btnbarcontetn" style="background: #fff">
+            <div>
+                <div id="ImportHead">
+                    @*<div style="float: right; padding-right: 5px;">
+                        Excel模板： <a class="alink" style="text-decoration:none;" href="~/HR/HR_Report/DownLoadModel">下载模板.xls</a>
+                    </div>*@
+                    <table border="0" class="frm" style="width: auto; padding:2px 5px;">
+                        <tr>
+                            <th>
+                                
+                            </th>
+                            <td colspan="2">
+                                @*<input id="txt开始日期" type="text" class="form-control" placeholder="开始日期" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />*@
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>
+                                &nbsp;&nbsp;导入文件：
+                            </th>
+                            <td>
+                                <input type="file" id="filePath" class="form-control" style="width:500px;margin:6px 2px;" name="filePath" />
+                            </td>
+                            <td>
+                                <input type="button" class="btn green-soft" onclick="ValidatorFun()" value="导入" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="ImportGrid">
+            <table id="Error_Head" class="grid" style="width: 100%">
+                <thead>
+                    <tr>
+                        <td style="width: 50px; text-align: center; border-left: none;">
+                            <div class="table-header">行号</div>
+                        </td>
+                        <td style="width: 300px;">
+                            <div class="table-header">位置</div>
+                        </td>
+                        <td style="width: 300px;">
+                            <div class="table-header">原因</div>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody id="Error_Detail"></tbody>
+            </table>
+        </div>
+    </div>
+    <style>
+        .grid thead td .table-header {
+            padding-left: 2px;
+        }
+
+        .grid tbody td {
+            color: red;
+            text-align: center;
+        }
+    </style>
+</form>
+

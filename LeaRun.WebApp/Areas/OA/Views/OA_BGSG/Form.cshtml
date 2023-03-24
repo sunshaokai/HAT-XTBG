@@ -1,0 +1,107 @@
+@{
+    ViewBag.Title = "OA_XZSG[办公用品申请审核]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_XZSG/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_XZSG/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请日期：</th>
+            <td class='formValue'>
+                <input id="ApplicationDate" type="text" readonly="readonly" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="申请日期" checkexpession="NotNull">
+            </td>
+            <th class='formTitle '>申请人：</th>
+            <td class='formValue'>
+                <input id="ApplicationName" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle '>需求部门：</th>
+            <td class='formValue'>
+                <input id="NeedSection" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue'>
+                <input id="CostCenter" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle '>物品名称：</th>
+            <td class='formValue'>
+                <input id="ItemName" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>规格描述：</th>
+            <td class='formValue'>
+                <input id="Description" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>数量：</th>
+            <td class='formValue'>
+                <input id="Number" maxlength=9 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>单位：</th>
+            <td class='formValue'>
+                <input id="Unit" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>单价：</th>
+            <td class='formValue'>
+                <input id="price" maxlength=9 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>总价：</th>
+            <td class='formValue'>
+                <input id="sum" maxlength=9 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>预算类型：</th>
+            <td class='formValue'>
+                <input id="BudgetTypes" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>厂商：</th>
+            <td class='formValue'>
+                <input id="cs" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue'>
+                <input id="comment" maxlength=150 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>到货日期：</th>
+            <td class='formValue'>
+                <input id="AOGDate" maxlength=23 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

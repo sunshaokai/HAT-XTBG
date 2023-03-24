@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "OA_InformationPublish[OA_InformationPublish]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script>
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        var KeyValue = GetQuery('KeyValue');
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_InformationPublish/SetInformationControlPublish", { KeyValue: KeyValue }, function (data) {
+                $("#Subject").text(data.InformationPublish.Subject);
+                $("#Content").html(data.InformationPublish.Content);
+                $("#PublishDate").text(formatDate(data.InformationPublish.PublishDate, 'yyyy-MM-dd hh:mm:ss'));
+                $("#Publisher").text(data.InformationPublish.Publisher);
+                //收件人
+                var AddresseeNameText = "";
+                var AddresseeJson = data.InformationAddressee;
+                $.each(AddresseeJson, function (i) {
+                    AddresseeNameText += AddresseeJson[i].AddresseeName;
+                });
+                $("#AddresseeName").text(AddresseeNameText);
+                //附件
+                var AccessoryJson = data.InformationAccessory;
+                $.each(AccessoryJson, function (i) {
+                    $("#FileUpList").append('<p style="padding-bottom: 5px;"><a href=\"javascript:btn_download(\'' + AccessoryJson[i].AccessoryId + '\');\">' + AccessoryJson[i].FileName + ' (' + AccessoryJson[i].FileSize + ')</a></p>');
+                });
+            });
+        }
+    }
+    function btn_download(KeyValue) {
+        if (IsChecked(KeyValue)) {
+            var url = '/OA/OA_InformationPublish/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+    function clk(cid) {
+        var url = "/PM/PM_Conference/Detail?KeyValue=" + cid;
+        Dialog(url, "Detail", "明细", 770, 395);
+    }
+</script>
+<form id="form1" style="">
+    <div class="background bottomline" style="padding: 15px; padding-top: 6px; padding-bottom: 6px;">
+        @*<div style="position: absolute; right: 32px; top: 32px;">
+                <img class="border" src="~/Content/Images/male.gif" />
+            </div>*@
+        <div>
+            <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                <tr>
+                    <td>
+                        <label id="bt" style="font-weight: bold; font-size: 10pt;">标  题 ：</label>
+                        <label id="Subject" style="font-weight: bold; font-size: 10pt;"></label>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div>
+            <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                <tr>
+                    <td style="width: 60px;">
+                        <label>发件人 ：</label>
+                    </td>
+                    <td>
+                        <label id="Publisher"></label>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div>
+            <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                <tr>
+                    <td style="width: 60px;">
+                        <label>时　间 ：</label>
+                    </td>
+                    <td>
+                        <label id="PublishDate"></label>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div>
+            <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                <tr>
+                    <td style="width: 60px;">
+                        <label>收件人 ：</label>
+                    </td>
+                    <td>
+                        <label id="AddresseeName"></label>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div>
+            <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                <tr>
+                    <td style="width: 60px;">
+                        <label>附　件 ：</label>
+                    </td>
+                    <td>
+                        <div id="FileUpList"></div>
+                        @*0 个（<a style="cursor: pointer;">点击查看</a>）*@
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div id="Content" style="padding: 15px;">
+        内容
+    </div>
+</form>

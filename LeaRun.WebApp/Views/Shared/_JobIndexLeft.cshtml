@@ -1,0 +1,48 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_CompanyIndex.cshtml";
+}
+<div class="f_l left">
+    <div class="left_meun">
+        <script type="text/javascript">
+            function BindDropItem(ControlId, Code) {
+                $(ControlId).html("");
+                var html = "";
+                getAjax('/CommonModule/DataDictionary/BinDingItemsJson', { Code: Code }, function (data) {
+                    var itemjson = eval("(" + data + ")");
+                    $.each(itemjson, function (i) {
+                        html += "<li><a href=\"Job?id=" + (i+1) + "\">" + itemjson[i].FullName + "</a></li>";
+                    });
+                });
+                $(ControlId).append(html);
+            }
+
+        </script>
+        <div class="left_meun_t"><h2>职位类别</h2></div>
+        <div class="left_meun_b">
+          <ul id="LeftMenuId">
+
+          </ul>
+            <script type="text/javascript">
+                BindDropItem("#LeftMenuId", "招聘类别");
+            </script>
+        </div>
+    </div><!--left_meun end-->
+
+
+    <div class="blank10"></div>
+
+  
+</div><!--left end-->
+<div class="f_r right">
+    <div class="con_mian">
+        <div class="con_mian_t"><h2 id="companytitleid"></h2></div>
+        
+            @RenderBody()
+       
+    </div>
+</div><!--con_mian end-->
+
+
+
+

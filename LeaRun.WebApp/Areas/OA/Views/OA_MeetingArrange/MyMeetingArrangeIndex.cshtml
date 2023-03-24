@@ -1,0 +1,195 @@
+﻿@{
+    ViewBag.Title = "会议申请";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var keywords = $("#keywords").val();
+        var FlowID = '@ViewBag.FlowID';
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_MeetingArrange/GridMyMeetingListJson")?keywords=" + escape(keywords) + '&FlowID=' + escape(FlowID),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '会议安排', name: 'hyid', index: 'hyid', width: 0, align: '', sortable: true, hidden: true, key: true },
+                    { label: '通知人名称', name: 'InformPeopleName', index: 'InformPeopleName', width: 0, align: '', sortable: true, hidden: true },
+                    { label: '参加人数', name: 'ParticipateNumber', index: 'ParticipateNumber', width: 0, align: '', sortable: true, hidden: true },
+
+                    { label: '会议名称', name: 'meetingname', index: 'meetingname', width: 0, align: '', sortable: true },
+                    { label: '会议室', name: 'conferenceroom', index: 'conferenceroom', width: 0, align: '', sortable: true },
+                    {
+                        label: '会议开始时间', name: 'starttime', index: 'starttime', width: 150, align: '', sortable: true,
+                           formatter: function (cellvalue, options, rowObject) {
+                               return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                           }
+                       },
+                          {
+                              label: '会议结束时间', name: 'endtime', index: 'endtime', width: 150, align: '', sortable: true,
+                              formatter: function (cellvalue, options, rowObject) {
+                                  return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                              }
+                          },
+                    { label: '主持人', name: 'hostname', index: 'hostname', width: 0, align: '', sortable: true },
+                    { label: '会议类型', name: 'conferencetype', index: 'conferencetype', width: 0, align: '', sortable: true },
+                    { label: '主办部门', name: 'hostdepartmentname', index: 'hostdepartmentname', width: 0, align: '', sortable: true },
+                    { label: '发布人', name: 'releasepersonname', index: 'releasepersonname', width: 0, align: '', sortable: true },
+
+                     {
+                         label: '发布日期', name: 'releasedate', index: 'releasedate', width: 150, align: '', sortable: true,
+                         formatter: function (cellvalue, options, rowObject) {
+                             return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                         }
+                     },
+
+                      {
+                          label: '状态', name: 'wfsta', index: 'wfsta', width: 120, align: '', sortable: true,
+                          formatter: function (cellvalue, options, rowObject) {
+                            //  return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                              if(cellvalue=="")
+                                  return "草稿";
+                              else if (cellvalue == "0")
+                                  return "审批中";
+                              else if (cellvalue == "1")
+                                  return "已审批";
+                              //else if (cellvalue == "3")
+                              //    return "已发布公告";
+                          }
+                      },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+
+            shrinkToFit: true,
+            gridview: true,
+            onSelectRow: function (rowid, status) {
+                var wfsta = GetJqGridRowValue("#gridTable", "wfsta");
+                //var workid = GetJqGridRowValue("#gridTable", "oid");
+                if (wfsta === '草稿') {
+                    $("#lr-add").show();
+                    $("#lr-edit").show();
+                    $("#lr-delete").show();
+                    //$("#lr-add").show();
+                    //$("#lr-add").show();
+                    //$("#lr-add").show();
+                    //$("#lr-add").show();
+                }
+                else if (wfsta === '审批中') {
+                    $("#lr-add").hide();
+                    $("#lr-edit").hide();
+                    $("#lr-delete").hide();
+
+                }
+                else if (wfsta === '已审批') {
+                    $("#lr-add").hide();
+                    $("#lr-edit").hide();
+                    $("#lr-delete").hide();
+                }
+                else if (wfsta === '已发布公告') {
+                    $("#lr-add").hide();
+                    $("#lr-edit").hide();
+                    $("#lr-delete").hide();
+                }
+
+
+            },
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+   
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "hyid");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_MeetingArrange/Detail?KeyValue=" + KeyValue ;
+            Dialog(url, "Detail", "会议安排明细", 770, 395);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var FlowID = '@ViewBag.FlowID';
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_MeetingArrange/GridMyMeetingListJson")?keywords=" + escape(keywords) + '&FlowID=' + escape(FlowID) + '&SelType=2', page: 1
+    }).trigger('reloadGrid');
+    }
+   
+
+ 
+</script>
+
+@*<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>关键字：</th>
+                <td>
+                    <input id="keywords" type="text" class="txt" style="width: 200px" />
+                </td>
+                <td>
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+            </tr>
+        </table>
+
+    </div>
+    列表
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>*@
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">车辆档案</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

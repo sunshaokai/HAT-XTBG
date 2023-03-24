@@ -1,0 +1,244 @@
+@{
+    ViewBag.Title = "总计划汇报";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+@*<script src="~/Content/Scripts/jqgrid/grid.treegrid.js"></script>*@
+@*<script src="~/Content/Scripts/jqgrid/jquery-ui-custom.min.js"></script>
+    <script src="~/Content/Scripts/jqgrid/grid.locale-cn.js"></script>
+    <link href="~/Content/Scripts/jqgrid/css/jqgrid.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jqgrid/jqGrid.js"></script>*@
+<!--表格组件end-->
+<!--树形组件start-->
+@*<link href="~/Content/Scripts/tree/tree.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/tree/tree.js"></script>*@
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetGrid();
+        BindProject()
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+        //$("#button0").click(function(){
+        //    display(0);
+        //    //Expand();
+        //});
+
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+    });
+    //加载表格
+    function GetGrid(planid) {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_PlanReport/TreeGridListJson")" + planid,
+            datatype: "json",
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "realname",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 80, hidden: true, key: true },
+                    { label: '主键', name: 'ppid', index: 'ppid', width: 80, hidden: true, },
+                    { label: '状态', name: 'status', index: 'status', width: 35, align: "center", sortable: false, editable: false, formatter: alarmFormatter, fixed: true },
+                    { label: '任务名称', name: 'name', index: 'name', width: 400, align: 'left', sortable: false, fixed: true },
+                    { label: '责任人', name: 'realname', index: 'realname', width: 80, align: 'left', sortable: false, fixed: true },
+                    { label: 'pid', name: 'pid', index: 'pid', width: 0, align: 'left', hidden: true },
+                    {
+                        label: '计划开始时间', name: 'start_date', index: 'start_date', width: 80, align: 'left', sortable: false, fixed: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    {
+                        label: '计划完成时间', name: 'end_date', index: 'end_date', width: 80, align: 'left', sortable: false, fixed: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '计划工期(天)', name: 'duration', index: 'duration', width: 80, align: 'left', sortable: false, fixed: true },
+                    {
+                        label: '实际开始时间', name: 'baseline_start_date', index: 'baseline_start_date', width: 80, align: 'left', sortable: false, fixed: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    {
+                        label: '实际结束时间', name: 'baseline_end_date', index: 'baseline_end_date', width: 80, align: 'left', sortable: false, fixed: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '完成率(%)', name: 'percent_done', index: 'percent_done', width: 55, align: 'left', sortable: false, fixed: true },
+                    { label: '汇报内容', name: 'reportcontent', index: 'reportcontent', width: 300, align: 'left', sortable: false },
+            ],
+            pager: "false",
+            rowNum: 1000,
+            rownumbers: true,
+            shrinkToFit: true,
+            treeReader: {
+                parent_id_field: "parent_id",
+                level_field: "level",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            },
+            onSelectRow: function (rowid, status) {
+                var isLeaf = GetJqGridRowValue("#gridTable", "isLeaf");
+                if (isLeaf === 'true') {
+                    $("#edit").show();
+                }
+                else {
+                    $("#edit").hide();
+                }
+
+            },
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        }).trigger('reloadGrid');
+        columnModelData("#gridTable");
+
+    }
+    //自定义报警列格式
+    function alarmFormatter(cellvalue, options, rowdata) {
+        switch (cellvalue) {
+            case 1:
+                return "<b style=\"color:green\">√</b>";
+                break;
+            case 2:
+                return '<img class="alarmimg" src="/Content/Images/alarm/yellowLight.gif"  />';
+                break;
+            case 3:
+                return '<img class="alarmimg" src="/Content/Images/alarm/redLight.gif"  />';
+                break;
+            default:
+                return "";
+        }
+
+    }
+
+    //下拉框绑定项目计划
+    function BindProject() {
+        $("#projectid").html("");
+        $("#projectid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/task/ProjectListJson?statusremark=1", { planid: $("#projectid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#projectid").append($("<option></option>").val(DataJson[i].planid).html(DataJson[i].pname));
+            });
+            $("#projectid").change(function () {
+                var planid = $("#projectid").val();
+                $("#zrr").empty();
+                $("#zrr").append("<option value=''>==请选择==</option>");
+                AjaxJson("/PM/PM_PlanReport/ZrrListJson", { planid: $("#projectid").val() }, function (DataJson) {
+                    $.each(DataJson, function (i) {
+                        $("#zrr").append($("<option></option>").val(DataJson[i].zrr).html(DataJson[i].realname));
+                    });
+                });
+            });
+        });
+    };
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ppid");
+        var id = GetJqGridRowValue("#gridTable", "id");
+        var planid = $("#projectid").val();
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_PlanReport/Detail?KeyValue=" + KeyValue + "&id=" + id + "&planid=" + planid;
+            Dialog(url, "Detail", "任务汇报明细", 900, 500);
+        }
+    }
+    function btn_QueryReport() {
+        var planid = $("#projectid").val();
+        if (planid == "") {
+            tipDialog('请选择一个项目计划！', 4, 'warning');
+            return;
+        }
+
+        var zrr = $("#zrr").val();
+        var taskdate = $('#taskdate').val().replace("年", "-").replace("月", "");
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PM/PM_PlanReport/TreeGridListJson")?id=" + planid + "&zrr=" + zrr + "&taskdate=" + taskdate,
+        }).trigger('reloadGrid');
+
+
+        @*planname = $("#projectid").find("option:selected").text();
+        
+        var ReportUserName = "@ViewBag.ReportUserName";
+        
+        var ReportType = "1";
+        var fil = "?planid=" + planid + "&planname=" + planname + "&zrr=" + zrr + "&taskdate=" + taskdate + "&ReportUserName=" + ReportUserName + "&ReportType" + ReportType;
+        var urlstr="@Href("~/PM/PM_PlanReport/PlanExecuteReportSub")";
+        var urlstr = encodeURI(urlstr + fil);
+        $("#ifr_report").attr("src", urlstr);*@ 
+    }
+</script>
+<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <div class="QueryArea" style="margin: 1px; margin-top: 0; margin-bottom: 0;min-width:1045px;">
+            <table border="0" class="form-find" style="height: 45px;">
+                <tr>
+                    <th>
+                        项目计划：
+                    </th>
+                    <td class="formValue">
+                        <select id="projectid" class="txtselect" datacol="yes" style="width:200px; height:25px;"></select>
+
+                    </td>
+                    <th class="formTitle">月份：</th>
+                    <td class="formValue">
+                        <input id="taskdate" type="text" class="txt Wdate" onfocus="WdatePicker({dateFmt:'yyyy年MM月'})" />
+                    </td>
+                    <th>
+                        责任人：
+                    </th>
+                    <td class="formValue">
+                        <select id="zrr" class="txtselect" datacol="yes" style="width:100px; height:25px;">
+                            <option value="">==请选择==</option>
+                        </select>
+                    </td>
+                    <td class="formValue">
+                        <input id="query" type="button" value="查询" onclick="btn_QueryReport()" class="btnSearch1" />
+                    </td>
+                    <th>
+                        展开层级：
+                    </th>
+                    <td>                        
+                        <button id="button1" class="btnSearch1">1</button>
+                        <button id="button2" class="btnSearch1">2</button>
+                        <button id="button3" class="btnSearch1">3</button>
+                        <button id="button4" class="btnSearch1">4</button>
+                        <button id="button5" class="btnSearch1">5</button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+    <div style="margin:5px">
+        <b style="color:green">√</b>按时完成&nbsp;&nbsp;&nbsp;&nbsp;
+        <img class="alarmimg" src="/Content/Images/alarm/yellowLight.gif" />延迟完成&nbsp;&nbsp;&nbsp;&nbsp;
+        <img class="alarmimg" src="/Content/Images/alarm/redLight.gif" alt="' + cellvalue + '" />延误未完成        
+    </div>
+</div>

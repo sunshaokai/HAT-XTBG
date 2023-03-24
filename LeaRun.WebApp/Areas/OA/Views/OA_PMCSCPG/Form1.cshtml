@@ -1,0 +1,189 @@
+﻿@{
+    ViewBag.Title = "OA_checkbll[工单关闭]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+
+    debugger
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+     
+        InitControl();
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        //if (!!GetQuery('KeyValue')) {
+        //    AjaxJson("/OA/OA_PMCSCPG/SetFormWIPF", { KeyValue: KeyValue }, function (data) {
+        //        SetWebControls(data);
+        //    });
+        //}
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetFormWIPFTo", { KeyValue: KeyValue }, function (data) {
+                $("#cpxh").val(data[0].产品型号);
+                $("#gdh").val(data[0].工单号);
+                for (var i = 0; i < data.length; i++) {
+                    if (data[i].工序 == "4")
+                    {
+                        $("#op04").val(data[i].结存);
+                    }
+                    if (data[i].工序 == "5") {
+                        $("#op05").val(data[i].结存);
+                    }
+                    if (data[i].工序 == "20") {
+                        $("#op20").val(data[i].结存);
+                    }
+                    if (data[i].工序 == "30") {
+                        $("#op30").val(data[i].结存);
+                    }
+                    if (data[i].工序 == "40") {
+                        $("#op40").val(data[i].结存);
+                    }
+                    if (data[i].工序 == "50") {
+                        $("#op50").val(data[i].结存);
+                    }
+                }
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PMC/PMC_ProductionGreenLight/UpdateWIPCloseDataTo?KeyValue=" + KeyValue, postData, function (data) {
+            if (data.Code == "-2") {
+                confirmDialogNew("提示", data.Message + "</br>您确定要继续关单吗？", function (yes) {
+                    if (yes === false) {
+                        return;
+                    }
+                    AjaxJson("/PMC/PMC_ProductionGreenLight/UpdateWIPCloseDataTo?KeyValue=" + KeyValue+"&isPassDPHData=1", postData, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        top.frames[tabiframeId()].windowload();
+                        closeDialog();
+                    });
+
+                });
+            } else {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            }
+            
+        
+        });
+
+
+
+        //AjaxJson("/OA/OA_PMCSCPG/UpdateWIPCloseData?KeyValue=" + KeyValue, postData, function (data) {
+        //    tipDialog(data.Message, 3, data.Code);
+        //    top.frames[tabiframeId()].windowload();
+        //    closeDialog();
+        //});
+    }
+
+    /*
+确认对话框
+*/
+    function confirmDialogNew(_title, msg, callBack) {
+        
+        top.layer.confirm(msg, {
+            title: _title,
+            skin: 'layui-layer-molv',
+            btn: ['确定', '取消'] //按钮
+        }, function (index) {
+            layer.close(index);
+            callBack(true);
+            return true;
+        }, function () {
+            callBack(false);
+            return true;
+        });
+    }
+
+</script>
+@*<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>*@
+<form id="form1" style="margin: 1px">
+
+
+    <!--基本信息-->
+    <div id="basic" class="tabPanel">
+        <table class="form">
+            <tr>
+                <th class='formTitle '>产品型号</th>
+                <td class='formValue'>
+                    <input id="cpxh" maxlength=50 type="text" class="txt" />
+                </td>
+                <th class='formTitle '>工单号</th>
+                <td class='formValue'>
+                    <input id="gdh" maxlength=50 type="text" class="txt" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle '>OP04呆滞库存</th>
+                <td class='formValue'>
+                    <input id="op04" maxlength=50 type="text" class="txt" />
+                </td>
+                <th class='formTitle '>OP05呆滞库存</th>
+                <td class='formValue'>
+                    <input id="op05" maxlength=50 type="text" class="txt" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle '>OP20呆滞库存</th>
+                <td class='formValue'>
+                    <input id="op20" maxlength=50 type="text" class="txt" />
+                </td>
+                <th class='formTitle '>OP30呆滞库存</th>
+                <td class='formValue'>
+                    <input id="op30" maxlength=50 type="text" class="txt" />
+                </td>
+            </tr>
+            <tr>
+               
+                <th class='formTitle '>OP40呆滞库存</th>
+                <td class='formValue'>
+                    <input id="op40" maxlength=50 type="text" class="txt" />
+                </td>
+                <th class='formTitle '>OP50呆滞库存</th>
+                <td class='formValue'>
+                    <input id="op50" maxlength=50 type="text" class="txt" />
+                </td>
+            </tr>
+            @*<tr>
+                <th class='formTitle required'>是否关闭：</th>
+                <td class='formValue' colspan="3">
+                    <select id="是否关闭" class="txtselect" checkexpession="NotNull">
+                        <option value="">==请选择==</option>
+                        <option value="是">是</option>
+                        <option value="否">否</option>
+
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle '>关闭备注：</th>
+                <td class='formValue' colspan="2">
+                    <input id="关闭备注" name="关闭备注" maxlength=50 type="text" class="txt" />
+                </td>
+            </tr>*@
+
+
+        </table>
+    </div>
+</form>

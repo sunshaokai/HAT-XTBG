@@ -1,0 +1,452 @@
+@{
+    ViewBag.Title = "PMC_MFileFroduction[PMC_MFileFroduction]》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        $("#Button_Add").click(AddCC);
+        uploadifyAuto('uploadify0', 'FileUpList0');
+        BindDropItem("#LampColor0", "灯色", "==请选择==");
+        InitControl();
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        debugger
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PMC/PMC_MFileFroduction/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                //data
+                SetCC();
+            });
+        }
+    }
+    function SetCC() {
+        debugger
+        AjaxJson("/PMC/PMC_MFileFroduction/SetSubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddCC();
+                }
+                debugger
+                //附件显示
+                //GetFileFormAuto(data[j].id, 'FileUpList' + j);
+                GetFileAuto(data[j].id, 'FileUpList' + j);
+                var id = $("input[name = 'id" + j + "']");
+                if (id.attr('id')) {
+                    var value = $.trim(data[j].id).replace("&nbsp;", "");
+                    id.val(value);
+                }
+                var Matter = $("input[name = 'Matter" + j + "']");
+                if (Matter.attr('id')) {
+                    var value = $.trim(data[j].matter).replace("&nbsp;", "");
+                    Matter.val(value);
+                }
+                var Preposition = $("input[name = 'Preposition" + j + "']");
+                if (Preposition.attr('id')) {
+                    var value = $.trim(data[j].preposition).replace("&nbsp;", "");
+                    Preposition.val(value);
+                }
+                var Contont = $("input[name = 'Contont" + j + "']");
+                if (Contont.attr('id')) {
+                    var value = $.trim(data[j].contont).replace("&nbsp;", "");
+                    Contont.val(value);
+                }
+                var Responsibledepartment = $("input[name = 'Responsibledepartment" + j + "']");
+                if (Responsibledepartment.attr('id')) {
+                    var value = $.trim(data[j].responsibledepartment).replace("&nbsp;", "");
+                    Responsibledepartment.val(value);
+                }
+                var ResponsiblePerson = $("input[name = 'ResponsiblePerson" + j + "']");
+                if (ResponsiblePerson.attr('id')) {
+                    var value = $.trim(data[j].responsibleperson).replace("&nbsp;", "");
+                    ResponsiblePerson.val(value);
+                }
+                var ApprovalDepartment = $("input[name = 'ApprovalDepartment" + j + "']");
+                if (ApprovalDepartment.attr('id')) {
+                    var value = $.trim(data[j].approvaldepartment).replace("&nbsp;", "");
+                    ApprovalDepartment.val(value);
+                }
+                var ApprovalPerson = $("input[name ='ApprovalPerson" + j + "']");
+                if (ApprovalPerson.attr('id')) {
+                    var value = $.trim(data[j].approvalperson).replace("&nbsp;", "");
+                    ApprovalPerson.val(value);
+                }
+                var LampColor = $("select[name = 'LampColor" + j + "']");
+                if (LampColor.attr('id')) {
+                    var value = $.trim(data[j].lampcolor).replace("&nbsp;", "");
+                    LampColor.val(value);
+                }
+                var Reason = $("input[name = 'Reason" + j + "']");
+                if (Reason.attr('id')) {
+                    var value = $.trim(data[j].reason).replace("&nbsp;", "");
+                    Reason.val(value);
+                }
+                var uploadify = $("input[name = 'uploadify" + j + "']");
+                if (uploadify.attr('id')) {
+                    var value = $.trim(data[j].uploadify).replace("&nbsp;", "");
+                    uploadify.val(value);
+                }
+
+            });
+        });
+    }
+    i = 1;
+    function AddCC() {
+        $("#CC").append('<div id="CC' + i + '" data-repeater-item class="mt-repeater-item">' +
+                            '<div class="row mt-repeater-row">' +
+                             '<div class="col-xs-2">' +
+                               '<input type="hidden" id="id' + i + '" name="id' + i + '"/>' +
+                                    '<label class="control-label">事项号<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="Matter' + i + '" name="Matter' + i + '" readonly="readonly"  class="form-control" />' +
+                                '</div>' + 
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">前置号<span class="required" aria-required="true"> * </span></label>' +
+                                     '<input type="text" id="Preposition' + i + '" name="Preposition' + i + '"  readonly="readonly" class="form-control" />' +
+                                '</div>' +
+                                '<div class="col-xs-4">' +
+                                    '<label class="control-label">内容<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="Contont' + i + '" name="Contont' + i + '" readonly="readonly"  class="form-control" />' +
+                                '</div>' +
+                                  '<div class="col-xs-4">' +
+                                    '<label class="control-label">责任部门<span class="required" aria-required="true"> * </span></label>' +
+                                     '<input type="text" id="Responsibledepartment' + i + '" name="Responsibledepartment' + i + '"  class="form-control" readonly="readonly"/>' +
+                                '</div>' +
+                                    '<div class="col-xs-2">' +
+                                    '<label class="control-label">责任人员</label>' +
+                                     '<input type="text" id="ResponsiblePerson' + i + '" name="ResponsiblePerson' + i + '"  class="form-control" readonly="readonly" onclick="selectMultiName1(' + i + ')" />' +
+                                '</div>' +
+                                 '<div class="col-xs-2">' +
+                                    '<label class="control-label">审批部门<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="ApprovalDepartment' + i + '" name="ApprovalDepartment' + i + '"  class="form-control" readonly="readonly" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">审批人员<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="ApprovalPerson' + i + '" name="ApprovalPerson' + i + '"  class="form-control" readonly="readonly"  onclick="selectMultiName2(' + i + ')" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">灯色<span class="required" aria-required="true"> * </span></label>' +
+                                  '<select id="LampColor' + i + '" name="LampColor' + i + '" type="text" readonly="readonly" class="form-control"></select>' +
+                                '</div>' +
+                                  '<div class="col-xs-4">' +
+                                    '<label class="control-label">原因</label>' +
+                                  '<input type="text" id="Reason' + i + '" name="Reason' + i + '"  class="form-control" readonly="readonly" />' +
+                                  '</div>' +
+                                   '<div class="col-xs-4" style="padding-top:10px">' +
+                                  '<div id="FileUpList' + i + '" name="FileUpList' + i + '" ></div>' +
+                                  '</div>' +
+                            '</div>' +
+                        '</div>');
+        BindDropItem("#LampColor"+i+"", "灯色", "==请选择==");
+        i++;
+    }
+    function dates(i) {
+        debugger
+        var $Id = $("#" + i);
+        var path = $Id.attr('path');
+    }
+    function DeleteCC(id) {
+        if (id == 0) return;
+        $("#CC" + id).remove();
+        DeleteFileAuto($("#id" + id).val());
+        arrobj = $("input[name^='Matter']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Matter');
+            $(arrobj[j]).attr('name', 'Matter' + j);
+        });
+        arrobj = $("input[name^='Preposition']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Preposition');
+            $(arrobj[j]).attr('name', 'Preposition' + j);
+        });
+        arrobj = $("input[name^='Contont']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Contont');
+            $(arrobj[j]).attr('name', 'Contont' + j);
+        });
+        arrobj = $("input[name^='Responsibledepartment']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Responsibledepartment');
+            $(arrobj[j]).attr('name', 'Responsibledepartment' + j);
+        });
+        arrobj = $("input[name^='ResponsiblePerson']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ResponsiblePerson');
+            $(arrobj[j]).attr('name', 'ResponsiblePerson' + j);
+        });
+        arrobj = $("input[name^='ApprovalDepartment']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ApprovalDepartment');
+            $(arrobj[j]).attr('name', 'ApprovalDepartment' + j);
+        });
+        arrobj = $("input[name^='ApprovalPerson']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ApprovalPerson');
+            $(arrobj[j]).attr('name', 'ApprovalPerson' + j);
+        });
+        arrobj = $("input[name^='LampColor']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].LampColor');
+            $(arrobj[j]).attr('name', 'LampColor' + j);
+        });
+        arrobj = $("input[name^='Reason']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Reason');
+            $(arrobj[j]).attr('name', 'Reason' + j);
+        });
+        arrobj = $("input[name^='uploadify']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].uploadify');
+            $(arrobj[j]).attr('name', 'uploadify' + j);
+        });
+        uploadifyAuto('uploadify' + i, 'FileUpList' + i);
+        BindDropItem("#LampColor" + i + "", "灯色", "==请选择==");
+        i--;
+    }
+
+    function selectMultiName1(g) {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=ResponsiblePerson" + g + "&Form&DepartmentNameControl=Responsibledepartment" + g + "";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectMultiName2(g) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=ApprovalPerson" + g + "&Form&DepartmentNameControl=ApprovalDepartment" + g + "";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+  
+</script>
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<!--上传文件组件start-->
+<script src="~/Content/Scripts/AccessoryUpload/AutoAccessoryUpload.js"></script>
+<!--上传文件组件end-->
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1400px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <div class="timeline1-body-head-caption">
+                                    <span class="timeline1-body-alerttitle font-blue-madison">M件信息</span>
+                                    <span class="timeline1-body-time font-grey-cascade"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <hr style="color:red">
+                        <div class="timeline1-body-content">
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            <span class="required" aria-required="true"> * </span>
+                                            询单号
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="EnquiryList" name="EnquiryList" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            开发件或量产件
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="FileName" name="FileName" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            M件P/C
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="MFile" name="MFile" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            M件 件名
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="MFileName" name="MFileName" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">详细信息</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="CC" data-repeater-list="group-c">
+                                        <div id="CC0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">事项号</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="Matter0" name="Matter0" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">前置号</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="Preposition0" name="Preposition0" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-4">
+                                                    <label class="control-label">内容</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="Contont0" name="Contont0" class="form-control" readonly="readonly"/>
+                                                </div>
+                                                <div class="col-xs-4">
+                                                    <label class="control-label">责任部门</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="Responsibledepartment0" name="Responsibledepartment0" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">责任人员</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="ResponsiblePerson0" name="ResponsiblePerson0" onclick="selectMultiName1(0)" class="form-control" readonly="readonly"/>
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">审批部门</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="ApprovalDepartment0" name="ApprovalDepartment0" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">审批人员</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input id="ApprovalPerson0" type="text" name="ApprovalPerson0" onclick="selectMultiName2(0)" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">灯色</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <select id="LampColor0" name="LampColor0" type="text" readonly="readonly" class="form-control"></select>
+                                                </div>
+                                                <div class="col-xs-4">
+                                                    <label class="control-label">原因</label>
+                                                    <input id="Reason0" type="text" name="Reason0" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-4" style="padding-top:10px">
+                                                    <div id="FileUpList0" name="FileUpList0"  >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+

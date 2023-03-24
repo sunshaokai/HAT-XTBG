@@ -1,0 +1,153 @@
+﻿@{
+    ViewBag.Title = "销售项目进度总表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/XSBJZT")?Year=" + dateWork + '&playear=' + playear,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                      { label: '序号', name: '序号', index: '序号', width: 50, align: 'left', sortable: true},
+                    { label: '客户名', name: '客户名', index: '客户名', width: 100, align: 'center', sortable: true },
+                    { label: '项目号', name: '项目号', index: '项目号', width: 150, align: 'center', sortable: true },
+                    { label: '客户件号', name: '客户件号', index: '客户件号', width: 150, align: 'left', sortable: true },
+                    { label: '订单量', name: '订单量', index: '订单量', width: 100, align: 'left', sortable: true },
+                    { label: '客户交期', name: '客户交期', index: '客户交期', width: 120, align: 'left', sortable: true },
+                    { label: '汉捷件码', name: '汉捷件码', index: '汉捷件码', width: 180, align: 'left', sortable: true },
+                    { label: '技审', name: '技审', index: '技审', width: 80, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: '报价', name: '报价', index: '报价', width: 80, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: '销售单号', name: '销售单号', index: '销售单号', width: 100, align: 'left' },
+                    { label: '开灯', name: '开灯', index: '开灯', width: 80, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: '工单号', name: '工单号', index: '工单号', width: 150, align: 'left', sortable: true },
+                    { label: '排产', name: '排产', index: '排产', width: 80, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: '下单', name: '下单', index: '下单', width: 80, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: '排班', name: '排班', index: '排班', width: 80, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                    { label: '生产', name: '生产', index: '生产', width: 80, align: 'left', sortable: true, formatter: alarmFormatterAlls },
+                      { label: '入库', name: '入库', index: '入库', width: 100, align: 'left', sortable: true, formatter: alarmFormatterAll },
+                        { label: '实际交期', name: '实际交期', index: '实际交期', width: 120, align: 'left', sortable: true },
+                        { label: '实际交货量', name: '实际交货量', index: '实际交货量', width: 100, align: 'left', sortable: true },
+                          { label: '库存量', name: '库存量', index: '库存量', width: 100, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '实际交期  asc',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    
+    function alarmFormatterAll(cellvalue, options, rowdata) {
+        if (cellvalue == 1) {
+            return ' <img src="/Content/Images/varti.png"/>';
+        } else if (cellvalue == 2) {
+            return ' <img src="/Content/Images/validatebox_success.png"/> ';
+        } else if (cellvalue == 3) {
+            return ' <img src="/Content/Images/validatebox_success565.png"/> ';
+        } else {
+            return ' <img src="/Content/Images/validatebox_warning.png"/>';
+            
+        }
+    }
+    function alarmFormatterAlls(cellvalue, options, rowdata) {
+        if (cellvalue == 1) {
+            return ' <img src="/Content/Images/varti.png"/>';
+        } else if (cellvalue == 2) {
+            return ' <img src="/Content/Images/validatebox_success.png"/> ';
+        } else if (cellvalue == 3) {
+            return ' <img src="/Content/Images/validatebox_success565.png"/> ';
+        } else {
+            return ' <img src="/Content/Images/validatebox_warning.png"/>';
+
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //function btn_ty() {
+    //    debugger
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "id");
+    //    if (IsChecked(KeyValue)) {
+    //        AjaxJson("/PMC/PMC_ProductionGreenLight/SubmitState?keywords=" + KeyValue, null, function (data) {
+    //            tipDialog(data.Message, 3, data.Code);
+    //            top.frames[tabiframeId()].windowloadSubgrid();
+    //            closeDialog();
+    //        });
+    //    }
+    //}
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/XSBJZT")?Year=" + dateWork + "&playear=" + playear + "&keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-10">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                @*<div class="col-xs-2" id="dicsss">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="useyear" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",-1)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="playear" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",0)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>*@
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

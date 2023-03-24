@@ -1,0 +1,83 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/OA/OA_XZJT/GridPageJsonNewTo")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'insid', index: 'insid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '客户代号', name: 'value', index: 'value', width: 0, align: 'left', sortable: true },
+                { label: '部件名', name: 'bjm', index: 'bjm', width: 0, align: 'left', sortable: true },
+                { label: '数量', name: 'sl', index: 'sl', width: 0, align: 'left', sortable: true },
+                { label: '申请日期', name: 'sqrq', index: 'sqrq', width: 0, align: 'left', sortable: true },
+                { label: '汉捷件码', name: 'item14', index: 'item14', width: 0, align: 'left', sortable: true },
+                { label: '优先级别', name: 'item144', index: 'item144', width: 0, align: 'left', sortable: true },
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+         sortname: 'item144',
+        sortorder: 'asc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+    });
+}
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //编辑
+    function btn_editCopy() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "insid");
+        var machineplatform = GetJqGridRowValue("#gridTable", "machineplatform");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/LCForm?KeyValue=" + KeyValue + "&machineplatform=" + machineplatform;
+            openDialog(url, "Form", "编辑", 700, 330, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+             
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

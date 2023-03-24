@@ -1,0 +1,184 @@
+﻿@{
+    ViewBag.Title = "OA_ZCFL[资产分类]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var arryObj = [];
+    $(function () {
+        var k = 0;
+        BindDropItem("#yearSelect", "年度", "==请选择==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    function getData(k) {
+        var ids = $('#gridTable').jqGrid('getGridParam', 'selarrrow');
+        if (IsDelData(ids)) {
+            for (var i in ids) {
+                var res = confirm("确定更改类型吗？");
+                if (res == true) {
+                    var rowData = $('#gridTable').jqGrid('getRowData', ids[i]);
+                    rowData.type = k
+                    Data = rowData;
+                    AjaxJson("/OA/Saler/SetRowData", Data, function (data) {
+                        tipDialog("类型设置成功！", 3, 1);
+                        windowload();
+                    });
+                } else {
+                }
+            }
+        }
+    }
+    ///OEM
+    var stater;
+    function add1() {
+        getData(1);
+    }
+    ///IAM
+    function add2() {
+        getData(2);
+    }
+    ///翰华
+    function add3() {
+        getData(3);
+    }
+    ///汉美
+    function add4() {
+        getData(4);
+    }
+    function SynchronousQADData() {
+        AjaxJson("/OA/Saler/SynchronousQADData", {}, function (data) {
+            tipDialog(data, 3, 1);
+            windowload();
+        });
+    }
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/Saler/FindSalerData")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '销售订单', name: 'salesord', index: 'salesord', width: 90, align: 'left', sortable: true },
+                    { label: '行号', name: 'line', index: 'line', width: 60, align: 'left', sortable: true },
+                    { label: '推销员', name: 'salesperson1', index: 'salesperson1', width: 90, align: 'left', sortable: true, hidden: true },
+                    { label: '购方名称', name: 'soldto', index: 'soldto', width: 90, align: 'left', sortable: true },
+                    {
+                        label: '订货日期', name: 'orddate', index: 'orddate', width: 90, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    {
+                        label: '截止日期', name: 'duedate', index: 'duedate', width: 90, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '货币类型', name: 'curr', index: 'curr', width: 70, align: 'left', sortable: true },
+                    { label: '产品件码', name: 'itemnum', index: 'itemnum', width: 110, align: 'left', sortable: true },
+                    { label: '兑换前单价(元)', name: 'listprice', index: 'listprice', width: 100, align: 'left', sortable: true },
+                    { label: '兑换后单价(元)', name: 'totalprices', index: 'totalprices', width: 100, align: 'left', sortable: true },
+                    {
+                        label: '类型', name: 'type', index: 'type', width: 60, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == '0') {
+                                return "";
+                            }
+                            if (cellvalue == '1') {
+                                return "OEM";
+                            }
+                            if (cellvalue == '2') {
+                                return "IAM";
+                            }
+                            if (cellvalue == '3') {
+                                return "翰华";
+                            }
+                            if (cellvalue == '4') {
+                                return "汉美";
+                            }
+                        }
+                    },
+                    { label: '订单数量', name: 'tyq', index: 'tyq', width: 90, align: 'left', sortable: true },
+                    { label: '订单总额(元)', name: 'totalpricessum', index: 'totalpricessum', width: 110, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            sortname: 'orddate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            multiselect: true,
+            gridview: true,
+            rowNum: 50, //每页显示记录数
+            viewrecords: true, //是否显示行数
+            rowList: [50, 100, 150, 200], //可调整每页显示的记录数
+        });
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/Saler/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    function TrainReportExport() {
+        var year = $('#yearSelect').find('option:selected').val();
+        if (year == "") {
+            tipDialog("请先选择年度！", 3, -1);
+            return;
+        }
+        window.location.href = "/OA/Saler/TrainReportExport?year=" + year;
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+    //搜索
+    function btn_Search() {
+        var year = $("#yearSelect").val();
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/Saler/FindSalerData")?keywords=" + escape(keywords) + "&year=" + year, page: 1
+        }).trigger('reloadGrid');
+    }
+
+</script>
+<style>
+    #opacity:hover {
+        opacity: 1 !important;
+    }
+</style>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <select id="yearSelect" class="form-control"></select>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

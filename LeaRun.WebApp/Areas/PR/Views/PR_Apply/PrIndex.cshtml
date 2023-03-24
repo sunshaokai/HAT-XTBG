@@ -1,0 +1,118 @@
+﻿@{
+    ViewBag.Title = "CCIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PR/PR_Apply/DeptapplyTo")?Year=" + dateWork + '&playear='+playear,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'PR申请日期', name: 'date', index: 'date', width: 0, align: 'left', sortable: true },
+                    { label: 'PR号', name: 'prnumber', index: 'prnumber', width: 0, align: 'left', sortable: true },
+                    { label: 'PO', name: 'po', index: 'po', width: 0, align: 'left', sortable: true },
+                    { label: '申请部门', name: 'deptapply', index: 'deptapply', width: 0, align: 'left', sortable: true },
+                    { label: '申请人', name: 'personapply', index: 'personapply', width: 0, align: 'left', sortable: true },
+                    { label: '类别', name: 'categoryapply', index: 'categoryapply', width: 0, align: 'left', sortable: true },
+                    { label: '受益部门', name: 'fordept', index: 'fordept', width: 0, align: 'left', sortable: true },
+                    { label: '成本中心', name: 'costcenter', index: 'costcenter', width: 0, align: 'left', sortable: true },
+                    { label: '科目号', name: 'subjectnum', index: 'subjectnum', width: 0, align: 'left', sortable: true },
+                    { label: '物料编号', name: 'partnum', index: 'partnum', width: 0, align: 'left', sortable: true },
+                    { label: '物料描述', name: 'partdesc', index: 'partdesc', width: 0, align: 'left', sortable: true },
+                    { label: '数量', name: 'sl', index: 'sl', width: 0, align: 'left', sortable: true },
+                    { label: '单价', name: 'dj', index: 'dj', width: 0, align: 'left', sortable: true },
+                    { label: '金额', name: 'je', index: 'je', width: 0, align: 'left', sortable: true },
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //导出Excel
+    function btn_excel() {
+        var dateWork = $("#useyear").val();
+        var keywords = $("#keywords").val();
+        var playear = $("#playear").val();
+        window.location.href = "/PR/PR_Apply/ExportExceTo?Year=" + dateWork + "&playear=" + playear;
+    }
+    //搜索
+    function btn_Search() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PR/PR_Apply/DeptapplyTo")?Year=" + dateWork + "&playear=" + playear, page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsss">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="useyear" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDateByAddMonth(-1)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="playear" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+

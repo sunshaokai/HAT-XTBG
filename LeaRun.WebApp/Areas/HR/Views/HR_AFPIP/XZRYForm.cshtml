@@ -1,0 +1,1147 @@
+@{
+    ViewBag.Title = "HR_AFPIP[HR_AFPIP]》明细页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        BindCombobox();
+        InitControl();
+        $("#Button_Add").click(AddCC);
+        $("#Button_Addone").click(AddGZ);
+        $("#Button_Addtwo").click(AddBT);
+        $("#Button_Addthere").click(AddZS);
+        $("#Button_Addfour").click(AddJT);
+        AjaxJson("/HR/HR_AFPIP/GridPageJsonNewXZname", { keywords: KeyValue }, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                if (data.rows[i].family == "是") {
+                    $('#xzycth').show();
+                    $('#QSxm').show();
+                } else {
+                    $('#xzycth').hide();
+                    $('#QSxm').hide();
+                }
+                if (data.rows[i].theapplication == "朋友推荐") {
+                    $('#tjrname').show();
+                    $('#Referee').show();
+                } else {
+                    $('#tjrname').hide();
+                    $('#Referee').hide();
+                }
+            }
+        });
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_AFPIP/SetForm", { KeyValue: KeyValue }, function (data) {
+                data["TDate"] = formatDate(data["TDate"], 'yyyy-MM-dd');
+                data['SDate'] = formatDate(data['SDate'], 'yyyy-MM-dd');
+                data['arrivaldate'] = formatDate(data['arrivaldate'], 'yyyy-MM-dd');
+                data['Darebirth'] = formatDate(data['Darebirth'], 'yyyy-MM-dd');
+                SetWebControlsNew(data);
+                SetCC();
+                SetGZ();
+                SetBT();
+                SetZS();
+                SetJT();
+            });
+        }
+
+        var rules = {
+            FSg: {
+                required: true,
+            }
+        };
+        handleValidation(rules);
+    }
+    //保存事件
+    function AcceptClick() {
+        var postData = GetWebControlsNew("#form1");
+
+        AjaxJson("/HR/HR_AFPIP/SubmitxmslForm?KeyValue=" + KeyValue + "&IsRs=4", postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //初始化绑定下拉框
+    function BindCombobox() {
+        BindDropItem("#sex", "性别", "");
+        BindDropItem("#Maritalstatus", "婚姻状况", "==请选择==");
+        BindDropItem("#ChildrenStatus", "子女状况", "==请选择==");
+        BindDropItem("#MarriagePlan", "1年内婚育计划", "==请选择==");
+        BindDropItem("#Health", "健康状况", "==请选择==");
+        BindDropItem("#ShoeSize", "工作鞋码", "==请选择==");
+        BindDropItem("#business", "能否", "==请选择==");
+        BindDropItem("#workovertime", "能否", "==请选择==");
+        BindDropItem("#jobtransfer", "能否", "==请选择==");
+        BindDropItem("#Backmessage", "是否", "==请选择==");
+        BindDropItem("#family", "是否", "==请选择==");
+        BindDropItem("#theapplication", "获取途径", "==请选择==");
+        BindDropItem("#Computerlevel", "计算机水平", "==请选择==");
+        BindDropItem("#Englishclass", "英语等级", "==请选择==");
+        BindDropItem("#FSg", "复试官", "==请选择==");
+    }
+    i = 1; k = 1; r = 1; e = 1; w = 1;
+    //教育经历
+    function AddCC() {
+        $("#CC").append('<div id="CC' + i + '" data-repeater-item class="mt-repeater-item">' +
+                            '<div class="row mt-repeater-row">' +
+                                '<div class="col-xs-2">' +
+                                    '<label class="control-label">开始时间</label>' +
+                                    '<input type="text" id="[' + i + '].starttime' + '" name ="starttime' + i + '" onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd\' })"  class="form-control" placeholder="开始时间" readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">结束时间</label>' +
+                                    '<input type="text" id="[' + i + '].Endtime' + '" name ="Endtime' + i + '"  onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd\' })"  class="form-control" placeholder="结束时间"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">学校名称</label>' +
+                                    '<input type="text" id="[' + i + '].Schoolname' + '" name ="Schoolname' + i + '" class="form-control" placeholder="学校名称" readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">专业</label>' +
+                                    '<input type="text" id="[' + i + '].major' + '" name ="major' + i + '" class="form-control" placeholder="专业"readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-1">' +
+                                    '<label class="control-label">学历</label>' +
+                                    '<input type="text" id="[' + i + '].Education' + '" name ="Education' + i + '" class="form-control" placeholder="学历" readonly="readonly"/>' +
+                                '</div>' +
+                                '<div class="col-xs-1">' +
+                                    '<label class="control-label">是否毕业</label>' +
+                                    '<input type="text" id="[' + i + '].graduation' + '" name ="graduation' + i + '"  class="form-control" readonly="readonly"/>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>');
+
+        BindDropItem("input[name='graduation" + i + "']", "是否", "");
+
+        i++;
+    }
+    function SetCC() {
+        AjaxJson("/HR/HR_AFPIP/SetSubForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddCC();
+                }
+
+                var starttime = $("input[name = 'starttime" + j + "']");
+                if (starttime.attr('id')) {
+                    var value = $.trim(formatDate(data[j].starttime, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    starttime.val(value);
+                }
+                var Endtime = $("input[name = 'Endtime" + j + "']");
+                if (Endtime.attr('id')) {
+                    var value = $.trim(formatDate(data[j].Endtime, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    Endtime.val(value);
+                }
+                var Schoolname = $("input[name = 'Schoolname" + j + "']");
+                if (Schoolname.attr('id')) {
+                    var value = $.trim(data[j].Schoolname).replace("&nbsp;", "");
+                    Schoolname.val(value);
+                }
+                var major = $("input[name = 'major" + j + "']");
+                if (major.attr('id')) {
+                    var value = $.trim(data[j].major).replace("&nbsp;", "");
+                    major.val(value);
+                }
+                var Education = $("input[name = 'Education" + j + "']");
+                if (Education.attr('id')) {
+                    var value = $.trim(data[j].Education).replace("&nbsp;", "");
+                    Education.val(value);
+                }
+                var graduation = $("input[name = 'graduation" + j + "']");
+                if (graduation.attr('id')) {
+                    var value = $.trim(data[j].graduation).replace("&nbsp;", "");
+                    graduation.val(value);
+                }
+            });
+        });
+    }
+    //工作信息
+    function SetGZ() {
+        AjaxJson("/HR/HR_AFPIP/SetSubForm2", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddGZ();
+                }
+                var jobstarttime = $("input[name='jobstarttime" + j + "']");
+                if (jobstarttime.attr('id')) {
+                    var value = $.trim(formatDate(data[j].jobstarttime, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    jobstarttime.val(value);
+                }
+                var jobEndtime = $("input[name='jobEndtime" + j + "']");
+                if (jobEndtime.attr('id')) {
+                    var value = $.trim(formatDate(data[j].jobEndtime, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    jobEndtime.val(value);
+                }
+                var Unitname = $("input[name='Unitname" + j + "']");
+                if (Unitname.attr('id')) {
+                    var value = $.trim(data[j].Unitname).replace("&nbsp;", "");
+                    Unitname.val(value);
+                }
+                var Department = $("input[name='Department" + j + "']");
+                if (Department.attr('id')) {
+                    var value = $.trim(data[j].Department).replace("&nbsp;", "");
+                    Department.val(value);
+                }
+                var Pretax = $("input[name='Pretax" + j + "']");
+                if (Pretax.attr('id')) {
+                    var value = $.trim(data[j].Pretax).replace("&nbsp;", "");
+                    Pretax.val(value);
+                }
+                var Reasonsleaving = $("input[name='Reasonsleaving" + j + "']");
+                if (Reasonsleaving.attr('id')) {
+                    var value = $.trim(data[j].Reasonsleaving).replace("&nbsp;", "");
+                    Reasonsleaving.val(value);
+                }
+            });
+        });
+    }
+    function AddGZ() {
+        $("#GZ").append('<div id="GZ' + k + '" data-repeater-item class="mt-repeater-item">' +
+               '<div class="row mt-repeater-row">' +
+                                '<div class="col-xs-2">' +
+                                    '<label class="control-label">工作开始时间</label>' +
+                                    '<input type="text" id="[' + k + '].jobstarttime' + '" name ="jobstarttime' + k + '" onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd\' })"  class="form-control" placeholder="工作开始时间"readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">工作结束时间</label>' +
+                                    '<input type="text" id="[' + k + '].jobEndtime ' + '" name ="jobEndtime' + k + '"  onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd\' })"  class="form-control" placeholder="工作结束时间" readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">单位名称</label>' +
+                                    '<input type="text" id="[' + k + '].Unitname' + '" name ="Unitname' + k + '" class="form-control" placeholder="单位名称" readonly="readonly" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">职位</label>' +
+                                    '<input type="text" id="[' + k + '].Department' + '" name ="Department' + k + '" class="form-control" placeholder="职位"readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-1">' +
+                                    '<label class="control-label">税前年薪</label>' +
+                                    '<input type="text" id="[' + k + '].Pretax' + '" name ="Pretax' + k + '" class="form-control" placeholder="税前年薪"readonly="readonly"/>' +
+                                '</div>' +
+                                '<div class="col-xs-2">' +
+                                    '<label class="control-label">离职原因</label>' +
+                                    '<input type="text" id="[' + k + '].Reasonsleaving' + '" name ="Reasonsleaving' + k + '"  class="form-control"placeholder="离职原因" readonly="readonly"/>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>');
+
+        k++;
+    }
+    //背调信息
+    function SetBT() {
+        AjaxJson("/HR/HR_AFPIP/SetSubForm3", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddBT();
+                }
+                var Investigation = $("input[name='Investigation" + j + "']");
+                if (Investigation.attr('id')) {
+                    var value = $.trim(data[j].Investigation).replace("&nbsp;", "");
+                    Investigation.val(value);
+                }
+                var Witness = $("input[name='Witness" + j + "']");
+                if (Witness.attr('id')) {
+                    var value = $.trim(data[j].Witness).replace("&nbsp;", "");
+                    Witness.val(value);
+                }
+                var Proofposition = $("input[name='Proofposition" + j + "']");
+                if (Proofposition.attr('id')) {
+                    var value = $.trim(data[j].Proofposition).replace("&nbsp;", "");
+                    Proofposition.val(value);
+                }
+                var Humantelephone = $("input[name='Humantelephone" + j + "']");
+                if (Humantelephone.attr('id')) {
+                    var value = $.trim(data[j].Humantelephone).replace("&nbsp;", "");
+                    Humantelephone.val(value);
+                }
+            });
+        });
+    }
+    function AddBT() {
+        $("#BT").append('<div id="BT' + r + '" data-repeater-item class="mt-repeater-item">' +
+               '<div class="row mt-repeater-row">' +
+                                '<div class="col-xs-2">' +
+                                    '<label class="control-label">调查单位名称</label>' +
+                                     '<input type="text" id="[' + r + '].Investigation' + '" name ="Investigation' + r + '" class="form-control" placeholder="调查单位名称"readonly="readonly" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">证明人</label>' +
+                                     '<input type="text" id="[' + r + '].Witness' + '" name ="Witness' + r + '" class="form-control" placeholder="证明人" readonly="readonly" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">证明人职务</label>' +
+                                    '<input type="text" id="[' + r + '].Proofposition' + '" name ="Proofposition' + r + '" class="form-control" placeholder="证明人职务" readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">证明人电话</label>' +
+                                    '<input type="text" id="[' + r + '].Humantelephone' + '" name ="Humantelephone' + r + '" class="form-control" placeholder="证明人电话" readonly="readonly"/>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>');
+
+        r++;
+    }
+    //证书信息
+    function SetZS() {
+        AjaxJson("/HR/HR_AFPIP/SetSubForm4", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddZS();
+                }
+
+                var Certificatename = $("input[name='Certificatename" + j + "']");
+                if (Certificatename.attr('id')) {
+                    var value = $.trim(data[j].Certificatename).replace("&nbsp;", "");
+                    Certificatename.val(value);
+                }
+                var Isitvalid = $("input[name = 'Isitvalid" + j + "']");
+                if (Isitvalid.attr('id')) {
+                    var value = $.trim(data[j].Isitvalid).replace("&nbsp;", "");
+                    Isitvalid.val(value);
+                }
+            });
+        });
+    }
+    function AddZS() {
+        $("#ZS").append('<div id="ZS' + e + '" data-repeater-item class="mt-repeater-item">' +
+               '<div class="row mt-repeater-row">' +
+                                '<div class="col-xs-3">' +
+                                    '<label class="control-label">证书名称</label>' +
+                                     '<input type="text" id="[' + e + '].Certificatename' + '" name ="Certificatename' + e + '" class="form-control" placeholder="证书名称" readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">是否有效</label>' +
+                                     '<input type="text" id="[' + e + '].Isitvalid' + '" name ="Isitvalid' + e + '" class="form-control"  readonly="readonly"/>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>');
+        BindDropItem("input[name='Isitvalid" + e + "']", "是否", "");
+        e++;
+    }
+    //家庭成员简况
+    function SetJT() {
+        AjaxJson("/HR/HR_AFPIP/SetSubForm5", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddJT();
+                }
+
+                var relationship = $("input[name='relationship" + j + "']");
+                if (relationship.attr('id')) {
+                    var value = $.trim(data[j].relationship).replace("&nbsp;", "");
+                    relationship.val(value);
+                }
+                var Familyname = $("input[name='Familyname" + j + "']");
+                if (Familyname.attr('id')) {
+                    var value = $.trim(data[j].Familyname).replace("&nbsp;", "");
+                    Familyname.val(value);
+                }
+                var FUnitname = $("input[name='FUnitname" + j + "']");
+                if (FUnitname.attr('id')) {
+                    var value = $.trim(data[j].FUnitname).replace("&nbsp;", "");
+                    FUnitname.val(value);
+                }
+                var Fposition = $("input[name='Fposition" + j + "']");
+                if (Fposition.attr('id')) {
+                    var value = $.trim(data[j].Fposition).replace("&nbsp;", "");
+                    Fposition.val(value);
+                }
+                var FContactnumber = $("input[name = 'FContactnumber" + j + "']");
+                if (FContactnumber.attr('id')) {
+                    var value = $.trim(data[j].FContactnumber).replace("&nbsp;", "");
+                    FContactnumber.val(value);
+                }
+                var emergencyliaison = $("input[name = 'emergencyliaison" + j + "']");
+                if (emergencyliaison.attr('id')) {
+                    var value = $.trim(data[j].emergencyliaison).replace("&nbsp;", "");
+                    emergencyliaison.val(value);
+                }
+            });
+        });
+    }
+    function AddJT() {
+        $("#JT").append('<div id="JT' + w + '" data-repeater-item class="mt-repeater-item">' +
+                            '<div class="row mt-repeater-row">' +
+                                '<div class="col-xs-2">' +
+                                    '<label class="control-label">关系</label>' +
+                                     '<input type="text" id="[' + w + '].relationship' + '" name ="relationship' + w + '" class="form-control" placeholder="关系" readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">姓名</label>' +
+                                     '<input type="text" id="[' + w + '].Familyname' + '" name ="Familyname' + w + '" class="form-control" placeholder="姓名" readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">单位名称</label>' +
+                                    '<input type="text" id="[' + w + '].FUnitname' + '" name ="FUnitname' + w + '" class="form-control" placeholder="单位名称" readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">职位</label>' +
+                                    '<input type="text" id="[' + w + '].Fposition' + '" name ="Fposition' + w + '" class="form-control" placeholder="职位" readonly="readonly"/>' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">联系电话</label>' +
+                                    '<input type="text" id="[' + w + '].FContactnumber' + '" name ="FContactnumber' + w + '" class="form-control" placeholder="联系电话" readonly="readonly"/>' +
+                                '</div>' +
+                                '<div class="col-xs-1">' +
+                                    '<label class="control-label">是否作为紧急联络人</label>' +
+                                    '<input type="text" id="[' + w + '].emergencyliaison' + '" name ="emergencyliaison' + w + '" class="form-control" readonly="readonly"/>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>');
+
+        BindDropItem("input[name='emergencyliaison" + w + "']", "是否", "");
+
+        w++;
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=ZGxmId&NameControl=ZGxm&FrameName=Form";
+        openDialog(url, "UserSelect", "选择员工", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">人员信息与职位申请表</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">基础信息</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <label class="control-label" style="color:red">
+                                        欢迎您应聘我公司！本表将作为应聘材料及录用入职后个人资料的一部分由我公司存档，为了更全面深入地了解您的工作能力和个人情况，请如实填写以下信息。根据您所应聘的岗位性质和重要性，我司将适时随机对以下所填信息进行必要的背景调查。如出现隐瞒健康情况或其他虚假信息，我司已发出的offer立即作废，如您已入职，则我司保留解除劳动关系的权利。本表资料我们将妥善保管，严格保密。谢谢您的配合！
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            申请职位
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Position" name="Position" type="text" class="form-control" placeholder="请输入申请职位" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                填表日期
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <input id="TDate" maxlength=23 type="text" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" class="form-control" datacol="yes" err="填表日期" checkexpession="NotNull" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            姓名
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Name" name="Name" type="text" class="form-control" placeholder="请输入姓名" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            性别
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="sex" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            民族
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Nation" name="Nation" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            出生年月
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Darebirth" name="Darebirth" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" datacol="yes" err="出身年月" checkexpession="NotNull" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            联系电话
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Contactnumber" name="Contactnumber" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            籍贯
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="NativePlace" name="NativePlace" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            婚姻状况
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Maritalstatus" name="Maritalstatus" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            子女状况
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="ChildrenStatus" name="ChildrenStatus" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            1年内婚育计划
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="MarriagePlan" name="MarriagePlan" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            健康状况
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Health" name="Health" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            工作鞋尺码
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="ShoeSize" name="ShoeSize" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            E-mail
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Email" name="Email" type="text" class="form-control" placeholder="请输入Email" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            身份证号码
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="cardID" name="cardID" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            现居住地址
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="PresentAddress" name="PresentAddress" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            户籍地址
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="PermanentAddress" name="PermanentAddress" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            目前薪酬(税前___元/月)
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Currentsalary" name="Currentsalary" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        <span class='control-label ' style="text-align:left;color:red">*（必要时需提供收入证明或税单）</span>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            期望薪酬(税前___元/月)
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Expectedsalary" name="Expectedsalary" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        <span class='control-label ' style="text-align:left;color:red">*（期望薪酬将作为录用与否的重要参考依据，请如实并谨慎填写!）</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            最快到岗日期
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="arrivaldate" name="arrivaldate" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            配偶或亲朋是否受雇于本公司
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="family" name="family" maxlength=50 type="text" class="form-control" onchange="Trialresults('#family')" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label" id="xzycth">
+                                            请填写亲属姓名
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="QSxm" name="QSxm" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            能否出差
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="business" name="business" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            能否加班
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="workovertime" name="workovertime" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            能否接受工作调动
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="jobtransfer" name="jobtransfer" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            英文等级
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Englishclass" name="Englishclass" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            计算机水平
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Computerlevel" name="Computerlevel" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">教育经历</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="CC" data-repeater-list="group-c">
+                                        <div id="CC0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">开始时间</label>
+                                                    <input id="[0].starttime" name="starttime0" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" placeholder="开始时间" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">结束时间</label>
+                                                    <input type="text" id="[0].Endtime" name="Endtime0" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" placeholder="结束时间" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">学校名称</label>
+                                                    <input type="text" id="[0].Schoolname" name="Schoolname0" placeholder="学校名称" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">专业</label>
+                                                    <input type="text" id="[0].major" name="major0" placeholder="专业" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-1">
+                                                    <label class="control-label">学历</label>
+                                                    <input type="text" id="[0].Education" name="Education0" placeholder="学历" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-1">
+                                                    <label class="control-label">是否毕业</label>
+                                                    <input type="text" id="[0].graduation" name="graduation0" placeholder="是否毕业" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-1">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--
+                            <div class="row">
+                                <div class="form-group">
+                                    <label class="control-label">
+                                        <span class="required" aria-required="true"> 注： </span>
+                                    </label>
+                                </div>
+                            </div>
+                            -->
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">工作经历</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="GZ" data-repeater-list="group-c">
+                                        <div id="GZ0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">工作开始时间</label>
+                                                    <input id="[0].jobstarttime" name="jobstarttime0" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" placeholder="工作开始时间" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">工作结束时间</label>
+                                                    <input type="text" id="[0].jobEndtime" name="jobEndtime0" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" placeholder="工作结束时间" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">单位名称</label>
+                                                    <input type="text" id="[0].Unitname" name="Unitname0" placeholder="单位名称" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">职位</label>
+                                                    <input type="text" id="[0].Department" name="Department0" placeholder="职位" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-1">
+                                                    <label class="control-label">税前年薪</label>
+                                                    <input type="text" id="[0].Pretax" name="Pretax0" placeholder="税前年薪" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">离职原因</label>
+                                                    <input type="text" id="[0].Reasonsleaving" name="Reasonsleaving0" placeholder="离职原因" class="form-control" readonly="readonly"/>
+                                                </div>
+                                                <div class="col-xs-1">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--
+                            <div class="row">
+                                <div class="form-group">
+                                    <label class="control-label">
+                                        <span class="required" aria-required="true"> 注： </span>
+                                    </label>
+                                </div>
+                            </div>
+                            -->
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">背调信息</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-left:0;">
+                                    <div class="form-group">
+                                        <label class="control-label" id="xzycth">
+                                            是否同意背调
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Backmessage" name="Backmessage" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        <span class="required" aria-required="true">*（如您同意本公司进行背调，请您从最近的单位开始如实填写以下资料，至少填写两个不同单位）</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="BT" data-repeater-list="group-c">
+                                        <div id="BT0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">调查单位名称</label>
+                                                    <input type="text" id="[0].Investigation" name="Investigation0" placeholder="调查单位名称" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">证明人</label>
+                                                    <input type="text" id="[0].Witness" name="Witness0" placeholder="证明人" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">证明人职务</label>
+                                                    <input type="text" id="[0].Proofposition" name="Proofposition0" placeholder="证明人职务" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">证明人电话</label>
+                                                    <input type="text" id="[0].Humantelephone" name="Humantelephone0" placeholder="证明人电话" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-1">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--
+                            <div class="row">
+                                <div class="form-group">
+                                    <label class="control-label">
+                                        <span class="required" aria-required="true"> 注： </span>
+                                    </label>
+                                </div>
+                            </div>
+                            -->
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">取得证书</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="ZS" data-repeater-list="group-c">
+                                        <div id="ZS0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-3">
+                                                    <label class="control-label">证书名称</label>
+                                                    <input type="text" id="[0].Certificatename" name="Certificatename0" placeholder="证书名称" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">是否有效</label>
+                                                    <input type="text" id="[0].Isitvalid" name="Isitvalid0" placeholder="是否有效" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-1">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--
+                            <div class="row">
+                                <div class="form-group">
+                                    <label class="control-label">
+                                        <span class="required" aria-required="true"> 注： </span>
+                                    </label>
+                                </div>
+                            </div>
+                            -->
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">家庭成员简况</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="JT" data-repeater-list="group-c">
+                                        <div id="JT0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">关系</label>
+                                                    <input type="text" id="[0].relationship" name="relationship0" placeholder="关系" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">姓名</label>
+                                                    <input type="text" id="[0].Familyname" name="Familyname0" placeholder="姓名" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">单位名称</label>
+                                                    <input type="text" id="[0].FUnitname" name="FUnitname0" placeholder="单位名称" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">职位</label>
+                                                    <input type="text" id="[0].Fposition" name="Fposition0" placeholder="职位" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">联系电话</label>
+                                                    <input type="text" id="[0].FContactnumber" name="FContactnumber0" placeholder="联系电话" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-1">
+                                                    <label class="control-label">是否作为紧急联络人</label>
+                                                    <input type="text" id="[0].emergencyliaison" name="emergencyliaison0" placeholder="是否作为紧急联络人" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-1">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-left:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            您获取应聘信息的途径
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="theapplication" name="theapplication" maxlength=50 type="text" class="form-control" onchange="TJname('#theapplication')" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-left:0;">
+                                    <div class="form-group">
+                                        <label class="control-label" id="tjrname">
+                                            推荐人姓名
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="Referee" name="Referee" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-left:0;">
+                                    <label class="control-label" style="color:red">
+                                        *申请人诚信声明（以下内容请仔细阅读）：<br>1.	本人同意所提供的应聘资料、文本资源留在贵公司存档，并承诺上述所有信息均真实、完整、有效，如有虚假，愿意承担相应责任。<br>
+                                        2.	本人自愿接受公司对本人所提供信息的核实和背景调查，入职后被发现不符，公司有权立即与本人解除劳动关系且无需任何赔偿。
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-left:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            填表人签字
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="signature" name="signature" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-left:0;">
+                                    <label class="control-label">
+                                        日期
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="SDate" maxlength=50 type="text" class="form-control" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" readonly="readonly" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-left:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            部门主管(人事填写)
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="ZGxmId" maxlength=50 type="text" hidden="hidden" />
+                                        <input id="ZGxm" name="ZGxm" maxlength=50 type="text" class="form-control" onclick="selectName()" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-left:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            复试官(人事填写)
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <select id="FSg" name="FSg" class="form-control"></select>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--
+                            <div class="row">
+                                <div class="form-group">
+                                    <label class="control-label">
+                                        <span class="required" aria-required="true"> 注： </span>
+                                    </label>
+                                </div>
+                            </div>
+                            -->
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-cursor font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">操作</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                            <div class="timeline-body-head-actions"> </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <button  type="button" class="btn green" style="width:96px;margin-right:10px;" onclick="AcceptClick()">确认</button>
+                                <button type="button" class="btn default" style="width:96px;" onclick="closeDialog()">返回</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

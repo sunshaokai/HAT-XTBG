@@ -1,0 +1,106 @@
+﻿@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+  
+    $(function () {
+        InitControl();
+        BindCombobox(); 
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/MFG_刀具登记/SetFormTo", { KeyValue: KeyValue }, function (data) {
+                debugger
+
+                SetWebControls(data);
+            });
+        }
+    }
+    function BindCombobox() {
+        BindDropItem("#状态", "刀具状态", "==请选择==");
+
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/MFG_刀具登记/SubmitFormToo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelectAll?NameControl=登记人";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function SHowBh() {
+        debugger
+        AjaxJson("/OA/MFG_刀具登记/SHowBh", { KeyValue: $("#刀具编号").val() }, function (data) {
+            $("#刀具名称").val(data.Message)
+        });
+    }
+    function btn_detail() {
+        debugger
+        var lb = $("#类别").val();
+        if (lb != "刀具" && lb != "工装" && lb != "检具") {
+            tipDialog("请选择类别", 3, "-1");
+            return false;
+        }
+        var url = "/OA/MFG_刀具登记/JJIndex?lb=" + lb;
+        openDialog(url, "选择序号", "选择序号", 900, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>类别：</th>
+            <td class='formValue'>
+                <select id="类别" maxlength=50 type="text" class="txt">
+                    <option>==请选择==</option>
+                    <option>刀具</option>
+                    <option>工装</option>
+                    <option>检具</option>
+                </select>
+            </td>
+            <th class='formTitle '>状态：</th>
+            <td class='formValue'>
+                <select id="状态" type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>刀具编号：</th>
+            <td class='formValue'>
+                <input id="刀具编号" maxlength=50 type="text" class="txt" onclick="btn_detail()" readonly="readonly" />
+            </td>
+            <th class='formTitle '>刀具名称：</th>
+            <td class='formValue'>
+                <input id="刀具名称" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>登记日期：</th>
+            <td class='formValue'>
+                <input id="登记日期" maxlength=50 value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" type="text" class="txt" />
+            </td>
+            <th class='formTitle '>登记人：</th>
+            <td class='formValue'>
+                <input id="登记人" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+
+        <tr></tr>
+    </table>
+</form>

@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>数据可视化-宿管综合管理平台</title>
+    <link href="~/Content/DP/dp1/css/index.css" rel="stylesheet" />
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+</head>
+
+<body style="overflow:hidden">
+    <header>
+        <h1>数据可视化-宿管综合管理平台</h1>
+        <div class="showTime">当前时间：2023年2月<span></span></div>
+    </header>
+    <section class="mainbox">
+        <div class="column">
+            <div class="panel bar">
+                <h2>
+                    宿舍房间使用情况@*<a href="javascript:;">2022</a>
+                        <a href="javacript:;"> 2023</a>*@
+                </h2>
+                <div class="chart" id="echarts_bar30"></div>
+                <div class="panel-footer"></div>
+            </div>
+            <div class="panel line">
+                <h2>宿舍床位使用情况</h2>
+                <div class="chart" id="echarts_bar31"></div>
+                <div class="panel-footer"></div>
+            </div>
+            <div class="panel pie">
+                <h2>住宿人员年龄分布</h2>
+                <div class="chart"></div>
+                <div class="panel-footer"></div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="no">
+                <div class="no-hd">
+                    <ul>
+                        <li id="rz">10</li>
+                        <li id="lz">2</li>
+                    </ul>
+                </div>
+                <div class="no-bd">
+                    <ul>
+                        <li>今日入宿人数</li>
+                        <li>今日退宿人数</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="map">
+                <div class="chart"></div>
+                <div class="map1"></div>
+                <div class="map2"></div>
+                <div class="map3"></div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="panel bar1">
+                <h2>楼栋入住率</h2>
+                <div class="chart"></div>
+                <div class="panel-footer"></div>
+            </div>
+            <div class="panel line1">
+                <h2>宿舍类型入住率</h2>
+                <div class="chart"></div>
+                <div class="panel-footer"></div>
+            </div>
+            <div class="panel pie1">
+                <h2>住宿人员性别分布</h2>
+                <div class="chart"></div>
+                <div class="panel-footer"></div>
+            </div>
+        </div>
+    </section>
+
+    <script src="~/Content/DP/dp1/js/echarts.min.js"></script>
+    <script src="~/Content/DP/dp1/js/china.js"></script>
+    <script src="~/Content/DP/dp1/js/flexible.js"></script>
+    <script src="~/Content/DP/dp1/js/index.js"></script>
+    <script src="~/Content/DP/dp1/js/myMap.js"></script>
+    <script>
+        (function (fn) {
+            fn();
+            setInterval(fn, 1000);
+        })(function () {
+            var dt = new Date();
+            document.querySelector(".showTime span").innerHTML =
+                dt.getDate() + "日-" +
+                dt.getHours() + "时" +
+                dt.getMinutes() + "分" +
+                dt.getSeconds() + "秒";
+        });
+    </script>
+    <script>
+        var keywordsyear = "";
+        var keywordsmounth = "";
+        var opt;
+        var arr = new Array();
+        $(document).ready(function () {
+            GetPayViewChart("echarts_bar30", '宿舍房间使用情况', "房间数量统计", 2);
+            GetPayViewChart("echarts_bar31", '宿舍床位使用情况', "床位数量统计", 2);
+            Getrlz();
+        });
+
+        //各种Category对比柱状图
+        function GetPayViewChart(controlId, type, subtitle, AttrA) {
+            AjaxJson("/dorm/Chart/GetViewChartPie", { type: type, AttrA: AttrA }, function (data) {
+                opt = MyECharts.ChartOptionTemplates.Pie(type, subtitle, data);
+                //清空画布，防止缓存
+                MyECharts.RenderChart(opt, controlId);
+            });
+        }
+        function Getrlz() {
+            AjaxJson("/dorm/Chart/GetRLZrs", {  }, function (data) {
+                $("#rz").html(data.rows[0].rz);
+                $("#lz").html(data.rows[0].lz);
+            });
+        }
+
+       
+    </script>
+</body>
+
+</html>

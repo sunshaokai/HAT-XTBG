@@ -1,0 +1,254 @@
+@{
+    ViewBag.Title = "其它设置";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script src="~/Content/Scripts/jqgrid/grid.treegrid.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetGrid();
+        BindProject();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+        //$("#checkAll").click(function () {
+        //    $('input[name="subBox"]').prop("checked", this.checked);
+        //});
+        //var $subBox = $("input[name='subBox']");
+        //$subBox.click(function () {
+        //    $("#checkAll").prop("checked", $subBox.length == $("input[name='subBox']:checked").length ? true : false);
+        //});        
+
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+
+    });
+    //加载表格
+    function GetGrid(planid) {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/task/TreeGridListJson")",
+            datatype: "json",
+            treeGrid: true,
+            //treeGridModel: "nested",
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "pid",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    {
+                        label: '选择', name: 'ppid', index: 'ppid', align: 'center', width: 30, sortable: false,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return "<input type=\"checkbox\" value=\"" + cellvalue + "\" name=\"subBox\" id=\"" + cellvalue + "\" onclick=\"subBoxClicked(" + rowObject.id + ",'" + cellvalue + "');\" />";
+                        }
+                    },
+                    //{ label: '选择', name: 'ppid', index: 'ppid', align: 'center', width: 30, formatter: "checkbox", formatoptions: { disabled: false } },
+                    { label: '主键', name: 'ppid', index: 'ppid', width: 80, hidden: true },
+                    { label: 'id', name: 'id', index: 'id', width: 80, hidden: true, key: true },
+                    { label: '任务名称', name: 'name', index: 'name', width: 400, align: 'left', sortable: true },
+                    { label: 'pid', name: 'pid', index: 'pid', width: 0, align: 'left', hidden: true },
+                    {
+                        label: '计划开始时间', name: 'start_date', index: 'start_date', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    {
+                        label: '计划完成时间', name: 'end_date', index: 'end_date', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '计划工期(天)', name: 'duration', index: 'duration', width: 80, align: 'left', sortable: true },
+                    {
+                        label: '实际开始时间', name: 'baseline_start_date', index: 'baseline_start_date', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '预警天数', name: 'warning_days', index: 'warning_days', width: 80, align: 'left', sortable: true },
+                    {
+                        label: '实际结束时间', name: 'baseline_end_date', index: 'baseline_end_date', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '完成率', name: 'percent_done', index: 'percent_done', width: 80, align: 'left', sortable: true },
+                    { label: '责任人', name: 'realname', index: 'realname', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "false",
+            rowNum: 1000,
+            //multiselect: true,//多选treeGrid下无效
+            rownumbers: true,
+            shrinkToFit: true,
+            onSelectRow: function (rowid, status) {
+                var KeyValue = GetJqGridRowValue("#gridTable", "ppid");
+                var AllNodeChildren = new Array();
+                var Ancestors = $("#gridTable").getNodeAncestors($("#gridTable").jqGrid('getLocalRow', rowid))
+                getAllNodeChildren(rowid, AllNodeChildren);
+                if ($("#" + KeyValue + "").prop("checked") == true) {
+                    $("#" + KeyValue + "").prop("checked", false);
+                    $.each(AllNodeChildren, function (n, value) {
+                        //debugger;
+                        $("#" + value.ppid + "").prop("checked", false);
+                    });
+                    $.each(Ancestors, function (n, value) {
+                        //debugger;
+                        $("#" + value.ppid + "").prop("checked", false);
+                    });
+
+                } else {
+                    $("#" + KeyValue + "").prop("checked", true);
+                    $.each(AllNodeChildren, function (n, value) {
+                        //debugger;
+                        $("#" + value.ppid + "").attr("checked", true);
+                        //alert(value.ppid);
+                    });
+                }
+
+            },
+            treeReader: {
+                parent_id_field: "parent_id",
+                level_field: "level",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            }
+        }).trigger('reloadGrid');
+        columnModelData("#gridTable");
+    }
+
+    //获取节点下所有子节点
+    function getAllNodeChildren(rowid, AllNodeChildren) {
+        $.each($("#gridTable").getNodeChildren($("#gridTable").jqGrid('getLocalRow', rowid)), function (n, value) {
+            AllNodeChildren.push(value);
+            getAllNodeChildren(value.id, AllNodeChildren);
+        });
+
+    }
+    //获取所有父节点
+
+    //复选框被点击
+    function subBoxClicked(rowid,ppid) {
+        $("#" + ppid + "").prop("checked", !$("#" + ppid + "").prop("checked"));
+        $("#gridTable").setSelection(rowid,true)
+    }
+    //下拉框绑定项目计划
+    function BindProject() {
+        $("#projectid").html("");
+        $("#projectid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/task/ProjectListJson", { planid: $("#projectid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#projectid").append($("<option></option>").val(DataJson[i].planid).html(DataJson[i].pname));
+            });
+            $("#projectid").change(function () {
+                var planid = $("#projectid").val();
+                $("#gridTable").jqGrid('setGridParam', {
+                    url: "@Url.Content("~/PM/task/TreeGridListJson")?id=" + planid,
+                }).trigger('reloadGrid');
+            });
+        });
+
+    };
+
+    //预警设置
+    function btn_edit() {
+        var ppid_group = "";
+        $('input[name="subBox"]').each(function (i) {
+            if ($(this).attr("checked")) {
+                ppid_group += $(this).val() + ","
+            }
+        });
+        if (ppid_group == "") {
+            tipDialog('请选择一条记录！', 4, 'warning');
+        } else {
+            var url = "/PM/task/WarningForm";
+            openDialog(url, "Form", "预警设置", 900, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    function get_ppid_group() {
+        // alert("get_ppid_group");
+        var ppid_group = "";
+        $('input[name="subBox"]').each(function (i) {
+            if ($(this).attr("checked")) {
+                ppid_group += $(this).val() + ","
+            }
+        });
+        var KeyValue = ppid_group.substr(0, ppid_group.length - 1);
+        return KeyValue;
+    }
+    //责任人设置
+    function btn_add() {
+        var ppid_group = "";
+        $('input[name="subBox"]').each(function (i) {
+            if ($(this).attr("checked")) {
+                ppid_group += $(this).val() + ","
+            }
+        });
+        if (ppid_group == "") {
+            tipDialog('请选择一条记录！', 4, 'warning');
+        } else {
+            var url = "/PM/task/ZrrForm";
+            openDialog(url, "Form", "责任人设置", 900, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $('input[name="checkbox"]').attr("checked", false);
+        $('input').customInput();
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+</script>
+<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>
+                    项目计划：
+                </th>
+                <td class="formValue">
+                    <select id="projectid" class="txtselect" datacol="yes" style="width:200px; height:25px;"></select>
+
+                </td>
+                <td>
+                    @*<input type="checkbox" name="checkbox" id="checkAll" style="line-height:22px;" /><label style="line-height:22px;" for="checkAll">全选</label>*@
+                </td>
+                <td>
+                    <span>
+                        展开层级：
+                        <button id="button1" class="btnSearch1">1</button>
+                        <button id="button2" class="btnSearch1">2</button>
+                        <button id="button3" class="btnSearch1">3</button>
+                        <button id="button4" class="btnSearch1">4</button>
+                        <button id="button5" class="btnSearch1">5</button>
+                    </span>
+                </td>
+
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+    </div>
+</div>

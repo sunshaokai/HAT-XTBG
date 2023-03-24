@@ -1,0 +1,64 @@
+﻿@{
+    ViewBag.Title = "S_SCJH";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Scripts/kalendaeJs/kalendae.css" rel="stylesheet" />
+<form id="form1" style="margin: 1px">
+    <div class="col-xs-12">
+    <input id="schedule_date" type="text" class="form-control"  placeholder="请选择日期">
+</div>
+    </form>
+    <script src="~/Content/Scripts/kalendaeJs/kalendae.standalone.js"></script>
+    <script type="text/javascript">
+        var KeyValue = GetQuery('KeyValue');//主键
+        $(function () {
+            InitControl();
+        })
+        //得到一个对象实体
+        function InitControl() {
+            if (!!GetQuery('KeyValue')) {
+                AjaxJson("/OA/OA_PMCSCPG/BiShow", { KeyValue: KeyValue }, function (data) {
+                    $("#schedule_date").val(data.Message);
+                });
+            }
+        }
+        //日历插件
+        function calendarTool(inputName, disableTime, selectedTime) {
+            new Kalendae.Input(inputName, {
+                direction: 'any', //past 过去 future 未来 any 任何  today-future未来（包括当天）
+                directionScrolling: true, //指定 direction设定的进行展示，其他不展示
+                months: 3, //展示几个月
+                mode: 'multiple', //模式 single 单选, multiple 多选, range 范围选择
+                blackout: function (date) { //指定日期不能选择
+                    for (var i = 0; i < disableTime.length; i++) {
+                        if (Kalendae.moment(date).format("YYYY-MM-DD") == disableTime[i]) {
+                            return true
+                        };
+                    }
+                },
+                selected: selectedTime //默认选择日期
+            });
+        };
+        var disableTime = [];
+        var selectedTime = [];
+
+        calendarTool('schedule_date', disableTime, selectedTime)
+
+        //保存事件
+        function AcceptClick() {
+           
+            var time = $("#schedule_date").val();
+            
+            if (time != "") {
+                AjaxJson("/OA/OA_PMCSCPG/SuUpdate", { time: time, KeyValue: KeyValue }, function (data) {
+                    debugger
+                    tipDialog(data.Message, 3, data.Code);
+                    closeDialog();
+                });
+            } else {
+                alert("请选择日期！");
+            }
+          
+        }
+
+    </script>

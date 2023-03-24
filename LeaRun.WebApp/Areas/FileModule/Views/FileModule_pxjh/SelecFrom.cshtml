@@ -1,0 +1,130 @@
+﻿
+@{
+    ViewBag.Title = "SelecFrom";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script>
+    var p_pskc0 = '';
+    var p_pxkcmc0 = '';
+    var P_ipdj0 = '';
+    var P_pxkcms0 = '';
+    var p_pxsc0 = '';
+    $(function () {
+        BindDropItem("#groups", "组别", "ALL");
+        BindDropItemstrto("#task1", "==请选择==");
+        BindDropItemstrtoo("#task2", "==请选择==");
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/FileModule/FileModule_pxjh/Sel")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true,hidden:true },
+                { label: '培训课程ID', name: 'abstracts', index: 'abstracts', width: 0, align: 'left', sortable: false },
+                { label: '培训课程名称', name: 'versionmark', index: 'versionmark', width: 0, align: 'left', sortable: true },
+                { label: 'IP等级 ', name: 'version', index: 'version', width: 0, align: 'left', sortable: true },
+                { label: '培训课程描述', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                { label: '培训时长', name: 'filetime', index: 'filetime', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            onSelectRow: function () {
+                debugger
+                p_pskc0 = GetJqGridRowValue("#gridTable", "abstracts");
+                p_pxkcmc0 = GetJqGridRowValue("#gridTable", "versionmark");
+                P_ipdj0 = GetJqGridRowValue("#gridTable", "version");
+                P_pxkcms0 = GetJqGridRowValue("#gridTable", "name");
+                p_pxsc0 = GetJqGridRowValue("#gridTable", "filetime");
+          
+            }
+        });
+    });
+    function BindDropItemstrto(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/FileModule/FileModule_pxjh/BinDingItemsJsonTo', { Name: $("#groups").val() }, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").html(data[i].fullname));
+            }
+            Loading(false);
+        });
+    }
+    function BindDropItemstrtoo(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/FileModule/FileModule_pxjh/BinDingItemsJsonToo', { Name: $("#groups").val() }, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").html(data[i].fullname));
+            }
+            Loading(false);
+        });
+    }
+    function AcceptClick() {
+        closeDialog();
+    }
+    function btn_Search() {
+        var rwy = $("#task1").val();
+        var rwr = $("#task2").val();
+        var groups = $("#groups").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/FileModule/FileModule_pxjh/Sel")?rwy=" + rwy + "&rwr=" + rwr + "&groups=" + groups, page: 1
+    }).trigger('reloadGrid');
+    }
+
+</script>
+<style>
+    .ui-jqgrid tr.jqgrow td {
+        white-space: normal !important;
+        height: auto;
+    }
+</style>
+<form action="#" id="form1" class="">
+
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+        <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+            <div class="portlet-body">
+                <div class="row">
+                    <div class="col-xs-1">
+                        <div class="btn-toolbar">
+                        </div>
+                    </div>
+                    <div class="col-xs-3">
+                        <select id="groups" type="text" class="form-control" onclick="ShowTo()"></select>
+                    </div>
+                    <div class="col-xs-3">
+                        <select id="task1"  type="text"  class="form-control" onclick="Show()"></select>
+                       
+                    </div>
+                    <div class="col-xs-3">
+                        <select id="task2" type="text"  class="form-control" onclick="ShowTo()"></select>
+                    </div>
+                    <div class="col-xs-2">
+                        <div class="input-group">
+                            <span class="input-group-btn">
+                                <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                    <table id="gridTable"></table>
+                    <div id="gridPager"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    </form>

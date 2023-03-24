@@ -1,0 +1,475 @@
+﻿@{
+    ViewBag.Title = "交接班界面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var MainId = GetQuery('MainId');//主键
+    $(function () {
+        BindDropItem("select[name='gongxu0']", "工序", "工序");
+        BindDropItem("select[name='shebei0']", "设备", "==请选择==");
+        InitControl();
+        $("#Button_Add").click(addcjf);
+        $("#Button_AddAQ").click(addcjfaq);
+        $("#Button_AddTSYQ").click(addcjftsyq);
+    });
+    function BindDropItemNew(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        getAjax('/MFG/MFG_JBMKSub/BinDingItemsJsonToo', {}, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $.each(itemjson, function (i) {
+                $(ControlId).append($("<option></option>").val(itemjson[i].code).html(itemjson[i].fullname));
+            });
+            Loading(false);
+        });
+    }
+    var i = 1;
+    var k = 1;
+    var m = 1;
+    function addcjf()
+    {
+        $("#cnqk").append('<tr id="tr' + i + '">' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].rynr' + '" name ="rynr' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue"> <select id="[' + i + '].gongxu" name ="gongxu' + i + '" class="txtselect" ></select></td>' +
+                                          '<td class="formValue">' +
+                                        '    <select id="[' + i + '].shebei' + '" name ="shebei' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].partcode' + '" name ="partcode' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].gzxh' + '" name ="gzxh' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].djxh' + '" name ="djxh' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].jjxh' + '" name ="jjxh' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].yjs' + '" name ="yjs' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].jgd' + '" name ="jgd' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].mbl' + '" name ="mbl' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        BindDropItem("select[name='gongxu" + i + "']", "工序", "工序");
+        BindDropItem("select[name='shebei"+i+"']", "设备", "==请选择==");
+        i++;
+    }
+    function addcjfaq() {
+        $("#aqqk").append('<tr id="traq' + k + '">' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + k + '].aqnr' + '" name ="aqnr' + k + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                      
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjfaq(' + k + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        k++;
+    }
+    function addcjftsyq() {
+        $("#tsyqqk").append('<tr id="trtsyq' + m + '">' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + m + '].tsyqnr' + '" name ="tsyqnr' + m + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                     
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjftsyq(' + m + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        m++;
+    }
+    function Deletecjf(id) {
+        if (id == 0) return;
+        $("#tr" + id).remove();
+
+        arrobj = $("input[name^='rynr']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].rynr');
+            $(arrobj[j]).attr('name', 'rynr' + j);
+        });
+        arrobj = $("select[name^='gongxu']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].gongxu');
+            $(arrobj[j]).attr('name', 'gongxu' + j);
+        });
+        arrobj = $("select[name^='shebei']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].shebei');
+            $(arrobj[j]).attr('name', 'shebei' + j);
+        });
+        arrobj = $("input[name^='partcode']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].partcode');
+            $(arrobj[j]).attr('name', 'partcode' + j);
+        });
+
+        arrobj = $("input[name^='gzxh']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].gzxh');
+            $(arrobj[j]).attr('name', 'gzxh' + j);
+        });
+        arrobj = $("input[name^='djxh']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].djxh');
+            $(arrobj[j]).attr('name', 'djxh' + j);
+        });
+        arrobj = $("input[name^='jjxh']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].jjxh');
+            $(arrobj[j]).attr('name', 'jjxh' + j);
+        });
+        arrobj = $("input[name^='yjs']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].yjs');
+            $(arrobj[j]).attr('name', 'yjs' + j);
+        });
+
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].jgd');
+            $(arrobj[j]).attr('name', 'jgd' + j);
+        });
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].mbl');
+            $(arrobj[j]).attr('name', 'mbl' + j);
+        });
+        
+        i--;
+    }
+    function Deletecjfaq(id) {
+        if (id == 0) return;
+        $("#traq" + id).remove();
+
+        arrobj = $("input[name^='aqnr']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].aqnr');
+            $(arrobj[j]).attr('name', 'aqnr' + j);
+        });
+       
+        k--;
+    }
+    function Deletecjftsyq(id) {
+        if (id == 0) return;
+        $("#trtsyq" + id).remove();
+
+        arrobj = $("input[name^='tsyqnr']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].tsyqnr');
+            $(arrobj[j]).attr('name', 'tsyqnr' + j);
+        });
+       
+        m--;
+    }
+    function setScqk() {
+        AjaxJson("/MFG/MFG_JBMKSub/SetSgqk", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjf();
+                }
+                var rynr = $("input[name = 'rynr" + j + "']");
+                if (rynr.attr('id')) {
+                    var value = $.trim(data[j].rynr).replace("&nbsp;", "");
+                    if (value=="") {
+                        tipDialog("请输入人员后在提交！", 3, 1);
+                    }
+                    rynr.val(value);
+                }
+                var gongxu = $("select[name = 'gongxu" + j + "']");
+                if (gongxu.attr('id')) {
+                    var value = $.trim(data[j].gongxu).replace("&nbsp;", "");
+                    if (value=="工序") {
+                        tipDialog("请选择工序后在提交！", 3,1);
+                    }
+                    gongxu.val(value);
+                }
+                var shebei = $("select[name = 'shebei" + j + "']");
+                if (shebei.attr('id')) {
+                    var value = $.trim(data[j].shebei).replace("&nbsp;", "");
+                    if (value == "") {
+                        tipDialog("请输入设备后在提交！", 3, 1);
+                    }
+                    shebei.val(value);
+                }
+                var partcode = $("input[name = 'partcode" + j + "']");
+                if (partcode.attr('id')) {
+                    var value = $.trim(data[j].partcode).replace("&nbsp;", "");
+                    if (value == "") {
+                        tipDialog("请输入件码后在提交！", 3, 1);
+                    }
+                    partcode.val(value);
+                }
+
+                var gzxh = $("input[name = 'gzxh" + j + "']");
+                if (gzxh.attr('id')) {
+                    var value = $.trim(data[j].gzxh).replace("&nbsp;", "");
+                    if (value == "") {
+                        tipDialog("请输入工装序号后在提交！", 3, 1);
+                    }
+                    gzxh.val(value);
+                }
+                var djxh = $("input[name = 'djxh" + j + "']");
+                if (djxh.attr('id')) {
+                    var value = $.trim(data[j].djxh).replace("&nbsp;", "");
+                    if (value == "") {
+                        tipDialog("请输入刀具序号后在提交！", 3, 1);
+                    }
+                    djxh.val(value);
+                }
+                var jjxh = $("input[name = 'jjxh" + j + "']");
+                if (jjxh.attr('id')) {
+                    var value = $.trim(data[j].jjxh).replace("&nbsp;", "");
+                    jjxh.val(value);
+                }
+                var yjs = $("input[name = 'yjs" + j + "']");
+                if (yjs.attr('id')) {
+                    var value = $.trim(data[j].yjs).replace("&nbsp;", "");
+                    yjs.val(value);
+                }
+
+                var jgd = $("input[name = 'jgd" + j + "']");
+                if (jgd.attr('id')) {
+                    var value = $.trim(data[j].jgd).replace("&nbsp;", "");
+                    if (value == "") {
+                        tipDialog("请输入加工单后在提交！", 3, 1);
+                    }
+                    AjaxJson("/MFG/MFG_JBMKSub/Show", { value: value }, function (data) {
+                        if (data.Message!="") {
+                            jgd.val(data.Message);
+                        } else {
+                            jgd.val(value);
+                        }
+                        
+                    });
+                    
+                }
+                var mbl = $("input[name = 'mbl" + j + "']");
+                if (mbl.attr('id')) {
+                    var value = $.trim(data[j].mbl).replace("&nbsp;", "");
+                    if (value == "") {
+                        tipDialog("请输入目标量后在提交！", 3, 1);
+                    }
+                    mbl.val(value);
+                }
+            });
+        });
+    }
+    function SetAqqk() {
+        AjaxJson("/MFG/MFG_JBMKSub/SetAqqk", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjfaq();
+                }
+                var aqnr = $("input[name = 'aqnr" + j + "']");
+                if (aqnr.attr('id')) {
+                    var value = $.trim(data[j].aqnr).replace("&nbsp;", "");
+                    aqnr.val(value);
+                }
+            });
+
+        });
+    }
+   
+    function SetTsyqqk() {
+        AjaxJson("/MFG/MFG_JBMKSub/SetTsyqqk", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjftsyq();
+                }
+                var tsyqnr = $("input[name = 'tsyqnr" + j + "']");
+                if (tsyqnr.attr('id')) {
+                    var value = $.trim(data[j].tsyqnr).replace("&nbsp;", "");
+                    tsyqnr.val(value);
+                }
+            });
+
+        });
+    }
+
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MFG/MFG_JBMKSub/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                setScqk();
+                SetAqqk();
+                SetTsyqqk();
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["mainid"] = MainId;
+
+        debugger
+        for (var p = 0; p < i; p++) {
+            if (postData["[" + p + "].rynr"] == "") {
+                tipDialog("请输入人员后在提交！", 3, -1);
+                return false;
+            }
+            if (postData["[" + p + "].gongxu"] == "&nbsp;") {
+                tipDialog("请选择工序后在提交！", 3, -1);
+                return false;
+            }
+            if (postData["[" + p + "].shebei"] == "") {
+                tipDialog("请输入设备后在提交！", 3, -1);
+                return false;
+            }
+            if (postData["[" + p + "].partcode"] == "") {
+                tipDialog("请输入件码后在提交！", 3, -1);
+                return false;
+            }
+            if (postData["[" + p + "].jgd"] == "") {
+                tipDialog("请输入加工单后在提交！", 3, -1);
+                return false;
+            }
+        }
+        AjaxJson("/MFG/MFG_JBMKSub/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=qrrid&NameControl=qrr&FrameName=Form";
+        openDialog(url, "UserSelect", "选择员工", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    
+</script>
+<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <!--基本信息-->
+    <div id="basic" class="tabPanel">
+        <table class="form">
+            <tr>
+                <th class='formTitle '>安全事项：</th>
+                <td class='formValue' colspan="3" style="padding:0;margin:0">
+                    <table class="form" id="aqqk" style="border:hidden">
+                        <tr>
+                            <th class='formTitle ' style="text-align:center;width:70%">内容</th>
+                            <th class='formTitle ' style="text-align:center;width:3%;padding:0"><a id="Button_AddAQ" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>
+                        </tr>
+                        <tr id="tr0">
+                            <td class="formValue">
+                                <input id="[0].aqnr" name="aqnr0" maxlength=50 type="text" class="txt" datacol="yes" err="安全事项内容" checkexpession="NotNull"/>
+                            </td>
+                            <td class="formValue" style="text-align:center;"></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle '>产能事项：</th>
+                <td class='formValue' colspan="3" style="padding:0;margin:0">
+                    <table class="form" id="cnqk" style="border:hidden">
+                        <tr>
+                            <th class='formTitle ' style="text-align:center;width:10%">人员</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">工序</th>
+                            <th class='formTitle ' style="text-align:center;width:30%">设备</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">件码</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">工装序号</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">刀具序号</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">检具序号</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">样板数</th>
+                            <th class='formTitle ' style="text-align:center;width:12%">加工单</th>
+                            <th class='formTitle ' style="text-align:center;width:5%">目标量</th>
+                            <th class='formTitle ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>
+                        </tr>
+                        <tr id="traq0">
+                            <td class="formValue">
+                                <input id="[0].rynr" name="rynr0" maxlength=50 type="text" class="txt" datacol="yes" err="人员内容" checkexpession="NotNull"/>
+                            </td>
+                            <td class="formValue">
+                                <select id="[0].gongxu" name="gongxu0" maxlength=50 type="text" class="txt"  />
+                            </td>
+                            <td class="formValue">
+                                <select id="[0].shebei" name="shebei0" maxlength=50 type="text" class="txt" datacol="yes" err="设备内容" checkexpession="NotNull" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].partcode" name="partcode0" maxlength=50 type="text" class="txt" datacol="yes" err="件码内容" checkexpession="NotNull" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].gzxh" name="gzxh0" maxlength=50 type="text" class="txt" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].djxh" name="djxh0" maxlength=50 type="text" class="txt" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].jjxh" name="jjxh0" maxlength=50 type="text" class="txt" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].yjs" name="yjs0" maxlength=50 type="text" class="txt" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].jgd" name="jgd0" maxlength=50 type="text" class="txt" datacol="yes" err="加工单内容" checkexpession="NotNull" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].mbl" name="mbl0" maxlength=50 type="text" class="txt" datacol="yes" err="目标量内容" checkexpession="NotNull" />
+                            </td>
+                            <td class="formValue" style="text-align:center;"></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle '>特殊要求：</th>
+                <td class='formValue' colspan="3" style="padding:0;margin:0">
+                    <table class="form" id="tsyqqk" style="border:hidden">
+                        <tr>
+                            <th class='formTitle ' style="text-align:center;width:70%">内容</th>
+                            
+                            <th class='formTitle ' style="text-align:center;width:3%;padding:0"><a id="Button_AddTSYQ" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>
+                        </tr>
+                        <tr id="trtsyq0">
+                            <td class="formValue">
+                                <input id="[0].tsyqnr" name="tsyqnr0" maxlength=50 type="text" class="txt"  datacol="yes" err="特殊要求内容" checkexpession="NotNull"/>
+                            </td>
+                            <td class="formValue" style="text-align:center;"></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+           
+            <tr>
+                
+                <th class='formTitle '>接班人员：</th>
+                <td class='formValue' colspan="3">
+                    <input id="qrrid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                    <input id="qrr" maxlength=50 type="text" class="txt" onclick="selectName()" datacol="yes" err="接班人员" checkexpession="NotNull" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

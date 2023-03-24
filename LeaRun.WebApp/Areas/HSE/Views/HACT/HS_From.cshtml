@@ -1,0 +1,333 @@
+﻿@{
+    ViewBag.Title = "暴风雨天气安全应急点检记录";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HSE/HACT/SetFormTo", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                Salet();
+            });
+        }
+    }
+
+   
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        debugger
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HSE/HACT/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectMultiName2(g) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?&NameControl=zx"+g+"";
+        openDialog(url, "UserSelect", "选择员工", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form" border="1">
+       
+        <tr>
+            <th  style="width:150px;height:50px;">类别</th>
+            <th style="width:70px;height:50px;">部 门</th>
+            <th style="width:620px;height:50px;">检查项目</th>
+            <th style="width:80px;height:50px;">执行状态</th>
+            <th style="width:100px;height:50px;">执行时间</th>
+            <th style="width:150px;height:50px;">执行人</th>
+            <th style="width:690px;height:50px;">备注</th>
+        </tr>
+        <tr>
+            <th  rowspan="13">台风、雷雨天气来临前</th>
+            <th rowspan="5">FS</th>
+            <th style="height:40px;">厂区建筑巡查，漏雨处提前准备盛具。</th>
+            <th><input id="状态1" name="状态1" type="checkbox" style="vertical-align: middle;"  />
+<label for="状态1" style="vertical-align: middle;padding-left:20px">是否检查</label></th>
+            <th><input id="登记时间1" maxlength=23  style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx1" maxlength=23 type="text"  style="width:150px;height:50px" onclick="selectMultiName2(1)" placeholder="请选择执行人"  /></th>
+            
+            <th><input id="备注1" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+          
+            <th style="height:40px;">检查厂房顶层低洼易积水处并确保排水设施正常运作无堵塞。</th>
+            <th>
+                <input id="状态2" name="状态2" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态2" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间2" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx2" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(2)" placeholder="请选择执行人" /></th>
+            <th><input id="备注2" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+         
+            <th style="height:40px;">检查电、水、气管线路、各阀门、仪表等相关设备正常运作。</th>
+            <th>
+                <input id="状态3" name="状态3" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态3" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间3" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx3" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(3)" placeholder="请选择执行人"  /></th>
+            <th><input id="备注3" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+           
+            <th style="height:40px;">检查现有防雷设施、线路绝缘及金属管道和设备接地完好有效。</th>
+            <th>
+                <input id="状态4" name="状态4" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态4" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间4" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx4" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(4)" placeholder="请选择执行人" /></th>
+            <th><input id="备注4" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            
+            <th style="height:40px;">检查屋顶设施设备、门、梯、窗的抗风牢度无异常。</th>
+            <th>
+                <input id="状态5" name="状态5" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态5" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间5" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx5" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(5)"placeholder="请选择执行人"  /></th>
+            <th><input id="备注5" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+          
+            <th rowspan="3">GA</th>
+            <th style="height:40px;">办公区域巡查，漏雨处提前准备盛具。</th>
+            <th>
+                <input id="状态6" name="状态6" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态6" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间6" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx6" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(6)" placeholder="请选择执行人" /></th>
+            <th><input id="备注6" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+          
+            <th style="height:40px;">提醒保安组加强关注停车场积水情况。</th>
+            <th>
+                <input id="状态7" name="状态7" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态7" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间7" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx7" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(7)" placeholder="请选择执行人" /></th>
+            <th><input id="备注7" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            
+            <th style="height:40px;">在人员经过较多的门前、楼梯、通道等处采取防滑措施。</th>
+            <th>
+                <input id="状态8" name="状态8" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态8" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间8" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx8" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(8)" placeholder="请选择执行人" /></th>
+            <th><input id="备注8" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+           
+            <th rowspan="3">HSE</th>
+            <th style="height:40px;">检查雨水观察井、应急池、化粪池、危废固废仓库、成品油库合规排水。</th>
+            <th>
+                <input id="状态9" name="状态9" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态9" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间9" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx9" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(9)" placeholder="请选择执行人" /></th>
+            <th><input id="备注9" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            
+            <th style="height:40px;">易滑处、坡道等处设置警示标识，及时告知人员减少非必要经停警示区域。</th>
+            <th>
+                <input id="状态10" name="状态10" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态10" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间10" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx10" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(10)"placeholder="请选择执行人"  /></th>
+            <th><input id="备注10" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+          
+            <th style="height:40px;">检查建筑高处设施安全情况。</th>
+            <th>
+                <input id="状态11" name="状态11" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态11" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间11" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx11" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(11)" placeholder="请选择执行人" /></th>
+            <th><input id="备注11" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+           
+            <th rowspan="2">其他各部门</th>
+            <th style="height:40px;">巡查各自责任区（办公室、仓库、车间），提前转移物资物料。</th>
+            <th>
+                <input id="状态12" name="状态12" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态12" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间12" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx12" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(12)" placeholder="请选择执行人" /></th>
+            <th><input id="备注12" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+           
+            <th style="height:40px;">巡查各自责任区域内管路及设备运作情况，发现异常立即通知FS处理。</th>
+            <th>
+                <input id="状态13" name="状态13" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态13" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间13" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx13" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(13)" placeholder="请选择执行人" /></th>
+            <th><input id="备注13" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th rowspan="5" >台风、雷雨天气发生时</th>
+            <th rowspan="2">FS</th>
+            <th style="height:40px;">检查厂区及建筑屋顶等处排水正常无积水、无其他安全隐患。 </th>
+            <th>
+                <input id="状态14" name="状态14" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态14" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间14" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx14" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(14)" placeholder="请选择执行人" /></th>
+            <th><input id="备注14" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th style="height:40px;">检查变配电、稳压设备运行状态。</th>
+            <th>
+                <input id="状态15" name="状态15" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态15" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间15" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx15" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(15)" placeholder="请选择执行人" /></th>
+            <th><input id="备注15" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th rowspan="2">GA</th>
+            <th style="height:40px;">定时倾倒积水、清理地面积水。 </th>
+            <th>
+                <input id="状态16" name="状态16" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态16" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间16" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" placeholder="请选择日期" class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx16" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(16)"placeholder="请选择执行人"  /></th>
+            <th><input id="备注16" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th style="height:40px;">视积水情况决定是否临时停用停车场，督促保安现场停车引导。</th>
+            <th>
+                <input id="状态17" name="状态17" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态17" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间17" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx17" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(17)" placeholder="请选择执行人" /></th>
+            <th><input id="备注17" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th>HSE</th>
+            <th style="height:40px;">进行安全巡视检查。</th>
+            <th>
+                <input id="状态18" name="状态18" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态18" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间18" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx18" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(18)" placeholder="请选择执行人" /></th>
+            <th><input id="备注18" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th rowspan="12" >台风、雷雨天气善后工作</th>
+            <th rowspan="3">FS</th>
+            <th style="height:40px;">积水、溢水处及时采取“防、堵、疏”措施。 </th>
+            <th>
+                <input id="状态19" name="状态19" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态19" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间19" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx19" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(19)" placeholder="请选择执行人" /></th>
+            <th><input id="备注19" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th style="height:40px;">针对异常情况及时查漏补缺、整改到位。  </th>
+            <th>
+                <input id="状态20" name="状态20" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态20" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间20" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" placeholder="请选择日期" class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx20" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(20)"placeholder="请选择执行人"  /></th>
+            <th><input id="备注20" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th style="height:40px;">根据实际情况及时完善、改进（若有）防雷设施及措施。</th>
+            <th>
+                <input id="状态21" name="状态21" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态21" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间21" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx21" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(21)" placeholder="请选择执行人" /></th>
+            <th><input id="备注21" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th rowspan="2">GA</th>
+            <th style="height:40px;">及时清理通道和停车场，恢复使用。</th>
+            <th>
+                <input id="状态22" name="状态22" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态22" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间22" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx22" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(22)" placeholder="请选择执行人" /></th>
+            <th><input id="备注22" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th style="height:40px;">清理厂区淤泥堆积和青苔滋生、积水处。 </th>
+            <th>
+                <input id="状态23" name="状态23" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态23" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间23" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx23" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(23)" placeholder="请选择执行人" /></th>
+            <th><input id="备注23" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th>HSE</th>
+            <th style="height:40px;">进行安全巡视检查。</th>
+            <th>
+                <input id="状态24" name="状态24" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态24" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间24" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx24" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(24)" placeholder="请选择执行人" /></th>
+            <th><input id="备注24" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+        <tr>
+            <th>其他各部门</th>
+            <th style="height:40px;">跟踪各自责任区内故障及异常（若有）整改、维修进度。</th>
+            <th>
+                <input id="状态25" name="状态25" type="checkbox" style="vertical-align: middle;"  />
+                <label for="状态25" style="vertical-align: middle;padding-left:20px">是否检查</label>
+            </th>
+            <th><input id="登记时间25" maxlength=23 style="width:100px;height:50px" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"placeholder="请选择日期"  class="txt Wdate" datacol="yes" /></th>
+            <th><input id="zx25" maxlength=23 type="text" style="width:150px;height:50px" onclick="selectMultiName2(25)" placeholder="请选择执行人" /></th>
+            <th><input id="备注25" maxlength=50 type="text" style="width:690px;height:50px" class="txt" placeholder="请填写备注" /></th>
+        </tr>
+    </table>
+</form>

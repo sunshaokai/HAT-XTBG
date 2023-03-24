@@ -1,0 +1,19 @@
+﻿@{    ViewBag.Title = "实时数据";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        Bind();
+    })
+    function Bind() {
+        AjaxJson("/FIN/Fin_DepartmentalExpenditureBudget/Show", {}, function (data) {
+            debugger
+            $("#fid").append(data.Message);
+        });
+    }
+  </script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+    </div>
+
+</body>

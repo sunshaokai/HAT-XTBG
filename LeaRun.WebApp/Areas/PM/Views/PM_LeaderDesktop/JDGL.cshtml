@@ -1,0 +1,86 @@
+﻿@{
+    ViewBag.Title = "进度管理";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Desk/iSmartAbleWidget.css" rel="stylesheet" type="text/css" />
+<script src="~/Content/Scripts/jquery/jquery-1.9.1.min.js"></script>
+<script src="~/Desk/jquery-ui-1.10.2.custom.min.js" type="text/javascript"></script>
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<script type="text/javascript">
+    //var pt = '@ViewBag.PlanTemplate';
+    $(function () {
+        InitControl();
+        InitIframe();
+    })
+
+    var index = 0;
+    function InitControl() {
+        var html = "";
+        AjaxJson("/PM/PM_LeaderDesktop/GetShowList", {}, function (data) {//iframe src="/PM/PM_LeaderDesktop/Table?KeyValue=
+            $.each(data.rows, function (i) {
+                html += '<li class="widget color-green">';
+                html += '<div class="widget-head"><h3>&nbsp;&nbsp;总进度一览表（模板：' + data.rows[i].name + '）</h3></div>';
+                html += '<div class="widget-content" style="height:auto!important;"><iframe id="iframe' + index + '" src="/PM/PM_LeaderDesktop/JDGLTable?KeyValue=' + data.rows[i].ptid + '" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe></div>';
+                html += '</li>';
+
+                index++;
+            });
+        });
+        $("#column1").prepend(html);
+    }
+
+    //iframe高度自适应
+    function InitIframe() {
+        for (var i = 0; i < index; i++) {
+            startInit("iframe" + i, 50);
+        }
+    }
+    var browserVersion = window.navigator.userAgent.toUpperCase();
+    var isOpera = browserVersion.indexOf("OPERA") > -1 ? true : false;
+    var isFireFox = browserVersion.indexOf("FIREFOX") > -1 ? true : false;
+    var isChrome = browserVersion.indexOf("CHROME") > -1 ? true : false;
+    var isSafari = browserVersion.indexOf("SAFARI") > -1 ? true : false;
+    var isIE = (!!window.ActiveXObject || "ActiveXObject" in window);
+    var isIE9More = (! -[1, ] == false);
+    function reinitIframe(iframeId, minHeight) {
+        try {
+            var iframe = document.getElementById(iframeId);
+            var bHeight = 0;
+            if (isChrome == false && isSafari == false)
+                bHeight = iframe.contentWindow.document.body.scrollHeight;
+
+            var dHeight = 0;
+            if (isFireFox == true)
+                dHeight = iframe.contentWindow.document.documentElement.offsetHeight + 2;
+            else if (isIE == false && isOpera == false)
+                dHeight = iframe.contentWindow.document.documentElement.scrollHeight;
+            else if (isIE == true && isIE9More) {//ie9+
+                var heightDeviation = bHeight - eval("window.IE9MoreRealHeight" + iframeId);
+                if (heightDeviation == 0) {
+                    bHeight += 3;
+                } else if (heightDeviation != 3) {
+                    eval("window.IE9MoreRealHeight" + iframeId + "=" + bHeight);
+                    bHeight += 3;
+                }
+            }
+            else//ie[6-8]、OPERA
+                bHeight += 3;
+
+            var height = Math.max(bHeight, dHeight);
+            if (height < minHeight) height = minHeight;
+            iframe.style.height = height + "px";
+        } catch (ex) { }
+    }
+    function startInit(iframeId, minHeight) {
+        eval("window.IE9MoreRealHeight" + iframeId + "=0");
+        window.setInterval("reinitIframe('" + iframeId + "'," + minHeight + ")", 100);
+    }
+</script>
+
+<div id="columns" style="padding:10px!important;">
+    <ul id="column1" class="column" style="margin-bottom:15px;">
+    </ul>
+</div>
+
+<script type="text/javascript" src="~/Desk/iSmartAbleWidget.js"></script>
+

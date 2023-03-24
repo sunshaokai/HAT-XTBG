@@ -1,0 +1,272 @@
+@{
+    ViewBag.Title = "building_area";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Scripts/bootstrap-tour/bootstrap-tour.css" rel="stylesheet" type="text/css" />
+<script src="~/Content/Scripts/bootstrap-tour/bootstrap-tour.js" type="text/javascript"></script>
+
+<style>
+    .bg-red {
+        background: orange !important;
+    }
+
+    .bg-purple {
+        background: #90EE90 !important;
+    }
+
+    .theme-panel .tour {
+        top: 10px;
+        right: 2px;
+        height: 40px;
+        width: 40px;
+        border-radius: 50% !important;
+        cursor: pointer;
+        position: absolute;
+        text-align: center;
+        background-color: #fff;
+    }
+
+        .theme-panel .tour i {
+            position: relative;
+            top: 12px;
+            font-size: 20px;
+            color: #9fb3ca;
+        }
+</style>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;margin:10px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="theme-panel">
+                <div class="tour tooltips" data-container="body" data-placement="left" data-html="true" data-original-title="帮助" onclick="showTour()">
+                    <i class="icon-settings"></i>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-12 col-xs-12 col-sm-12">
+                    <div class="portlet light ">
+                        <div class="portlet-title">
+                            <div id="dashboard_stat" class="row widget-row">
+                                <div class="col-md-3">
+                                    <!-- BEGIN WIDGET THUMB -->
+                                    <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 ">
+                                        <h4 class="widget-thumb-heading">总房间数量</h4>
+                                        <div class="widget-thumb-wrap">
+                                            <i class="widget-thumb-icon bg-green icon-bulb"></i>
+                                            <div class="widget-thumb-body">
+                                                <span class="widget-thumb-body-stat" id="zfjs" data-counter="counterup" data-value="7,644"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END WIDGET THUMB -->
+                                </div>
+                                <div class="col-md-3">
+                                    <!-- BEGIN WIDGET THUMB -->
+                                    <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 ">
+                                        <h4 class="widget-thumb-heading">已使用房间数量</h4>
+                                        <div class="widget-thumb-wrap">
+                                            <i class="widget-thumb-icon bg-red icon-layers"></i>
+                                            <div class="widget-thumb-body">
+                                                <span class="widget-thumb-body-stat" id="ysyfjs" data-counter="counterup" data-value="1,293"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END WIDGET THUMB -->
+                                </div>
+                                <div class="col-md-3">
+                                    <!-- BEGIN WIDGET THUMB -->
+                                    <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 ">
+                                        <h4 class="widget-thumb-heading">剩余房间数量</h4>
+                                        <div class="widget-thumb-wrap">
+                                            <i class="widget-thumb-icon bg-purple icon-screen-desktop"></i>
+                                            <div class="widget-thumb-body">
+                                                <span class="widget-thumb-body-stat" id="syfjs" data-counter="counterup" data-value="815"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END WIDGET THUMB -->
+                                </div>
+                                <div class="col-md-3">
+                                    <!-- BEGIN WIDGET THUMB -->
+                                    <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 ">
+                                        <h4 class="widget-thumb-heading">房间使用率</h4>
+                                        <div class="widget-thumb-wrap">
+                                            <i class="widget-thumb-icon bg-blue icon-bar-chart"></i>
+                                            <div class="widget-thumb-body">
+                                                <span class="widget-thumb-body-stat" id="fjsyl" data-counter="counterup" data-value="5,071"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END WIDGET THUMB -->
+                                </div>
+                            </div>
+
+                            <div id="dashboard_link" class="row widget-row">
+                                <div class="col-md-3">
+                                    <!-- BEGIN WIDGET THUMB -->
+                                    <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 ">
+                                        <h4 class="widget-thumb-heading">总床位数量</h4>
+                                        <div class="widget-thumb-wrap">
+                                            <i class="widget-thumb-icon bg-green icon-bulb"></i>
+                                            <div class="widget-thumb-body">
+                                                <span class="widget-thumb-body-stat" id="zcws" data-counter="counterup" data-value="7,644"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END WIDGET THUMB -->
+                                </div>
+                                <div class="col-md-3">
+                                    <!-- BEGIN WIDGET THUMB -->
+                                    <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 ">
+                                        <h4 class="widget-thumb-heading">已使用床位数量</h4>
+                                        <div class="widget-thumb-wrap">
+                                            <i class="widget-thumb-icon bg-red icon-layers"></i>
+                                            <div class="widget-thumb-body">
+                                                <span class="widget-thumb-body-stat" id="ysycws" data-counter="counterup" data-value="1,293"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END WIDGET THUMB -->
+                                </div>
+                                <div class="col-md-3">
+                                    <!-- BEGIN WIDGET THUMB -->
+                                    <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 ">
+                                        <h4 class="widget-thumb-heading">剩余床位数量</h4>
+                                        <div class="widget-thumb-wrap">
+                                            <i class="widget-thumb-icon bg-purple icon-screen-desktop"></i>
+                                            <div class="widget-thumb-body">
+                                                <span class="widget-thumb-body-stat" id="sycws" data-counter="counterup" data-value="815"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END WIDGET THUMB -->
+                                </div>
+                                <div class="col-md-3">
+                                    <!-- BEGIN WIDGET THUMB -->
+                                    <div class="widget-thumb widget-bg-color-white text-uppercase margin-bottom-20 ">
+                                        <h4 class="widget-thumb-heading">床位使用率</h4>
+                                        <div class="widget-thumb-wrap">
+                                            <i class="widget-thumb-icon bg-blue icon-bar-chart"></i>
+                                            <div class="widget-thumb-body">
+                                                <span class="widget-thumb-body-stat" id="cwsyl" data-counter="counterup" data-value="5,071"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- END WIDGET THUMB -->
+                                </div>
+                            </div>
+
+                            <div id="kpitb" class="row" style="margin-top:10px">
+                                <div class="col-md-6">
+                                    <div class="todo-ui">
+                                        <div class="todo-content">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="portlet light " id="kpitb">
+                                                        <div class="portlet-body" style="margin:0 auto;">
+                                                            <div id="echarts_bar30" style="height:310px;"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="todo-ui">
+                                        <div class="todo-content">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="portlet light " id="kpitb">
+                                                        <div class="portlet-body" style="margin:0 auto;">
+                                                            <div id="echarts_bar31" style="height:310px;"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/Content/Scripts/echart-framework.js"></script>
+
+<script>
+    var keywordsyear = "";
+    var keywordsmounth = "";
+    var opt;
+    var arr = new Array();
+    $(document).ready(function () {
+        $.jgrid.defaults.styleUI = "Bootstrap";
+        GetPayViewChart("echarts_bar30", '宿舍房间使用情况', "房间数量统计", 2);
+        GetPayViewChart("echarts_bar31", '宿舍床位使用情况', "床位数量统计", 2);
+        GetBuildingAreaList(2);
+        tour.init();
+        tour.start();
+    });
+    //向导
+    var tour = new Tour({
+        steps: [
+            {
+                element: "",
+                title: "开始向导",
+                content: "首页介绍"
+            },
+            {
+                element: "#dashboard_stat",
+                title: "总房间信息",
+                placement: "auto",
+                content: "总房间信息"
+            },
+            {
+                element: "#dashboard_link",
+                title: "总床位信息",
+                placement: "auto",
+                content: "总床位信息"
+            },
+            {
+                element: "#kpitb",
+                title: "房间和床位饼状图",
+                placement: "auto",
+                content: "房间和床位已用和未用对比图"
+            },
+            {
+                element: "",
+                title: "完成向导",
+                content: "请开始您的工作"
+            }
+        ],
+        backdrop: true,
+        orphan: true,
+        template: '<div class="popover" role="tooltip"> <div class="arrow"></div> <h3 class="popover-title"></h3> <div class="popover-content"></div> <div class="popover-navigation"> <div class="btn-group"> <button class="btn btn-sm blue-hoki btn-outline" data-role="prev">上一步</button> <button class="btn btn-sm blue-hoki btn-outline" style="margin-left:8px;" data-role="next">下一步</button> <button class="btn btn-sm red-sunglo" style="margin-left:8px;" data-role="pause-resume" data-pause-text="暂停" data-resume-text="继续">暂停</button> </div> <button class="btn btn-sm green" style="margin-left:50px;" data-role="end">结束向导</button> </div> </div>'
+    });
+    function showTour() {
+        tour.restart();
+    }
+    //各种Category对比柱状图
+    function GetPayViewChart(controlId, type, subtitle, AttrA) {
+        AjaxJson("/dorm/Chart/GetViewChartPie", { type: type, AttrA: AttrA }, function (data) {
+            opt = MyECharts.ChartOptionTemplates.Pie(type, subtitle, data);
+            //清空画布，防止缓存
+            MyECharts.RenderChart(opt, controlId);
+        });
+    }
+
+    function GetBuildingAreaList(AttrA) {
+        AjaxJson("/dorm/Chart/GetBuildingAreaList", { areaid: AttrA }, function (data) {
+            $("#zfjs").text(data.rows[0].zfjs);
+            $("#ysyfjs").text(data.rows[0].ysyfjs);
+            $("#syfjs").text(data.rows[0].syfjs);
+            $("#fjsyl").text(data.rows[0].fjsyl + '%');
+            $("#zcws").text(data.rows[0].zcws);
+            $("#ysycws").text(data.rows[0].ysycws);
+            $("#sycws").text(data.rows[0].sycws);
+            $("#cwsyl").text(data.rows[0].cwsyl + '%');
+        });
+    }
+</script>

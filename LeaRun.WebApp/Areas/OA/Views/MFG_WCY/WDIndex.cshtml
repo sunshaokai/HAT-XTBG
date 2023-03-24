@@ -1,0 +1,560 @@
+﻿
+@{
+    ViewBag.Title = "监控";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="~/Content/Scripts/Highcharts-6.1.2/code/exporting.js"></script>
+<script src="~/Content/Scripts/Highcharts-6.1.2/code/highcharts-zh_CN.js"></script>
+<script src="~/Content/Scripts/Highcharts-6.1.2/code/highstock.js"></script>
+<script src="~/Content/Scripts/Highcharts-6.1.2/code/jquery-1.8.3.min.js"></script>
+<script src="~/Content/Scripts/yz-hashTable.js"></script>
+<div class="col-xs-2">
+    <div class="input-group">
+        <input id="playear" type="text" class="form-control" placeholder="时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+        <span class="input-group-btn">
+            <button id="btnSearch" onclick="ShowB()" datacol="yes" err="时间" checkexpession="NotNull" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                <i class="fa fa-search"></i>
+            </button>
+        </span>
+    </div>
+</div>
+<div id="container" style="float:left;width:100%;height:90%;margin:0 auto"></div>
+<div id="container1" style="float:left;width:100%;height:50%;margin:0 auto;display:none"></div>
+<script type="text/javascript">
+    var length = 0;//检测室2
+    var length1 = 0;//巨浪
+    var length2 = 0;//室外常温
+    var length3 = 0;//DMG
+    var length4 = 0;//DMC
+    var length5 = 0;//牧野
+    var length6 = 0;//检测室1
+    var length7 = 0;//SWA
+    var length8 = 0;//DMC2
+    var ht = new HashTable();
+
+    //按日期查询
+    function ShowB() {
+        debugger
+        var player = $("#playear").val();
+        AjaxJson("/OA/MFG_WCY/BindShowNew", { player: player }, function (data) {
+            tipDialog(data.Message, data.Code, data.Success);
+            windowload();
+        });
+    }
+    Highcharts.setOptions({
+        global: {
+            useUTC: false
+        }
+    });
+    // Create the chart
+    Highcharts.stockChart('container', {
+        chart: {
+            events: {
+                click: function(e) { 
+                    console.log(
+		Highcharts.dateFormat('%Y-%m-%d %H:%M:%S', e.xAxis[0].value),
+		e.yAxis[0].value
+	);
+                } ,
+                load: function () {
+                    // set up the updating of the chart each second
+                    var series = this.series[0];
+                    var series1 = this.series[1];
+                    var series2 = this.series[2];
+                    var series3 = this.series[3];
+                    var series4 = this.series[4];
+                    var series5 = this.series[5];
+                    var series6 = this.series[6];
+                    var series7 = this.series[7];
+                    var series8 = this.series[8];
+                    var inputDate = $("#playear").val();
+                    setInterval(function () {
+                        AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "检测室2", time: inputDate, tj: 'TOP 1 ', px: 'desc' }, function (ms) {
+                            if (length != ms[0].recordtime) {
+                                var x = (new Date(ms[0].recordtime)).getTime(), // current time
+                            y = parseFloat(ms[0].tem);
+                                series.addPoint([x, y], true, true);
+                                if (!ht.containsKey(x)) {
+                                    if (ms[0].state == '上升') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                                    } else if (ms[0].state == '下降') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                                    } else {
+                                        ht.add(x, "温度降呈" + ms[0].state + "趋势");
+                                    }
+                                }
+                                length = ms[0].recordtime;//这个length复制时候要注意
+                            }
+
+                        });
+                        AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "巨浪", time: inputDate, tj: 'TOP 1 ', px: 'desc' }, function (ms) {
+                            if (length1 != ms[0].recordtime) {
+                                var x = (new Date(ms[0].recordtime)).getTime(), // current time
+                                y = parseFloat(ms[0].tem);
+                                series1.addPoint([x, y], true, true);
+                                if (!ht.containsKey(x)) {
+                                    if (ms[0].state == '上升') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                                    } else if (ms[0].state == '下降') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                                    } else {
+                                        ht.add(x, "温度降呈" + ms[0].state + "趋势");
+                                    }
+                                }
+                                length1 = ms[0].recordtime;
+                            }
+                        });
+                        AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "室外常温", time: inputDate, tj: 'TOP 1 ', px: 'desc' }, function (ms) {
+                            if (length2 != ms[0].recordtime) {
+                                var x = (new Date(ms[0].recordtime)).getTime(), // current time
+                                y = parseFloat(ms[0].tem);
+                                series2.addPoint([x, y], true, true);
+                                if (!ht.containsKey(x)) {
+                                    if (ms[0].state == '上升') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                                    } else if (ms[0].state == '下降') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                                    } else {
+                                        ht.add(x, "温度降呈" + ms[0].state + "趋势");
+                                    }
+                                }
+                                length2 = ms[0].recordtime;
+                            }
+                        });
+                        AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "DMG", time: inputDate, tj: 'TOP 1 ', px: 'desc' }, function (ms) {
+                            if (length3 != ms[0].recordtime) {
+                                var x = (new Date(ms[0].recordtime)).getTime(), // current time
+                                y = parseFloat(ms[0].tem);
+                                series3.addPoint([x, y], true, true);
+                                if (!ht.containsKey(x)) {
+                                    if (ms[0].state == '上升') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                                    } else if (ms[0].state == '下降') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                                    } else {
+                                        ht.add(x, "温度降呈" + ms[0].state + "趋势");
+                                    }
+                                }
+                                length3 = ms[0].recordtime;
+                            }
+                        });
+                        AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "DMC", time: inputDate, tj: 'TOP 1 ', px: 'desc' }, function (ms) {
+                            if (length4 != ms[0].recordtime) {
+                                var x = (new Date(ms[0].recordtime)).getTime(), // current time
+                                y = parseFloat(ms[0].tem);
+                                series4.addPoint([x, y], true, true);
+                                if (!ht.containsKey(x)) {
+                                    if (ms[0].state == '上升') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                                    } else if (ms[0].state == '下降') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                                    } else {
+                                        ht.add(x, "温度降呈" + ms[0].state + "趋势");
+                                    }
+                                }
+                                length4 = ms[0].recordtime;
+                            }
+                        });
+                        AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "牧野", time: inputDate, tj: 'TOP 1 ', px: 'desc' }, function (ms) {
+                            if (length5 != ms[0].recordtime) {
+                                var x = (new Date(ms[0].recordtime)).getTime(), // current time
+                                y = parseFloat(ms[0].tem);
+                                series5.addPoint([x, y], true, true);
+                                if (!ht.containsKey(x)) {
+                                    if (ms[0].state == '上升') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                                    } else if (ms[0].state == '下降') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                                    } else {
+                                        ht.add(x, "温度降呈" + ms[0].state + "趋势");
+                                    }
+                                }
+                                length5 = ms[0].recordtime;
+                            }
+                        });
+                        AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "检测室1", time: inputDate, tj: 'TOP 1 ', px: 'desc' }, function (ms) {
+                            if (length6 != ms[0].recordtime) {
+                                var x = (new Date(ms[0].recordtime)).getTime(), // current time
+                                y = parseFloat(ms[0].tem);
+                                series6.addPoint([x, y], true, true);
+                                if (!ht.containsKey(x)) {
+                                    if (ms[0].state == '上升') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                                    } else if (ms[0].state == '下降') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                                    } else {
+                                        ht.add(x, "温度降呈" + ms[0].state + "趋势");
+                                    }
+                                }
+                                length6 = ms[0].recordtime;
+                            }
+                        });
+                        AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "SWA", time: inputDate, tj: 'TOP 1 ', px: 'desc' }, function (ms) {
+                            if (length7 != ms[0].recordtime) {
+                                var x = (new Date(ms[0].recordtime)).getTime(), // current time
+                                y = parseFloat(ms[0].tem);
+                                series7.addPoint([x, y], true, true);
+                                if (!ht.containsKey(x)) {
+                                    if (ms[0].state == '上升') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                                    } else if (ms[0].state == '下降') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                                    } else {
+                                        ht.add(x, "温度降呈" + ms[0].state + "趋势");
+                                    }
+                                }
+                                length7 = ms[0].recordtime;
+                            }
+                        });
+                        AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "DMC2", time: inputDate, tj: 'TOP 1 ', px: 'desc' }, function (ms) {
+                            if (length8 != ms[0].recordtime) {
+                                var x = (new Date(ms[0].recordtime)).getTime(), // current time
+                                y = parseFloat(ms[0].tem);
+                                series8.addPoint([x, y], true, true);
+                                if (!ht.containsKey(x)) {
+                                    if (ms[0].state == '上升') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                                    } else if (ms[0].state == '下降') {
+                                        ht.add(x, "温度降呈" + ms[0].state + '趋势预计在' + formatDate(ms[0].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                                    } else {
+                                        ht.add(x, "温度降呈" + ms[0].state + "趋势");
+                                    }
+                                }
+                                length8 = ms[0].recordtime;
+                            }
+                        });
+                    }, 10000);
+                }
+            }
+        },
+        rangeSelector: {
+            buttons: [{
+                count: 1,
+                type: 'minute',
+                text: '1M'
+            }, {
+                count: 5,
+                type: 'minute',
+                text: '5M'
+            }, {
+                type: 'all',
+                text: 'All'
+            }],
+            inputEnabled: false,
+            selected: 2
+        },
+        title: {
+            text: '<span style="color:black; font-size:28px;"> 监控实时温度</span>'
+        },
+        tooltip: {
+            //pointFormat: '<span style="color:{series.color}">{series.name}</span>: <b>{point.y}</b> <br/>',
+            pointFormatter: function (data) {
+                if (ht.containsKey(this.x)) {
+                    return '<span style="color:{series.color}">' + this.series.name + '</span>: <b>' + this.y + '</b> <br/>' + ht.getValue(this.x);
+                } else {
+                    return '<span style="color:{series.color}">' + this.series.name + '</span>: <b>' + this.y + '</b> <br/>';
+                }
+            },
+            valueDecimals: 2,
+            followTouchMove: false,
+            split: true
+        },
+        exporting: {
+            enabled: false
+        },
+        legend: {
+            enabled: true,
+            align: 'bottom',
+            backgroundColor: '#FCFFC5',
+            borderColor: 'black',
+            borderWidth: 2,
+            layout: 'vertical',
+            verticalAlign: 'top',
+            y: 100,
+            shadow: true
+        },
+        yAxis: {
+            plotLines: [{
+                value: 25,
+                width: 2,
+                color: 'red',
+                dashStyle: 'line',
+                label: {
+                    text: '温控上限25°',
+                    align: 'right',
+                    y: 12,
+                    x: 0
+                }
+            }
+            , {
+                value: 19,
+                width: 2,
+                color: 'red',
+                dashStyle: 'line',
+                label: {
+                    text: '温控下限19°',
+                    align: 'right',
+                    y: 12,
+                    x: 0
+                }
+            }
+            ]
+        },
+        series: [
+            {
+            name: '检测室2',
+            data: (function () {
+                var data = [];
+                var inputDate = $("#playear").val();
+                AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "检测室2", time: inputDate, tj: '', px: 'asc' }, function (ms) {
+                    length = ms[ms.length - 1].recordtime;//复制的时候length要注意
+                    for (var i = -ms.length; i <= 0; i++) {
+                        data.push([
+                            (new Date(ms[ms.length + i].recordtime)).getTime(),
+                            parseFloat(ms[ms.length + i].tem)
+                        ]);
+                        if (!ht.containsKey((new Date(ms[ms.length + i].recordtime)).getTime())) {
+                            if (ms[ms.length + i].state == '上升') {
+                                ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                            }else  if (ms[ms.length + i].state == '下降'){
+                                ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                            } else {
+                                ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + "趋势");
+                            }
+                           
+                        }
+                    }
+                });
+                return data;
+            }())
+        },
+
+    {
+        name: '巨浪',
+        data: (function () {
+            var data = [];
+            var inputDate = $("#playear").val();
+            AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "巨浪", time: inputDate, tj: '', px: 'asc' }, function (ms) {
+                length1 = ms[ms.length - 1].recordtime;
+                for (var i = -ms.length; i <= 0; i++) {
+                    data.push([
+                        (new Date(ms[ms.length + i].recordtime)).getTime(),
+                        parseFloat(ms[ms.length + i].tem)
+                    ]);
+                    if (!ht.containsKey((new Date(ms[ms.length + i].recordtime)).getTime())) {
+                        if (ms[ms.length + i].state == '上升') {
+                            ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                        } else if (ms[ms.length + i].state == '下降') {
+                            ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                        } else {
+                            ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + "趋势");
+                        }
+
+                    }
+                }
+            });
+            return data;
+        }())
+    },
+     {
+         name: '室外常温',
+         data: (function () {
+             var data = [];
+             var inputDate = $("#playear").val();
+             AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "室外常温", time: inputDate, tj: '', px: 'asc' }, function (ms) {
+                 length2 = ms[ms.length - 1].recordtime;
+                 for (var i = -ms.length; i <= 0; i++) {
+                     data.push([
+                         (new Date(ms[ms.length + i].recordtime)).getTime(),
+                         parseFloat(ms[ms.length + i].tem)
+                     ]);
+                     if (!ht.containsKey((new Date(ms[ms.length + i].recordtime)).getTime())) {
+                         if (ms[ms.length + i].state == '上升') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                         } else if (ms[ms.length + i].state == '下降') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                         } else {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + "趋势");
+                         }
+
+                     }
+                 }
+                 
+             });
+             return data;
+         }())
+     },
+     {
+         name: 'DMG',
+         data: (function () {
+             var data = [];
+             var inputDate = $("#playear").val();
+             AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "DMG", time: inputDate, tj: '', px: 'asc' }, function (ms) {
+                 length3 = ms[ms.length - 1].recordtime;
+                 for (var i = -ms.length; i <= 0; i++) {
+                     data.push([
+                         (new Date(ms[ms.length + i].recordtime)).getTime(),
+                         parseFloat(ms[ms.length + i].tem)
+                     ]);
+                     if (!ht.containsKey((new Date(ms[ms.length + i].recordtime)).getTime())) {
+                         if (ms[ms.length + i].state == '上升') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                         } else if (ms[ms.length + i].state == '下降') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                         } else {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + "趋势");
+                         }
+
+                     }
+                 }
+                
+             });
+             return data;
+         }())
+     },
+     {
+         name: 'DMC',
+         data: (function () {
+             var data = [];
+             var inputDate = $("#playear").val();
+             AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "DMC", time: inputDate, tj: '', px: 'asc' }, function (ms) {
+                 length4 = ms[ms.length - 1].recordtime;
+                 for (var i = -ms.length; i <= 0; i++) {
+                     data.push([
+                         (new Date(ms[ms.length + i].recordtime)).getTime(),
+                         parseFloat(ms[ms.length + i].tem)
+                     ]);
+                     if (!ht.containsKey((new Date(ms[ms.length + i].recordtime)).getTime())) {
+                         if (ms[ms.length + i].state == '上升') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                         } else if (ms[ms.length + i].state == '下降') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                         } else {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + "趋势");
+                         }
+
+                     }
+                 }
+                
+             });
+             return data;
+         }())
+     },
+     {
+         name: '牧野',
+         data: (function () {
+             var data = [];
+             var inputDate = $("#playear").val();
+             AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "牧野", time: inputDate, tj: '', px: 'asc' }, function (ms) {
+                 length5 = ms[ms.length - 1].recordtime;
+                 for (var i = -ms.length; i <= 0; i++) {
+                     data.push([
+                         (new Date(ms[ms.length + i].recordtime)).getTime(),
+                         parseFloat(ms[ms.length + i].tem)
+                     ]);
+                     if (!ht.containsKey((new Date(ms[ms.length + i].recordtime)).getTime())) {
+                         if (ms[ms.length + i].state == '上升') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                         } else if (ms[ms.length + i].state == '下降') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                         } else {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + "趋势");
+                         }
+
+                     }
+                 }
+                 
+             });
+             return data;
+         }())
+     },
+     {
+         name: '检测室1',
+         data: (function () {
+             var data = [];
+             var inputDate = $("#playear").val();
+             AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "检测室1", time: inputDate, tj: '', px: 'asc' }, function (ms) {
+                 length6 = ms[ms.length - 1].recordtime;
+                 for (var i = -ms.length; i <= 0; i++) {
+                     data.push([
+                         (new Date(ms[ms.length + i].recordtime)).getTime(),
+                         parseFloat(ms[ms.length + i].tem)
+                     ]);
+                     if (!ht.containsKey((new Date(ms[ms.length + i].recordtime)).getTime())) {
+                         if (ms[ms.length + i].state == '上升') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                         } else if (ms[ms.length + i].state == '下降') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                         } else {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + "趋势");
+                         }
+
+                     }
+                 }
+               
+             });
+             return data;
+         }())
+     },
+     {
+         name: 'SWA',
+         data: (function () {
+             var data = [];
+             var inputDate = $("#playear").val();
+             AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "SWA", time: inputDate, tj: '', px: 'asc' }, function (ms) {
+                 length7 = ms[ms.length - 1].recordtime;
+                 for (var i = -ms.length; i <= 0; i++) {
+                     data.push([
+                         (new Date(ms[ms.length + i].recordtime)).getTime(),
+                         parseFloat(ms[ms.length + i].tem)
+                     ]);
+                     if (!ht.containsKey((new Date(ms[ms.length + i].recordtime)).getTime())) {
+                         if (ms[ms.length + i].state == '上升') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                         } else if (ms[ms.length + i].state == '下降') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                         } else {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + "趋势");
+                         }
+
+                     }
+                 }
+             });
+             return data;
+         }())
+     },
+     {
+         name: 'DMC2',
+         data: (function () {
+             var data = [];
+             var inputDate = $("#playear").val();
+             AjaxJson("/OA/MFG_WCY/BindShowTo", { type: "DMC2", time: inputDate, tj: '', px: 'asc' }, function (ms) {
+                 length8 = ms[ms.length - 1].recordtime;
+                 for (var i = -ms.length; i <= 0; i++) {
+                     data.push([
+                         (new Date(ms[ms.length + i].recordtime)).getTime(),
+                         parseFloat(ms[ms.length + i].tem)
+                     ]);
+                     if (!ht.containsKey((new Date(ms[ms.length + i].recordtime)).getTime())) {
+                         if (ms[ms.length + i].state == '上升') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到25℃");
+                         } else if (ms[ms.length + i].state == '下降') {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + '趋势预计在' + formatDate(ms[ms.length + i].yc, 'yyyy-MM-dd hh:mm:ss') + "达到19℃");
+                         } else {
+                             ht.add((new Date(ms[ms.length + i].recordtime)).getTime(), "温度降呈" + ms[ms.length + i].state + "趋势");
+                         }
+
+                     }
+                 }
+             });
+             return data;
+         }())
+     }
+
+
+        ]
+    });
+
+</script>

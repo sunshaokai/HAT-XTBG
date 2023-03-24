@@ -1,0 +1,42 @@
+﻿@{
+    ViewBag.Title = "生产例会";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<style type="text/css">
+    #fid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #fid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+</style>
+
+<script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+        $(function () {
+            Bind();
+
+        })
+        function Bind()
+        {
+            AjaxJson("/OA/OA_PMCSCPG/JDLBind", {}, function (data) {
+                debugger
+                $("#fid").append(data.Message);
+            });
+        }
+        function SHow(g)
+        {
+
+        }
+</script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+    </div>
+    <div id="JS" onblur="SHow(0)"></div>
+</body>

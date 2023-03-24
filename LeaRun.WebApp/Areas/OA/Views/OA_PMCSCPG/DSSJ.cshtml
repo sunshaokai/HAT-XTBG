@@ -1,0 +1,76 @@
+﻿@{
+    ViewBag.Title = "生产派工单导出";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+
+    })
+
+    //保存事件
+    function AcceptClick() {
+
+        var dateWork = $("#StateTime").val();
+        var workNum = $("#EndTime").val();
+        //var Sale = $("#Sale").val();
+        if (dateWork == "" || dateWork == null || workNum == "" || workNum == null) {
+            alert("请选择开始和结束日期！");
+        }
+        else {
+            var machinePlatform = $("#isbf").val();
+            //window.location.href = "/OA/OA_PMCSCPG/ExportExcelTo?dateWork=" + dateWork + "&workNumber=" + workNum + "&Sale=" + Sale;
+            window.location.href = "/OA/OA_PMCSCPG/ExportExcelTo?dateWork=" + dateWork + "&workNumber=" + workNum;
+
+        }
+
+    }
+
+
+
+
+    function AcceptClick2() {
+
+        var dateWork = $("#StateTime").val();
+        var workNum = $("#EndTime").val();
+        //var Sale = $("#Sale").val();
+        if (dateWork == "" || dateWork == null || workNum == "" || workNum == null) {
+            alert("请选择开始和结束日期！");
+        }
+        else {
+            var machinePlatform = $("#isbf").val();
+            //window.location.href = "/OA/OA_PMCSCPG/ExportExcelTo?dateWork=" + dateWork + "&workNumber=" + workNum + "&Sale=" + Sale;
+            window.location.href = "/OA/OA_PMCSCPG/ExportExcelToDay?dateWork=" + dateWork + "&workNumber=" + workNum;
+
+        }
+
+    }
+
+
+
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        @*<tr>
+            <th class='formTitle required'>加工单：</th>
+            <td class='formValue'>
+                <input id="Sale" type="text" class="form-control" />
+            </td>
+        </tr>*@
+        <tr>
+            <th class='formTitle required'>开始时间：</th>
+            <td class='formValue'>
+                <input id="StateTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDateByAddMonth(-1)" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>结束时间：</th>
+            <td class='formValue'>
+                <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+            </td>
+        </tr>
+
+    </table>
+</form>

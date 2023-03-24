@@ -1,0 +1,148 @@
+@{
+    ViewBag.Title = "EM_InspectionResult[消防巡检-巡检结果]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var array = new Array({ isjl: "1", jlid: "schoolid", jlbuildtype: "0", jlparentidval: "0", index: "1" }, { isjl: "1", jlid: "buildingid", jlbuildtype: "1", jlparentidval: "", index: "2" }, { isjl: "0", jlid: "floorid", jlbuildtype: "2", jlparentidval: "", index: "3" });
+    $(function () {
+        BindCombobox();
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 147);
+        });
+    })
+    function BindCombobox() {
+        BindSelectGis(array[0], array);
+    }
+    function BindSelectGis(sonArray, array) {
+        $("#" + sonArray.jlid).html("");
+        $("#" + sonArray.jlid).append("<option value='0'>==请选择==</option>");
+        AjaxJson("/EM/Gis_build/MapDropDownListJson2", { parentid: sonArray.jlparentidval, buildtype: sonArray.jlbuildtype }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#" + sonArray.jlid).append($("<option></option>").val(DataJson[i].id).html(DataJson[i].buildname));
+            });
+
+            $("#" + sonArray.jlid).change(function () {
+                if (sonArray.isjl == "1") {
+                    var idval = $("#" + sonArray.jlid).val();
+                    array[sonArray.index].jlparentidval = idval;
+                    BindSelectGis(array[sonArray.index], array);
+                }
+            });
+        });
+    }
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/EM/EM_InspectionResult/GetPageListInspectionPoint")",
+            datatype: "json",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'center', sortable: true, hidden: true },
+                    { label: '巡查点名称', name: 'inspectionpointname', index: 'inspectionpointname', width: 0, align: 'center', sortable: true },
+                    { label: '地址', name: 'inspectionpointaddress', index: 'inspectionpointaddress', width: 0, align: 'center', sortable: true },
+                    { label: '巡查人', name: 'realname', index: 'realname', width: 0, align: 'center', sortable: true },
+                    { label: '有问题设备数', name: 'ywtsbs', index: 'ywtsbs', width: 0, align: 'center', sortable: true },
+                    { label: '有问题检查项数', name: 'ywtjcx', index: 'ywtjcx', width: 0, align: 'center', sortable: true },
+                    {
+                        label: '巡检时间', name: 'xjsj', index: 'xjsj', width: 0, align: 'center', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                        }
+                    }
+            ],
+            pager: "#gridPager",
+            sortname: 'xjsj',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+          
+        });
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+    //搜索
+    function btn_Search() {
+        var schoolid = $("#schoolid").val();
+        var buildingid = $("#buildingid").val();
+        var floorid = $("#floorid").val();
+        var keywords = $("#keywords").val();
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        var userid = $("#userid").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/EM/EM_InspectionResult/GetPageListInspectionPoint")?keywords=" + escape(keywords) + "&StartTime=" + StartTime + "&EndTime=" + EndTime
+            + "&schoolid=" + schoolid + "&buildingid=" + buildingid + "&floorid=" + floorid + "&userid=" + userid, page: 1
+        }).trigger('reloadGrid');
+    }
+
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelectIndex";
+        openDialog(url, "UserSelect", "用户选择", 700, 457, function (iframe) {
+            var jsonData = iframe.AcceptClick();
+            if (jsonData != null) {
+                $("#userid").val(jsonData.UserId);
+                $("#username").val(jsonData.UserName);
+            }
+        });
+    }
+    
+</script>
+<style>
+    .tools_bar {
+        height:auto;
+    }
+</style>
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+
+        </div>
+        <table border="0" class="form-find" style="height: 90px;">
+            <tr>
+                <th>校区：</th>
+                <td><select id="schoolid" class="txtselect"></select></td>
+                <th>建筑物：</th>
+                <td>
+                    <select id="buildingid" class="txtselect"></select>
+                </td>
+                <th>楼层：</th>
+                <td>
+                    <select id="floorid" class="txtselect"></select>
+                </td>
+                <th>起始时间：</th>
+                <td><input id="StartTime" type="text" class="txt Wdate" value="@LeaRun.Utilities.DateTimeHelper.GetDate(-7)" style="width: 120px" onfocus="var endDate=$dp.$('EndTime');WdatePicker({onpicked:function(){EndTime.focus();},maxDate:'#F{$dp.$D(\'EndTime\')}'})" /></td>
+                <th>截止时间：</th>
+                <td>
+                    <input id="EndTime" type="text" class="txt Wdate" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" style="width: 120px" onfocus="WdatePicker({minDate:'#F{$dp.$D(\'StartTime\')}'})" />
+                </td>
+            </tr>
+            <tr>
+                <th>巡检点名：</th>
+                <td>
+                    <input id="keywords" type="text" class="txt" style="width: 200px" />
+                </td>
+                <th>巡检人：</th>
+                <td>
+                    <input id="userid" type="text" class="txt" style="width: 200px" hidden="hidden" />
+                    <input id="username" type="text" class="txt" style="width: 200px" onclick="selectName()" />
+                </td>
+                <td>
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

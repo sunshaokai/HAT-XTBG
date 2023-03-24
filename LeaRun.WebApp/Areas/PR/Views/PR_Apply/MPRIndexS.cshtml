@@ -1,0 +1,109 @@
+﻿@{
+    ViewBag.Title = "PR未完成";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var subgrid_table_id;
+    var row_idStatic;
+    var subgrid_idStatic;
+    var PR = GetQuery('PR');
+    var clpr = GetQuery('clpr');
+    
+    $(function () {
+
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+
+    //加载表格
+    function GetGrid() {
+        var jgdh = $("#jgdh").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PR/PR_Apply/GridPageListJsonTos")?PR=" + escape(PR) + "&clpr" + escape(clpr),
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+              { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: 'PR号', name: 'prh', index: 'prh', width: 0, align: 'left', sortable: true },
+                { label: '销售单号', name: 'pos', index: 'pos', width: 0, align: 'left', sortable: true },
+                { label: '简要内容', name: 'jylr', index: 'jylr', width: 0, align: 'left', sortable: true },
+                { label: '申请部门', name: 'sqbm', index: 'sqbm', width: 0, align: 'left', sortable: true },
+                { label: '数量', name: 'sl', index: 'sl', width: 0, align: 'left', sortable: true },
+                { label: '单位', name: 'dw', index: 'dw', width: 0, align: 'left', sortable: true },
+                { label: '批准日期', name: 'pzrq', index: 'pzrq', width: 0, align: 'left', sortable: true },
+                { label: '要求完成日期', name: 'yqwcrq', index: 'yqwcrq', width: 0, align: 'left', sortable: true },
+                { label: '预计完成日期', name: 'yjwcrq', index: 'yjwcrq', width: 0, align: 'left', sortable: true },
+                { label: '目前状态', name: 'mqzt', index: 'mqzt', width: 0, align: 'left', sortable: true },
+                { label: '实际完成日期', name: 'sjwcrq', index: 'sjwcrq', width: 0, align: 'left', sortable: true },
+                          {
+                              label: '最终结果', name: 'zrt', index: 'zrt', width: 0, align: 'left', sortable: true,
+                              formatter: function (cellvalue, options, rowObject) {
+                                  if (cellvalue == "==请选择==") {
+                                      return "";
+                                  } else {
+                                      return cellvalue;
+                                  }
+                              }
+                          },
+                           { label: '数量', name: 'zsl', index: 'zsl', width: 0, align: 'left', sortable: true },
+
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        sortname: 'yqwcrq',
+        sortorder: 'asc',
+        gridComplete: function () {
+            var datas = $("#gridTable").jqGrid("getRowData");
+        }
+
+    });
+    }
+   
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PR/PR_Apply/GridPageListJson")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+
+
+
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                  
+                </div>
+
+                <div class="col-xs-3">
+                    <div class="input-group">
+                    
+                        <span class="input-group-btn">
+                            
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

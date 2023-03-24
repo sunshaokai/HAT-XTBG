@@ -1,0 +1,175 @@
+@{
+    ViewBag.Title = "Flow_Step[Flow_Step]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FormId = GetQuery('FormId');//主键
+    $(function () {
+        BindDropItem("#FlowRule", "流转规则", "==流转规则==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FlowModule/Flow_Step/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControlsCheckBox(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControlsCheckBox("#form1");
+        if (!GetQuery('KeyValue')) {
+            postData["FormId"] = FormId;
+        }
+        AjaxJson("/FlowModule/Flow_Step/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    //多选人员
+    function selectMoreName(userid, username) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + username+ "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //选择部门
+    function selectDepartment(id, name) {
+        var url = "/SelectPageInfo/SelectUtility/DepartmentSelect?phksid=" + id + "&phksname=" + name;
+        openDialog(url, "DepartmentSelectForm", "选择部门", 450, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+    //选择岗位
+    function selectPost(id, name) {
+        var url = "/SelectPageInfo/SelectUtility/PostSelect?phksid=" + id + "&phksname=" + name;
+        openDialog(url, "PostSelectForm", "选择岗位", 450, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function funKsChange() {
+        var ks = $("#FlowRule").val();
+        if (ks == "5") {
+            $("#t1").attr('style', 'display:block;');
+            $("#t1").attr('style', 'display:block;');
+            $("#t2").attr('style', 'display:none;');
+            $("#t2").attr('style', 'display:none;');
+            $("#t3").attr('style', 'display:none;');
+            $("#t3").attr('style', 'display:none;');
+        } else if (ks == "4") {
+            $("#t2").attr('style', 'display:block;');
+            $("#t2").attr('style', 'display:block;');
+            $("#t1").attr('style', 'display:none;');
+            $("#t1").attr('style', 'display:none;');
+            $("#t3").attr('style', 'display:none;');
+            $("#t3").attr('style', 'display:none;');
+        } else if (ks == "3") {
+            $("#t3").attr('style', 'display:block;');
+            $("#t3").attr('style', 'display:block;');
+            $("#t1").attr('style', 'display:none;');
+            $("#t1").attr('style', 'display:none;');
+            $("#t2").attr('style', 'display:none;');
+            $("#t2").attr('style', 'display:none;');
+        }
+        else {
+            $("#t1").attr('style', 'display:none;');
+            $("#t1").attr('style', 'display:none;');
+            $("#t2").attr('style', 'display:none;');
+            $("#t2").attr('style', 'display:none;');
+            $("#t3").attr('style', 'display:none;');
+            $("#t3").attr('style', 'display:none;');
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>步骤序号：</th>
+            <td class='formValue' colspan="3">
+                <input id="Sort" maxlength=50 type="text" class="txt" datacol="yes" err="步骤序号" checkexpession="isIntegerMoreZzs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>步骤名称：</th>
+            <td class='formValue' colspan="3">
+                <input id="Name" maxlength=50 type="text" class="txt" datacol="yes" err="流转规则" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>步骤说明：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="Remark" style="height:100px;" class="txt"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>流转规则：</th>
+            <td class='formValue' colspan="3">
+                <select id="FlowRule" class="txtselect" datacol="yes" err="流转规则" checkexpession="NotNull" onchange="funKsChange()"></select>
+                <input id="Execution" maxlength=4000 type="hidden" class="txt" />
+            </td>
+        </tr>
+        <tr id="t1" style="display: none;">
+            <th class='formTitle '>请选择人员：</th>
+            <td class='formValue' colspan="3">
+                <div class="form-group">
+                    <input id="ExecutionName" name="ExecutionName" maxlength=23 type="text" class="form-control" onclick="selectMoreName('Execution', 'ExecutionName')" />
+                </div>
+            </td>
+        </tr>
+        <tr id="t2" style="display: none;">
+            <th class='formTitle '>请选择部门：</th>
+            <td class='formValue' colspan="3">
+                <div class="form-group">
+                    <input id="DepartName" name="DepartName" maxlength=23 type="text" class="form-control" onclick="selectDepartment('Execution', 'DepartName')" />
+                </div>
+            </td>
+        </tr>
+        <tr id="t3" style="display: none;">
+            <th class='formTitle '>请选择岗位：</th>
+            <td class='formValue' colspan="3">
+                <div class="form-group">
+                    <input id="PostName" name="PostName" maxlength=23 type="text" class="form-control" onclick="selectPost('Execution', 'PostName')" />
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>是否全审核：</th>
+            <td class='formValue' colspan="3">
+                <span class="item">
+                    <input type="checkbox" name="checkbox" checked="checked" id="IsAllCheck" />
+                    <label for="IsAllCheck">启用后，当步骤下所有人需要都通过表单才算通过</label>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>强制完成：</th>
+            <td class='formValue' colspan="3">
+                <span class="item">
+                    <input type="checkbox" name="checkbox" checked="checked" id="CompulsoryOver" />
+                    <label for="CompulsoryOver">审核人是否可以强制完成整个流程</label>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>编辑权限：</th>
+            <td class='formValue' colspan="3">
+                <span class="item">
+                    <input type="checkbox" name="checkbox" checked="checked" id="IsEditAttr" />
+                    <label for="IsEditAttr">审核者是否可以编辑发起者的申请</label>
+                </span>
+            </td>
+        </tr>
+    </table>
+</form>

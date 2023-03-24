@@ -1,0 +1,240 @@
+﻿@{
+    ViewBag.Title = "DriverDisplay";
+
+}
+
+
+<!doctype html>
+<html lang="en">
+<head>
+    <!--框架必需start-->
+    <script src="~/Content/Scripts/jquery/jquery-1.8.3.min.js"></script>
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--框架必需end-->
+
+    <!--日期组件start-->
+    <script src="~/Content/Scripts/datepicker/WdatePicker.js"></script>
+    <!--日期组件start-->
+    <!--表单验证组件start-->
+    <script src="~/Content/Scripts/validator/learunui-validator.js"></script>
+    <!--表单验证组件end-->
+   
+    <script src="~/Content/Scripts/cookie/jquery.cookie.js"></script>
+  
+    
+    <script src="~/Content/Scripts/highcharts/highcharts.js"></script>
+    <script src="~/Content/Scripts/highcharts/highcharts-more.js"></script>
+    <script src="~/Content/Scripts/highcharts/themes/sskTheme.js"></script>
+    <script>
+
+    $(function () {
+        var myDate = new Date();
+        $("#ApplicationStartDate").val(formatDate(myDate, 0));
+       
+        btn_Search();
+       
+    });
+
+    function formatDate(now, day) {
+        var year = now.getFullYear();
+        var month = now.getMonth() + 1;
+        var date = now.getDate() + day;
+
+        return year + "-" + month + "-" + date;
+    }
+function upDay() {
+    var dt = $('#ApplicationStartDate').val();
+    var a = new Date(dt.replace(/-/g, '/'));
+    var b = a.valueOf();
+    b = b - 1 * 24 * 60 * 60 * 1000;
+    var myDate = new Date(b);
+    var nowDate = new Date("yyyy-MM-dd");
+    if (myDate <= nowDate) {
+        alert('选择日期不允许小于当前日期!');
+    }
+    else {
+    $('#ApplicationStartDate').val(myDate.getFullYear() + "-" + (myDate.getMonth() + 1) + "-" + myDate.getDate());
+    btn_Search();}
+}
+
+function downDay() {
+    var dt = $('#ApplicationStartDate').val();
+    var a = new Date(dt.replace(/-/g, '/'));
+    var b = a.valueOf();
+    b = b + 1 * 24 * 60 * 60 * 1000;
+    var myDate = new Date(b);
+   
+        $('#ApplicationStartDate').val(myDate.getFullYear() + "-" + (myDate.getMonth() + 1) + "-" + myDate.getDate());
+        btn_Search();
+
+}
+    function QueryDate(car, ser,min,max) {
+        $('#container').highcharts({
+            chart: {
+                type: 'columnrange',
+                inverted: true//控制xy反转
+            },
+
+            title: {
+                style: {
+                    color: '#3E576F',
+                    fontWeight: "bold"
+                },
+                text: '车辆综合情况展示'
+            },
+
+
+            xAxis: {
+                gridLineWidth: 1,
+                //tickWidth: 1, //刻度的宽度
+                //categories: ['车辆A', '车辆B', '车辆C', '车辆D', '车辆E', '车辆F', '车辆G']
+                categories: car
+            },
+            legend: {
+                align: 'center', //程度标的目标地位
+                verticalAlign: 'bottom', //垂直标的目标地位
+                x: 0, //间隔x轴的间隔
+                y: 0 //间隔Y轴的间隔
+            },
+            yAxis: {
+                gridLineWidth: 1,
+                min: min,
+                max: max,
+                    tickInterval: 2, //自定义刻度
+
+                    title: {
+                        text: '时间 ( 点 )'
+                    }
+                },
+
+                tooltip: {
+                    valueSuffix: '点'
+                },
+              
+                plotOptions: {
+                    columnrange: {
+                        dataLabels: {
+                            enabled: true,
+                            formatter: function() {
+                                return this.y + '点';
+                            }
+                        }
+                    }
+                },
+
+
+                series:
+                    ser
+                //[
+                //    {
+                //        name: '驾驶员A',
+                //        data: [
+                //        ]
+                //    }, {
+                //        name: '驾驶员B',
+                //        data: [
+                //            [11, 15],
+                //            [10, 13],
+                //            [11, 15],
+                //            [10, 13]
+                //        ]
+
+                //    }, {
+                //        name: '驾驶员C',
+                //        data: [
+                //            [16, 20.36],
+                //            [15, 19],
+                //            [16, 20.36],
+                //            [15, 19]
+                //        ]
+                //    }, {
+                //        name: '驾驶员D',
+                //        data: [
+                //            [0, 6],,,
+                //        ]
+                //    }, {
+                //        name: '驾驶员E',
+                //        data: [
+                //        ]
+                //    }, {
+                //        name: '驾驶员F',
+                //        data: [
+                //        ]
+                //    }
+                //]
+
+            });
+        }
+
+        function btn_Search() {
+            var car = [];
+            var ser = [];
+            var min = 0;
+            var max = 0;
+
+            AjaxJson("/OA/OA_Driver/GetHighChartData", { startdate: $("#ApplicationStartDate").val() }, function (data) {
+                min = data.minvalue;
+                max = data.maxvalue;
+                for (var i = 0; i < data.CarData.length; i++) {
+                    car.push(data.CarData[i].LicensePlateNum);
+                }
+
+                AjaxJson("/OA/OA_Driver/GetHighChartData2", { startdate: $("#ApplicationStartDate").val()}, function(value) {
+                    for (var i = 0; i < value.DriverData2.length; i++) {
+                        var a = [];
+                        for (var k = 0; k < car.length; k++) {
+                            if (value.DriverData2[i].LicensePlateNum == car[k]) {
+                                var km = [
+                                    value.DriverData2[i].startdate,
+                                    value.DriverData2[i].enddate
+                                ];
+                                a.push(km);
+                            } else {
+                                a.push(null);
+                            }
+                        }
+                        var op = {
+                            name: value.DriverData2[i].DriverName,
+                            //data: [[10,20],,,]
+                            data: a
+                        }
+                        ser.push(op);
+                    }
+                });
+
+            });
+            QueryDate(car, ser,min,max);
+        }
+       
+    </script>
+</head>
+<body>
+    <div class="leftline rightline QueryArea" style="margin: 1px; margin-top: 0; margin-bottom: 0;">
+        <div class="tools_bar" style="border-top: none; margin-bottom: 0px; margin: 0 auto;">
+            <table border="0" class="form-find" style="height: 45px;">
+                <tr>
+                    <td>
+                        <input id="btnUpDay" type="button" class="btnSearch" value="上一日" onclick="upDay()" />
+                    </td>
+                    <td>
+                        <input id="ApplicationStartDate" type="text" readonly="readonly"  class="txt Wdate" style="width:95%" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd', isShowClear: false, onpicked: function () { btn_Search(); } })" datacol="yes" err="开始日期" />
+                    </td>
+                    @*<th>结束日期：</th>
+                    <td>
+                        <input id="ApplicationEndDate" type="text" readonly="readonly" class="txt Wdate" style="width:95%" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="结束日期" />
+                    </td>*@
+                    <td>
+                        <input id="btnSearch" type="button" class="btnSearch" value="下一日" onclick="downDay()" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div class="topline rightline" style="margin: 1px; margin-top: -1px;">
+        <div id="container" style="min-width: 100%; height: 100%"></div>
+
+    </div>
+</body>
+</html>
+

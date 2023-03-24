@@ -1,0 +1,70 @@
+﻿@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var ppid = GetQuery('KeyValue');//主键
+    var taskid = GetQuery('id');//任务id
+    $(function () {
+        GetGrid();
+    })
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+           url: "@Url.Content("~/OA/OA_AutomobileArchives/GridPageListJson")?keywords=&number="+Math.random(),
+        datatype: "json",
+        height: 500,
+        autowidth: true,
+        colModel: [
+                  { label: '车辆档案', name: 'amaid', index: 'amaid', width: 0, align: 'center', sortable: true, hidden: true, key: true },
+                { label: '车牌号', name: 'licenseplatenum', index: 'licenseplatenum', width: 0, align: 'center', sortable: true },
+                { label: '车辆品牌', name: 'vehiclebrand', index: 'vehiclebrand', width: 0, align: 'left', sortable: true },
+                { label: '车辆型号', name: 'vehiclemodel', index: 'vehiclemodel', width: 0, align: 'left', sortable: true },
+                { label: '车辆颜色', name: 'vehiclecolor', index: 'vehiclecolor', width: 0, align: 'left', sortable: true },
+                { label: '座位数', name: 'seatnum', index: 'seatnum', width: 0, align: 'left', sortable: true },
+
+                { label: '公司名称', name: 'companyname', index: 'companyname', width: 0, align: 'left', sortable: true },
+                { label: '部门名称', name: 'departmentname', index: 'departmentname', width: 0, align: 'left', sortable: true },
+                {
+                    label: '保险到期日', name: 'insurancematuritydate', index: 'insurancematuritydate', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+        ],
+        pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        });
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var amaid = GetJqGridRowValue("#gridTable", "amaid");
+        var licenseplatenum = GetJqGridRowValue("#gridTable", "licenseplatenum");
+
+
+        if (IsChecked(amaid)) {
+            //top.frames["Form"].document.getElementById("LicensePlateNum").value = amaid;
+            //top.frames["Form"].document.getElementById("LicensePlateNumName").value = licenseplatenum;
+            var wid = GetIframeIndex(w_index);
+            top.frames[wid].document.getElementById("LicensePlateNum").value = amaid;
+            top.frames[wid].document.getElementById("LicensePlateNumName").value = licenseplatenum;
+            closeDialog();
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style=" width:700px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

@@ -1,0 +1,211 @@
+@{
+    ViewBag.Title = "OA_XZSG[办公KS审核]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_BGSG/GridPageListJsonKS")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '申请日期', name: 'applicationdate', index: 'applicationdate', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '申请人', name: 'applicationname', index: 'applicationname', width: 0, align: 'left', sortable: true },
+                    { label: '需求部门', name: 'needsection', index: 'needsection', width: 0, align: 'left', sortable: true },
+                    { label: '成本中心', name: 'costcenter', index: 'costcenter', width: 0, align: 'left', sortable: true },
+                    { label: '申请原因', name: 'cause', index: 'cause', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '紧急', name: 'urgency', index: 'urgency', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (rowObject.urgency == '0')
+                                return "不紧急";
+                            else if (rowObject.urgency == '1') {
+                                return "紧急";
+                            } else {
+                                return "不紧急";
+                            }
+                        }
+                    },
+                    { label: '紧急说明', name: 'urgencyexplain', index: 'urgencyexplain', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '部门审核', name: 'lead', index: 'lead', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (rowObject.lead == '3')
+                                return "<span style='color:blue'>已审核</span>";
+                            else if (rowObject.lead == '4') {
+                                return "审核未通过";
+                            } else {
+                                return "未审核";
+                            }
+                        }
+                    },
+                    {
+                        label: 'KS审核', name: 'leadks', index: 'leadks', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (rowObject.leadks == '3')
+                                return "<span style='color:blue'>已审核</span>";
+                            else if (rowObject.leadks == '4') {
+                                return "<span style='color:red'>审核未通过</span>";
+                            } else {
+                                return "未审核";
+                            }
+                        }
+                    },
+                    {
+                        label: '财务审核', name: 'leadfince', index: 'leadfince', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (rowObject.leadfince == '3')
+                                return "<span style='color:blue'>已审核</span>";
+                            else if (rowObject.leadfince == '4') {
+                                return "<span style='color:red'>审核未通过</span>";
+                            } else {
+                                return "未审核";
+                            }
+                        }
+                    },
+
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+
+
+    //编辑
+    function btn_edit() {
+
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_BGSG/KSForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 420, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+
+    //审核
+    function IsPass(obj) {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var userid = $('#userid').val();
+        
+
+        if (IsDelData(KeyValue)) {
+            AjaxJson("/OA/OA_BGSG/SetLeadFunNew?Lead=" + obj + "&leadksuserid="+userid, { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.rows, 3, 1);
+                windowload();
+            });
+        }
+    }
+
+    //审核
+    function IsPass(obj) {
+
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var userid = $('#userid').val();
+
+        if (IsDelData(KeyValue)) {
+
+            if (obj == 4) {
+                layer(obj);
+            }
+
+            if (obj == 3) {
+                AjaxJson("/OA/OA_BGSG/SetLeadFunNew?Lead=" + obj + "&leadksuserid=" + userid, { KeyValue: KeyValue }, function (data) {
+                    tipDialog(data.rows, 3, 1);
+                    windowload();
+                });
+            }
+
+        }
+    }
+
+    function layer(obj) {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var index = top.layer.open({
+            skin: 'layui-layer-molv',
+            content: '<textarea id="cause" style="width:100%;height:97%"></textarea >',
+            area: ['300px', '300px'],
+            title: '审核不通过原因',
+            yes: function (index, layero) {
+                console.log('执行yes');
+                i = 0;
+                var cause = layero.find('#cause').val();
+
+                AjaxJson("/OA/OA_BGSG/SetKsCause?kscause=" + cause, { KeyValue: KeyValue }, function (data) {
+                });
+
+                var userid = $('#userid').val();
+
+                AjaxJson("/OA/OA_BGSG/SetLeadFunNew?Lead=" + obj + "&leadksuserid=" + userid+'&kscause='+cause, { KeyValue: KeyValue }, function (data) {
+                    tipDialog(data.rows, 3, 1);
+                    windowload();
+                });
+            },
+            cancel: function (index, layero) {
+
+            }
+        });
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_BGSG/GridPageListJsonKS")?keywords=" + keywords, page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="userid" type="hidden" value="@LeaRun.Utilities.ManageProvider.Provider.Current().UserId" />
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

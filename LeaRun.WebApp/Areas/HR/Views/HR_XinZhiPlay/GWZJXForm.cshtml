@@ -1,0 +1,68 @@
+﻿@{
+    ViewBag.Title = "奖金》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_XinZhiPlay/SetFormGWZJX", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['Date'] = formatDate(data['Date'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        } 
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            AjaxJson("/HR/HR_XinZhiPlay/SubmitFormGWZJX?KeyValue=" + GetQuery('KeyValue'), postData, function (data) {
+                tipDialog(data.Message, 2, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelectAll?NameControl=RealName&FrameName=Form&CodeControl=Code";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class="formTitle required">姓名：
+            </th>
+            <td class="formValue">
+                <input id="RealName" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="姓名" checkexpession="NotNull" />
+            </td>
+       
+            <th class="formTitle required">工号：</th>
+            <td class="formValue">
+                <input id="Code" class="txt" datacol="yes" err="工号" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle required">次数：</th>
+            <td class="formValue">
+                <input id="frequency" class="txtselect" datacol="yes" err="次数" checkexpession="NotNull" value="1"/>
+            </td>
+       
+            <th class="formTitle required">日期：</th>
+            <td class="formValue">
+                <input id="Date" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" datacol="yes" err="奖励日期" checkexpession="NotNull" />
+            </td>
+        </tr>
+</table>
+</form>

@@ -1,0 +1,69 @@
+@{
+    ViewBag.Title = "OA_WJDC[问卷调查]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_WJDC/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>标题：</th>
+            <td class='formValue' colspan="3">
+                <label id="title" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>选项A：</th>
+            <td class='formValue' colspan="3">
+                <label id="selectrlone" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>选项B：</th>
+            <td class='formValue' colspan="3">
+                <label id="selectrltwo" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>选项C：</th>
+            <td class='formValue' colspan="3">
+                <label id="selectrlthree" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>选项D：</th>
+            <td class='formValue' colspan="3">
+                <label id="selectrlfour" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>选择人员：</th>
+            <td class='formValue' colspan="3">
+                <label id="username" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>状态：</th>
+            <td class='formValue' colspan="3">
+                <label id="state" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="remark" class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

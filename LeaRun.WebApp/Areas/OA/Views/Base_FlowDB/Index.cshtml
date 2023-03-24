@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "FileModule_sxpx[FileModule_sxpx]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/Base_FlowDB/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: 'mainid', name: 'mainid', index: 'mainid', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '处理人id', name: 'e_clrid', index: 'e_clrid', width: 0, align: 'left', sortable: true, hidden: true
+                    },
+                    { label: '姓名', name: 'e_name', index: 'e_name', width: 0, align: 'left', sortable: true },
+                    { label: '事项内容', name: 'e_sxlr', index: 'e_sxlr', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '耗时', name: 'xss', index: 'xss', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return cellvalue + "H";
+                        }
+                    },
+                    { label: '操作链接', name: 'e_cllj', index: 'e_cllj', width: 0, align: 'left', sortable: true },
+                    { label: '操作人', name: 'e_czr', index: 'e_czr', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '处理状态', name: 'state', index: 'state', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == "未处理" ) {
+                                return "<span style='color:red'>" + cellvalue + "</span>";
+                            } else if(cellvalue=="处理中"){
+                                return "<span style='color:green'>" + cellvalue + "</span>";
+                            } else {
+                                return "<span style='color:blue'>" + cellvalue + "</span>";
+                            }
+                        }
+                    },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+ 
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/FileModule/FileModule_Exce/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+  
+    //搜索
+    function btn_Search() {
+        debugger
+        var keywords = $("#keywords").val();
+        var versionmark = $("#versionmark").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/FileModule/FileModule_Exce/GridPageListJson")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+  
+  
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

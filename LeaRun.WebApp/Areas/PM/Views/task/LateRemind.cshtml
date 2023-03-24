@@ -1,0 +1,91 @@
+@{
+    ViewBag.Title = "项目计划信息";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/task/LateRemindListJson")",
+            datatype: "json",
+            height: $(window).height() - 149,
+            height: 122,
+            rownumbers: true,
+            autowidth: true,
+            colModel: [
+                { label: '主键', name: 'ppid', index: 'ppid', width: 80, hidden: true },
+                 {
+                     label: '项目名称', name: 'pname', index: 'pname', width: 70, align: 'left'
+                 },
+                {
+                    label: '任务名称', name: 'name', index: 'name', width: 240, align: 'left'
+                },
+                 {
+                     label: '计划开始时间', name: 'start_date', index: 'start_date', width: 90, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                         return formatDate(cellvalue, 'yyyy-MM-dd');
+                     }
+                 }, {
+                     label: '计划完成时间', name: 'end_date', index: 'end_date', width: 90, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                         return formatDate(cellvalue, 'yyyy-MM-dd');
+                     }
+                 },
+                 {
+                     label: '完成率(%)', name: 'percent_done', index: 'percent_done', width: 70, align: 'left'
+                 },
+            ],
+            sortname: '',
+            rowNum: 1000,
+            sortorder: 'desc',
+            //shrinkToFit: true,
+            //gridComplete: function () {
+            //    $(this).closest('.ui-jqgrid-view').find('div.ui-jqgrid-hdiv').remove();
+            //    //$("#gbox_gridTable").removeAttr("ui-jqgrid ui-widget ui-widget-content ui-corner-all");
+            //},
+            //ondblClickRow: function () {
+            //    var KeyValue = GetJqGridRowValue("#gridTable", "ppid");
+            //    if (IsChecked(KeyValue)) {
+            //        var url = "/PM/task/TaskForm?KeyValue=" + KeyValue;
+            //        Dialog(url, "Detail", "任务明细", 600, 60);
+            //    }
+            //},
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    function openWin() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ppid");
+        alert(KeyValue);
+    }
+
+    //进入总计划界面
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ppid");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/PM/task/GetProjectId", { ppid: KeyValue }, function (data) {
+                var url = "@Url.Content("~/PM/task/Index")?id=" + data;
+
+                var tabid = '1318c533-c0ad-4651-afa9-1386ea8cfdae';
+                if (top.document.getElementById("tabs_" + tabid) != null) { //如果总计划界面已经打开
+                    var _tabid = "tabs_" + tabid;
+                    top.RemoveDiv(_tabid.substr(5));
+                }
+
+                AddTabMenu(tabid, url, '总计划汇报', "house.png", 'true');
+            });
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style="width:100%">
+        <table id="gridTable"></table>
+    </div>
+</div>

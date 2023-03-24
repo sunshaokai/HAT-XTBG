@@ -1,0 +1,115 @@
+@{
+    ViewBag.Title = "PM_zbjh";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_zbjh/GridPageListJson")",
+            datatype: "json",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    { label: '招标计划ID', name: 'zid', index: 'zid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '项目名称ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '项目名称', name: 'pname', index: 'pname', width: 0, align: 'left', sortable: true },
+                    { label: '招标科目ID', name: 'piid', index: 'piid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '招标科目', name: 'kmname', index: 'kmname ', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '计划招标时间', name: 'zb_time', index: 'zb_time', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    {
+                        label: '计划进场时间', name: 'jc_time', index: 'jc_time', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    {
+                        label: '登记时间', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    }
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_zbjh/Form"
+        openDialog(url, "Form", "新增招标计划", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "zid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_zbjh/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑招标计划", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "zid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PM/PM_zbjh/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "zid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_zbjh/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "招标计划明细", 820, 500);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>关键字：</th>
+                <td>
+                    <input id="keywords" type="text" class="txt" style="width: 200px" />
+                </td>
+                <td>
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

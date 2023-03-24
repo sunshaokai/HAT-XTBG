@@ -1,0 +1,157 @@
+@{
+    ViewBag.Title = "会议纪要表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindProject();
+        BindDropItem("#ctype", "ConferenceType", "==请选择==");
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_Conference/GridPageListJson")",
+            datatype: "json",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    { label: '会议ID', name: 'cid', index: 'cid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '会议名称', name: 'cname', index: 'cname', width: 0, align: 'left', sortable: true },
+                    { label: '会议编号', name: 'ccode', index: 'ccode', width: 0, align: 'left', sortable: true },
+                    { label: '会议类型', name: 'ctype', index: 'ctype', width: 0, align: 'left', sortable: true },
+                    { label: '会议主题', name: 'ctheme', index: 'ctheme', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '项目名称', name: 'pjname', index: 'pjname', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '会议时间', name: 'ctime', index: 'ctime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_Conference/Form"
+        openDialog(url, "Form", "新增会议纪要", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "cid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_Conference/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑会议纪要", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "cid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PM/PM_Conference/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "cid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_Conference/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "会议纪要明细", 770, 555);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var ptid = $("#projectid").val();
+        var ctype = $("#ctype").val();
+        var riqi1 = $('#riqi1').val().replace("年", "-").replace("月", "-").replace("日", "");
+        var riqi2 = $('#riqi2').val().replace("年", "-").replace("月", "-").replace("日", "");
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PM/PM_Conference/GridPageListJson")?keywords=" + escape(keywords)
+                                                                 + "&ptid=" + escape(ptid)
+                                                                 + "&ctype=" + escape(ctype)
+                                                                 + "&riqi1=" + escape(riqi1)
+                                                                 + "&riqi2=" + escape(riqi2), page: 1
+    }).trigger('reloadGrid');
+    }
+    //下拉框绑定项目
+    function BindProject() {
+        $("#projectid").html("");
+        $("#projectid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#projectid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#projectid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+            $("#projectid").change(function () {
+                btn_Search();
+            });
+        });
+    };
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <div class="bottomline QueryArea" style="margin: 1px; margin-top: 0px; margin-bottom: 0px;min-width:1345px;">
+            <table border="0" class="form-find" style="height: 45px;">
+                <tr>
+                    <th>
+                        关键字：
+                    </th>
+                    <td class="formValue">
+                        <input id="keywords" type="text" class="txt" style="width: 80px" />
+                    </td>
+                    <th>
+                        项目：
+                    </th>
+                    <td class="formValue">
+                        <select id="projectid" class="txtselect" datacol="yes" style="width:150px; height:25px;"></select>
+
+                    </td>
+                    <th class="formTitle">会议时间：</th>
+                    <td class="formValue">
+                        <input id="riqi1" type="text" class="txt Wdate" onclick="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />至<input id="riqi2" type="text" class="txt Wdate" onfocus="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />
+                    </td>
+                    <th>
+                        会议类型：
+                    </th>
+                    <td class="formValue">
+                        <select id="ctype" class="txtselect" datacol="yes" style="width:100px; height:25px;"></select>
+                    </td>
+                    <td class="formValue">
+                        <input id="query" type="button" value="查询" onclick="btn_Search()" class="btnSearch1" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

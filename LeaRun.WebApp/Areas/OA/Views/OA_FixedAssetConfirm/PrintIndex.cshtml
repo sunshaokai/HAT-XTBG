@@ -1,0 +1,163 @@
+﻿@{
+    ViewBag.Title = "PrintIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitGrid(); $(window).resize(jqGridHeight); tabiframeName();
+    })
+    function InitGrid() {
+     
+        AjaxJson("/OA/OA_FixedAssetConfirm/GetGridColModel", { }, function (data) {
+            GetGrid(data);
+        });
+    }
+   //加载表格
+    function GetGrid(data) {
+        var FlowID = '@ViewBag.FlowID';
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_FixedAssetConfirm/GridPageListJsonNew")?FlowID=" + escape(FlowID),
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: data.colModel,
+        rowNum: 1000,
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: false,
+        autoScroll: true,
+        gridview: true
+    });
+
+    $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //表格列表
+    @*function GetGrid() {
+        var FlowID = '@ViewBag.FlowID';
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_FixedAssetConfirm/GetPrintList")?FlowID=" + escape(FlowID),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+
+                { label: '部门名称', name: '部门名称', index: '部门名称', width: 0, align: '', sortable: true },
+
+                { label: '台式电脑', name: '台式电脑', index: '台式电脑', width: 0, align: '', sortable: true },
+                { label: '笔记本', name: '笔记本', index: '笔记本', width: 0, align: '', sortable: true },
+                { label: '电话', name: '电话', index: '电话', width: 0, align: '', sortable: true },
+                { label: '传真机', name: '传真机', index: '传真机', width: 0, align: '', sortable: true },
+                { label: '打印机', name: '打印机', index: '打印机', width: 0, align: '', sortable: true },
+                { label: '打印复印一体机', name: '打印复印一体机', index: '打印复印一体机', width: 0, align: '', sortable: true },
+                { label: '空气净化器', name: '空气净化器', index: '空气净化器', width: 0, align: '', sortable: true },
+                { label: '饮水机', name: '饮水机', index: '饮水机', width: 0, align: '', sortable: true },
+                { label: '碎纸机', name: '碎纸机', index: '碎纸机', width: 0, align: '', sortable: true },
+
+            ],
+            pager: false,
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            footerrow: true,
+            gridComplete: function () {
+                //合计
+                $(this).footerData("set", {
+                    "部门名称": "合计",
+                    "台式电脑": $(this).getCol("台式电脑", false, "sum"),
+                    "笔记本": $(this).getCol("笔记本", false, "sum"),
+                    "电话": $(this).getCol("电话", false, "sum"),
+                    "传真机": $(this).getCol("传真机", false, "sum"),
+                    "打印机": $(this).getCol("打印机", false, "sum"),
+                    "打印复印一体机": $(this).getCol("打印复印一体机", false, "sum"),
+                    "空气净化器": $(this).getCol("空气净化器", false, "sum"),
+                    "饮水机": $(this).getCol("饮水机", false, "sum"),
+                    "碎纸机": $(this).getCol("碎纸机", false, "sum")
+                });
+            }
+        });
+        //表头合并
+        $("#gridTable").jqGrid('setGroupHeaders', {
+            useColSpanStyle: false,
+            groupHeaders: [
+              { startColumnName: '部门名称', numberOfColumns: 10, titleText: '武进绿色建筑产业集聚示范区管委会固定资产统计' }
+              //{ startColumnName: 'Qty', numberOfColumns: 7, titleText: '价格信息' }
+            ]
+        });
+
+    }*@
+    //要打印数据源，子页面调用的函数
+    function PrintDataSource() {
+        var titleModel = "";
+        var columnModel = $("#gridTable").jqGrid('getGridParam', 'colModel');
+        var dataModel = $("#gridTable").jqGrid("getRowData");
+        var footerData = $("#gridTable").jqGrid("footerData");
+        var JsonData = {
+            titleModel: titleModel,
+            columnModel: columnModel,
+            dataModel: dataModel
+        }
+        return JsonData;
+    }
+    //点击打印
+    function btn_Print() {
+        PrintDialog("/Utility/PrintPage", "PrintPage", "打印当前页", 1200, 500, function (iframe) {
+            iframe.SubmitPrint();
+        });
+    }
+</script>
+@*<div class="leftline rightline" style="margin-left: 1px; margin-right: 1px;">
+    <div class="tools_bar" style="margin-top: 1px; margin-bottom: 1px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+
+        </div>
+    </div>
+    <div id="grid_List" class="topline">
+       
+        <table id="gridTable"></table>
+        <style>
+            .ui-widget-content {
+                border-left: none;
+            }
+
+            .ui-jqgrid tr.ui-row-ltr td {
+                padding: 0px;
+                border-bottom: 1px solid #ccc;
+            }
+
+            .ui-jqgrid .ui-jqgrid-htable th {
+                line-height: 15px;
+            }
+
+                .ui-th-column, .ui-jqgrid .ui-jqgrid-htable th.ui-th-column {
+                    background: none;
+                }
+        </style>
+    </div>
+</div>*@
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">事务交办</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            </div>
+          
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:-40px;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                @*<div id="gridPager"></div>*@
+            </div>
+        </div>
+    </div>
+</div>

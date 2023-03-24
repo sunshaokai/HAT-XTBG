@@ -1,0 +1,79 @@
+@{
+    ViewBag.Title = "PM_PlanMonth》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindProject()
+        InitControl();
+        AutoPlanName();
+    })
+
+    function AutoPlanName() {
+        var pname = "";
+        if ($('#ptid').val() != ""){
+            pname = $('#ptid option:selected').text();
+        }
+        var pn = pname + $("#planyear").val() + $("#planmonth").val() + "计划";
+        $("#planname").val(pn);
+        setTimeout("AutoPlanName();", 500);
+    }
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_PlanMonth/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //下拉框绑定项目计划
+    function BindProject() {
+        $("#ptid").html("");
+        $("#ptid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { planid: $("#projectid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#ptid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+        });
+    };
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/PM_PlanMonth/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>计划名称：</th>
+            <td class='formValue'>
+                <input id="planname" maxlength=50 type="text" class="txt" datacol="yes" err="计划名称" checkexpession="NotNull" readonly="readonly" />
+                <input id="planid" maxlength=50 type="hidden" class="txt" />
+            </td>
+            <th class='formTitle'>项目名称：</th>
+            <td class='formValue'>
+                <select id="ptid" class="txtselect" datacol="yes" err="项目名称" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>年度：</th>
+            <td class='formValue'>
+                <input id="planyear" type="text" class="txt Wdate" onclick="WdatePicker({dateFmt:'yyyy年'})" datacol="yes" err="年度" checkexpession="NotNull" readonly="readonly" />
+            </td>
+            <th class='formTitle'>月度：</th>
+            <td class='formValue'>
+                <input id="planmonth" type="text" class="txt Wdate" onclick="WdatePicker({dateFmt:'MM月'})" datacol="yes" err="月度" checkexpession="NotNull" readonly="readonly" />
+            </td>
+        </tr>
+    </table>
+</form>

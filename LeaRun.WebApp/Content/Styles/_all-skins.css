@@ -1,0 +1,557 @@
+﻿/*
+ * Skin: 间海蓝
+ * ----------
+ */
+.skin-1 .Loginbody,
+.skin-1 .header,
+.skin-1 .footer,
+.skin-1 .ui_title,
+.skin-1 .ui_lt,
+.skin-1 .ui_rt,
+.skin-1 .ui_l,
+.skin-1 .ui_r,
+.skin-1 .ui_lb,
+.skin-1 .ui_b,
+.skin-1 .ui_t,
+.skin-1 .ui_rb,
+.skin-1 .popup ul,
+.skin-1 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-1 .rightMenu ul li.active,
+.skin-1 .widget {
+  background-color: #4A5B79;
+}
+.skin-1 .popup i {
+  border-color: transparent transparent #4A5B79;
+}
+.skin-1 .submenu .action,
+.skin-1 .submenu a:hover {
+  background-color: #4A5B79;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 亚光黑
+ * ----------
+ */
+.skin-2 .Loginbody,
+.skin-2 .header,
+.skin-2 .footer,
+.skin-2 .ui_title,
+.skin-2 .ui_lt,
+.skin-2 .ui_rt,
+.skin-2 .ui_l,
+.skin-2 .ui_r,
+.skin-2 .ui_lb,
+.skin-2 .ui_b,
+.skin-2 .ui_t,
+.skin-2 .ui_rb,
+.skin-2 .popup ul,
+.skin-2 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-2 .rightMenu ul li.active,
+.skin-2 .widget {
+  background-color: #2e3e4e;
+}
+.skin-2 .popup i {
+  border-color: transparent transparent #2e3e4e;
+}
+.skin-2 .submenu .action,
+.skin-2 .submenu a:hover {
+  background-color: #2e3e4e;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 亮天蓝
+ * ----------
+ */
+.skin-3 .Loginbody,
+.skin-3 .header,
+.skin-3 .footer,
+.skin-3 .ui_title,
+.skin-3 .ui_lt,
+.skin-3 .ui_rt,
+.skin-3 .ui_l,
+.skin-3 .ui_r,
+.skin-3 .ui_lb,
+.skin-3 .ui_b,
+.skin-3 .ui_t,
+.skin-3 .ui_rb,
+.skin-3 .popup ul,
+.skin-3 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-3 .rightMenu ul li.active,
+.skin-3 .widget {
+  background-color: #1e71b1;
+}
+.skin-3 .popup i {
+  border-color: transparent transparent #1e71b1;
+}
+.skin-3 .submenu .action,
+.skin-3 .submenu a:hover {
+  background-color: #1e71b1;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 玫瑰红
+ * ----------
+ */
+.skin-4 .Loginbody,
+.skin-4 .header,
+.skin-4 .footer,
+.skin-4 .ui_title,
+.skin-4 .ui_lt,
+.skin-4 .ui_rt,
+.skin-4 .ui_l,
+.skin-4 .ui_r,
+.skin-4 .ui_lb,
+.skin-4 .ui_b,
+.skin-4 .ui_t,
+.skin-4 .ui_rb,
+.skin-4 .popup ul,
+.skin-4 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-4 .rightMenu ul li.active,
+.skin-4 .widget {
+  background-color: #B1181B;
+}
+.skin-4 .popup i {
+  border-color: transparent transparent #B1181B;
+}
+.skin-4 .submenu .action,
+.skin-4 .submenu a:hover {
+  background-color: #B1181B;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 暗灰蓝
+ * ----------
+ */
+.skin-5 .Loginbody,
+.skin-5 .header,
+.skin-5 .footer,
+.skin-5 .ui_title,
+.skin-5 .ui_lt,
+.skin-5 .ui_rt,
+.skin-5 .ui_l,
+.skin-5 .ui_r,
+.skin-5 .ui_lb,
+.skin-5 .ui_b,
+.skin-5 .ui_t,
+.skin-5 .ui_rb,
+.skin-5 .popup ul,
+.skin-5 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-5 .rightMenu ul li.active,
+.skin-5 .widget {
+  background-color: #34495e;
+}
+.skin-5 .popup i {
+  border-color: transparent transparent #34495e;
+}
+.skin-5 .submenu .action,
+.skin-5 .submenu a:hover {
+  background-color: #34495e;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 宝石绿
+ * ----------
+ */
+.skin-6 .Loginbody,
+.skin-6 .header,
+.skin-6 .footer,
+.skin-6 .ui_title,
+.skin-6 .ui_lt,
+.skin-6 .ui_rt,
+.skin-6 .ui_l,
+.skin-6 .ui_r,
+.skin-6 .ui_lb,
+.skin-6 .ui_b,
+.skin-6 .ui_t,
+.skin-6 .ui_rb,
+.skin-6 .popup ul,
+.skin-6 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-6 .rightMenu ul li.active,
+.skin-6 .widget {
+  background-color: #28b779;
+}
+.skin-6 .popup i {
+  border-color: transparent transparent #28b779;
+}
+.skin-6 .submenu .action,
+.skin-6 .submenu a:hover {
+  background-color: #28b779;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 柠檬黄
+ * ----------
+ */
+.skin-7 .Loginbody,
+.skin-7 .header,
+.skin-7 .footer,
+.skin-7 .ui_title,
+.skin-7 .ui_lt,
+.skin-7 .ui_rt,
+.skin-7 .ui_l,
+.skin-7 .ui_r,
+.skin-7 .ui_lb,
+.skin-7 .ui_b,
+.skin-7 .ui_t,
+.skin-7 .ui_rb,
+.skin-7 .popup ul,
+.skin-7 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-7 .rightMenu ul li.active,
+.skin-7 .widget {
+  background-color: #ffb848;
+}
+.skin-7 .popup i {
+  border-color: transparent transparent #ffb848;
+}
+.skin-7 .submenu .action,
+.skin-7 .submenu a:hover {
+  background-color: #ffb848;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 玫瑰紫
+ * ----------
+ */
+.skin-8 .Loginbody,
+.skin-8 .header,
+.skin-8 .footer,
+.skin-8 .ui_title,
+.skin-8 .ui_lt,
+.skin-8 .ui_rt,
+.skin-8 .ui_l,
+.skin-8 .ui_r,
+.skin-8 .ui_lb,
+.skin-8 .ui_b,
+.skin-8 .ui_t,
+.skin-8 .ui_rb,
+.skin-8 .popup ul,
+.skin-8 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-8 .rightMenu ul li.active,
+.skin-8 .widget {
+  background-color: #852b99;
+}
+.skin-8 .popup i {
+  border-color: transparent transparent #852b99;
+}
+.skin-8 .submenu .action,
+.skin-8 .submenu a:hover {
+  background-color: #852b99;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 古董褐
+ * ----------
+ */
+.skin-9 .Loginbody,
+.skin-9 .header,
+.skin-9 .footer,
+.skin-9 .ui_title,
+.skin-9 .ui_lt,
+.skin-9 .ui_rt,
+.skin-9 .ui_l,
+.skin-9 .ui_r,
+.skin-9 .ui_lb,
+.skin-9 .ui_b,
+.skin-9 .ui_t,
+.skin-9 .ui_rb,
+.skin-9 .popup ul,
+.skin-9 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-9 .rightMenu ul li.active,
+.skin-9 .widget {
+  background-color: #623f18;
+}
+.skin-9 .popup i {
+  border-color: transparent transparent #623f18;
+}
+.skin-9 .submenu .action,
+.skin-9 .submenu a:hover {
+  background-color: #623f18;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 皇家黑
+ * ----------
+ */
+.skin-10 .Loginbody,
+.skin-10 .header,
+.skin-10 .footer,
+.skin-10 .ui_title,
+.skin-10 .ui_lt,
+.skin-10 .ui_rt,
+.skin-10 .ui_l,
+.skin-10 .ui_r,
+.skin-10 .ui_lb,
+.skin-10 .ui_b,
+.skin-10 .ui_t,
+.skin-10 .ui_rb,
+.skin-10 .popup ul,
+.skin-10 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-10 .rightMenu ul li.active,
+.skin-10 .widget {
+  background-color: #333438;
+}
+.skin-10 .popup i {
+  border-color: transparent transparent #333438;
+}
+.skin-10 .submenu .action,
+.skin-10 .submenu a:hover {
+  background-color: #333438;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 苹果绿
+ * ----------
+ */
+.skin-11 .Loginbody,
+.skin-11 .header,
+.skin-11 .footer,
+.skin-11 .ui_title,
+.skin-11 .ui_lt,
+.skin-11 .ui_rt,
+.skin-11 .ui_l,
+.skin-11 .ui_r,
+.skin-11 .ui_lb,
+.skin-11 .ui_b,
+.skin-11 .ui_t,
+.skin-11 .ui_rb,
+.skin-11 .popup ul,
+.skin-11 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-11 .rightMenu ul li.active,
+.skin-11 .widget {
+  background-color: #9BBD33;
+}
+.skin-11 .popup i {
+  border-color: transparent transparent #9BBD33;
+}
+.skin-11 .submenu .action,
+.skin-11 .submenu a:hover {
+  background-color: #9BBD33;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 淡紫红
+ * ----------
+ */
+.skin-12 .Loginbody,
+.skin-12 .header,
+.skin-12 .footer,
+.skin-12 .ui_title,
+.skin-12 .ui_lt,
+.skin-12 .ui_rt,
+.skin-12 .ui_l,
+.skin-12 .ui_r,
+.skin-12 .ui_lb,
+.skin-12 .ui_b,
+.skin-12 .ui_t,
+.skin-12 .ui_rb,
+.skin-12 .popup ul,
+.skin-12 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-12 .rightMenu ul li.active,
+.skin-12 .widget {
+  background-color: #C6487E;
+}
+.skin-12 .popup i {
+  border-color: transparent transparent #C6487E;
+}
+.skin-12 .submenu .action,
+.skin-12 .submenu a:hover {
+  background-color: #C6487E;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 间春绿
+ * ----------
+ */
+.skin-13 .Loginbody,
+.skin-13 .header,
+.skin-13 .footer,
+.skin-13 .ui_title,
+.skin-13 .ui_lt,
+.skin-13 .ui_rt,
+.skin-13 .ui_l,
+.skin-13 .ui_r,
+.skin-13 .ui_lb,
+.skin-13 .ui_b,
+.skin-13 .ui_t,
+.skin-13 .ui_rb,
+.skin-13 .popup ul,
+.skin-13 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-13 .rightMenu ul li.active,
+.skin-13 .widget {
+  background-color: #62b600;
+}
+.skin-13 .popup i {
+  border-color: transparent transparent #62b600;
+}
+.skin-13 .submenu .action,
+.skin-13 .submenu a:hover {
+  background-color: #62b600;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 暗桔黄
+ * ----------
+ */
+.skin-14 .Loginbody,
+.skin-14 .header,
+.skin-14 .footer,
+.skin-14 .ui_title,
+.skin-14 .ui_lt,
+.skin-14 .ui_rt,
+.skin-14 .ui_l,
+.skin-14 .ui_r,
+.skin-14 .ui_lb,
+.skin-14 .ui_b,
+.skin-14 .ui_t,
+.skin-14 .ui_rb,
+.skin-14 .popup ul,
+.skin-14 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-14 .rightMenu ul li.active,
+.skin-14 .widget {
+  background-color: #DC6601;
+}
+.skin-14 .popup i {
+  border-color: transparent transparent #DC6601;
+}
+.skin-14 .submenu .action,
+.skin-14 .submenu a:hover {
+  background-color: #DC6601;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 间暗蓝
+ * ----------
+ */
+.skin-15 .Loginbody,
+.skin-15 .header,
+.skin-15 .footer,
+.skin-15 .ui_title,
+.skin-15 .ui_lt,
+.skin-15 .ui_rt,
+.skin-15 .ui_l,
+.skin-15 .ui_r,
+.skin-15 .ui_lb,
+.skin-15 .ui_b,
+.skin-15 .ui_t,
+.skin-15 .ui_rb,
+.skin-15 .popup ul,
+.skin-15 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-15 .rightMenu ul li.active,
+.skin-15 .widget {
+  background-color: #5D83A3;
+}
+.skin-15 .popup i {
+  border-color: transparent transparent #5D83A3;
+}
+.skin-15 .submenu .action,
+.skin-15 .submenu a:hover {
+  background-color: #5D83A3;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 咖啡黄
+ * ----------
+ */
+.skin-16 .Loginbody,
+.skin-16 .header,
+.skin-16 .footer,
+.skin-16 .ui_title,
+.skin-16 .ui_lt,
+.skin-16 .ui_rt,
+.skin-16 .ui_l,
+.skin-16 .ui_r,
+.skin-16 .ui_lb,
+.skin-16 .ui_b,
+.skin-16 .ui_t,
+.skin-16 .ui_rb,
+.skin-16 .popup ul,
+.skin-16 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-16 .rightMenu ul li.active,
+.skin-16 .widget {
+  background-color: #B99A56;
+}
+.skin-16 .popup i {
+  border-color: transparent transparent #B99A56;
+}
+.skin-16 .submenu .action,
+.skin-16 .submenu a:hover {
+  background-color: #B99A56;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 海军蓝
+ * ----------
+ */
+.skin-17 .Loginbody,
+.skin-17 .header,
+.skin-17 .footer,
+.skin-17 .ui_title,
+.skin-17 .ui_lt,
+.skin-17 .ui_rt,
+.skin-17 .ui_l,
+.skin-17 .ui_r,
+.skin-17 .ui_lb,
+.skin-17 .ui_b,
+.skin-17 .ui_t,
+.skin-17 .ui_rb,
+.skin-17 .popup ul,
+.skin-17 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-17 .rightMenu ul li.active,
+.skin-17 .widget {
+  background-color: #4C88C0;
+}
+.skin-17 .popup i {
+  border-color: transparent transparent #4C88C0;
+}
+.skin-17 .submenu .action,
+.skin-17 .submenu a:hover {
+  background-color: #4C88C0;
+  color: #ffffff;
+}
+
+/*
+ * Skin: 热粉红
+ * ----------
+ */
+.skin-18 .Loginbody,
+.skin-18 .header,
+.skin-18 .footer,
+.skin-18 .ui_title,
+.skin-18 .ui_lt,
+.skin-18 .ui_rt,
+.skin-18 .ui_l,
+.skin-18 .ui_r,
+.skin-18 .ui_lb,
+.skin-18 .ui_b,
+.skin-18 .ui_t,
+.skin-18 .ui_rb,
+.skin-18 .popup ul,
+.skin-18 .tools_bar .dropdown .dropdown-data ul li:hover,
+.skin-18 .rightMenu ul li.active,
+.skin-18 .widget {
+  background-color: #F2664A;
+}
+.skin-18 .popup i {
+  border-color: transparent transparent #F2664A;
+}
+.skin-18 .submenu .action,
+.skin-18 .submenu a:hover {
+  background-color: #F2664A;
+  color: #ffffff;
+}

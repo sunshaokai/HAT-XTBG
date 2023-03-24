@@ -1,0 +1,61 @@
+﻿@{
+    ViewBag.Title = "PMC_ProductionGreenLight[生产绿灯]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var html = "";
+    var num = 0;
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FileModule/FileModule_pxjh/selNo", { KeyValue: KeyValue }, function (data) {
+                num = data.length;
+                for (var i = 0; i < data.length; i++) {
+                    var stu = "";
+                    if (data[i].b_stuno==null) {
+                        stu="0"
+                    } else {
+                        stu = data[i].b_stuno;
+                    }
+                    html += " <tr>\
+            <th class='formTitle required'>姓名：</th>\
+            <td class='formValue'>\
+                <input id='B_SXRY" + i + "' maxlength=50 type='text' class='txt' value='" + data[i].b_sxry + "' readonly='readonly' />\
+            </td>\
+            <th class='formTitle required'>分数：</th>\
+            <td class='formValue'>\
+                <input id='B_stuNo" + i + "' maxlength=50 type='text' class='txt' value='" + stu + "'  />\
+            </td>\
+        </tr>";
+                }
+                $("#tal").append(html);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (num == 0) {
+            tipDialog("保存失败！没有数据", 3, "-1");
+            return false;
+        }
+        for (var i = 0; i < num; i++) {
+            AjaxJson("/FileModule/FileModule_pxjh/UpdateCJ", { Name: $("#B_SXRY" + i + "").val(), StuNo: $("#B_stuNo" + i + "").val(), KeyValue: KeyValue }, function (data) {
+               
+            });
+        }
+        tipDialog("保存成功！", 3, "1");
+        top.frames[tabiframeId()].windowload();
+        closeDialog();
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form" id="tal">
+     
+    </table>
+</form>

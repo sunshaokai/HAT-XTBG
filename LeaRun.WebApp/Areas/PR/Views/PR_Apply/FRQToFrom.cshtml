@@ -1,0 +1,85 @@
+﻿@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#boolstate", "PRJH", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PR/PR_Apply/RFQSetFormTo", { KeyValue: KeyValue }, function (data) {
+                debugger
+                SetWebControls(data);
+                //Salet();
+                //$("#实际完成日期").val(data.实际完成日期);
+                //$("#预计完成日期").val(data.预计完成日期);
+                //$("#要求完成日期").val(data.要求完成日期);
+                //$("#最低单价").val(data.最低单价);
+                //$("#最短交期").val(data.最短交期);
+                //$("#质保期").val(data.质保期);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PR/PR_Apply/RFQSubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+        <tr style="display:none">
+            <th class='formTitle '>要求完成日期：</th>
+            <td class='formValue'>
+                <input id="要求完成日期" maxlength=50 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle '>预计完成日期：</th>
+            <td class='formValue'>
+                <input id="预计完成日期" maxlength=50 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>实际完成日期：</th>
+            <td class='formValue'>
+                <input id="实际完成日期" maxlength=50 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>最低单价：</th>
+            <td class='formValue'>
+                <input id="最低单价" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>最短交期/天：</th>
+            <td class='formValue'>
+                <input id="最短交期" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>质保期(月)：</th>
+            <td class='formValue'>
+                <input id="质保期" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>是否自制：</th>
+            <td class='formValue'>
+                <select id="boolstate" maxlength=50 type="text" class="txt"></select>
+            </td>
+
+        </tr>
+    </table>
+</form>

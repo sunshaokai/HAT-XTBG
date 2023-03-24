@@ -1,0 +1,231 @@
+@{
+    ViewBag.Title = "项目成本科目设置";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+    
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetGrid();
+        BindProject();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 110);
+        });
+        //$("#button0").click(function(){
+        //    display(0);
+        //    //Expand();
+        //});
+       
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+
+        //下拉框绑定项目计划
+        function BindProject() {
+            $("#projectid").html("");
+            $("#projectid").append("<option value=''>==请选择==</option>");
+            AjaxJson("/PM/PM_CostItem/ProjectListJson", { ptid: $("#projectid").val() }, function (DataJson) {
+                $.each(DataJson, function (i) {
+                    $("#projectid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+                });
+                $("#projectid").change(function () {
+                    var ptid = $("#projectid").val();
+
+                    $("#gridTable").jqGrid('setGridParam', {
+                        url: "@Url.Content("~/PM/PM_CostItem/TreeGridListJson")?id=" + ptid,
+                    }).trigger('reloadGrid');
+
+
+                });
+            });
+        };
+    });
+    @*//加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/PM/PM_CostItem/GridJson")",
+        datatype: "json",
+        height: $(window).height() - 50,
+        autowidth: true,
+        colModel: [
+                { label: '科目ID', name: 'piid', index: 'piid', width: 0, align: 'left',sortable: true  },
+                { label: '项目ID', name: 'ptid', index: 'ptid', width: 0, align: 'left',sortable: true  },
+                { label: '科目编码', name: 'picode', index: 'picode', width: 0, align: 'left',sortable: true  },
+                { label: '科目名称', name: 'piname', index: 'piname', width: 0, align: 'left',sortable: true  },
+                { label: '科目预算金额', name: 'pibudget', index: 'pibudget', width: 0, align: 'left',sortable: true  },
+                { label: '备注说明', name: 'remark', index: 'remark', width: 0, align: 'left',sortable: true  },
+                { label: '上级节点ID', name: 'parentid', index: 'parentid', width: 0, align: 'left',sortable: true  },
+                { label: '删除标志', name: 'DeleteMark', index: 'DeleteMark', width: 0, align: 'left',sortable: true  },
+                { label: '创建时间', name: 'CreateDate', index: 'CreateDate', width: 0, align: 'left',sortable: true  },
+                { label: '创建用户主键', name: 'CreateUserId', index: 'CreateUserId', width: 0, align: 'left',sortable: true  },
+                { label: '创建用户', name: 'CreateUserName', index: 'CreateUserName', width: 0, align: 'left',sortable: true  },
+                { label: '修改时间', name: 'ModifyDate', index: 'ModifyDate', width: 0, align: 'left',sortable: true  },
+                { label: '修改用户主键', name: 'ModifyUserId', index: 'ModifyUserId', width: 0, align: 'left',sortable: true  },
+                { label: '修改用户', name: 'ModifyUserName', index: 'ModifyUserName', width: 0, align: 'left',sortable: true  },
+        ],
+        pager: false,
+        sortname: '',
+        sortorder: 'asc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+    });
+    }*@
+
+
+    //加载表格
+    function GetGrid() {
+        var ptid = $("#projectid").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_CostItem/TreeGridListJson")?id=" + ptid,
+            datatype: "json",
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "orderid",
+            height: $(window).height() - 110,
+            autowidth: true,
+            //cellEdit:  true,
+            colModel: [
+                    { label: '科目ID', name: 'piid', index: 'piid', width: 0, align: 'left', hidden: true, key: true }, //, hidden: true
+                    { label: '项目ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', hidden: true },
+                    { label: '科目编码', name: 'picode', index: 'picode', width: 100, align: 'left' },
+                    { label: '科目名称', name: 'piname', index: 'piname', width: 300, align: 'left' },
+                    { label: '排序', name: 'orderid', index: 'orderid', width: 0, align: 'left', hidden: true },
+            ],
+            pager: "false",
+            rownumbers: true,
+            shrinkToFit: true,
+            //gridview: true,
+            rowNum: 100000,
+            treeReader: {
+                parent_id_field: "parentid",
+                level_field: "level",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            },
+        });
+    }
+
+    //引入
+    function btn_import() {
+        var ptid = $("#projectid").val();
+
+        //alert(ptid);
+        if (ptid == null || ptid == undefined || ptid == '') {
+            tipDialog('请选择一个项目！', 4, 'warning');
+            return;
+        }
+
+        confirmDialog("提示", "引入科目将删除现有科目，是否继续？", function (r) {
+            if (!r) return;
+            var url = "/PM/PM_CostItem/ImportSelect?KeyValue=" + ptid;
+            openDialog(url, "CostItemImportSelect", "选择成本科目模板", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            },this);
+
+        });
+
+        
+    }
+    ////新增
+    //function btn_add() {
+    //    var url = "/PM/PM_CostItem/Form"
+    //    openDialog(url, "Form", "新增项目成本科目设置", 770, 395, function (iframe) {
+    //        iframe.AcceptClick();
+    //    });
+    //}
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "piid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_CostItem/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑项目成本科目设置", 770, 100, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "piid");
+        if (!IsDelData(KeyValue)) {
+            return;
+        }
+        var grid = $("#gridTable");
+        var sel_id = grid.getGridParam('selrow');
+        var index = grid.jqGrid('getInd', sel_id);
+
+       
+        if (grid.getNodeChildren(grid.jqGrid('getLocalRow', KeyValue)).length > 0) {
+            tipDialog('该节点下有子节点无法删除！', 4, 'warning');
+            return;
+        }
+        var delparm = 'KeyValue=' + KeyValue;
+        delConfirm('/PM/PM_CostItem/Delete', delparm, "确实要删除么？");
+    }
+    ////明细
+    //function btn_detail() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+    //    if (IsChecked(KeyValue)) {
+    //        var url = "/PM/PM_CostItem/Detail?KeyValue=" + KeyValue;
+    //        Dialog(url, "Detail", "项目成本科目设置明细", 820, 500);
+    //    }
+    //}
+
+
+
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>
+                    项目：
+                </th>
+                <td class="formValue">
+                    <select id="projectid" class="txtselect" datacol="yes" style="width:200px; height:25px;"></select>
+                    <span>
+                        展开层级：
+                        <button id="button1" class="btnSearch1">1</button>
+                        <button id="button2" class="btnSearch1">2</button>
+                        <button id="button3" class="btnSearch1">3</button>
+                        <button id="button4" class="btnSearch1">4</button>
+                        <button id="button5" class="btnSearch1">5</button>
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+    </div>
+</div>

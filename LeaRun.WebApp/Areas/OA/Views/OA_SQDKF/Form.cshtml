@@ -1,0 +1,138 @@
+﻿@{
+    ViewBag.Title = "OA_SQDKF[OA_SQDKF]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        BindDropItem("#AWtlx", "软件处理问题", "==请选择==");
+        BindDropItem("#Shad", "工作紧急程度", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_SQDKF/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        } else {
+            AjaxJson("/OA/OA_SQDKF/GetGridListValue", {}, function (data) {
+                $("#Apn").val(data.row);
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+       debugger
+        if ($("#Apdpt").val() == "" || $("#Apdpt").val() == null) {
+            tipDialog("问题标题不能为空、请填写！", 3, -1);
+            return false;
+        }
+     
+        var postData = GetWebControls("#form1");
+        var ue = UE.getEditor('Dprd');
+        var dprd = ue.getContent();//编辑器的带格式的内容
+        postData["Dprd"] = dprd;
+        AjaxJson("/OA/OA_SQDKF/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=AptId&NameControl=Apt&FrameName=Form&DepartmentIdControl=ApdId&DepartmentNameControl=Apd";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+
+</script>
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+@*<script src="~/Content/Scripts/ueditor/ueditor.all.min.js"></script>*@
+
+<!--编辑器组件start-->
+@*<script src="~/Content/Scripts/ckeditor/ckeditor.js"></script>*@
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+        <tr>
+            <th class='formTitle '>申请单号：</th>
+            <td class='formValue'>
+                <input id="Apn" type="text" readonly="readonly" class="txt" datacol="yes" err="申请单号">
+            </td>
+            <th class='formTitle required'>申请日期：</th>
+            <td class='formValue'>
+                <input id="Apdate" type="text" class="txt Wdate" value="@LeaRun.Utilities.DateTimeHelper.GetTodaymss()" datacol="yes" err="申请日期" checkexpession="NotNull">
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>申请人：</th>
+            <td class='formValue'>
+                <input id="AptId" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="Apt" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="申请人" checkexpession="NotNull" value="@LeaRun.Utilities.ManageProvider.Provider.Current().UserName" />
+            </td>
+            <th class='formTitle required'>申请部门：</th>
+            <td class='formValue'>
+                <input id="ApdId" type="text" class="txt" hidden="hidden" />
+                <input id="Apd" type="text" class="txt" value="@LeaRun.Utilities.ManageProvider.Provider.Current().DepartmentName" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>问题标题：</th>
+            <td class='formValue'>
+                <input id="state" type="text" class="txt" hidden="hidden" />
+                <input id="Apdpt" type="text" class="txt" placeholder="请输入标题!" />
+            </td>
+            <th class='formTitle required'>问题类型：</th>
+            <td class='formValue'>
+                <select id="AWtlx" class="txt" datacol="yes" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>紧急层度：</th>
+            <td class='formValue'>
+                <select id="Shad" class="txt" datacol="yes" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>需求描述：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="Dprd" style="width:100%;height:450px;"></textarea>
+            </td>
+        </tr>
+    </table>
+    
+</form>
+
+<script type="text/javascript">
+    var editor = new baidu.editor.ui.Editor({
+        UEDITOR_HOME_URL: '/Content/Scripts/ueditor/',//配置编辑器路径
+        iframeCssUrl: '/Content/Scripts/ueditor/themes/iframe.css',//样式路径
+        initialContent: '',//初始化编辑器内容
+        autoHeightEnabled: true,//高度自动增长
+        minFrameHeight: 1000//最小高度
+    });
+    editor.render('Dprd');
+
+</script>

@@ -1,0 +1,101 @@
+@{
+    ViewBag.Title = "OA_LCDJ[里程登记]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_LCDJ/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_LCDJ/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>外出单编号：</th>
+            <td class='formValue'>
+                <input id="wcdbh" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle '>外出日期：</th>
+            <td class='formValue'>
+                <input id="wcrq" maxlength=23 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>使用部门：</th>
+            <td class='formValue'>
+                <input id="sybm" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue'>
+                <input id="cbzx" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>外出时间：</th>
+            <td class='formValue'>
+                <input id="wcsj" maxlength=23 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <input id="jssj" maxlength=23 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>公务车起始里程数：</th>
+            <td class='formValue'>
+                <input id="gwcqslcs" maxlength=9 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle '>公务车结束里程数：</th>
+            <td class='formValue'>
+                <input id="gwcjslcs" maxlength=9 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>私用车里程数：</th>
+            <td class='formValue'>
+                <input id="sylcs" maxlength=9 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle '>私车里程报销费：</th>
+            <td class='formValue'>
+                <input id="sclcbxf" maxlength=9 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>私车高速过路费：</th>
+            <td class='formValue'>
+                <input id="scgsglf" maxlength=9 type="text" class="txt" />
+            </td>
+      
+            <th class='formTitle '>外租车费用：</th>
+            <td class='formValue'>
+                <input id="wzcfy" maxlength=9 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

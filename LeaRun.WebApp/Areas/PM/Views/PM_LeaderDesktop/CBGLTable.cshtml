@@ -1,0 +1,255 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<style>
+    .cblinked a:hover {
+        color: #0000ff;
+        text-decoration: underline;
+    }
+</style>
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+        });
+    })
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_LeaderDesktop/CBGLGridPageListJson")?KeyValue=" + GetQuery('KeyValue'),
+            datatype: "json",
+            height: 'auto',
+            autowidth: true,
+            colModel: [
+                { label: '项目ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', hidden: true },
+                {
+                    label: '开工日期', name: 'actualbegintime', index: 'actualbegintime', width: 100, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }, fixed: true
+                },
+                { label: '项目名称', name: 'pname', index: 'pname', width: 150, align: 'left',sortable:true },
+                { label: '预算投资成本（1）', name: 'pibudget', index: 'pibudget', width: 100, align: 'right', formatter: "number" },
+                {
+                    label: '合同成本（2）', name: 'ht', index: 'ht', width: 100, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+                        htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                        htnumber = "<a href=\"#\" onclick=\"HTDJ('" + rowObject.ptid + "')\" class=\"cblinked\">" + htnumber + "</a>";
+                        return htnumber;
+                    },
+                },
+                {
+                    label: '变更成本（3）', name: 'bg', index: 'bg', width: 100, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+                        htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                        htnumber = "<a href=\"#\" onclick=\"HTBG('" + rowObject.ptid + "')\" class=\"cblinked\">" + htnumber + "</a>";
+                        return htnumber;
+                    },
+                },
+                {
+                    label: '合同变更后成本（4）', name: 'ht_bg', index: 'ht_bg', width: 100, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+                        htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                        //if (htnumber == 0) {
+                        //    htnumber = "";
+                        //}
+                        return htnumber;
+                    },
+                },
+                {
+                    label: '成本超预算（5=4-1）', name: 'ht_bg_pibudget', index: 'ht_bg_pibudget', width: 100, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+                        htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                        //if (htnumber == 0) {
+                        //    htnumber = "";
+                        //}
+                        return htnumber;
+                    },
+                },
+                {
+                    label: '实际结算成本（6）', name: 'js', index: 'js', width: 100, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+                        htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                        htnumber = "<a href=\"#\" onclick=\"HTJS('" + rowObject.ptid + "')\" class=\"cblinked\">" + htnumber + "</a>";
+                        return htnumber;
+                    },
+                },
+                {
+                    label: '结算超预算（7=6-1）', name: 'js_pibudget', index: 'js_pibudget', width: 100, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+                        htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                        //if (htnumber == 0) {
+                        //    htnumber = "";
+                        //}
+                        return htnumber;
+                    }, hidden: true
+                },
+                //{ label: '罚款金额', name: 'fk', index: 'fk', width: 100, align: 'right', formatter: "number" },
+                {
+                    label: '审计金额', name: 'sj', index: 'sj', width: 100, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+                        htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                        htnumber = "<a href=\"#\" onclick=\"HTSJ('" + rowObject.ptid + "')\" class=\"cblinked\">" + htnumber + "</a>";
+                        return htnumber;
+                    },
+                },
+                {
+                    label: '支付金额', name: 'zf', index: 'zf', width: 100, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+                        htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                        htnumber = "<a href=\"#\" onclick=\"HTZF('" + rowObject.ptid + "')\" class=\"cblinked\">" + htnumber + "</a>";
+                        return htnumber;
+                    },
+                },
+            ],
+            pager: "false",
+            rowNum: 10000,
+            sortname: 'actualbegintime',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true
+        });
+    }
+
+    //项目 - 合同登记
+    function HTDJ(ptid) {
+        //var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/LeaderHTDJ")?KeyValue=" + ptid;//HTDJ
+            //top.$.dialog({
+            //    id: "HTDJForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同登记",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTDJForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTDJForm", "合同登记", 900, 500);
+        }
+    }
+
+    //项目 - 合同变更
+    function HTBG(ptid) {
+        //var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTBG")?KeyValue=" + ptid;
+            //top.$.dialog({
+            //    id: "HTBGForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同变更",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTBGForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTBGForm", "合同变更", 900, 500);
+        }
+    }
+
+    //项目 - 合同结算
+    function HTJS(ptid) {
+        //var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTJS")?KeyValue=" + ptid;
+            //top.$.dialog({
+            //    id: "HTJSForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同结算",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTJSForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTJSForm", "合同结算", 900, 500);
+        }
+    }
+
+    //项目 - 合同审计
+    function HTSJ(ptid) {
+        //var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTSJ")?KeyValue=" + ptid;
+            //top.$.dialog({
+            //    id: "HTSJForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同审计",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTSJForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTSJForm", "合同审计", 900, 500);
+        }
+    }
+
+    //项目 - 合同支付
+    function HTZF(ptid) {
+        //var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTZF")?KeyValue=" + ptid;
+            //top.$.dialog({
+            //    id: "HTZFForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同支付",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTZFForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTZFForm", "合同支付", 900, 500);
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style="width:100%">
+        <table id="gridTable"></table>
+    </div>
+</div>
+

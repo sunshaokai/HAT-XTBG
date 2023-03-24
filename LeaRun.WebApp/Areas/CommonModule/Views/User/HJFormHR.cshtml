@@ -1,0 +1,916 @@
+﻿@{
+    ViewBag.Title = "用户管理》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--上传文件组件start-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script src="~/Content/Scripts/AccessoryUpload/accessoryUpload.js"></script>
+<!--上传文件组件end-->
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        Quit();
+        JRxx();
+        $("#lb").hide();
+        uploadifyK('zp');
+        BindCombobox();
+        jrBindCombobox();
+        InitControl();
+        $("#SWFUpload_0").css("margin-left", "20px");
+        $("#zpUploadify-button").css("margin-left", "52px");
+
+        //判断新增的时候。如果选择了left项目，公司、部门会自动赋值
+        if (!!GetQuery('CompanyId')) {
+            //获取公司名称
+            AjaxJson("/CommonModule/Company/SetForm", { KeyValue: GetQuery('CompanyId') }, function (data) {
+                $("#CompanyId").val(data.CompanyId);
+                $("#CompanyName").val(data.FullName);
+            });
+            //绑定部门
+            BindDepartment();
+            $("#DepartmentId").val(GetQuery('DepartmentId'));
+        }
+    })
+
+
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#CompanyName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#CompanyId").val(item.id);
+                    $('#CompanyName').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        })
+        //离职原因
+        //健康状况
+        BindDropItem("#leavingReasons", "离职原因", "==请选择==");
+        //健康状况
+        BindDropItem("#Health", "健康状况", "==请选择==");
+        //状态
+        BindDropItem("#State", "状态", "==请选择==");
+        //员工级别
+        BindDropItem("#UserType", "员工级别", "==请选择==");
+        //职位
+        //BindDropItem("#Position", "职位", "==请选择==");
+        //工作地点
+        BindDropItem("#WorkPlace", "工作地点", "==请选择==");
+        //工作性质
+        //BindDropItem("#WorkingProperty", "WorkingProperty", "==请选择==");
+        //职务
+        BindDropItem("#Duty", "Duty", "==请选择==");
+        //学历
+        BindDropItem("#Education", "Education", "==请选择==");
+        //最高学位
+        BindDropItem("#Degree", "Degree", "==请选择==");
+        //职业资格
+        BindDropItem("#Competency", "Professional", "==请选择==");
+
+        //人事信息
+        //政治面貌
+        BindDropItem("#zzmm", "政治面貌", "==请选择==");
+        //编制归属
+        BindDropItem("#bzgs", "编制归属", "==请选择==");
+        //婚姻状况
+        BindDropItem("#MaritalStatus", "MaritalStatus", "==请选择==");
+        //学历
+        BindDropItem("#xl", "Education", "==请选择==");
+        //合同签订情况
+        BindDropItem("#htqdqk", "合同签订情况", "==请选择==");
+        //招聘途径
+        BindDropItem("#zptj", "招聘途径", "==请选择==");
+        //人员性质
+        BindDropItem("#ryxz", "人员性质", "==请选择==");
+        //电脑类型
+        BindDropItem("#ComputerType", "电脑类型", "==请选择==");
+        //TimeCard
+        BindDropItem("#TimeCard", "TimeCard", "==请选择==");
+        //工作时间
+        BindDropItem("#workingtime", "工作时间", "==请选择==");
+        //工作鞋码
+        BindDropItem("#workingshoes", "工作鞋码", "==请选择==");
+
+
+    }
+    function jrBindCombobox() {
+        //加载公司
+        $("#jrCompanyName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#jrCompanyId").val(item.id);
+                    $('#jrCompanyName').val(item.text);
+                    //加载部门
+                    jrBindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        })
+    }
+    //部门下拉框
+    //function BindDepartment() {
+    //    $("#DepartmentId").html("");
+    //    $("#DepartmentId").append("<option value=''>==请选择==</option>");
+    //    AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#CompanyId").val() }, function (DataJson) {
+    //        $.each(DataJson, function (i) {
+    //            $("#DepartmentId").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+    //        });
+    //    })
+    //}
+    //初始化绑定下拉框
+    function BindDepartment() {
+        //加载部门
+        $("#DepartmentName").focus(function () {
+            var objId = this.id;
+
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    if (item.OrganizationalType == 2) {
+                        $("#DepartmentId").val(item.id);
+                        $('#DepartmentName').val(item.text);
+                        gangwen('#DepartmentId');
+                    } else {
+                        alert("请选择部门！");
+                    }
+
+                },
+                url: "@Url.Content("~/CommonModule/Department/AllTreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        });
+    }
+    function jrBindDepartment() {
+        //加载部门
+        $("#jrDepartmentName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    if (item.OrganizationalType == 2) {
+                        $("#jrDepartmentId").val(item.id);
+                        $('#jrDepartmentName').val(item.text);
+                        jrgangwen('#jrDepartmentId');
+                    } else {
+                        alert("请选择部门！");
+                    }
+                },
+                url: "@Url.Content("~/CommonModule/Department/AllTreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        });
+    }
+    var state1 = "";
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/User/SetUserForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                state1 = data["State"];
+                data['PositiveTime'] = formatDate(data['PositiveTime'], 'yyyy-MM-dd');
+                data['TurnoverTime'] = formatDate(data['TurnoverTime'], 'yyyy-MM-dd');
+                data['Birthday'] = formatDate(data['Birthday'], 'yyyy-MM-dd');
+                data['ContractStartDate'] = formatDate(data['ContractStartDate'], 'yyyy-MM-dd');
+                data['ContractEndDate'] = formatDate(data['ContractEndDate'], 'yyyy-MM-dd');
+                data['EntryTime'] = formatDate(data['EntryTime'], 'yyyy-MM-dd');
+                data['GraduateDate'] = formatDate(data['GraduateDate'], 'yyyy-MM-dd');
+                //$("#PostName").append("<option>" + data['PostName'] + "</option>")
+                Quit(data.State);
+                SetWebControls(data);
+                // 无固定日期判断
+                if ($("#IsFixedDate").attr("checked") == "checked") {
+                    document.getElementById("ContractEndDate").disabled = true;
+                    $("#ContractEndDate").attr("style", "background:gray");
+                }
+                else {
+                    document.getElementById("ContractEndDate").disabled = false;
+                    $("#ContractEndDate").attr("style", "background:white");
+                }
+                GetFileFormK(data, 'zp');
+                BindDepartment(); $("#DepartmentId").val(data.DepartmentId);
+                jrBindDepartment(); $("#jrDepartmentId").val(data.jrDepartmentId);
+                gangwen('#DepartmentId'); $("#PostName").val(data['PostName']);
+                jrgangwen('#jrDepartmentId'); $("#jrPostName").val(data['jrPostName']);
+                $("#Password").val("******");
+            });
+        } else {
+            $("#Code").val('@ViewBag.Code');
+            $("#Password").val('123456');
+        }
+    }
+    function JRxx(der) {
+        var der = $(der).val()
+        if (der == '+') {
+            $("#jrxx").val('-');
+            $("#jr1").show();
+            $("#jr2").show();
+            $("#jr3").show();
+        }
+        else {
+            $("#jrxx").val('+');
+            $("#jr1").hide();
+            $("#jr2").hide();
+            $("#jr3").hide();
+        }
+    }
+    //无固定日期选中事件
+    function IsFixedDateClick() {
+        var IsFixedDate = document.getElementById("IsFixedDate");
+        // var ContractStartDate = document.getElementById("ContractStartDate");
+        var ContractEndDate = document.getElementById("ContractEndDate");
+        if (IsFixedDate.checked == false) {
+            //原来有期限
+            //   ContractStartDate.disabled = false;
+            ContractEndDate.disabled = false;
+            //  $("#ContractStartDate").attr("style", "background:white");
+            $("#ContractEndDate").attr("style", "background:white");
+        } else {
+            //原来无期限
+            //   ContractStartDate.disabled = true;
+            ContractEndDate.disabled = true;
+            // $("#ContractStartDate").attr("style", "background:gray");
+            $("#ContractEndDate").attr("style", "background:gray");
+        }
+    };
+
+
+    //跟新部门主管信息
+    function gxbmzg(det) {
+        var det = $(det).val();
+        var nameid = GetQuery('KeyValue');
+        var boxes = document.getElementsByName("IsHeader");
+        if (det != null && det != "") {
+            AjaxJson("/CommonModule/User/Setgxzg", { KeyValue: nameid }, function (data) {
+                if (data != null && data != "") {
+                    var res = confirm("该部门已有主管，确定任命该员工为新的部门主管吗？");
+
+                    if (res == true) {
+                        AjaxJson("/CommonModule/User/Name", { KeyValue: nameid }, function (datae) {
+                            tipDialog(data.Message, data.Code, data.Success);
+                        })
+                    } else {
+                        return;
+                    }
+                }
+
+            })
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            postData["BuildFormJson"] = JSON.stringify(GetWebControls("#CustomAttribute"));
+            postData["zp"] = $("#zpImage").attr("src");
+            var postName = $("#PostName").val();
+            var jrPostName = $("#JRPostName").val();
+            var State = $("#State").val();
+            var leavingReasons = "";
+            var TurnoverTime = $("#TurnoverTime").val();
+            if (State == "已离职") {
+                leavingReasons = $("#leavingReasons").val();
+                if (IsChecked(leavingReasons)) {
+                    if (IsChecked(TurnoverTime)) {
+                        AjaxJson("/CommonModule/User/SubmitUserForm?KeyValue=" + GetQuery('KeyValue') + "&delay=" + GetQuery('delay') + "&postName=" + postName + "&jrPostName=" + jrPostName+"&State1="+state1, postData, function (data) {
+                            tipDialog(data.Message, 3, data.Code);
+                            top.frames[tabiframeId()].windowload();
+                            closeDialog();
+                        });
+                    }
+                    else {
+                        tipDialog("请输入离职时间", 3, "-1");
+                    }
+                   
+                }
+                else {
+                    tipDialog("请选择离职原因", 3, "-1");
+                }
+            }
+            else {
+                AjaxJson("/CommonModule/User/SubmitUserForm?KeyValue=" + GetQuery('KeyValue') + "&delay=" + GetQuery('delay') + "&postName=" + postName + "&jrPostName=" + jrPostName, postData, function (data) {
+                    tipDialog(data.Message, 3, data.Code);
+                    top.frames[tabiframeId()].windowload();
+                    closeDialog();
+                });
+            }
+        }, 200);
+    }
+
+    function selectLeader() {
+        var url = "/CommonModule/User/SelectLeader";
+        openDialog(url, "SelectLeader", "直属领导选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function jrselectLeader() {
+        var url = "/CommonModule/User/SelectLeader";
+        openDialog(url, "SelectLeader", "直属领导选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    var i = 0;
+    //离职日期填写
+    function LZRQ(der) {
+        var dt = $(der).val();
+        Quit(dt);
+    }
+    function Quit(der) {
+        if (der == "已离职" || der == "放弃入职") {
+            $("#TurnoverTime").show();
+            $("#xs").show();
+            $("#yc").hide();
+            $("#t1").hide();
+            $("#cx").hide();
+            $("#sx").show();
+            $("#yuan").show();
+        } else {
+            $("#TurnoverTime").hide();
+            $("#xs").hide();
+            $("#sx").hide();
+            $("#yuan").hide();
+            $("#yc").show();
+            $("#t1").show();
+            $("#cx").show();
+        }
+    }
+    //上传文件
+    function uploadifyK(objId) {
+        $("#" + objId + 'Uploadify').uploadify({
+            uploader: '/CommonModule/User/UploadFile',
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "上传头像",
+            height: 24,
+            width: 70,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                $("#zpImage").attr("src", DataJson.Path);
+            }
+        });
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=jrLeader&NameControl=jrLeaderName&FrameName=Form&DepartmentCodeControl=jrCostCenter";
+        openDialog(url, "UserSelect", "选择主管", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function GetFileFormK(data, objId) {
+        if (data[objId] != null) {
+            $("#zpImage").attr("src", data['zp']);
+        }
+    }
+    //删除文件
+    function DeleteFileK(id) {
+        var $Id = $("#" + id);
+        var path = $Id.attr('path');
+        AjaxJson("/CommonModule/User/DeleteUploadFile", { Path: '~/R' + path.split('/R')[1] }, function (Data) {
+            $Id.parent().remove();
+        });
+    }
+    function selectList() {
+        var url = "/OA/OA_ZWDJ/ZWDJSelect";
+        openDialog(url, "ZWDJSelect", "职位等级选择", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //岗位选则
+    function gangwen(det) {
+        var dt = $(det).val();
+        AjaxJson("/CommonModule/User/Gangwen", { KeyValue: dt }, function (data) {
+            $("#PostName").empty();
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#PostName").append($("<option></option>").val(data.rows[i]["id"]).html(data.rows[i]["fullname"]));
+            }
+        })
+    }
+    function jrgangwen(det) {
+        var dt = $(det).val();
+        AjaxJson("/CommonModule/User/Gangwen", { KeyValue: dt }, function (data) {
+            $("#jrPostName").empty();
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#jrPostName").append($("<option></option>").val(data.rows[i]["id"]).html(data.rows[i]["fullname"]));
+            }
+        })
+    }
+    //清除兼任信息
+    function btn_Eliminate() {
+        var KeyValue = GetQuery('KeyValue');
+        AjaxJson("/CommonModule/User/Eliminate", { KeyValue: KeyValue }, function (data) {
+            tipDialog(data.Message, data.Code, data.Success);
+            iframe.AcceptClick(w_index);
+        })
+    }
+    ////岗位用户批量
+    //function btn_MemberBatch() {
+    //    var url = "/CommonModule/Permission/AndElsePositionBatchEdit?KeyValue=" + GetQuery('KeyValue');
+    //    FullDialog(url, "AllotMember", "岗位用户批量设置", 900, 650, function (iframe) {
+    //        iframe.AcceptClick();
+    //    }, function () {
+    //        if (!!GetQuery('KeyValue')) {
+    //            AjaxJson("/CommonModule/User/SetUserForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+    //                $("#PostName").val(data.PostName);
+    //            });
+    //        }
+
+    //    });
+
+    //}
+
+</script>
+<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>
+<form id="form1">
+    <div id="message" style="display: none; padding: 1px; padding-bottom: 0px;"></div>
+    <div class="bd" style="border-bottom: none; margin: 1px;">
+        <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+            <div class="tab_list_top" style="position: absolute">
+                <div id="Tabbasic" class="tab_list bd actived" onclick="Tabchange('basic')">基本信息</div>
+                <div id="Tabwork" class="tab_list bd " onclick="Tabchange('work')">个人信息</div>
+                <div id="Tabwork" class="tab_list bd " onclick="Tabchange('lxr')">紧急联络人信息</div>
+                @* <div id="TabCustomAttribute" class="tab_list bd " onclick="Tabchange('CustomAttribute')">自定义属性</div>*@
+            </div>
+        </div>
+    </div>
+    <div class="ScrollBar" style="margin: 1px; overflow: hidden;">
+        <!--基本信息-->
+        <div id="basic" class="tabPanel">
+            <table class="form">
+                <tr>
+                    <td rowspan="7" style="border-bottom-color:transparent;background:#F7F7F7;text-align:center;margin:0 auto;padding:0 auto;">
+                        <div>
+                            <img src="~/Content/Images/fileType/gif_72.png" width="144" height="150" id="zpImage" />
+                            <input id="zpUploadify" name="zpUploadify" type="file" style="text-align:center;margin:0 auto;padding:0 auto;" />
+                        </div>
+                    </td>
+                    <th class="formTitle required">员工姓名：</th>
+                    <td class="formValue">
+                        <input id="RealName" type="text" class="txt" datacol="yes" err="员工姓名" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">工号：</th>
+                    <td class="formValue">
+
+                        <input id="zp" type="text" class="txt" hidden="hidden" />
+                        <input id="Code" onblur="FieldExist(this.id,'Base_User','UserId','工号')" type="text" class="txt" datacol="yes" err="工号" checkexpession="NotNull" />
+                    </td>
+
+                </tr>
+                <tr>
+                    <th class="formTitle required">英文名：</th>
+                    <td class="formValue">
+                        <input id="EName" type="text" class="txt" />
+                    </td>
+                    <th class="formTitle required">员工状态：</th>
+                    <td class="formValue">
+                        <select id="State" class="txtselect" datacol="yes" err="员工状态" checkexpession="NotNull" onchange="LZRQ('#State')"></select>
+                    </td>
+
+                </tr>
+                <tr>
+                    <th class="formTitle">性别：</th>
+                    <td class="formValue">
+                        <select id="Gender" class="txtselect">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </td>
+                    <th class="formTitle ">薪酬类型：</th>
+                    <td class="formValue">
+                        <input id="xctype" type="text" class="txt" readonly="readonly" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle ">工作地点：</th>
+                    <td class="formValue">
+                        <select id="WorkPlace" class="txtselect"></select>
+                    </td>
+                    <th class="formTitle required">工作时间：</th>
+                    <td class="formValue">
+                        <select id="workingtime" class="txtselect" datacol="yes" err="工作时间" checkexpession="NotNull"></select>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle ">公司电子邮箱：</th>
+                    <td class="formValue">
+                        <input id="Email" type="text" class="txt" />
+                    </td>
+                </tr>
+                <tr>
+                    <td class="formValue" colspan="4" style="text-align:center">
+                        <hr style="border:1px dotted">
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">入职日期：</th>
+                    <td class="formValue">
+                        <input id="EntryTime" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+                    </td>
+                    <th class="formTitle">转正日期：</th>
+                    <td class="formValue">
+                        <input id="PositiveTime" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+                    </td>
+                </tr>
+                <tr>
+                    <td class="formTitle" rowspan="20" style="border-top-color:transparent;"></td>
+                    <th class="formTitle"></th>
+                    <td class="formValue">
+                        <span class="item">
+                            <input id="IsHeader" name="IsHeader" type="checkbox" style="vertical-align: middle;" onchange="gxbmzg('#IsHeader')" />
+                            <label for="IsHeader" style="vertical-align: middle;padding-left:20px">部门主管</label>
+                            &nbsp;&nbsp;
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">合同日期起：</th>
+                    <td class="formValue">
+                        <input id="ContractStartDate" type="text" class="txt Wdate" onfocus="WdatePicker()" />
+                    </td>
+                    <th class="formTitle">合同日期止：</th>
+                    <td class="formValue">
+                        <input id="ContractEndDate" type="text" class="txt Wdate" onfocus="WdatePicker()" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle"></th>
+                    <td class="formValue"></td>
+                    <th class="formTitle"></th>
+                    <td class="formValue">
+                        <span class="item">
+                            <input id="IsFixedDate" name="IsFixedDate" onchange="IsFixedDateClick()" type="checkbox" style="vertical-align: middle;" />
+                            <label for="IsFixedDate" style="vertical-align: middle;padding-left:20px">合同无固定日期</label>
+                            &nbsp;&nbsp;
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle" id="yc">离职日期：</th>
+                    <td class="formValue" id="cx">
+                        <input id="t1" type="text" class="txt" readonly="readonly" />
+                    </td>
+                    <th class="formTitle" id="xs">离职日期：</th>
+                    <td class="formValue" id="sx">
+                        <input id="TurnoverTime" type="text" class="txt Wdate" onfocus="WdatePicker()" />
+                    </td>
+                    <th class="formTitle required">入职前工龄：</th>
+                    <td class="formValue">
+                        <input id="totalYear" type="text" class="txt" datacol="yes" err="入职前工龄" checkexpession="isZs" />
+                    </td>
+                </tr>
+                <tr id="yuan">
+                    <th class="formTitle ">离职原因：</th>
+                    <td class="formValue">
+                        <select type="text" class="txtselect" id="leavingReasons"></select>
+                    </td>
+                    <th class="formTitle " colspan="2"></th>
+                </tr>
+                <tr>
+                    <td class="formValue" colspan="4" style="text-align:center">
+                        <hr style="border:1px dotted">
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">所在公司：</th>
+                    <td class="formValue">
+                        <input id="CompanyId" hidden="hidden" />
+                        <input id="CompanyName" type="text" class="txt icontree" datacol="yes" err="所在公司" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">所在部门：</th>
+                    <td class="formValue">
+                        <input id="DepartmentId" type="hidden" />
+                        <input id="DepartmentName" type="text" class="txt icontree" datacol="yes" err="所在部门" checkexpession="NotNull" />
+                        @*<select id="DepartmentId" class="txtselect" datacol="yes" err="所在部门" checkexpession="NotNull"></select>*@
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">直属领导：</th>
+                    <td class="formValue">
+                        <input id="Leader" type="hidden" />
+                        <input id="LeaderName" type="text" class="txt icontree" readonly="readonly" onclick="selectLeader()" datacol="yes" err="直属领导" checkexpession="NotNull" onblur="inputModify(event)" />
+                    </td>
+                    <th class="formTitle ">成本中心：</th>
+                    <td class="formValue">
+                        <input id="CostCenter" type="text" class="txt" />
+                        @*<select id="CostCenter" class="txtselect"></select>*@
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle ">岗位：</th>
+                    <td class="formValue">
+                        <select id="PostName" class="txt icontree" readonly="readonly"></select>
+                        @*<select id="Position" class="txtselect"></select>*@
+                    </td>
+                    <th class="formTitle ">职位：</th>
+                    <td class="formValue">
+                        <input id="PositionClass" type="hidden" class="txt icontree" />
+                        <input id="PositionClassName" type="text" class="txt icontree" readonly="readonly" onclick="selectList()" />
+                        @*<select id="PositionClass" class="txtselect"></select>*@
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">兼任信息：</th>
+                    <td class="formValue">
+                        <input id="jrxx" type="text" class="txt" value="+" onclick="JRxx('#jrxx')" readonly="readonly" />
+                    </td>
+                    <th><button type="button" class="inp" onclick="btn_Eliminate()">清除兼任信息</button></th>
+                    <th class="formTitle"></th>
+                </tr>
+                <tr id="jr1">
+                    <th class="formTitle ">所在公司：</th>
+                    <td class="formValue">
+                        <input id="jrCompanyId" hidden="hidden" />
+                        <input id="jrCompanyName" type="text" class="txt icontree" />
+                    </td>
+                    <th class="formTitle ">所在部门：</th>
+                    <td class="formValue">
+                        <input id="jrDepartmentId" type="hidden" />
+                        <input id="jrDepartmentName" type="text" class="txt icontree" />
+                        @*<select id="DepartmentId" class="txtselect" datacol="yes" err="所在部门" checkexpession="NotNull"></select>*@
+                    </td>
+                </tr>
+                <tr id="jr2">
+                    <th class="formTitle ">直属领导：</th>
+                    <td class="formValue">
+                        <input id="jrLeader" type="hidden" />
+                        <input id="jrLeaderName" type="text" class="txt" readonly="readonly" onclick="selectName()" onblur="inputModify(event)" />
+                    </td>
+                    <th class="formTitle ">成本中心：</th>
+                    <td class="formValue">
+                        <input id="jrCostCenter" type="text" class="txt" />
+                        @*<select id="CostCenter" class="txtselect"></select>*@
+                    </td>
+                </tr>
+                <tr id="jr3">
+                    <th class="formTitle ">岗位：</th>
+                    <td class="formValue">
+                        <select id="jrPostName" class="txt icontree" readonly="readonly"></select>
+                        @*<select id="Position" class="txtselect"></select>*@
+                    </td>
+                </tr>
+                <tr>
+                    <td class="formValue" colspan="4" style="text-align:center">
+                        <hr style="border:1px dotted">
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">域用户名：</th>
+                    <td class="formValue">
+                        <input id="DomainUser" type="text" class="txt" datacol="yes" err="域用户名" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">登录账号：</th>
+                    <td class="formValue">
+                        <input id="Account" type="text" class="txt" datacol="yes" err="登录账号" checkexpession="NotNull" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">门禁卡号：</th>
+                    <td class="formValue">
+                        <input id="ControlCode" type="text" class="txt" datacol="yes" err="门禁卡号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">考勤编号：</th>
+                    <td class="formValue">
+                        <input id="SignId" type="text" class="txt" datacol="yes" err="考勤编号" checkexpession="NotNull" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle ">QAD账号：</th>
+                    <td class="formValue">
+                        <input id="QADAccount" type="text" class="txt" />
+                    </td>
+                    <th class="formTitle required">TimeCard：</th>
+                    <td class="formValue">
+                        <select id="TimeCard" class="txtselect" datacol="yes" err="TimeCard" checkexpession="NotNull"></select>
+                    </td>
+
+                </tr>
+                <tr>
+                    <th class="formTitle ">工作鞋码：</th>
+                    <td class="formValue">
+                        <select id="workingshoes" class="txtselect"></select>
+                    </td>
+                    <th class="formTitle ">电脑类型：</th>
+                    <td class="formValue">
+                        <select id="ComputerType" class="txtselect"></select>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">排序编码：</th>
+                    <td class="formValue">
+                        <input id="SortCode" type="text" class="txt" />
+                    </td>
+                    <th class="formTitle">
+                        说明：
+                    </th>
+                    <td class="formValue">
+                        <textarea id="Remark" class="txt"></textarea>
+                    </td>
+                </tr>
+                <tr id="lb">
+                    <th class="formTitle"></th>
+                    <td class="formValue">
+                        <span class="item">
+                            <input id="InnerUser" name="InnerUser" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                            <label for="InnerUser" style="vertical-align: middle;padding-left:20px">内部员工</label>
+                            &nbsp;&nbsp;
+                        </span>
+                        <span class="item">
+                            <input id="Enabled" name="Enabled" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                            <label for="Enabled" style="vertical-align: middle;padding-left:20px">有效</label>
+                        </span>
+                        @*<label style="vertical-align: middle; color: red;">注意：禁用该用户后，将不能登录。</label>*@
+                    </td>
+                </tr>
+                @*<tr>
+                            <th class="formTitle ">试用期薪资：</th>
+                            <td class="formValue">
+                                <input id="syqxz" type="text" class="txt" />
+                            </td>
+
+                            <th class="formTitle ">转正薪资：</th>
+                            <td class="formValue">
+                                <input id="zzxz" type="text" class="txt" />
+                            </td>
+                        </tr>
+                    <tr>
+                        @*<th class="formTitle ">现任职薪资：</th>
+                            <td class="formValue">
+                                <input id="xrzxz" type="text" class="txt" />
+                            </td>
+                    </tr>*@
+
+            </table>
+        </div>
+        <!--工作相关-->
+        <div id="work" class="tabPanel" style="display: none;">
+            <table class="form">
+                <tr>
+                    <th class="formTitle required">身份证号：</th>
+                    <td class="formValue">
+                        <input id="IdentityCardNumber" type="text" class="txt" datacol="yes" err="身份证号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">出生日期：</th>
+                    <td class="formValue">
+                        <input id="Birthday" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+                    </td>
+
+                </tr>
+                <tr>
+                    <th class="formTitle required">手机号码：</th>
+                    <td class="formValue">
+                        <input id="Mobile" type="text" class="txt" datacol="yes" err="手机号码" checkexpession="MobileOrNull" />
+                    </td>
+                    <th class="formTitle">民族：</th>
+                    <td class="formValue">
+                        <input id="Nation" type="text" class="txt" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">籍贯：</th>
+                    <td class="formValue">
+                        <input id="NativePlace" type="text" class="txt" datacol="yes" err="籍贯" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle ">健康状况：</th>
+                    <td class="formValue">
+                        <select id="Health" class="txtselect"></select>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">户口所在地：</th>
+                    <td class="formValue">
+                        <input id="RegisteredResidence" type="text" class="txt" datacol="yes" err="户口所在地" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">实际居住地：</th>
+                    <td class="formValue">
+                        <input id="Address" type="text" class="txt" datacol="yes" err="实际居住地" checkexpession="NotNull" />
+                    </td>
+                </tr>
+                <tr>
+
+                    <th class="formTitle required">个人电子邮箱：</th>
+                    <td class="formValue">
+                        <input id="ownEmail" type="text" class="txt" datacol="yes" err="个人电子邮箱" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle "></th>
+                    <td class="formValue"></td>
+                </tr>
+                <tr>
+
+                    <th class="formTitle ">公积金账号：</th>
+                    <td class="formValue">
+                        <input id="HousingFund" type="text" class="txt" datacol="yes" err="公积金账号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle "></th>
+                    <td class="formValue"></td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">毕业日期：</th>
+                    <td class="formValue">
+                        <input id="GraduateDate" type="text" class="txt Wdate" onfocus="WdatePicker()" datacol="yes" err="毕业日期" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">所学专业：</th>
+                    <td class="formValue">
+                        <input id="Professional" type="text" class="txt" datacol="yes" err="所学专业" checkexpession="NotNull" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">最高学历：</th>
+                    <td class="formValue">
+                        <select id="Education" class="txtselect" datacol="yes" err="最高学历" checkexpession="NotNull"></select>
+                    </td>
+                    <th class="formTitle required">最高学位：</th>
+                    <td class="formValue">
+                        <select id="Degree" class="txtselect" datacol="yes" err="最高学位" checkexpession="NotNull"></select>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">婚姻状况：</th>
+                    <td class="formValue">
+                        <select id="MaritalStatus" class="txtselect" datacol="yes" err="婚姻状况" checkexpession="NotNull"></select>
+                    </td>
+
+                    <th class="formTitle required">银行卡号：</th>
+                    <td class="formValue">
+                        <input id="BankCard" type="text" class="txt" datacol="yes" err="银行卡号" checkexpession="NotNull" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">毕业院校：</th>
+                    <td class="formValue">
+                        <input id="GraduateSchool" type="text" class="txt" datacol="yes" err="毕业院校" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle ">车牌：</th>
+                    <td class="formValue">
+                        <input id="CarId" type="text" class="txt" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle ">车辆品牌：</th>
+                    <td class="formValue">
+                        <input id="CarPp" type="text" class="txt" />
+                    </td>
+                    <th class="formTitle ">车辆颜色：</th>
+                    <td class="formValue">
+                        <input id="CarColor" type="text" class="txt" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <!--紧急联络人-->
+        <div id="lxr" class="tabPanel" style="display: none;">
+            <table class="form">
+                <tr>
+                    <th class="formTitle ">紧急联系人：</th>
+                    <td class="formValue">
+                        <input id="jjlxr" type="text" class="txt" />
+                    </td>
+                    <th class="formTitle ">关系：</th>
+                    <td class="formValue">
+                        <input id="jjlxrfs" type="text" class="txt" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle ">联系电话：</th>
+                    <td class="formValue" colspan="3">
+                        <input id="Telephone" type="text" class="txt" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <!--自定义属性-->
+        @*<div id="CustomAttribute" class="tabPanel" style="display: none;">
+                @Html.Raw(@LeaRun.WebApp.BaseCommon.CreateBuildForm(2))
+            </div>*@
+    </div>
+
+</form>

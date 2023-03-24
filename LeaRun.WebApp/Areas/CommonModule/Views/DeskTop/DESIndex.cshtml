@@ -1,0 +1,257 @@
+﻿@{
+    ViewBag.Title = "DESIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var keywordsyear = "";
+    var keywordsmounth = "";
+    var getMonth = "";
+    var myDate = new Date();
+    $(function () {
+        getMonth = myDate.getMonth() + 1;
+        GetGrid();
+        BindDropItem("#keywordsyear", "年度", "==年份==");
+        BindDropItem("#keywordsmounth", "月度", "==月份==");
+        BindDropItemstr("#CostCenter", "==请选择成本中心==");
+        BindDropItemstr1("#Km", "==请选择科目==");
+        $(window).resize(jqGridHeight); tabiframeName();
+        $("#keywordsyear").val(myDate.getFullYear());
+        $("#keywordsmounth").val(myDate.getMonth() + 1);
+    })
+    function BindDropItemstr(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/CommonModule/DeskTop/BinDingItemsJson', {}, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").html(data[i].costcenter));
+            }
+            Loading(false);
+        });
+    }
+    function BindDropItemstr1(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/CommonModule/DeskTop/BinDingItemsJsonToo', {}, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").html(data[i].codelevelb));
+            }
+            Loading(false);
+        });
+    }
+    function GetGrid() {
+        debugger
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/CommonModule/DeskTop/GridPageListPlay")?year=" + myDate.getFullYear() + '&mounth=' + getMonth,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                  { label: '成本中心', name: 'costcenter', index: 'costcenter', width: 0, align: 'left', sortable: true },
+                  { label: '负责人', name: 'fzr', index: 'fzr', width: 0, align: 'left', sortable: true },
+                  { label: '一级科目代码', name: 'codelevela', index: 'codelevela', width: 0, align: 'left', sortable: true },
+                  { label: '二级科目代码', name: 'codelevelb', index: 'codelevelb', width: 0, align: 'left', sortable: true },
+                  { label: '一级科目描述', name: 'desclevela', index: 'desclevela', width: 0, align: 'left', sortable: true },
+                  { label: '二级科目描述', name: 'desclevelb', index: 'desclevelb', width: 0, align: 'left', sortable: true },
+                  {
+                      label: '本年剩余可用额', name: 'sy', index: 'sy', width: 0, align: 'left', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          var Sum = cellvalue * 1;
+                          var sto = formatNum(Sum, 2);
+                          return "<span style='Color:blue'>" + sto + "</span>"
+                      }
+                  },
+                  {
+                      label: '使用预算', name: 'syys', index: 'syys', width: 0, align: 'left', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          return "<span style='Color:blue'>" + toPercent(cellvalue) + "</span>"
+                      }
+                  },
+                  {
+                      label: '本年度预算累计额', name: 'centerms', index: 'centerms', width: 0, align: 'left', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          var Sum = cellvalue * 1;
+                          var sto = formatNum(Sum, 2);
+                          return "<font >" + sto + "</font>";
+
+                      }
+                  },
+                  {
+                      label: '至月报告累计', name: 'zybglj', index: 'zybglj', width: 0, align: 'left', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          var Sum = cellvalue * 1;
+                          var sto = formatNum(Sum, 2);
+                          return "<font >" + sto + "</font>";
+
+                      }
+                  },
+                  
+                  {
+                      label: '本月实际', name: 'bysj', index: 'bysj', width: 0, align: 'left', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          var Sum = cellvalue * 1;
+                          var sto = formatNum(Sum, 2);
+                          return "<font >" + sto + "</font>";
+
+                      }
+                  },
+                  //{
+                  //    label: '去年同期', name: 'qntq', index: 'qntq', width: 0, align: 'left', sortable: true,
+                  //    formatter: function (cellvalue, options, rowObject) {
+                  //        var Sum = cellvalue * 1;
+                  //        var sto = formatNum(Sum, 2);
+                  //        return "<font >" + sto + "</font>";
+
+                  //    }
+                  //},
+                  //{
+                  //    label: '差异1金额', name: 'cyje', index: 'cyje', width: 0, align: 'left', sortable: true,
+                  //    formatter: function (cellvalue, options, rowObject) {
+                  //        var Sum = cellvalue * 1;
+                  //        var sto = formatNum(Sum, 2);
+                  //        return "<font >" + sto + "</font>";
+
+                  //    }
+                  //},
+                  //{
+                  //    label: '差异1', name: 'cytwo', index: 'cytwo', width: 0, align: 'left', sortable: true,
+                  //    formatter: function (cellvalue, options, rowObject) {
+                  //        var Sum = cellvalue * 1;
+                  //        var sto = formatNum(Sum, 2);
+                  //        return "<font >" + sto + "</font>";
+
+                  //    }
+                  //},
+                  {
+                      label: '本月预算', name: 'byys', index: 'byys', width: 0, align: 'left', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          var Sum = cellvalue * 1;
+                          var sto = formatNum(Sum, 2);
+                          return "<font >" + sto + "</font>";
+
+                      }
+                  },
+                  {
+                      label: '差异2(实际-预算)', name: 'byt', index: 'byt', width: 0, align: 'left', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          var Sum = cellvalue * 1;
+                          var sto = formatNum(Sum, 2);
+                          if (Sum > 0) {
+                              return "<span style='Color:red'>" + sto + "</span>"
+                          } else {
+                              return "<span >" + sto + "</span>"
+                          }
+
+                      }
+                  },
+                  {
+                      label: '差异2率(实际-预算)%', name: 'byte', index: 'byte', width: 0, align: 'left', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          return "<span style='Color:blue'>" + toPercent(cellvalue) + "</span>"
+                      }
+                  },
+                  
+                  { label: '差异原因分析', name: 'contexts', index: 'contexts', width: 0, align: 'left', sortable: true },
+                  
+            ],
+            viewrecords: true,
+            rowNum: 100,
+            multiselect: true,
+            rowList: [100, 150, 200, 250, 1000],
+            pager: "#gridPager",
+            sortname: 'code',
+            sortorder: 'asc',
+            shrinkToFit: true,
+            gridview: true,
+            onSelectRow: function () {
+                SelectRowIndx = GetJqGridRowIndx("#" + this.id);
+            }
+
+        });
+        columnModelData("#gridTable");
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    function formatNum(num, n) {
+
+        //参数说明：num 要格式化的数字 n 保留小数位      
+
+        num = String(num.toFixed(n));
+        var re = /(-?\d+)(\d{3})/;
+
+        while (re.test(num)) {
+
+            num = num.replace(re, "$1,$2");
+
+        }
+
+        return num;
+    }
+    //搜索
+    function btn_Search() {
+        var year = $("#keywordsyear").val();
+        var mounth = $("#keywordsmounth").val();
+        var Km = $("#Km").val();
+        var CostCenter = $("#CostCenter").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/CommonModule/DeskTop/GridPageListPlay")?year=" + year + '&mounth=' + mounth + '&Km=' + Km + '&costcenter=' + CostCenter, page: 1
+        }).trigger('reloadGrid');
+    }
+    //function btn_Search() {
+    //    keywordsyear = $("#keywordsyear").val();
+    //    keywordsmounth = $("#keywordsmounth").val();
+    //}
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <select id="CostCenter" class="form-control"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <select id="Km" class="form-control"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <select id="keywordsyear" class="form-control"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <span class="input-group-btn">
+                            <select id="keywordsmounth" class="form-control"></select>
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

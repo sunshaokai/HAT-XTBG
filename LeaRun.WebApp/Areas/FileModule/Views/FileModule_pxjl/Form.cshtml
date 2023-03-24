@@ -1,0 +1,101 @@
+@{
+    ViewBag.Title = "FileModule_pxjl[FileModule_pxjl]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/FileModule_pxjl/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/CommonModule/FileModule_pxjl/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>id：</th>
+            <td class='formValue'>
+                <input id="id" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>mainid：</th>
+            <td class='formValue'>
+                <input id="mainid" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>userid：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>starttime：</th>
+            <td class='formValue'>
+                <input id="starttime" maxlength=23 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>endtime：</th>
+            <td class='formValue'>
+                <input id="endtime" maxlength=23 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>hs：</th>
+            <td class='formValue'>
+                <input id="hs" maxlength=18 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>times：</th>
+            <td class='formValue'>
+                <input id="times" maxlength=10 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>CreateDate：</th>
+            <td class='formValue'>
+                <input id="CreateDate" maxlength=23 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>CreateUserId：</th>
+            <td class='formValue'>
+                <input id="CreateUserId" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>CreateUserName：</th>
+            <td class='formValue'>
+                <input id="CreateUserName" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>ModifyDate：</th>
+            <td class='formValue'>
+                <input id="ModifyDate" maxlength=23 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>ModifyUserId：</th>
+            <td class='formValue'>
+                <input id="ModifyUserId" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>ModifyUserName：</th>
+            <td class='formValue'>
+                <input id="ModifyUserName" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

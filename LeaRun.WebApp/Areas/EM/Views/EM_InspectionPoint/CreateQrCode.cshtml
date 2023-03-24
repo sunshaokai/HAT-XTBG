@@ -1,0 +1,93 @@
+@{
+    ViewBag.Title = "生成二维码";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script src="~/Content/Scripts/qrcodeprint/jquery-1.10.2.js"></script>
+<script src="~/Content/Scripts/qrcodeprint/ff-range.js"></script>
+<script src="~/Content/Scripts/qrcodeprint/scripts.js"></script>
+<script src="~/Content/Scripts/qrcodeprint/jquery.qrcode.js"></script>
+<link href="~/Content/Scripts/lhgdialog/default.css" rel="stylesheet" />
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var inspectionpointname = unescape(GetQuery('inspectionpointname'));
+    var inspectionpointaddress = unescape(GetQuery('inspectionpointaddress'));
+    var buildingname = unescape(GetQuery('buildingname'));
+    var floorname = unescape(GetQuery('floorname'));
+    var id = "", text = "";
+    $(function () {
+        InitControl();
+    })
+    $(function () {
+        $(window).load(update);
+       
+    });
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            var array = KeyValue.split(",");
+            var xjdmcarray = inspectionpointname.split(",");
+            var xjddzarray = inspectionpointaddress.split(",");
+            var jzarray = buildingname.split(",");
+            var lcarray = floorname.split(",");
+
+            for (var i = 0; i < array.length; i++) {
+                if (array.length - i != 1) {
+                    $("#tableid").append("<tr><td class='formValue' style=\"padding:5px;\"><table><tr><td><div id=\"qrcodeTable" + i.toString() + "\" class=\"floatClass\"></div></td><td><div id=\"qrcodeTableContent" + i.toString() + "\" "
+                       + "class=\"floatClass\"><div class='fontClass'>巡检点名称：" + xjdmcarray[i] + "</br>巡检点地址：" + xjddzarray[i] + "</br>建筑：" + jzarray[i] + "</br>楼层：" + lcarray[i] + "</div></div></td>"
+                       + " </td></tr></table><td class='formValue' style=\"padding:5px;\" ><table><tr><td><div id=\"qrcodeTable" + (i + 1).toString() + "\" class=\"floatClass\"></div></td><td><div id=\"qrcodeTableContent" + (i + 1).toString() + "\" "
+                       + "class=\"floatClass\"><div  class='fontClass'>巡检点名称：" + xjdmcarray[i + 1] + "</br>巡检点地址：" + xjddzarray[i + 1] + "</br>建筑：" + jzarray[i + 1] + "</br>楼层：" + lcarray[i] + "</div></div></td></tr></table></td></tr>");
+                    i++;
+                } else {
+                    $("#tableid").append("<tr><td class='formValue' style=\"padding:5px;\" ><table><tr><td><div id=\"qrcodeTable" + i.toString() + "\" class=\"floatClass\"></div></td><td><div id=\"qrcodeTableContent" + i.toString() + "\" "
+                     + "class=\"floatClass\"><div  class='fontClass'>巡检点名称：" + xjdmcarray[i] + "</br>巡检点地址：" + xjddzarray[i] + "</br>建筑：" + jzarray[i] + "</br>楼层：" + lcarray[i] + "</div></div></td></tr></table></td>"
+                     + "<td class='formValue' style=\"padding:5px;\" ></td></tr>");
+                }
+            }
+            for (var i = 0; i < array.length; i++) {
+                id = "qrcodeTable" + i.toString(); text = array[i];
+                update();
+            }
+        }
+    }
+    function SubmitPrint() {
+        window.print();
+    }
+    //指定页面区域内容导入Word
+    function exportToWord() {
+        response.setHeader("Content-disposition", "attachment; filename=MyExcel.xls");
+    }
+    //指定页面区域内容导入Word  
+    function AllAreaWord() {
+        var oWD = new ActiveXObject("Word.Application");
+        var oDC = oWD.Documents.Add("", 0, 1);
+        var oRange = oDC.Range(0, 1);
+        var sel = document.body.createTextRange();
+        sel.moveToElementText(PrintA);
+        sel.select();
+        sel.execCommand("Copy");
+        oRange.Paste();
+        oWD.Application.Visible = true;
+        //window.close();  
+    }
+</script>
+<style>
+    .floatClass {
+        float:left;
+        font-family:'Arial';vertical-align:middle;height:100%;
+        margin:0 auto;
+    }
+    .fontClass {
+   font-size:20px;line-height:34px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    @*<div class="ui_buttons" style="text-align:center; background-color: #FFFFFF;border-top: 0;">
+        <input type="button" onclick="SubmitPrint();" class="green"  value="打 印">
+    </div>*@
+    
+    <img src="~/Content/Scripts/qrcodeprint/logoljq.jpg" id="img-buffer" style="display: none;" />
+    <div id="dayid">
+        <table class="form" id="tableid">
+        </table>
+    </div>
+</form>

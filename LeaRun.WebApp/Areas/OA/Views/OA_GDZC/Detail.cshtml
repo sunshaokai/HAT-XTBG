@@ -1,0 +1,165 @@
+@{
+    ViewBag.Title = "OA_GDZC[固定资产]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_GDZC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['tobuytime'] = formatDate(data['tobuytime'], 'yyyy-MM-dd');
+                SetWebLable(data);
+                SetSubFrom();
+            });
+        }
+    }
+
+
+</script>
+
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>资产编号：</th>
+            <td class='formValue'>
+                <label id="assetnumber" />
+            </td>
+            <th class='formTitle required'>电脑类型：</th>
+            <td class='formValue'>
+                <label id="computertype" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>计算机名：</th>
+            <td class='formValue'>
+                <label id="pcname" />
+            </td>
+            <th class='formTitle required'>服务编号：</th>
+            <td class='formValue'>
+                <label id="servicenumber" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>快速服务代码：</th>
+            <td class='formValue'>
+                <label id="quickservice" />
+            </td>
+
+            <th class='formTitle required'>型号：</th>
+            <td class='formValue'>
+                <label id="version" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>处理器：</th>
+            <td class='formValue'>
+                <label id="processor" />
+            </td>
+
+            <th class='formTitle required'>内存：</th>
+            <td class='formValue'>
+                <label id="memory" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>硬盘：</th>
+            <td class='formValue'>
+                <label id="harddisk" />
+            </td>
+
+            <th class='formTitle required'>操作系统：</th>
+            <td class='formValue'>
+                <label id="os" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>office软件：</th>
+            <td class='formValue'>
+                <label id="officesoftware" />
+            </td>
+
+            <th class='formTitle required'>购入年月：</th>
+            <td class='formValue'>
+                <label id="tobuytime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>使用部门：</th>
+            <td class='formValue'>
+                <label id="userdepartment" />
+                <input id="userdepartmentid" hidden="hidden" />
+            </td>
+            <th class='formTitle required'>保管人：</th>
+            <td class='formValue'>
+                <label id="keeper" />
+                <input id="keeperid" hidden="hidden" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>专用备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="dedicatedcomment" style="height:100px;" class="txt" readonly="readonly" ></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>最后使用人：</th>
+            <td class='formValue'>
+                <label id="finaluser" />
+                <input id="finaluserid" hidden="hidden" />
+            </td>
+            <th class='formTitle required'></th>
+            <td class='formValue'>
+                <input type="checkbox" name="checkbox" checked="checked" id="accessauthority" readonly="readonly"/>
+                <label for="accessauthority">上网权限</label>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>寿命（H）：</th>
+            <td class='formValue'>
+                <label id="sm" />
+            </td>
+            <th class='formTitle required'></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="isBf" readonly="readonly" />
+                    <label for="isBf">是否报废</label>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>显示器型号：</th>
+            <td class='formValue'>
+                <label id="displaymodel" />
+                <input id="displaymodelid" hidden="hidden" />
+            </td>
+            <th class='formTitle'>显示器序列号：</th>
+            <td class='formValue'>
+                <label id="displaynumber" />
+                <input id="displaynumberid" hidden="hidden" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>屏幕尺寸：</th>
+            <td class='formValue'>
+                <label id="displaysize" />
+                <input id="displaysizeid" hidden="hidden" />
+            </td>
+            <th class='formTitle'>健康状况：</th>
+            <td class='formValue'>
+                <label id="health"></label>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>备注：</th>
+            <td class='formValue'colspan="3">
+                <textarea id="comment" style="height:100px;" class="txt" readonly="readonly" ></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

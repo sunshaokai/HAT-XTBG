@@ -1,0 +1,130 @@
+@{
+    ViewBag.Title = "自定义窗口》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    function InitControl() {
+        var WidgetIndexJSON;
+        AjaxJson("/CommonModule/Desktop/SetDeskForm", {}, function (data) {
+            WidgetIndexJSON = $.parseJSON(data["DeskTop"]);
+            var aa = (WidgetIndexJSON["column1"]).substr(1); //+WidgetIndexJSON["column2"]
+            ss = aa.split(",");
+            for (var i = 0; i < ss.length; i++) {
+                $("#" + ss[i] + "").attr("checked", true);
+                $('input').customInput();
+            }
+        });
+
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        //window.setTimeout(function () {
+        var postData = GetCheckbox("#form1");
+        AjaxJson("/CommonModule/DeskTop/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 2, data.Code);
+            top.frames['tabs_iframe_7b2ff23d-d986-44e9-b4cd-34e7de1bdf30'].location.reload();
+            closeDialog();
+        });
+        //}, 200);
+    }
+    function GetCheckbox(element) {
+        var reVal = "";
+        var reVal2 = "";
+        var i = 0;
+        var j = 0;
+        $(element).find('input,select,textarea').each(function (r) {
+            var type = $(this).attr('type');
+            switch (type) {
+                case "checkbox":
+                    if ($(this).attr("checked")) {
+                        j++;
+                    }
+                    break;
+            }
+        });
+
+        //alert($(element + ' input[type="checkbox"]'));
+        if (j != 1) {
+            $(element).find('input,select,textarea').each(function (r) {
+                var id = $(this).attr('id');
+                var value = $(this).val();
+                var type = $(this).attr('type');
+                switch (type) {
+                    case "checkbox":
+                        if ($(this).attr("checked")) {
+                            i++;
+                            //if (i % 2 == 0) {
+                            //    reVal2 += ',' + id;
+                            //}
+                            //else {
+                            reVal += ',' + id;
+                            //}
+                        }
+                        break;
+                }
+            });
+            reVal = '{' + '\\\"column1\\\"' + ":" + "\\\"" + reVal + "\\\"" + '}';//+ ',' + '\\\"column2\\\"' + ":" + "\\\"" + reVal2 + "\\\"" + '}';
+        } else {
+            $(element).find('input,select,textarea').each(function (r) {
+                var id = $(this).attr('id');
+                var value = $(this).val();
+                var type = $(this).attr('type');
+                switch (type) {
+                    case "checkbox":
+                        if ($(this).attr("checked")) {
+                            reVal += ',' + id;
+                        }
+                        break;
+                }
+            });
+            reVal = '{' + '\\\"column1\\\"' + ":" + "\\\"" + reVal + "\\\"" + '}';
+        }
+
+        reVal = '"DeskTop"' + ":" + "\"" + reVal + "\"";
+        return jQuery.parseJSON('{' + reVal + '}');
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class="formTitle">选项：</th>
+            <td class="formValue" colspan="3">
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="widget_1" checked="checked" disabled="disabled" />
+                    <label for="widget_1">待办</label>
+                </span>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="widget_2" />
+                    <label for="widget_2">我的消息</label>
+                </span>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="widget_3" />
+                    <label for="widget_3">计划任务预期提醒</label>
+                </span>
+                <!--
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="widget_4" />
+                    <label for="widget_4">项目分布</label>
+                </span>
+                -->
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="widget_5" />
+                    <label for="widget_5">计划任务逾期提醒</label>
+                </span>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="widget_6" />
+                    <label for="widget_6">我的项目</label>
+                </span>
+            </td>
+        </tr>
+    </table>
+</form>

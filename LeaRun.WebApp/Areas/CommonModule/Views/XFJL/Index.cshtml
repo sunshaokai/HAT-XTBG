@@ -1,0 +1,145 @@
+@{
+    ViewBag.Title = "XFJL[下发记录监控表]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+
+        
+    //    $(".:checkbox").on('click', function () {
+    //        var val = '';
+    //        $("[name='hobby']:checkbox").each(function () {
+    //            if ($(this).attr('checked')) {
+    //                val += $(this).val() + ',';
+    //            }
+    //        });
+    //        val = val.length > 0 ? val.substr(0, val.length - 1) : '';
+    //        alert(val);
+    //    });
+    //})
+
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/CommonModule/XFJL/GridPageJsonData")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '表名', name: 'tablename', index: 'tablename', width: 0, align: 'left', sortable: true },
+                { label: '记录ID', name: 'sqlid', index: 'sqlid', width: 0, align: 'left', sortable: true },
+                { label: '唯一标志', name: 'jobnumber', index: 'jobnumber', width: 50, align: 'left', sortable: true },
+                {
+                    label: '操作', name: 'operation', index: 'operation', width: 50, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (rowObject.operation == 'c')
+                            return "新建";
+                        else if (rowObject.operation == 'u') {
+                            return "修改";
+                        } else if (rowObject.operation == 'd') {
+                            return "删除";
+                        }
+                    }
+                },
+                { label: '操作字段', name: 'operationfield', index: 'operationfield', width: 0, align: 'left',sortable: true  },
+                { label: '操作字段值', name: 'operationfieldvalue', index: 'operationfieldvalue', width: 0, align: 'left',sortable: true  },
+                {
+                    label: '状态', name: 'state', index: 'state', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (rowObject.state == '1')
+                            return "<a style='color:blue'>下发成功</a>";
+                        else if (rowObject.state == '2') {
+                            return "<a style='color:red'>下发失败</a>";
+                        } else if (rowObject.state=='0') {
+                            return "<a style='color:green'>未下发</a>";
+                        }
+                    }
+                },
+                {
+                    label: '时间', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh时mm分ss秒');
+                    }
+                }
+        ],
+        pager: "#gridPager",
+        sortname: 'createdate',
+        sortorder: 'asc',
+        rownumbers: true,
+        multiselect: true,
+        shrinkToFit: true,
+        gridview: true,
+        onSelectRow: selectd(),
+    });
+}
+
+
+    function selectd(a,b) {
+        console.log(a,b);
+    }
+
+    function Issued(){
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+        AjaxJson("/CommonModule/XFJL/xfContrller", { KeyValue: KeyValue }, function (data) {
+        
+            windowload();
+            tipDialog(data.Message, 3, data.Code);
+        });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/CommonModule/XFJL/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/CommonModule/XFJL/GridPageJsonData")?keywords=" + keywords, page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

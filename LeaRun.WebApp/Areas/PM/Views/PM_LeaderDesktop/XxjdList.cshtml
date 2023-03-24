@@ -1,0 +1,64 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height());
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_xxjd/GridPageListJson")?ptid=" + GetQuery('KeyValue'),
+            datatype: "json",
+            height: $(window).height(),
+            autowidth: true,
+            colModel: [
+                     { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                        { label: '主题', name: 'ptheme', index: 'ptheme', align: 'left', sortable: true },
+                        { label: '汇报人', name: 'createuserName', index: 'createuserName', width: 120, align: 'left', hidden: true },
+                        { label: '所属项目', name: 'pname', index: 'pname', width: 120, align: 'left' },
+                        {
+                            label: '汇报时间', name: 'createdate', index: 'createdate', width: 100, align: 'left', formatter: function (cellvalue, options, rowObject) {
+                                return formatDate(cellvalue, 'yyyy-MM-dd');
+                            }
+                        }
+            ],
+            pager: "#gridPager",
+            sortname: 'createdate',
+            sortorder: 'desc',
+            shrinkToFit: true,
+            rownumbers: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_xxjd/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "_Detail", "形象进度明细", 800, 550);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+</script>
+<div class="layoutPanel layout-center">
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

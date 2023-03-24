@@ -1,0 +1,107 @@
+@{
+    ViewBag.Title = "OA_GYSCPXX[OA_GYSCPXX]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        var KeyValue = GetQuery('KeyValue');
+        var Salesid = GetQuery('Salesid');
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_ALquotation/GridPageListJsonSon", { KeyValue: KeyValue, InsId: Salesid }, function (data) {
+                data['LeadTime'] = formatDate(data['LeadTime'], 'yyyy-MM-dd');
+                $("#ItemName").val(data.rows[0].item2);
+                $("#TurboModel").val(data.rows[0].item3);
+                $("#MOQ").val(data.rows[0].item9);
+                $("#LeadTime").val(data.rows[0].item12);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var KeyValue = GetQuery('KeyValue');
+        var Salesid = GetQuery('Salesid');
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_GYSCPXX/SuForm?KeyValue=" + KeyValue + "&Salesid="+escape(Salesid), postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>供应商名称：</th>
+            <td class='formValue'>
+                <input id="SupplierName" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>供应商代码：</th>
+            <td class='formValue'>
+                <input id="SupplierCode" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>产品类别：</th>
+            <td class='formValue'>
+                <input id="ItemName" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>供应商件号：</th>
+            <td class='formValue'>
+                <input id="Suppliernumber" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>涡轮增压器P/N：</th>
+            <td class='formValue'>
+                <input id="TurboPart" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>涡轮增压器平台号：</th>
+            <td class='formValue'>
+                <input id="TurboModel" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>特点描述：</th>
+            <td class='formValue'colspan="5">
+                <textarea id="Description" maxlength=50 type="text" class="txt" ></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>最小起订量：</th>
+            <td class='formValue'colspan="2">
+                <input id="MOQ" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>交期：</th>
+            <td class='formValue'colspan="2">
+                <input id="LeadTime" maxlength=23 type="text" onchange="onblurcount()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>其他重要参数：</th>
+            <td class='formValue'colspan="2">
+                <input id="Parameters" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>适用车型：</th>
+            <td class='formValue'colspan="2">
+                <input id="CarModel" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>材质：</th>
+            <td class='formValue'colspan="2">
+                <input id="Meterial" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>预算价格：</th>
+            <td class='formValue'colspan="2">
+                <input id="ChraNo" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

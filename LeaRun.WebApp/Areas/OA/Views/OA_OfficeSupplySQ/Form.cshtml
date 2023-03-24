@@ -1,0 +1,127 @@
+@{
+    ViewBag.Title = "OA_OfficeSupplySQ[办公用品申购]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var flowId = GetQuery('FlowID');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_OfficeSupplySQ/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['OSDate'] = formatDate(data['OSDate'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_OfficeSupplySQ/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_OfficeSupplySQ/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(flowId)
+                + "&KeyValue=" + encodeURIComponent(KeyValue)
+                //+ "&oshh=" + encodeURIComponent($("#OSHh").text())
+                + "&oscode=" + encodeURIComponent($("#OSCode").text())
+                + "&osdate=" + encodeURIComponent($("#OSDate").text())
+                + "&commodity=" + encodeURIComponent($("#Commodity").text())
+                + "&unit=" + encodeURIComponent($("#Unit").text())
+                + "&amount=" + encodeURIComponent($("#Amount").text())
+                + "&unitprice=" + encodeURIComponent($("#UnitPrice").text())
+                + "&money=" + encodeURIComponent($("#Money").text())
+                + "&remark=" + encodeURIComponent($("#Remark").text())
+                + "&hetongUrl=" + encodeURIComponent("/OA/OA_OfficeSupplySQ/Detail");
+
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+
+        });
+    }
+
+    function SumDate()
+    {
+        $("#Money").val(parseFloat($("#Amount").val()) * parseFloat($("#UnitPrice").val()));
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>申购时间：</th>
+            <td class='formValue'>
+                <input id="OSDate" type="text" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="申购时间"  />
+            </td>
+            @*<th class='formTitle required'>货号：</th>
+            <td class='formValue'>
+                <input id="OSHh" maxlength=50 type="text" class="txt" datacol="yes" err="货号" checkexpession="NotNull" />
+            </td>*@
+        </tr>
+        <tr>
+            <th class='formTitle required'>自编码：</th>
+            <td class='formValue'>
+                <input id="OSCode" maxlength=50 type="text" class="txt" datacol="yes" err="自编码" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>商品名称：</th>
+            <td class='formValue'>
+                <input id="Commodity" maxlength=50 type="text" class="txt" datacol="yes" err="商品名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>单位：</th>
+            <td class='formValue'>
+                <input id="Unit" maxlength=50 type="text" class="txt" datacol="yes" err="单位" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>数量：</th>
+            <td class='formValue'>
+                <input id="Amount" maxlength=18 type="text" value="0" class="txt" datacol="yes" err="数量" onblur="SumDate()" checkexpession="isIntegerMoreZzs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>单价：</th>
+            <td class='formValue'>
+                <input id="UnitPrice" maxlength=18 type="text" value="0" class="txt" onblur="SumDate()" datacol="yes" err="单价" checkexpession="isZs" />
+            </td>
+            <th class='formTitle required'>金额：</th>
+            <td class='formValue'>
+                <input id="Money" maxlength=18 type="text" class="txt" datacol="yes" err="金额" checkexpession="isZs"  readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="Remark" style="width:98%;height:90px;" class="txt" datacol="yes" err="备注"></textarea>
+            </td> 
+           
+        </tr>
+       
+    </table>
+</form>

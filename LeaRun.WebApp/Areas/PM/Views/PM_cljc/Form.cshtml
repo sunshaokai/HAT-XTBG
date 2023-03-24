@@ -1,0 +1,100 @@
+@{
+    ViewBag.Title = "材料检查表》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_cljc/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['addtime'] = formatDate(data['addtime'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/PM_cljc/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>检查编号：</th>
+            <td class='formValue'>
+                <input id="mccode" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>检验日期：</th>
+            <td class='formValue'>
+                <input id="addtime" type="text" class="txt Wdate" readonly onclick="WdatePicker()" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>项目名称：</th>
+            <td class='formValue'>
+                <input id="ptid" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>采购单位：</th>
+            <td class='formValue'>
+                <input id="cid" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>供货单位名称：</th>
+            <td class='formValue'>
+                <input id="ghdw" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>检验人员：</th>
+            <td class='formValue'>
+                <input id="operateid" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>质量证明文件：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="zlzmwj" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>采购方自检结果：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="cgfzjjg" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>取样抽检情况：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="qycjqk" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>监理检验结果：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="jljyjg" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>检验结果：</th>
+            <td class='formValue'>
+                <input id="jyjg" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>检验结论：</th>
+            <td class='formValue'>
+                <input id="jyjl" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

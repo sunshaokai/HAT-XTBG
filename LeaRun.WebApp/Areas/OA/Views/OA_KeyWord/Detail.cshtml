@@ -1,0 +1,45 @@
+@{
+    ViewBag.Title = "OA_KeyWord[OA_KeyWord]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_KeyWord/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['starttime'] = formatDate(data['starttime'], 'yyyy-MM-dd');
+                data['endtime'] = formatDate(data['endtime'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请人：</th>
+            <td class='formValue' colspan="3">
+                <label id="username" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>关键词：</th>
+            <td class='formValue' colspan="3">
+                <label id="keyword" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+                <label id="starttime" />
+            </td>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <label id="endtime" />
+            </td>
+        </tr>
+    </table>
+</form>

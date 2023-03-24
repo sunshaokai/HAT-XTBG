@@ -1,0 +1,378 @@
+@{
+    ViewBag.Title = "HR_Trial_examination[HR_Trial_examination]》明细页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            debugger
+            AjaxJson("/HR/HR_Trial_examination/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['Evaluatordate'] = formatDate(data['Evaluatordate'], 'yyyy-MM-dd');
+                data['Nametime'] = formatDate(data['Nametime'], 'yyyy-MM-dd');
+                data['sxtime'] = formatDate(data['sxtime'], 'yyyy-MM-dd');
+                data['Signtime'] = formatDate(data['Signtime'], 'yyyy-MM-dd');
+                data['HRsigntime'] = formatDate(data['HRsigntime'], 'yyyy-MM-dd');
+                data['GMSigntime'] = formatDate(data['GMSigntime'], 'yyyy-MM-dd');
+                data['Probation'] = formatDate(data['Probation'], 'yyyy-MM-dd');
+                SetWebControlsNew(data);
+                AjaxJson("/HR/HR_Trial_examination/period", { KeyValue: KeyValue }, function (data) {
+                    var date = data.FinalConclusion;
+                    if (date == "通过试用期") {
+                        $('#xzycth').hide();
+                        $('#xzyc').hide();
+                        $('#sxtimeth').show();
+                        $('#sxtime').show();
+                    }
+                    else if (date == "延长试用期") {
+                        $('#sxtimeth').hide();
+                        $('#sxtime').hide();
+                        $('#xzycth').show();
+                        $('#xzyc').show();
+                    }
+                    else {
+                        $('#sxtimeth').hide();
+                        $('#sxtime').hide();
+                        $('#xzycth').hide();
+                        $('#xzyc').hide();
+                    }
+                });
+            });
+        }
+    }
+</script>
+<style>
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1300px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    .timeline1-body-alerttitle {
+        font-size: 16px;
+    }
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">
+                试用期考核评价表
+            </span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">基础信息</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        姓名
+                                    </label>
+                                    <input id="Name" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        工号
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="EIDNo" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        部门
+                                    </label>
+                                    <input id="Department" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        试用期间
+                                    </label>
+                                    <input id="Probation" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <label class="control-label">
+                                        职位
+                                    </label>
+                                    <input id="Position" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <label class="control-label">
+                                        评价日期
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Evaluatordate" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison"></span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-left:0;">
+                                    <label class="control-label" style="color:red">
+                                        This form is disigned to help line managers to make the consistent assessment aligned with Herm-Archer Performance and Development during probation period. It also helps employee to better understand his/her strengths and areas for future improvements.
+                                        <br>此表设计目的是帮助直线经理在新员工试用期保持一贯的Herm-Archer的绩效发展评价标准，也是帮助雇员去更好地了解他/她的能力以及未来改善的空间<br> *Rating Keys等级: E = Exceed Herm-Archer Standard; A = At Herm-Archer Standard; B = Below Herm-Archer Standard
+                                        E=超过标准，A=达到标准，B=低于标准
+                                        <br> *申请转正不应多于2B，申请提前转正至少满足2E0B；
+                                        <br>*评价为E or B项，应增加评论意见，有实例支撑更佳
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="row mt-repeater-row">
+                                    <div class="col-xs-3" style="text-align: center;padding-right:0;">
+                                        <label class="control-label">Behaviors行为表现</label>
+                                        <input id="t1" maxlength=50 type="text" class="form-control" value="不断成长 专注利源" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t2" maxlength=50 type="text" class="form-control" value="争取领导 展现才能" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t3" maxlength=50 type="text" class="form-control" value="争取结果 预防为先" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t4" maxlength=50 type="text" class="form-control" value="量化变革 检讨学习" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t5" maxlength=50 type="text" class="form-control" value="团结纪律 有效沟通" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t6" maxlength=50 type="text" class="form-control" value="技术创新 质量到位" style="text-align: center;height:70px" readonly="readonly" />
+                                    </div>
+                                    <div class="col-xs-5" style="text-align: center;padding-right:0;">
+                                        <label class="control-label">Detailed Descriptions详细描述</label>
+                                        <span class="form-control" style="text-align:left;height:70px">不懈地寻找增长业务和降低成本的机会，时刻关注客户的需求，让客户感觉物超所值</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">不自限于职责范畴，勇于积极并主动采取适当行动解决问题，显示领导的能力。</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">一切工作以“不达目标不罢休”为信念而展开，使用各种有效的工具及预防措施，事先且全面地，寻找并排除工作开展后的任何可能障碍</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">使用6-Sigma的工具，不断监测业务指标走势，并及时地做适当的变革和调整。使用5－Why找到出错根源，不断的检讨、学习、改进，成为有丰富经验和技能的公司骨干。</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">注重团队合作和公司纪律，经由S.M.A.R.T.的沟通、策划，接受挑战并高效地完成任务。</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">力求在专利上胜过同行，在质量管理上，做到知行合一。</span><br>
+                                    </div>
+                                    <div class="col-xs-1" style="text-align: center;padding-right:0;">
+                                        <label class="control-label">标准</label>
+                                        <input id="RatingOne" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="RatingTwo" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="RatingThree" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="RatingFour" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="RatingFive" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="RatingSix" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" />
+                                    </div>
+                                    <div class="col-xs-3" style="text-align: center;padding-right:0;">
+                                        <label class="control-label">Comment评论意见</label>
+                                        <textarea id="CommentOne" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="CommentTwo" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="CommentThree" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="CommentFour" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="CommentFive" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="CommentSix" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!--
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="control-label">
+                                    <span class="required" aria-required="true"> 注： </span>
+                                </label>
+                            </div>
+                        </div>
+                        -->
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison"></span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                        主管评价
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <textarea id="Managercmt" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px" readonly="readonly"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                        主管签名
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="ManagerName" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                        主管评价日期
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Nametime" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                        员工改善空间
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <textarea id="Areasmpt" maxlength=50 type="text" class="form-control" style="width:100%;height:100px" readonly="readonly"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                        最终结论
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="FinalConclusion" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;text-align: left">
+                                    <label class="control-label" id="sxtimeth">
+                                        生效日期
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="sxtime" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;text-align: left">
+                                    <label class="control-label" id="xzycth">
+                                        延长
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="xzyc" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0">
+                                    <label class="control-label">
+                                        主管签名
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="DepartmentSign" maxlength=50 type="text" class="form-control" readonly="readonly" style="text-align: left" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                        主管签名日期
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Signtime" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                       人事主管签名
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="HRsign" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                        人事主管签名日期
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="HRsigntime" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                        CEO签名
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="GMSign" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;text-align: left">
+                                    <label class="control-label">
+                                        CEO签名日期
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="GMSigntime" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

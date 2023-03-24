@@ -1,0 +1,326 @@
+﻿@{
+    ViewBag.Title = "SalesFXForm";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        $("#Button_Add").click(addcjf);
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/Saler/GetFXXDListValue", { id: KeyValue }, function (data) {
+                SetWebControls(data);
+                SetSubFrom();
+            });
+        }
+    }
+        //保存事件
+    function AcceptClick() {
+        if (i == 0) {
+            tipDialog("必须增加一条箱单信息", 3, -1);
+            return false;
+        }
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/Saler/UPdataXDForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            closeDialog();
+            top.frames[tabiframeId()].windowload();
+        });
+    }
+
+        function SetSubFrom() {
+            AjaxJson("/OA/Saler/SetFXXDForm", { salesid: KeyValue }, function (data) {
+                $.each(data, function (j) {
+                    addcjf();
+                    var id = $("input[name='id" + j + "']");
+                    if (id.attr('id')) {
+                        var value = $.trim(data[j].id).replace("&nbsp;", "");
+                        id.val(value);
+                    }
+                    var Salesid = $("input[name='Salesid" + j + "']");
+                    if (Salesid.attr('id')) {
+                        var value = $.trim(data[j].Salesid).replace("&nbsp;", "");
+                        Salesid.val(value);
+                    }
+                    var SalesOrd = $("input[name='SalesOrd" + j + "']");
+                    if (SalesOrd.attr('id')) {
+                        var value = $.trim(data[j].SalesOrd).replace("&nbsp;", "");
+                        SalesOrd.val(value);
+                    }
+                    var Line = $("input[name='Line" + j + "']");
+                    if (Line.attr('id')) {
+                        var value = $.trim(data[j].Line).replace("&nbsp;", "");
+                        Line.val(value);
+                    }
+                    var PalletNO = $("input[name='PalletNO" + j + "']");
+                    if (PalletNO.attr('id')) {
+                        var value = $.trim(data[j].PalletNO).replace("&nbsp;", "");
+                        PalletNO.val(value);
+                    }
+                    var Box = $("input[name='Box" + j + "']");
+                    if (Box.attr('id')) {
+                        var value = $.trim(data[j].Box).replace("&nbsp;", "");
+                        Box.val(value);
+                    }
+                    var REFPO = $("input[name='REFPO" + j + "']");
+                    if (REFPO.attr('id')) {
+                        var value = $.trim(data[j].REFPo).replace("&nbsp;", "");
+                        REFPO.val(value);
+                    }
+                    var REFNO = $("input[name='REFNO" + j + "']");
+                    if (REFNO.attr('id')) {
+                        var value = $.trim(data[j].REFNo).replace("&nbsp;", "");
+                        REFNO.val(value);
+                    }
+                    var Descr = $("input[name='Descr" + j + "']");
+                    if (Descr.attr('id')) {
+                        var value = $.trim(data[j].Descr).replace("&nbsp;", "");
+                        Descr.val(value);
+                    }
+                    var ItemNum = $("input[name='ItemNum" + j + "']");
+                    if (ItemNum.attr('id')) {
+                        var value = $.trim(data[j].ItemNum).replace("&nbsp;", "");
+                        ItemNum.val(value);
+                    }
+                    var YfNum = $("input[name='YfNum" + j + "']");
+                    if (YfNum.attr('id')) {
+                        var value = $.trim(data[j].YfNum).replace("&nbsp;", "");
+                        YfNum.val(value);
+                    }
+                    var Quantity = $("input[name='Quantity" + j + "']");
+                    if (Quantity.attr('id')) {
+                        var value = $.trim(data[j].Quantity).replace("&nbsp;", "");
+                        Quantity.val(value);
+                    }
+                    var NetWeight = $("input[name='NetWeight" + j + "']");
+                    if (NetWeight.attr('id')) {
+                        var value = $.trim(data[j].NetWeight).replace("&nbsp;", "");
+                        NetWeight.val(value);
+                    }
+                    var GrossWeight = $("input[name='GrossWeight" + j + "']");
+                    if (GrossWeight.attr('id')) {
+                        var value = $.trim(data[j].GrossWeight).replace("&nbsp;", "");
+                        GrossWeight.val(value);
+                    }
+                    var Volume = $("input[name='Volume" + j + "']");
+                    if (Volume.attr('id')) {
+                        var value = $.trim(data[j].Volume).replace("&nbsp;", "");
+                        Volume.val(value);
+                    }
+                });
+            });
+        }
+        var i = 0;
+        function addcjf() {
+            $("#tm").append('<tr id="tr' + i + '">' +
+               
+                                           '<td class="formValue">' +
+                                           '  <input id="[' + i + '].id" name ="id' + i + '" type="hidden"  />' +
+                                           '  <input id="[' + i + '].Salesid" name ="Salesid' + i + '" type="hidden"  />' +
+                                           '  <input id="[' + i + '].SalesOrd" name ="SalesOrd' + i + '" type="hidden"  />' +
+                                           '  <input id="[' + i + '].Line" name ="Line' + i + '" type="hidden"  />' +
+                                            '  <input id="[' + i + '].PalletNO" name ="PalletNO' + i + '" class="txt" datacol="yes" err="PalletNO" checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Box" name ="Box' + i + '" class="txt" datacol="yes" err="Box" checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                           
+                                            '<td class="formValue">' +
+                                            '  <input id="[' + i + '].REFPO" name ="REFPO' + i + '" class="txt"/>' +
+                                           '</td>' +
+                                             '<td class="formValue">' +
+                                            '  <input id="[' + i + '].REFNO" name ="REFNO' + i + '" class="txt" datacol="yes" err="REFNO" checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Descr" name ="Descr' + i + '" class="txt" datacol="yes" err="Descr" checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                             '<td class="formValue">' +
+                                            '  <input id="[' + i + '].ItemNum" name ="ItemNum' + i + '" class="txt" datacol="yes" err="ItemNum" checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].YfNum" name ="YfNum' + i + '" class="txt" datacol="yes" err="YfNum" checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                            '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Quantity" name ="Quantity' + i + '" class="txt" datacol="yes" err="Quantity" checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                             '<td class="formValue">' +
+                                            '  <input id="[' + i + '].NetWeight" name ="NetWeight' + i + '" class="txt" datacol="yes" err="NetWeight" checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                             '<td class="formValue">' +
+                                            '  <input id="[' + i + '].GrossWeight" name ="GrossWeight' + i + '" class="txt" datacol="yes" err="GrossWeight" checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                             '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Volume" name ="Volume' + i + '" class="txt" datacol="yes" err="Volume"  checkexpession="NotNull"/>' +
+                                           '</td>' +
+                                            '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                         '</tr>');
+            i++;
+        }
+
+
+        function Deletecjf(id) {
+            if (i == 1) {
+                tipDialog("必须有一条订单信息", 3, -1);
+                return false;
+            }
+            //if (id < i - 1) {
+            //    tipDialog("请先删除最下面的行！", 3, -1);
+            //    return false;
+            //}
+            $("#tr" + id).remove();   //删除节点
+            arrobj = $("input[name^='id']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].id');
+                $(arrobj[j]).attr('name', 'id' + j);
+            });
+            arrobj = $("input[name^='Salesid']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].Salesid');
+                $(arrobj[j]).attr('name', 'Salesid' + j);
+            });
+            arrobj = $("input[name^='SalesOrd']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].SalesOrd');
+                $(arrobj[j]).attr('name', 'SalesOrd' + j);
+            });
+            arrobj = $("input[name^='Line']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].Line');
+                $(arrobj[j]).attr('name', 'Line' + j);
+            });
+            arrobj = $("input[name^='PalletNO']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].PalletNO');
+                $(arrobj[j]).attr('name', 'PalletNO' + j);
+            });
+            arrobj = $("input[name^='Box']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].Box');
+                $(arrobj[j]).attr('name', 'Box' + j);
+            });
+            arrobj = $("input[name^='REFPO']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].REFPO');
+                $(arrobj[j]).attr('name', 'REFPO' + j);
+            });
+            arrobj = $("input[name^='REFNO']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].REFNO');
+                $(arrobj[j]).attr('name', 'REFNO' + j);
+            });
+          
+            arrobj = $("input[name^='Descr']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].Descr');
+                $(arrobj[j]).attr('name', 'Descr' + j);
+            });
+            arrobj = $("input[name^='ItemNum']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].ItemNum');
+                $(arrobj[j]).attr('name', 'ItemNum' + j);
+            });
+            arrobj = $("input[name^='YfNum']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].YfNum');
+                $(arrobj[j]).attr('name', 'YfNum' + j);
+            });
+            arrobj = $("input[name^='Quantity']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].Quantity');
+                $(arrobj[j]).attr('name', 'Quantity' + j);
+            });
+            arrobj = $("input[name^='NetWeight']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].NetWeight');
+                $(arrobj[j]).attr('name', 'NetWeight' + j);
+            });
+            arrobj = $("input[name^='GrossWeight']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].GrossWeight');
+                $(arrobj[j]).attr('name', 'GrossWeight' + j);
+            });
+            arrobj = $("input[name^='Volume']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].Volume');
+                $(arrobj[j]).attr('name', 'Volume' + j);
+            });
+            i--;
+        }
+</script>
+<style>
+    .backcolor {
+        background: #F5F5F6;
+    }
+
+    .cls {
+        background: #F5F5F6;
+        border-top: 1px solid #EBEBEB;
+        border-left: 1px solid #EBEBEB;
+        border-bottom: 1px solid #EBEBEB;
+        padding: 0px;
+        margin: 0px;
+        height: 24px;
+        white-space: nowrap;
+        font-weight: normal;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <td colspan="4" style="color:red">箱单数据</td>
+        </tr>
+        <tr>
+            <th class='formTitle '>联系人：</th>
+            <td class='formValue'>
+                <input id="ContactName" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>收货公司：</th>
+            <td class='formValue'>
+                <input id="CustomerName" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>收货地址：</th>
+            <td class='formValue'>
+                <input id="Address" maxlength=200 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle required'>箱单号：</th>
+            <td class='formValue'>
+                <input id="PackListNo" type="text" class="txt" datacol="yes" err="箱单号" checkexpession="NotNull">
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='cls' >PalletNO.</th>
+                                    <th class='cls ' >Box(ctns)</th>
+                                    <th class='cls ' >CustomerPO#</th>
+                                    <th class='cls ' >CustomerP/N</th>
+                                    <th class='cls ' >Description</th>
+                                    <th class='cls ' >HATP/C</th>
+                                    <th class='cls ' >销售预发数量</th>
+                                    <th class='cls ' >Quantity(Unit)</th>
+                                    <th class='cls ' >NetWeight(KGS)</th>
+                                    <th class='cls ' >GrossWeight(KGS)</th>
+                                    <th class='cls ' >Volume(CBM)</th>
+                                    <th class='cls ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

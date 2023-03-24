@@ -1,0 +1,70 @@
+@{
+    ViewBag.Title = "EM_InspectionPlanDistribution[消防巡检-巡检计划分配]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_InspectionPlanDistribution/SetFormNew", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['planimplementdate'] = formatDate(data['planimplementdate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['plancompletedate'] = formatDate(data['plancompletedate'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>巡检单编号 </th>
+            <td class='formValue'>
+                <label id="distributionno" />
+            </td>
+            <th class='formTitle required'>分配计划名称：</th>
+            <td class='formValue'>
+                <label id="distributionplanname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>计划执行时间：</th>
+            <td class='formValue'>
+                <label id="planimplementdate" />
+            </td>
+            <th class='formTitle required'>计划完成时间：</th>
+            <td class='formValue'>
+                <label id="plancompletedate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>巡检计划：</th>
+            <td class='formValue'>
+                <label id="inspectionplanname" />
+            </td>
+            <th class='formTitle required'>巡检人员：</th>
+            <td class='formValue'>
+                <label id="username" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>协同人员：</th>
+            <td class='formValue'>
+                <label id="xtryuserName" />
+            </td>
+            <th class='formTitle required'>  </th>
+            <td class='formValue'>
+                 
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>备注：</th>
+            <td class='formValue' colspan="3" style="height:70px;">
+                <label id="remarks" />
+            </td>
+            
+        </tr>
+    </table>
+</form>

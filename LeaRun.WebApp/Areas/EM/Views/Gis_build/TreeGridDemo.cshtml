@@ -1,0 +1,105 @@
+﻿<html>
+<head>
+    <title>Insert title here</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <!--��ܱ���start-->
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--��ܱ���end-->
+    <!--jqgrid������start-->
+    @*<script src="~/Content/Scripts/jqgrid/jquery-ui-custom.min.js"></script>
+        <script src="~/Content/Scripts/jqgrid/grid.locale-cn.js"></script>
+        <link href="~/Content/Scripts/jqgrid/css/jqgrid.css" rel="stylesheet" />
+        <script src="~/Content/Scripts/jqgrid/jqGrid.js"></script>*@
+    <!--������end-->
+    <!--��jqgrid������start-->
+    <link href="~/Content/Scripts/jqgrid/jquery-ui.min.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/jqgrid/css/ui.jqgrid.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jqgrid/jquery-ui.min.js"></script>
+    <script src="~/Content/Scripts/jqgrid/grid.locale-cn_new.js"></script>
+    <script src="~/Content/Scripts/jqgrid/jquery.jqGrid.src.js"></script>
+    <!--�±�����end-->
+    <script type="text/javascript">
+        var mydata = [
+    { "id": 0, "username": "����1", "level": 0, "address": "USA", "isLeaf": false, "age": 20, "expanded": true, "password": "123" },
+    { "id": 1, "username": "����2", "level": 1, "address": "USA", "isLeaf": false, "age": 21, "parent": 0, "expanded": true, "password": "123" },
+    { "id": 2, "username": "����3", "level": 2, "address": "USA", "isLeaf": true, "age": 22, "parent": 1, "expanded": true, "password": "123" }
+        ];
+        var mydata2 = [
+           
+                
+                    {
+                        "expanded": true, "isLeaf": true, "level": 0, "id": "2f7e282d-4a96-4ed8-bedf-9a551034e93a", "buildcode": "dt01", "buildname": "��ͼ01",
+                "buildx":null,"buildy":null,"equipmenttype":null,"buildremark":"������","parentid":"0","buildsort":null,"buildtype":"0",
+                "mapid":"dt01","mapname":"��ͼ01","createdate":"2016-06-06T10:57:12.063","createuserid":"admin","createusername":"��������Ա",
+                "modifydate": "2016-06-06T10:57:03.8", "modifyuserid": null, "modifyusername": null
+                    },
+                {
+                    "expanded": true, "isLeaf": false, "level": 0,
+                "id":"4ea32ef4-d6a7-4fb9-887f-e32b47db3b53","buildcode":"dt02","buildname":"��ͼ02","buildx":null,"buildy":null,
+                "equipmenttype":null,"buildremark":"��Ϣ����","parentid":"0","buildsort":null,"buildtype":"0","mapid":"dt02","mapname":"��ͼ02",
+                "createdate":"2016-06-06T11:00:25.477","createuserid":"admin","createusername":"��������Ա","modifydate":"2016-06-06T11:00:17.22",
+                "modifyuserid": null, "modifyusername": null
+                },
+                {
+                    "expanded": true, "isLeaf": true, "level": 1, "id": "14da825e-bc78-430f-a2a8-babce030c76a",
+                "buildcode":"ly01","buildname":"¥��01","buildx":"203","buildy":"322","equipmenttype":null,"buildremark":null,
+                "parentid":"4ea32ef4-d6a7-4fb9-887f-e32b47db3b53","buildsort":null,"buildtype":"1","mapid":"ly01","mapname":"¥��01",
+                "createdate":"2016-06-06T11:20:12.77","createuserid":"admin","createusername":"��������Ա","modifydate":"2016-06-06T11:20:04.517",
+                "modifyuserid": null, "modifyusername": null
+                }
+              
+       
+       ];
+        $(document).ready(function(){
+            jQuery("#treegrid").jqGrid({
+                treeGrid: true,
+                treeGridModel: 'adjacency', //treeGridģʽ����jsonԪ�����й� ,adjacency/nested
+                ExpandColumn: 'buildname',
+                scroll: "true",
+                data:mydata2,
+                datatype: 'local',
+                colNames: ['id', '��������', '����', '����', 'x����', 'y����', '�豸���', '��ע', '��������', '��ͼ����', '��ͼ����'],
+                colModel:[
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'center', sortable: true, hidden: true },
+                    { label: '��������', name: 'buildtype', index: 'buildtype', width: 0, align: 'center', sortable: true },
+                { label: '����', name: 'buildcode', index: 'buildcode', width: 0, align: 'center', sortable: true },
+                { label: '����', name: 'buildname', index: 'buildname', width: 0, align: 'center', sortable: true },
+                { label: 'x����', name: 'buildx', index: 'buildx', width: 0, align: 'center', sortable: true },
+                { label: 'y����', name: 'buildy', index: 'buildy', width: 0, align: 'center', sortable: true },
+                { label: '�豸���', name: 'equipmenttype', index: 'equipmenttype', width: 0, align: 'center', sortable: true },
+                { label: '��ע', name: 'buildremark', index: 'buildremark', width: 0, align: 'center', sortable: true },
+                { label: '��������', name: 'parentid', index: 'parentid', width: 0, align: 'center', sortable: true, hidden: true },
+
+                { label: '��ͼ����', name: 'mapid', index: 'mapid', width: 0, align: 'center', sortable: true, hidden: true },
+                { label: '��ͼ����', name: 'mapname', index: 'mapname', width: 0, align: 'center', sortable: true, hidden: true },
+                ],
+                pager: "false",
+                sortname: 'id',
+                sortorder: "desc",
+
+                jsonReader: {
+                    root: "dataRows",
+                    repeatitems : false
+                },
+                treeReader : {
+                    level_field: "level",
+                    parent_id_field: "parentid",
+                    leaf_field: "isLeaf",
+                    expanded_field: "expanded"
+                },
+                caption: "jqGrid test",
+                mtype: "POST",
+                height: "auto",    // ��Ϊ������ֵ������ʵ�ʼ�¼�����ִ�ֱ������
+                rowNum : "-1",     // ��ʾȫ����¼
+                shrinkToFit:false  // ����ˮƽ������
+            });
+        });
+    </script>
+
+</head>
+<body>
+    <table id="treegrid"></table>
+</body>
+</html>  

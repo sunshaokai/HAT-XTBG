@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title></title>
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script language="javascript">
+        var count = 1;
+        function JumpToURL() {
+            count++;
+            switch (count) {
+                case 1:
+                    Frame("http://localhost:8083/ISS/ISS_Softwarerenewal/IndexNew");
+                    break;
+                //case 2:
+                //    Frame("http://localhost:8083/OA/MFG_WCY/WDIndex");
+                //    count = 0;
+                //    break;
+                //case 3:
+                //     Frame("");
+                
+                //    break;
+                default:
+                    Frame("http://localhost:8083/ISS/ISS_Softwarerenewal/IndexNew");
+                    break;
+            }
+        }
+        //setInterval('JumpToURL()', 60000);
+
+        function Frame(obj) {
+            document.getElementById("iframe1").src = obj;
+        }
+            
+    </script>
+</head>
+<body style="background-color: #EEFFBB;">
+    <form id="form1" >
+        <div style="text-align:center;display:none">
+            <table style="font-size: 32px">
+                <tr>
+                    <td>
+                        <a id="id1" href="javascript:Frame('http://localhost:8083/ISS/ISS_Softwarerenewal/IndexNew');">生产看板</a> |
+                    </td>
+                    @*<td>
+                        <a id="id2" href="javascript:Frame('http://localhost:8083/OA/MFG_WCY/WDIndex');">&nbsp;温度看板</a> |
+                    </td>*@
+                    @*<td>
+                        <a id="id3" href="javascript:Frame('');">&nbsp;设备看板</a> |
+                    </td>*@
+                </tr>
+            </table>
+        </div>
+        <div style="text-align:center">
+            <iframe style="text-align:center" id="iframe1" name="iframe1" src="http://localhost:8083/ISS/ISS_Softwarerenewal/IndexNew" frameborder="0" width="100%"
+                    height="750px"></iframe>
+        </div>
+    </form>
+</body>
+</html>

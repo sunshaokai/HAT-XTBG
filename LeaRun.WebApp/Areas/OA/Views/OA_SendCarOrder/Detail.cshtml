@@ -1,0 +1,57 @@
+@{
+    ViewBag.Title = "OA_SendCarOrder[派车单]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/OA_SendCarOrder/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>派车单：</th>
+            <td class='formValue'>
+                <label id="ScoId" />
+            </td>
+            <th class='formTitle '>编号：</th>
+            <td class='formValue'>
+                <label id="SendCode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>用车申请：</th>
+            <td class='formValue'>
+                <label id="AcId" />
+            </td>
+            <th class='formTitle '>派车辆ID：</th>
+            <td class='formValue'>
+                <label id="AmaId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>驾驶员ID：</th>
+            <td class='formValue'>
+                <label id="DriverUserId" />
+            </td>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建人：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+        </tr>
+    </table>
+</form>

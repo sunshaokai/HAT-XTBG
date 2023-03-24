@@ -1,0 +1,261 @@
+@{
+    ViewBag.Title = "OA_BGSG[办公申请]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+        BindDropItem("#ckname", "仓库", "==仓库名称==");
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_BGSG/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'aid', name: 'aid', index: 'aid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: 'bid', name: 'bid', index: 'bid', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '入库日期', name: 'applicationdate', index: 'applicationdate', width: 80, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '入库人', name: 'applicationname', index: 'applicationname', width: 80, align: 'left', sortable: true },
+                    { label: '入库部门', name: 'needsection', index: 'needsection', width: 80, align: 'left', sortable: true },
+                    { label: '成本中心', name: 'costcenter', index: 'costcenter', width: 80, align: 'left', sortable: true },
+                    { label: '仓库名称', name: 'ckname', index: 'ckname', width: 70, align: 'left', sortable: true },
+                        { label: '库位名称', name: 'kwname', index: 'kwname', width: 70, align: 'left', sortable: true },
+                        { label: '物品分类', name: 'wpfl', index: 'wpfl', width: 70, align: 'left', sortable: true },
+                        { label: '物品名称', name: 'itemname', index: 'itemname', width: 80, align: 'left', sortable: true },
+                        { label: '拼音简写', name: 'spell', index: 'spell', width: 70, align: 'left', sortable: true },
+                        { label: '规格型号', name: 'description', index: 'description', width: 80, align: 'left', sortable: true },
+                         { label: '入库数量', name: 'number', index: 'number', width: 80, align: 'left', sortable: true },
+                    //{ label: '申请原因', name: 'cause', index: 'cause', width: 80, align: 'left', sortable: true },
+
+                    //{
+                    //    label: '紧急', name: 'urgency', index: 'urgency', width: 70, align: 'left', sortable: true,
+                    //    formatter: function (cellvalue, options, rowObject) {
+                    //        if (rowObject.urgency == '0')
+                    //            return "不紧急";
+                    //        else if (rowObject.urgency == '1') {
+                    //            return "紧急";
+                    //        } else {
+                    //            return "不紧急";
+                    //        }
+                    //    }
+                    //},
+                    //{ label: '紧急说明', name: 'urgencyexplain', index: 'urgencyexplain', width: 100, align: 'left', sortable: true },
+                    //{
+                    //    label: '部门审核', name: 'lead', index: 'lead', width: 80, align: 'left', sortable: true,
+                    //    formatter: function (cellvalue, options, rowObject) {
+                    //        if (rowObject.lead == '3')
+                    //            return "<span style='color:blue'>已审核</span>";
+                    //        else if (rowObject.lead == '4') {
+                    //            return "<a style='color:red' href='#' onclick='layer(\"" + rowObject.id + "\");'>审核未通过</a>";
+                    //        } else {
+                    //            return "未审核";
+                    //        }
+                    //    }
+                    //},
+                    //{
+                    //    label: 'KS审核', name: 'leadks', index: 'leadks', width: 80, align: 'left', sortable: true,
+                    //    formatter: function (cellvalue, options, rowObject) {
+                    //        if (rowObject.leadks == '3')
+                    //            return "<span style='color:blue'>已审核</span>";
+                    //        else if (rowObject.leadks == '4') {
+                    //            return "<a href='#' style='color:red' onclick='javascript:ksCause(\"" + rowObject.id + "\");'>审核未通过</a>";
+                    //        } else {
+                    //            return "未审核";
+                    //        }
+                    //    }
+                    //},
+                    //{
+                    //    label: '财务审核', name: 'leadfince', index: 'leadfince', width: 80, align: 'left', sortable: true,
+                    //    formatter: function (cellvalue, options, rowObject) {
+                    //        if (rowObject.leadfince == '3')
+                    //            return "<span style='color:blue'>已审核</span>";
+                    //        else if (rowObject.leadfince == '4') {
+                    //            return "<span style='color:red'>审核未通过</span>";
+                    //        } else {
+                    //            return "未审核";
+                    //        }
+                    //    }
+                    //},
+            ],
+            pager: "#gridPager",
+            sortname: 'createdate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            rowNum: 100,
+            viewrecords: true,
+            rowList: [100, 150, 200, 250, 1000],
+            //ondblClickRow: function (rowid, iRow, iCol, e) {
+            //    btn_detail();
+            //}
+        });
+    }
+
+    function layer(KeyValue) {
+        AjaxJson("/OA/OA_BGSG/getCause", { KeyValue: KeyValue }, function (data) {
+            var cause = data.rows;
+
+            var index = top.layer.open({
+                skin: 'layui-layer-molv',
+                content: '<textarea id="cause" style="width:100%;height:97%" readonly="readonly">' + cause + '</textarea >',
+                area: ['300px', '300px'],
+                title: '审核不通过原因'
+            });
+
+        });
+
+    }
+
+    function ksCause(KeyValue) {
+        AjaxJson("/OA/OA_BGSG/getKsCause", { KeyValue: KeyValue }, function (data) {
+            var cause = data.rows;
+
+            var index = top.layer.open({
+                skin: 'layui-layer-molv',
+                content: '<textarea id="cause" style="width:100%;height:97%" readonly="readonly">' + cause + '</textarea >',
+                area: ['300px', '300px'],
+                title: '审核不通过原因'
+            });
+        });
+
+
+    }
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_BGSG/DepartForm"
+        openDialog(url, "Form", "新增", 770, 420, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //编辑
+    function btn_edit() {
+        var lead = GetJqGridRowValue("#gridTable", "lead");
+      
+        if (lead == "<span style=\"color:blue\">已审核</span>") {
+            tipDialog('该数据审核已通过,如需修改请联系管理员！', 3, -1);
+            return;
+        }
+        var KeyValue = GetJqGridRowValue("#gridTable", "aid");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_BGSG/DepartForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 420, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var lead = GetJqGridRowValue("#gridTable", "lead");
+        if (lead == "<span style=\"color:blue\">已审核</span>") {
+            tipDialog('已审核的订单不能被删除！', 3, -1);
+            return;
+        }
+
+
+        var KeyValue = GetJqGridRowValue("#gridTable", "bid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_BGSGConfirm/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    function delConfig(url, parm, count) {
+        if (count == undefined) {
+            count = 1;
+        }
+        confirmDialog("提示", "注：您确定要删除 " + count + " 笔记录？", function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+                window.setTimeout(function () {
+                    AjaxJson(url, parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            windowload();
+                        }
+                    });
+                }, 200);
+            }
+        });
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "aid");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_BGSG/DepartDetail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 420);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        var ckname = $("#ckname").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_BGSG/GridPageListJson")?keywords=" + escape(keywords) + "&StartTime=" + StartTime + "&EndTime=" + EndTime + "&ckname=" + escape(ckname), page: 1
+        }).trigger('reloadGrid');
+    }
+ 
+</script>
+<!--工具栏-->
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <select id="ckname" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetFirstDate()" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetLastDate()" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

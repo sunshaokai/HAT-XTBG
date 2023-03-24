@@ -1,0 +1,255 @@
+﻿
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>移动端文件浏览</title>
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <!--<link rel="stylesheet" type="text/css" href="~/Content/Scripts/Panzoom/normalize.css" />
+    <link rel="stylesheet" type="text/css" href="~/Content/Scripts/Panzoom/default.css" />-->
+    <script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--<script src="~/Content/Scripts/Panzoom/jquery.panzoom.js"></script>
+    <script src="~/Content/Scripts/Panzoom/jquery.mousewheel.js"></script>-->
+    <script type="text/javascript">
+    var KeyValue = GetQuery('id');
+    var FileExtensions = GetQuery('FileExtensions');
+    $(function () {
+        FileAuthorize();
+    })
+
+    $(window).load(function () {
+        //$("#iframeFile").contents().find("body").attr("style", "transform:scale(0.5)");
+        //window.setTimeout(function () {
+        //    if (FileExtensions == ".xlsx" || FileExtensions == ".xls") {
+        //        $("#iframeFile").contents().find("body").attr("style", "zoom:0.8");
+        //    } else if (FileExtensions == ".pptx" || FileExtensions == ".ppt") {
+        //        $("#iframeFile").contents().find("body").attr("style", "zoom:0.6");
+        //    }               
+        //}, 2000);
+        
+        if (scArr.indexOf(FileExtensions) > -1) {
+            InitIframe();
+        }
+    });
+
+    function InitIframe() {
+        var iframe = document.getElementById("iframeFile");
+        if (iframe != null) {
+            if (iframe.attachEvent) {
+                iframe.attachEvent("onload", function () {
+                    if (FileExtensions == ".xlsx" || FileExtensions == ".xls") {
+                        $("#iframeFile").contents().find("body").attr("style", "zoom:0.8");
+                    } else if (FileExtensions == ".pptx" || FileExtensions == ".ppt") {
+                        $("#iframeFile").contents().find("body").attr("style", "zoom:0.6");
+                    }
+                });
+            } else {
+                iframe.onload = function () {
+                    if (FileExtensions == ".xlsx" || FileExtensions == ".xls") {
+                        $("#iframeFile").contents().find("body").attr("style", "zoom:0.8");
+                    } else if (FileExtensions == ".pptx" || FileExtensions == ".ppt") {
+                        $("#iframeFile").contents().find("body").attr("style", "zoom:0.6");
+                    }
+                };
+            }
+        } else {
+            setTimeout("InitIframe();", 500);
+        }
+    }
+
+
+    //是否旋转div
+    var roArr = [".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".dwg", ".dxf", ".png", ".gif", ".jpg", ".jpeg", ".bmp", ".tiff"];//".pdf",".txt"
+    //是否缩放
+    var scArr = [".xlsx", ".xls", ".pptx", ".ppt"];//".docx", ".doc", 
+
+    function FileAuthorize() {
+        var fileResult, fileMessage;
+        AjaxJson('/PM/PM_tdgl/FileCommonAuthorize', { KeyValue: KeyValue }, function (data) {
+            fileResult = data.Code;
+            fileMessage = data.Message;
+        });
+        if (fileResult == "false") {
+            $("#fileDiv").html(fileMessage);
+        } else {
+            Loading(true, "正在打开文件...");
+            window.setTimeout(function () {//确保Loading已经显示
+                var html = SelectFileDetail(FileExtensions, KeyValue);
+                if (html == "") {
+                    Loading(false);
+                    $("#fileDiv").html("不支持的文件格式");
+                    return;
+                }
+                //if (roArr.indexOf(FileExtensions) > -1){//旋转div后滚动条错乱
+                //    $("#fileDiv").addClass("divRotate");//旋转div显示
+                //    $("#fileDiv").width($(window).height());//旋转div后宽度自适应屏幕
+                //}
+                $("#fileDiv").html(html);
+
+                //if (scArr.indexOf(FileExtensions) > -1) {
+                    /*
+                    var $panzoom = $("#fileDiv").panzoom();
+                    $panzoom.parent().on('mousewheel.focal', function (e) {
+                        e.preventDefault();
+                        var delta = e.delta || e.originalEvent.wheelDelta;
+                        var zoomOut = delta ? delta < 0 : e.originalEvent.deltaY > 0;
+                        $panzoom.panzoom('zoom', zoomOut, {
+                            increment: 0.1,
+                            animate: false,
+                            focal: e
+                        });
+                    });
+                    */
+                    //$("#fileButton").attr("style", "display:normal;z-index:999;");
+                    /*
+                    $("#iframeFile").panzoom({
+                        $zoomIn: $("#fileButton").find(".zoom-in"),
+                        $zoomOut: $("#fileButton").find(".zoom-out"),
+                        //$zoomRange: $("#fileButton").find(".zoom-range"),
+                        $reset: $("#fileButton").find(".reset"),
+                        minScale: 1.0
+                    });
+                    */
+                    /*
+                    $("#iframeFile").panzoom({
+                        $zoomIn: $("#fileButton").find(".zoom-in"),
+                        $zoomOut: $("#fileButton").find(".zoom-out"),
+                        //$zoomRange: $("#fileButton").find(".zoom-range"),
+                        $reset: $("#fileButton").find(".reset"),
+                        startTransform: 'scale(1.1)',
+                        increment: 0.1,
+                        minScale: 1.0,
+                        contain: 'invert'
+                    }).panzoom('zoom');
+                    */
+                //}
+            }, 200);
+        }
+    }
+
+    //文件类型数组
+    var feArr = [".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".txt"];//".pdf",
+    var feArrImg = [".dwg", ".dxf", ".png", ".gif", ".jpg", ".jpeg", ".bmp", ".tiff", ".JPG"];
+    //选择打开程序
+    function SelectFileDetail(fe, KeyValue) {
+        var html = "";
+        if (feArr.indexOf(fe) > -1) {
+            @*
+            AjaxJson("/PM/PM_tdgl/ConvertFile", { KeyValue: KeyValue }, function (data) {
+                var filename = data.FileInfo.FileName;
+                var fileextension = data.FileInfo.FileExtensions;
+                var filepath = "@Url.Content("~/Resource/PDF/")" + filename.replace(fileextension, '.swf');
+                html = '<div><iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="' + filepath + '"/></div>';
+            });
+            *@
+            AjaxJson("/PM/PM_tdgl/OfficeConvertToHtml", { KeyValue: KeyValue }, function (data) {
+                var filename = data.FileInfo.FileName;
+                var fileextension = data.FileInfo.FileExtensions;
+                var filepath = "@Url.Content("~/Resource/DocumentCache/")" + filename.replace(fileextension, '.html');
+                html = '<iframe id="iframeFile" frameborder="0" scrolling="yes" height="100%" width="100%" src="' + filepath + '"/>';
+            });
+            //html = '<iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/PM_tdgl/OfficeViewer?KeyValue=' + KeyValue + '"/>';
+        } else if (fe == ".pdf") {//为了兼容移动端，pdf转化为html而非swf。使用pdf.js转化
+            //html = '<div style="overflow:hidden;"><iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/PM_tdgl/PDFViewer?KeyValue=' + KeyValue + '"/></div>';//?filename=' + escape(filename) + '
+
+            AjaxJson("/PM/PM_tdgl/OfficeConvertToHtml", { KeyValue: KeyValue }, function (data) {
+                var filename = data.FileInfo.FileName;
+                var filepath = "@Url.Content("~/Resource/DocumentCache/")" + filename;
+                html = '<iframe id="iframeFile" frameborder="0" scrolling="yes" height="100%" width="100%" src="/PDFJS/web/viewer.html?file=' + filepath + '"/>';
+            });
+        } else if (feArrImg.indexOf(fe) > -1) {
+            @*
+            AjaxJson("/PM/PM_tdgl/OfficeConvertToHtml", { KeyValue: KeyValue }, function (data) {
+                var filename = data.FileInfo.FileName;
+                var fileextension = data.FileInfo.FileExtensions;
+                var filepath = "@Url.Content("~/Resource/DocumentCache/")" + filename.replace(fileextension, '.png');
+                html = '<div style="overflow:hidden;"><iframe id="iframeFile" frameborder="0" scrolling="yes" height="100%" width="100%" src="' + filepath + '"/></div>';
+            });
+            *@
+            html = '<iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/PM_tdgl/IMGViewer?KeyValue=' + KeyValue + '"/>';
+        } else {
+            //html = '<div style="overflow:hidden;"><iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/WebCAD/Index?KeyValue=' + KeyValue + '"/></div>';
+        }
+        return html;
+    }
+
+    /*
+    //历史版本，条目双击查看
+    function _btn_detail(fe, KeyValue) {
+        //KeyValue = $("#HistoryFileId").val();
+        if (IsChecked(KeyValue)) {
+            var html = SelectFileDetail(fe, KeyValue);
+            var _height = $("#layout").height() - 20;
+            var _width = $("#layout").width() - 25;
+            //var eee = $('<div><iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/WebCAD/Index?KeyValue=' + KeyValue + '"/></div>').dialog({
+            var eee = $(html).dialog({
+                autoOpen: true,
+                height: _height,//600
+                width: _width,//1000
+                modal: true,
+                resizable: true,
+                open: function () {
+                }
+            });
+        }
+    }
+
+    //历史版本
+    function btn_history() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "fileid");
+        var id = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            //权限控制
+            var fileResult, fileMessage;
+            AjaxJson('/PM/PM_tdgl/FileCommonAuthorize', { KeyValue: id }, function (data) {
+                fileResult = data.Code;
+                fileMessage = data.Message;
+            });
+            if (fileResult == "false") {
+                tipDialog(fileMessage, 2, 'warning');
+                return;
+            }
+
+            var url = "/PM/PM_tdgl/History?KeyValue=" + KeyValue;
+            Dialog(url, "History", "历史版本", 950, 450);
+        }
+    }
+    */
+    </script>
+    <style type="text/css">
+        .divRotate {
+            transform:rotate(90deg);
+            -ms-transform:rotate(90deg); 	/* IE 9 */
+            -moz-transform:rotate(90deg); 	/* Firefox */
+            -webkit-transform:rotate(90deg); /* Safari 和 Chrome */
+            -o-transform:rotate(90deg); 	/* Opera */
+        }
+        .divScale {
+            transform:scale(0.8);
+            -ms-transform:scale(0.8); 	/* IE 9 */
+            -moz-transform:scale(0.8); 	/* Firefox */
+            -webkit-transform:scale(0.8); /* Safari 和 Chrome */
+            -o-transform:scale(0.8); 	/* Opera */
+        }
+    </style> 
+</head>
+<body style="position:absolute!important; top:0; right:0; bottom:0; left:0;text-align:center;">
+    <!--
+    <div id="fileButton" class="buttons" style="display:none;">
+        <button class="zoom-in">放大</button>&nbsp;&nbsp;
+        <button class="zoom-out">缩小</button>&nbsp;&nbsp;
+        !--<input type="range" class="zoom-range">--
+        <button class="reset">重置</button>
+    </div>
+    -->
+    <div id="fileDiv" style="width:100%; height:100%; overflow:hidden;">
+        <div id="loading">
+            <img src="~/Content/Images/loading.gif" style="vertical-align: middle;" />&nbsp;<span>文件加载中…</span>&nbsp;
+        </div>
+    </div>
+    <!--<iframe id="iframeFile" frameborder="0" scrolling="yes" height="100%" width="100%" src="~/Resource/DocumentCache/转正述职PPT模板.html" />-->
+</body>
+</html>
+

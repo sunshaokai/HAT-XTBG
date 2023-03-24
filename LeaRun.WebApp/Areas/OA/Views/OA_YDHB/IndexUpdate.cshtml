@@ -1,0 +1,128 @@
+@{
+    ViewBag.Title = "OA_YDHB[OA_YDHB]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var FlowID = '@ViewBag.FlowID';
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/OA/OA_YDHB/GridPageJsonNew")?FlowID=" + FlowID ,
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true ,hidden:true },
+                { label: '汇报月份', name: 'hbyf', index: 'hbyf', width: 0, align: 'left',sortable: true  },
+                { label: '责任领导', name: 'zrld', index: 'zrld', width: 0, align: 'left',sortable: true  },
+                { label: '责任科室', name: 'zrks', index: 'zrks', width: 0, align: 'left',sortable: true  },
+      
+        ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+    });
+}
+     //新增
+    function btn_add() {
+        var flowid = '@ViewBag.FlowID';
+        var url = "/OA/OA_YDHB/FormUpdate?FlowID=" + flowid;
+        openDialog(url, "Form", "新增", 1100, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var flowid = '@ViewBag.FlowID';
+        
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var userid = '@ViewBag.UserId';
+            var username = '@ViewBag.UserName';
+           
+            var url = "/OA/OA_YDHB/FormUpdate?KeyValue=" + KeyValue + "&FlowID=" + flowid + "&userid=" + escape(userid) + "&username=" + escape(username);
+            openDialog(url, "Form", "新增", 1100, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+           
+        }
+    }
+    //删除
+    function btn_delete() {
+      
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_YDHB/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_YDHB/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 1100, 500);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var FlowID = '@ViewBag.FlowID';
+        var hbyf = $("#hbyf").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_YDHB/GridPageJsonNew")?keywords=" + keywords + "&FlowID=" + FlowID + "&hbyf=" + hbyf, page: 1
+        }).trigger('reloadGrid');
+    }
+ 
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <input id="hbyf" type="text" class="form-control" value="@LeaRun.Utilities.DateTimeHelper.GetToday("yyyy-MM")" onclick="WdatePicker({ dateFmt: 'yyyy-MM' })" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

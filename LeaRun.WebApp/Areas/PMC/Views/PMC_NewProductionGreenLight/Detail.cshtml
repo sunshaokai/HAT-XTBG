@@ -1,0 +1,137 @@
+@{
+    ViewBag.Title = "询单绿灯明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/PMC_ProductionGreenLight/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>id：</th>
+            <td class='formValue'>
+                <label id="id" />
+            </td>
+            <th class='formTitle '>销售单号：</th>
+            <td class='formValue'>
+                <label id="salesord" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>件码：</th>
+            <td class='formValue'>
+                <label id="itemnum" />
+            </td>
+            <th class='formTitle '>工序：</th>
+            <td class='formValue'>
+                <label id="process" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>工序描述：</th>
+            <td class='formValue'>
+                <label id="processdesc" />
+            </td>
+            <th class='formTitle '>人员：</th>
+            <td class='formValue'>
+                <label id="staff" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>材料：</th>
+            <td class='formValue'>
+                <label id="materials" />
+            </td>
+            <th class='formTitle '>设备：</th>
+            <td class='formValue'>
+                <label id="equipment" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>刀具：</th>
+            <td class='formValue'>
+                <label id="tooling" />
+            </td>
+            <th class='formTitle '>工装夹具：</th>
+            <td class='formValue'>
+                <label id="fixture" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>SOP：</th>
+            <td class='formValue'>
+                <label id="sop" />
+            </td>
+            <th class='formTitle '>PFMEA：</th>
+            <td class='formValue'>
+                <label id="pfmea" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>GNG检具：</th>
+            <td class='formValue'>
+                <label id="gng" />
+            </td>
+            <th class='formTitle '>环境：</th>
+            <td class='formValue'>
+                <label id="environment" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>安全：</th>
+            <td class='formValue'>
+                <label id="safety" />
+            </td>
+            <th class='formTitle '>图纸：</th>
+            <td class='formValue'>
+                <label id="drawing" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>程序：</th>
+            <td class='formValue'>
+                <label id="procedures" />
+            </td>
+            <th class='formTitle '>CreateDate：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>CreateUserId：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+            <th class='formTitle '>CreateUserName：</th>
+            <td class='formValue'>
+                <label id="CreateUserName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>ModifyDate：</th>
+            <td class='formValue'>
+                <label id="ModifyDate" />
+            </td>
+            <th class='formTitle '>ModifyUserId：</th>
+            <td class='formValue'>
+                <label id="ModifyUserId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>ModifyUserName：</th>
+            <td class='formValue'>
+                <label id="ModifyUserName" />
+            </td>
+        </tr>
+    </table>
+</form>

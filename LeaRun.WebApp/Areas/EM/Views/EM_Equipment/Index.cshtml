@@ -1,0 +1,171 @@
+@{
+    ViewBag.Title = "EM_Equipment[消防巡检-设备表]";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight);
+        tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/EM/EM_Equipment/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '设备编号', name: 'equipmentbrand', index: 'equipmentbrand', width: 0, align: 'left', sortable: true },
+                { label: '设备名称', name: 'equipmentname', index: 'equipmentname', width: 0, align: 'left', sortable: true },
+                { label: '设备型号', name: 'equipmentmodel', index: 'equipmentmodel', width: 0, align: 'left', sortable: true },
+                { label: '设备厂商', name: 'equipmentmanufacturers', index: 'equipmentmanufacturers', width: 0, align: 'left', sortable: true },
+                { label: '放置地点', name: 'place', index: 'place', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            //multiselect: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/EM/EM_Equipment/Form";
+        openDialog(url, "Form", "新增", 780, 518, function (iframe) {
+            iframe.AcceptClick()
+        });
+    }
+    //新增变量
+    function btn_addnew() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/EM/EM_Equipment/FormNew?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "新增", 880, 818, function (iframe) {
+                iframe.AcceptClick()
+            });
+        }
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/EM/EM_Equipment/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 780, 518, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //生成二维码
+    function btn_createqr() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var equipmentname = GetJqGridRowValue("#gridTable", "equipmentname");
+        var place = GetJqGridRowValue("#gridTable", "place");
+        var inspectionpointname = GetJqGridRowValue("#gridTable", "inspectionpointname");
+
+       
+        var url = "/EM/EM_Equipment/CreateQrCode?KeyValue=" + KeyValue + "&equipmentname=" + escape(equipmentname) + "&place=" + escape(place) + "&inspectionpointname=" + escape(inspectionpointname);
+        PrintDialog(url, "FormQr", "打印当前页", 1200, 500, function (iframe) {
+            iframe.SubmitPrint();
+        });
+        
+       
+    }
+
+   
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/EM/EM_Equipment/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/EM/EM_Equipment/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 780, 518, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    function btn_copy() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/EM/EM_Equipment/CopyData?KeyValue=" + KeyValue, {}, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                windowload();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        var xjdname = $("#xjdname").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/EM/EM_Equipment/GridPageListJson")?keywords=" + escape(keywords) + "&StartTime=" + StartTime + "&EndTime=" + EndTime+"&xjdname="+xjdname, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-5">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDate(-7)" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                    </div>
+                </div>
+                @*<div class="col-xs-2">
+                    <input id="xjdname" type="text" class="form-control" placeholder="巡检点名">
+                </div>*@
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="标题">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:60px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,58 @@
+﻿@{
+    ViewBag.Title = "查看科目";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script>
+    var selectedCode = '';
+    var selectedDesc = '';
+    $(function () {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/CommonModule/DeskTop/GridPageSubject")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+              { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '科目描述', name: 'desc', index: 'desc', width: 300, align: 'left', sortable: false },
+                { label: '科目代码', name: 'secondsubjectcode', index: 'secondsubjectcode', width: 0, align: 'left', sortable: true },
+                { label: '科目', name: 'secondsubjectdesc', index: 'secondsubjectdesc', width: 0, align: 'left', sortable: true },
+                { label: '是否为预算科目', name: 'isprev', index: 'isprev', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '科目管理部门', name: 'managedept', index: 'managedept', width: 0, align: 'left', sortable: true, hidden: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            onSelectRow: function () {
+                selectedCode = GetJqGridRowValue("#gridTable", "secondsubjectcode");
+                selectedDesc = GetJqGridRowValue("#gridTable", "secondsubjectdesc");
+                debugger;
+            }
+        });
+    });
+
+    function AcceptClick() {
+        //closeDialog();
+
+    }
+
+
+
+</script>
+<style>
+    .ui-jqgrid tr.jqgrow td {
+        white-space: normal !important;
+        height: auto;
+    }
+</style>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:20px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

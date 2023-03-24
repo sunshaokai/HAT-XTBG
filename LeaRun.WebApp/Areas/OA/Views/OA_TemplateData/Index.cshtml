@@ -1,0 +1,253 @@
+﻿@{
+    ViewBag.Title = "OA_TemplateData[OA_TemplateData]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    $(function () {
+        uploadifyK();
+        BindDropItem("#TypeName", "模板数据类型", "==请选择==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+    //加载表格
+    function GetGrid() {
+        var lastsel2;//之前的rowId
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_TemplateData/GridPageJsonType")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '类型', name: 'name', index: 'name', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '尺寸序列号', name: 'number', index: 'number', width: 0, align: 'left', editable: true, sortable: true },
+                    { label: '尺寸代号', name: 'codename', index: 'codename', width: 0, align: 'left', editable: true, sortable: true },
+                    { label: '前缀', name: 'prefix', index: 'prefix', width: 0, align: 'left', editable: true, sortable: true },
+                    { label: '尺寸', name: 'size', index: 'size', width: 0, align: 'left', editable: true, sortable: true },
+                    { label: '符号', name: 'symbol', index: 'symbol', width: 0, align: 'left', editable: true, sortable: true },
+                    { label: '公差', name: 'tolerance', index: 'tolerance', width: 0, align: 'left', editable: true, sortable: true },
+                    { label: '单位', name: 'company', index: 'company', width: 0, align: 'left', editable: true, sortable: true },
+                    { label: '备注', name: 'remarks', index: 'remarks', width: 0, align: 'left', editable: true, sortable: true },
+                    { label: '操作', name: 'act', index: 'act', width: 70, align: 'left', sortable: true, hidden: false },
+            ],
+            gridComplete: function () {
+                var ids = jQuery("#gridTable").jqGrid('getDataIDs');
+                for (var i = 0; i < ids.length; i++) {
+                    var cl = ids[i];
+
+                    se = "<input  class='btn green tooltips' style='margin:0px auto' type='button' value='保存' onclick=\"jQuery('#gridTable').saveRow('"
+                        + cl + "');\" />";
+
+                    jQuery("#gridTable").jqGrid('setRowData', ids[i],
+                        {
+                            act: se
+                        });
+                }
+            },
+            beforeEditCell: function (rowid, cellname, v, iRow, iCol) {
+                console.log(lastrow);
+                console.log(lascell);
+                lastrow = iRow;
+                lastcell = iCol;
+            },
+            onSelectRow: function (rowId, status) {
+                if (rowId && rowId !== lastsel2) {
+                    $('#gridTable').jqGrid('restoreRow', lastsel2);
+                    $('#gridTable').jqGrid('editRow', rowId, true);
+                    lastsel2 = rowId;
+                }
+            },
+            beforeSaveCell: function (rowid, cellname, value, iRow, iCol) {
+                console.log(rowid, cellname, value, iRow, iCol);
+            },
+            editurl: "@Url.Content("~/OA/OA_TemplateData/TemplateData")",
+            pager: "#gridPager",
+            sortname: 'SortNum',
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_TemplateData/Form";
+        openDialog(url, "Form", "新增", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = $("#TypeName").val();
+        switch (KeyValue) {
+            case "":
+                tipDialog("请先选择模板类型", 1, "-1");
+                closeDialog();
+                break;
+            default:
+                if (window.confirm('删除是不可恢复的，你确认要删除吗？')) {
+                    AjaxJson("/OA/OA_TemplateData/deleteTemplate", { KeyValue: KeyValue }, function (data) {
+                        tipDialog(data.Message, 1, data.Code);
+                        closeDialog();
+                    })
+                } else {
+                }
+                break;
+        }
+
+      
+
+      
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_TemplateData/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //加载数据
+    function btn_TypeName() {
+        var KeyValue = $("#TypeName").val();
+        switch (KeyValue) {
+            case "":
+                tipDialog("请先选择模板类型", 1, "-1");
+                closeDialog();
+                break;
+            default:
+                $("#gridTable").jqGrid('setGridParam', {
+                    url: "@Url.Content("~/OA/OA_TemplateData/GridPageJsonType")?KeyValue=" + escape(KeyValue), page: 1
+                }).trigger('reloadGrid');
+                break;
+        }
+    }
+
+
+    //导入Excel
+    function btn_import() {
+        openDialog("/CommonModule/ExcelImport/ExcelImportDialog", "ExcelImportDialog", "模板信息导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //生成图纸
+    function btn_export() {
+        var KeyValue = $("#TypeName").val();
+        switch (KeyValue) {
+            case "":
+                tipDialog("请先选择模板类型", 1, "-1");
+                closeDialog();
+                break;
+            default:
+                var DrawingName = prompt("请输入图纸名称:");
+                if (IsChecked(DrawingName)) {
+                    AjaxJson("/OA/OA_TemplateData/exportB", { KeyValue: KeyValue, DrawingName: DrawingName }, function (data) {
+                        tipDialog(data.Message, 1, data.Code);
+                        closeDialog();
+                    })
+                } else {
+                    tipDialog("请先输入图纸名称", 1, "-1");
+                    closeDialog();
+                }
+                break;
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //上传文件
+    function uploadifyK() {
+        $("#uploadify").uploadify({
+            uploader: '/CommonModule/Base_CommonAccessory/CommonUpload',
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "PDF模板上传",
+            auto: true,
+            multi: true,
+            height: 34,
+            width: 80,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            onUploadSuccess: function (file, data, response) {
+                var typeName = $("#TypeName").val();
+                if (typeName == "") {
+                    alert("请选择模板！");
+                    return;
+                }
+                var DataJson = JSON.parse(data);
+
+                AjaxJson("/CommonModule/Base_CommonAccessory/SaveAccessoryCommonEntity", {
+                    KeyValue: typeName, FileName: DataJson.Name,
+                    FilePath: DataJson.Path,
+                    FileSize: DataJson.Size,
+                    FileType: DataJson.Eextension
+                }, function () {
+                    alert("模板上传成功！");
+
+                });
+            }
+        });
+    }
+
+    function btn_Record()
+    {
+        var url = "/OA/OA_TemplateData/RecordIndex";
+        FullopenDialog(url, "RecordIndex", "记录", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        <button onclick="btn_add()" class="btn green-meadow" type="button">新增图纸数据</button>
+                        <button onclick="btn_delete()" class="btn red" type="button">删除模板数据 </button>
+                        <button onclick="btn_export()" class="btn yellow" type="button">生成图纸</button>
+                        <button onclick="btn_Record()" class="btn green" type="button">生成记录</button>
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <select id="TypeName" type="text" class="form-control"></select>
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_TypeName()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+                <div class="col-xs-1">
+                    <button onclick="btn_import()" class="btn green" type="button">导入模板数据</button>
+                </div>
+                <div class="col-xs-1">
+                    <button id="uploadify" name="uploadify" class="btn" type="button"></button>
+                </div>
+               
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,102 @@
+﻿@{
+    ViewBag.Title = "编辑页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MFG/MFG_SCLH/SetFormTo", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/MFG/MFG_SCLH/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectList(g) {
+        var url = "/MFG/MFG_SCLH/MSCCZJTTo?num=" + g;
+        openDialog(url, "XZJT", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>件码：</th>
+            <td class='formValue'>
+                <input id="shmc" maxlength=50 type="text" class="txt"  />
+            </td>
+            <th class='formTitle '>设备编号</th>
+            <td class='formValue'>
+                <input id="sbbh" maxlength=50 type="text" onclick="selectList()"  class="txt"  />
+            </td>
+        </tr>
+       
+        <tr>
+            <th class='formTitle '>A1</th>
+            <td class='formValue'>
+                <input id="s1" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>A2</th>
+            <td class='formValue'>
+                <input id="s2" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>A3</th>
+            <td class='formValue'>
+                <input id="s3" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>A4</th>
+            <td class='formValue'>
+                <input id="s4" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>B1</th>
+            <td class='formValue'>
+                <input id="x1" maxlength=50 type="text" class="txt"  />
+            </td>
+            <th class='formTitle '>B2</th>
+            <td class='formValue'>
+                <input id="x2" maxlength=50 type="text" class="txt"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>B3</th>
+            <td class='formValue'>
+                <input id="x3" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>B4</th>
+            <td class='formValue'>
+                <input id="x4" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            
+            <th class='formTitle '>时间：</th>
+            <td class='formValue'>
+                <input id="sj" maxlength=50 type="text"onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" class="txt" />
+            </td>
+        </tr>
+       
+
+    </table>
+</form>

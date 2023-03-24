@@ -1,0 +1,171 @@
+﻿@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('id');
+    $(function () {
+        //$("#layoutA").splitter({
+        //    type: "v",
+        //    outline: true,
+        //    minLeft: 240, sizeLeft: 240, maxLeft: 240,
+        //    anchorToWindow: true,
+        //    accessKey: "L"
+        //});
+        $('#divParent').parents("body").attr("style", "overflow:hidden");
+        GetTree()
+        GetUserList()
+    })
+
+    //取得组织架构
+    function GetTree() {
+        var root = {
+            "id": "",
+            "text": "组织架构",
+            "value": 1,
+            "isexpand": true,
+            "hasChildren": true,
+            "img": "/Content/Images/Icon16/house.png"
+        };
+        var treedata = [];
+        AjaxJson("/CommonModule/Department/TreeJson", { CompanyId: "1" }, function (data) {
+            treedata = data;
+        });
+        var o = {
+            onnodeclick: function (item) {
+                if (item.id != "") {
+                    $("#CenterTitle").html(item.text + " - " + $('.' + item.id).length + "人");
+                    $('.sys_spec_text li').hide();
+                    $('.' + item.id).show();
+                    var a = $('.' + item.id).length;//个数
+                    var b = $('.' + item.id).find('.a_selected').length;//选中个数
+                    if (a != 0 && a == b) {
+                        $("#CheckButton").attr('title', '反选');
+                        $("#CheckButton").text('反选');
+                        $("#CheckButton").attr('class', 'checkAllOn');
+                    } else {
+                        $("#CheckButton").attr('title', '全选');
+                        $("#CheckButton").text('全选');
+                        $("#CheckButton").attr('class', 'checkAllOff');
+                    }
+                } else {
+                    $('.sys_spec_text li').show();
+                    $("#CenterTitle").html("所有成员 - " + $('.sys_spec_text li').length + "人");
+                }
+            }
+        };
+        root["ChildNodes"] = treedata;
+        o.data = [root];
+        $("#ItemsTree").treeview(o);
+    }
+    //加载用户
+    function GetUserList() {
+        getAjax("/CommonModule/Permission/MemberListAll", { CompanyId: "1" }, function (data) {
+            $(".sys_spec_text").html(data);
+        });
+        $("#MemberList li").click(function () {
+            if (!$(this).attr('disabled')) {
+                $("#MemberList li").each(function (i) {//单选 遍历li，移除所有选中样式
+                    $(this).removeClass("selected");
+                });
+                $(this).addClass("selected").siblings("li");
+                $(this).find('a').addClass("a_selected");
+            }
+        });
+
+        //模糊查询用户（注：这个方法是理由jquery查询）
+        $("#txt_Search").keyup(function () {
+            if ($(this).val() != "") {
+                var Search = $(this).val();
+                window.setTimeout(function () {
+                    $(".sys_spec_text li")
+                     .hide()
+                     .filter(":contains('" + (Search) + "')")
+                     .show();
+                }, 200);
+            } else {
+                $(".sys_spec_text li").show();
+            }
+        }).keyup();
+    }
+    //保存事件
+    function AcceptClick(w_index) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var UserId = "";
+        var UserName = "";
+        var NameControl = GetQuery('NameControl');
+        var IdControl = GetQuery('IdControl');
+         
+        $('.sys_spec_text .selected a').each(function () {
+            UserId = $(this).attr('id');
+            UserName = $(this).attr('username');
+        });
+        if (UserId == "") {
+            tipDialog('请选择人！', 4, 'warning');
+        } else {
+            if (IdControl != "") {
+                top.frames[tabiframeId()].document.getElementById(IdControl).value = UserId;
+            }
+            if (NameControl != "") {
+                top.frames[tabiframeId()].contentWindow.document.getElementById(NameControl).value = UserName;
+                //top.frames[tabiframeId()].document.getElementById(NameControl).value = UserName;
+            }
+            closeDialog();
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px"></form>
+<!--
+<div id="divParent" onselectstart="return false;" style="-moz-user-select: none;">
+    <div style="position:absolute; top:0;left:0;bottom:0;width:240px;border-right:1px solid #ccc">
+        <div class="btnbartitle">
+            <div>
+                组织架构
+            </div>
+        </div>
+        <div class="ScrollBar" id="ItemsTree" style="position:absolute; top:28px;left:0;bottom:0;right:0;"></div>
+    </div>
+    <div style="position:absolute; top:0;right:0;bottom:0;left:241px;">
+        <div class="btnbartitle" style="height:54px!important;">
+            <div>
+                归属用户：<span id="CenterTitle"></span><br />
+                用户查询：<input id="txt_Search" type="text" class="btnbartitleinput" style="width: 200px;height:20px;" />
+            </div>
+        </div>
+        <div class="ScrollBar" id="MemberList" style="position:absolute; top:56px;left:0;bottom:0;right:0;">
+            <ul class="sys_spec_text"></ul>
+        </div>
+    </div>
+</div>
+-->
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;width:250px;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption" data-toggle="collapse" data-target="">
+                <span class="caption-subject font-green-sharp bold uppercase">组织架构 </span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="ScrollBar" id="ItemsTree" style="position:absolute;top:75px;left:20px;bottom:10px;right:20px;"></div>
+        </div>
+    </div>
+    <div class="portlet light" style="position:absolute;top:0;left:260px;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                归属用户：<span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="input-group" style="width:250px;">
+                <input id="txt_Search" type="text" class="form-control" placeholder="用户查询">
+            </div>
+            <div class="ScrollBar" id="MemberList" style="position:absolute;top:0;left:5px;bottom:0;right:5px;margin-top:120px;">
+                <ul class="sys_spec_text"></ul>
+            </div>
+        </div>
+    </div>
+</div>

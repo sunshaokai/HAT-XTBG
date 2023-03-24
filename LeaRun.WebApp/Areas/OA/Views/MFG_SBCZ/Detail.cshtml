@@ -1,0 +1,62 @@
+@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        BindDropItem("#states", "设备操作", "==请选择==");
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/MFG_SBCZ/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+ 
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>设备名称：</th>
+            <td class='formValue'>
+                <input id="typeName" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>工单号：</th>
+            <td class='formValue'>
+                <input id="jgd" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>状态：</th>
+            <td class='formValue'>
+                <select id="states" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>操作部门：</th>
+            <td class='formValue'>
+                <input id="czbm" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+                <input id="starttime" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <input id="endtime" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>原因：</th>
+            <td class='formValue'>
+                <input id="Contexts" maxlength=500 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr></tr>
+    </table>
+</form>

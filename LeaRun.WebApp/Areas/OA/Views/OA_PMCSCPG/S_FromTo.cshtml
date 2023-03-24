@@ -1,0 +1,218 @@
+﻿@{
+    ViewBag.Title = "PMC_ProductionGreenLight[生产绿灯]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        //$('#S_CPJM').blur(function () {
+        //    $("#S_JGD").empty();
+        //    $("#S_RYXL").val("100%");
+        //    $("#S_JQSYL").val("100%");
+        //    AjaxJson("/OA/OA_PMCSCPG/Ljhsr", { KeyValue: $(this).val() }, function (data) {
+        //        for (var i = 0; i < data.workOrd.length; i++) {
+        //            $("#S_JGD").append("<option>" + data.workOrd[i].workord + "</option>");
+        //        }
+        //        if (data != null) {
+        //            AjaxJson("/OA/OA_PMCSCPG/Selection", { KeyValue: $("#S_CPJM").val(), ter: $("#S_JGD").val() }, function (data) {
+        //                $("#S_GX").empty();
+        //                for (var i = 0; i < data.rows.length; i++) {
+        //                    $("#S_GX").append("<option>" + data.rows[i].op + "</option>");
+        //                    $("#S_JISL").val(data.rows[i].qtyorded);
+        //                    $("#S_SO").val(data.rows[i].salesjob);
+        //                }
+                        
+        //            });
+        //            AjaxJson("/OA/OA_PMCSCPG/LDX", { KeyValue: $("#S_CPJM").val(), sale: $("#S_SO").val() }, function (rows) {
+        //                debugger
+                        
+        //                if (rows[0].ld == "" || rows[0].ld == null || rows[0].ld==undefined) {
+        //                    $("#S_LD").val("0");
+        //                } else {
+        //                    $("#S_LD").val(rows[0].ld);
+        //                }
+
+        //            });
+        //            AjaxJson("/OA/OA_PMCSCPG/BCL", { KeyValue: $("#S_GX").val(), ter: $("#S_JGD").val(), stti: $("#S_GX").val() }, function (data) {
+        //               debugger
+        //               if (data.rows[0].stdruntime != 0) {
+        //                   $("#S_GXMS").val(data.rows[0].descr);
+        //                    $("#S_MRPCL").val(parseInt(8 / data.rows[0].stdruntime));
+                            
+        //                }
+        //                else {
+        //                    $("#S_GXMS").val(data.rows[0].descr);
+        //                    $("#S_MRPCL").val("0");
+        //                }
+        //            });
+        //        }
+        //    });
+        //});
+        $('#S_CPJM').blur(function () {
+            AjaxJson("/OA/OA_PMCSCPG/showxsd", { KeyValue: $("#S_CPJM").val() }, function (data) {
+                $("#S_SO").val(data.Message)
+                
+            });
+        });
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetFormSCJH", { KeyValue: KeyValue }, function (data) {
+                
+                SetWebControls(data);
+                $("#S_JGD").append("<option>" + data.S_JGD + "</option>");
+                $("#S_GX").append("<option>" + data.S_GX + "</option>");
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_PMCSCPG/TOSubmitFormSCJH?KeyValue=" + KeyValue, postData, function (data) {
+            debugger
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function Bind()
+    {
+        var S_JISL = $("#S_JISL").val();
+        var S_YWCSL = $("#S_YWCSL").val();
+        $("#S_SYJGSL").val(S_JISL - S_YWCSL);
+    }
+    function selectWorkOrd() {
+        AjaxJson("/OA/OA_PMCSCPG/Selection", { KeyValue: $("#S_CPJM").val(), ter: $("#S_JGD").val() }, function (data) {
+            $("#Processname").empty();
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#S_GX").append("<option>" + data.rows[i].op + "</option>");
+                $("#S_JISL").val(data.rows[i].qtyorded);
+                $("#S_SO").val(data.rows[i].salesjob);
+            }
+        });
+    }
+    function gradeChange() {
+        AjaxJson("/OA/OA_PMCSCPG/BCL", { KeyValue: $("#S_GX").val(), ter: $("#S_JGD").val(), stti: $("#S_GX").val() }, function (data) {
+            if (data.rows[0].stdruntime != 0) {
+                $("#S_MRPCL").val(parseInt(8 / data.rows[0].stdruntime));
+                $("#S_GXMS").val(data.rows[0].descr);
+            }
+            else {
+                $("#S_MRPCL").val("0");
+                $("#S_GXMS").val(data.rows[0].descr);
+            }
+        });
+    }
+    function selectList() {
+        var url = "/OA/OA_PMCSCPG/XZJTTo";
+        openDialog(url, "XZJTTo", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function BindT()
+    {
+        if ($("#S_RYXL").val().indexOf("%")==-1) {
+            $("#S_RYXL").val($("#S_RYXL").val() + "%");
+        }
+     
+    }
+    function BindTo()
+    {
+        debugger
+        if ($("#S_JQSYL").val().indexOf("%") == -1) {
+            $("#S_JQSYL").val($("#S_JQSYL").val() + "%");
+        }
+    }
+</script>
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>SO#：</th>
+            <td class='formValue'>
+                <input id="S_SO" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>产品件码：</th>
+            <td class='formValue'>
+                <input id="S_CPJM" maxlength=50 type="text"  class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>交货数量：</th>
+            <td class='formValue'>
+                <input id="S_JHSL" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle required'>加工单：</th>
+            <td class='formValue'>
+                <input id="S_JGD" maxlength=50 type="text" class="txt"  datacol="yes" err="加工单" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>工序：</th>
+            <td class='formValue'>
+                <input id="S_GX" maxlength=50 type="text" class="txt"  datacol="yes" err="工序" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>设备 ：</th>
+            <td class='formValue'>
+                <input id="S_JT" maxlength=50 type="text" class="txt"  onclick="selectList()" />
+                <input id="S_SB" maxlength=50 type="text" class="txt"  style="display:none"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>计划数量：</th>
+            <td class='formValue'>
+                <input id="S_JISL" maxlength=50 type="text" class="txt" onchange="Bind()" />
+            </td>
+            <th class='formTitle required'>已完成数量：</th>
+            <td class='formValue'>
+                <input id="S_YWCSL" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+        <tr>
+            <th class='formTitle required'>剩余加工数量：</th>
+            <td class='formValue'>
+                <input id="S_SYJGSL" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle required'>计划生产日期：</th>
+            <td class='formValue'>
+                <input id="S_JHSCRQ" maxlength=50 type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+            </td>
+        <tr>
+            <th class='formTitle required'>每班排产量：</th>
+            <td class='formValue'>
+                <input id="S_MRPCL" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>每日班次：</th>
+            <td class='formValue'>
+                <select id="S_MRBC" maxlength=50 type="text" class="txt">
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>7</option>
+                    <option>8</option>
+                    <option>9</option>
+                </select>
+            </td>
+        </tr>
+        @*<tr>
+            <th class='formTitle required'>实时数量：</th>
+            <td class='formValue'>
+                <input id="S_SSSL" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+        </tr>*@
+     
+    </table>
+</form>

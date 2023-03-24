@@ -1,0 +1,83 @@
+﻿@{
+    ViewBag.Title = "OA_ZWDJ[职位等级]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#Name", "模板数据类型", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_TemplateData/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_TemplateData/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>类型名称：</th>
+            <td class='formValue'>
+                <select id="Name" class="txt"></select>
+            </td>
+            <th class='formTitle '>尺寸序列号：</th>
+            <td class='formValue'>
+                <input id="number" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>尺寸代号：</th>
+            <td class='formValue'>
+                <input id="CodeName" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle '>前缀：</th>
+            <td class='formValue'>
+                <input id="prefix" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>尺寸：</th>
+            <td class='formValue'>
+                <input id="size" maxlength=100 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>符号：</th>
+            <td class='formValue'>
+                <input id="Symbol" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>公差：</th>
+            <td class='formValue'>
+                <input id="tolerance" maxlength=100 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>单位：</th>
+            <td class='formValue'>
+                <input id="Company" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <input id="Remarks" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

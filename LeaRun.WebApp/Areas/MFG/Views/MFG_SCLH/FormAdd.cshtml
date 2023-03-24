@@ -1,0 +1,717 @@
+@{
+    ViewBag.Title = "MFG_SCLH[MFG_SCLH]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var createdate = GetQuery('createdate');//主键
+    $(function () {
+        BindDropItem("select[name='gx0']", "工序", "工序");
+        BindDropItem("select[name='ModifyUserName0']", "是否8D", "请选择");
+        BindDropItem("select[name='zxjg0']", "是否完成", "是否完成");
+        BindDropItemNew("select[name='wo0']", "请选择");
+        // BindDropItem("select[name='jhpb0']", "计划排班", "==请选择==");
+        BindDropItemNewTo("select[name='pc0']", "请选择");
+        InitControl();
+        $("#Button_Add").click(addcjfaq);
+        $("#Button_AddAQ").click(addcjf);
+    })
+    function BindDropItemNew(ControlId, Memo) {
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        var jma = $(ControlId).val()
+        getAjax('/MFG/MFG_SCLH/BinDingItemsJsonTo2', { jma: jma }, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $.each(itemjson, function (i) {
+                $(ControlId).append($("<option></option>").val(itemjson[i].code).html(itemjson[i].fullname));
+            });
+            Loading(false);
+        });
+    }
+    function BindDropItemNewTo(ControlId, Memo) {
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        getAjax('/MFG/MFG_SCLH/BinDingItemsJsonTo', {}, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $.each(itemjson, function (i) {
+                $(ControlId).append($("<option></option>").val(itemjson[i].code).html(itemjson[i].fullname));
+            });
+            Loading(false);
+        });
+    }
+    function OnChagne_CPXH(i) {
+
+        var cpxh = $("select[name='pc" + i + "']").val()
+        $("select[name='wo" + i + "']").empty();
+        AjaxJson("/MFG/MFG_SCLH/LjhsrTo", { KeyValue: cpxh }, function (data) {
+            for (var g = 0; g < data.workOrd.length; g++) {
+                $("select[name='wo" + i + "']").append("<option>" + data.workOrd[g].workord + "</option>");
+            }
+            // $("select[name='wo" + i + "']").val(data.workOrd[0].workord)
+        });
+
+    }
+
+
+    function selectList(g) {
+        var gx = $("select[name='gx" + g + "']").val();
+        var cpxh = $("select[name='pc" + g + "']").val();
+        var gdh = $("select[name='wo" + g + "']").val();
+        var url = "/OA/OA_PMCSCPG/MFGMSCCZJT?num=" + g + "&gx=" + gx + "&cpxh=" + cpxh + "&gdh=" + gdh;
+        openDialog(url, "XZJT", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectLists() {
+        if (IsChecked(KeyValue)) {
+            var url = "/MFG/MFG_SCLH/SSCZJT?ids=" + KeyValue + "&times=" + $("#sarttime").val();
+            Dialog(url, "Detail", "明细", 900, 657);
+        }
+    }
+    function SHowpc() {
+        AjaxJson("/MFG/MFG_SCLH/SHowpc", { KeyValue: KeyValue }, function (data) {
+            var zsl = data.yj * 1;
+            $("#zpcc").val(zsl.toFixed(2) + "%");
+        });
+    }
+
+    function SHowISok(sb, pc, gx, gs) {
+
+    }
+    var i = 1;
+    var k = 1;
+    function addcjf() {
+        $("#hynr").append('<tr id="hynr' + i + '">' +
+              '<td class="formValue"><select id="[' + i + '].wo' + '" name ="wo' + i + '" maxlength=50 type="text" style="text-align:right" class="txt"   onblur="SetWIPJC(\'wo' + i + '\',\'pc' + i + '\',\'gx' + i + '\',\'wipyjkc' + i + '\',\'yqsl' + i + '\',' + i + ',\'scxap' + i + '\')" /></td>' +
+          '<td class="formValue"><select id="[' + i + '].pc' + '" name ="pc' + i + '" maxlength=50 type="text"  style="text-align:right" class="txt" onchange="OnChagne_CPXH(' + i + ')"   onblur="SetWIPJC(\'wo' + i + '\',\'pc' + i + '\',\'gx' + i + '\',\'wipyjkc' + i + '\',\'yqsl' + i + '\',' + i + ',\'scxap' + i + '\')"/></td>' +
+          '<td class="formValue"> <select id="[' + i + '].gx" name ="gx' + i + '" class="txtselect"  style="text-align:right" onchange="SetWIPJC(\'wo' + i + '\',\'pc' + i + '\',\'gx' + i + '\',\'wipyjkc' + i + '\',\'yqsl' + i + '\',' + i + ',\'scxap' + i + '\')"></select></td>' +
+          '<td class="formValue"><input type="color" id="[' + i + '].color' + '" name ="color' + i + '" maxlength=50 type="text" style="text-align:right" class="txt"  /></td>' +
+          '<td class="formValue">     <input id="[' + i + '].mainId" type="text" class="txt" datacol="yes" style="display: none">  <input id="[' + i + '].scxap' + '" style="text-align:right" name ="scxap' + i + '" onclick="selectList(' + i + ')" onblur="SHowISok(\'scxap' + i + '\',\'pc' + i + '\',\'gx' + i + '\',' + i + ')" maxlength=50 type="text" class="txt"  /></td>' +
+          '<td class="formValue"><input id="[' + i + '].sccpybc' + '" name ="sccpybc' + i + '"   style="text-align:right" readonly="readonly" maxlength=500 type="text" class="txt"  /></td>' +
+           '<td class="formValue"><input id="[' + i + '].bccn' + '" name ="bccn' + i + '" readonly="readonly" maxlength=50 type="text" class="txt" value="0"  style="text-align:right" onblur="SetWIPJC(\'wo' + i + '\',\'pc' + i + '\',\'gx' + i + '\',\'wipyjkc' + i + '\',\'yqsl' + i + '\',' + i + ',\'scxap' + i + '\')"/></td>' +
+          '<td class="formValue"><input id="[' + i + '].yqsl' + '" name ="yqsl' + i + '" maxlength=50   type="text" class="txt" style="text-align:right" value="0"  onblur="SetWIPJC(\'wo' + i + '\',\'pc' + i + '\',\'gx' + i + '\',\'wipyjkc' + i + '\',\'yqsl' + i + '\',' + i + ',\'scxap' + i + '\')"/></td>' +
+          '<td class="formValue"><input id="[' + i + '].pbl' + '" name ="pbl' + i + '" maxlength=50 readonly="readonly"  type="text" class="txt" style="text-align:right" value="0"  /></td>' +
+        '<td class="formValue"><input id="[' + i + '].wipyjkc' + '" name ="wipyjkc' + i + '" maxlength=50 type="text"  onchange="ShowBGS(' + i + ')" class="txt" style="text-align:right" value="0" /></td>' +
+         '<td class="formValue"><input id="[' + i + '].yjtssj' + '" name ="yjtssj' + i + '" maxlength=50 type="text"  onchange="ShowBGS(' + i + ')" class="txt" style="text-align:right" value="0" /></td>' +
+          //'<td class="formValue"><input id="[' + i + '].sjsl' + '" name ="sjsl' + i + '" maxlength=50 type="text" class="txt" value="0" /></td>' +
+          //'<td class="formValue"><input id="[' + i + '].sjwipkc' + '" name ="sjwipkc' + i + '" maxlength=50 type="text" class="txt" value="0" /></td>' +
+          //'<td class="formValue"><input id="[' + i + '].cy' + '" name ="cy' + i + '" maxlength=50 type="text" class="txt" value="0" /></td>' +
+          //'<td class="formValue"><input id="[' + i + '].js' + '" name ="js' + i + '" maxlength=50 type="text" class="txt"  /></td>' +
+          //'<td class="formValue"><input id="[' + i + '].zrr' + '" name ="zrr' + i + '" maxlength=50 type="text" class="txt" style="text-align:right"  style="text-align:right" value="潘" /></td>' +
+          '<td class="formValue">    <input id="[' + i + '].jhpb" name="jhpb' + i + '" style="text-align:right" maxlength=50 type="text" class="txt"  onclick="GbShow(' + i + ')" /></td>' +
+          '<td class="formValue"> <select id="[' + i + '].ModifyUserName" name="ModifyUserName' + i + '" maxlength=50 type="text" class="txt" style="text-align:right" > </select></td>' +
+   '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        BindDropItem("select[name='gx" + i + "']", "工序", "工序");
+        BindDropItemNewTo("select[name='pc" + i + "']", "请选择");
+        BindDropItemNew("select[name='wo" + i + "']", "请选择");
+        BindDropItem("select[name='ModifyUserName" + i + "']", "是否8D", "请选择");
+        //BindDropItem("select[name='jhpb" + i + "']", "计划排班", "==请选择==");
+
+        i++;
+    }
+    //function SetPCL(wo, pc, gx, pbl, yqsl,scxap, i) {
+    //    var woParam = $("select[name='" + wo + "']").val();
+    //    var pcParam = $("select[name='" + pc + "']").val();
+    //    var gxParam = $("select[name='" + gx + "']").val();
+    //    var sbParam = $("input[name='" + scxap + "']").val();
+    //    var yqslParam = $("input[name='" + yqsl + "']").val() == "" ? 0 : parseInt($("input[name='" + yqsl + "']").val());
+    //    AjaxJson("/MFG/MFG_SCLH/SetPCL", { gdh: woParam, gx: gxParam, cpxh: pcParam, pbl: yqslParam ,sb:sbParam}, function (data) {
+    //        $("input[name='" + pbl + "']").val(data+"%");
+    //    });
+    //}
+    function SetWIPJC(wo, pc, gx, wipyjkc, yqsl, i, scxap) {
+        debugger
+        var woParam = $("select[name='" + wo + "']").val();
+        var pcParam = $("select[name='" + pc + "']").val();
+        var gxParam = $("select[name='" + gx + "']").val();
+        var sbParam = $("input[name='" + scxap + "']").val();
+        var yqslParam = $("input[name='" + yqsl + "']").val() == "" ? 0 : parseInt($("input[name='" + yqsl + "']").val());
+      
+        AjaxJson("/MFG/MFG_SCLH/BIndSHow", { sb: sbParam, pc: pcParam, gx: gxParam }, function (data) {
+            debugger
+            $("input[name='bccn" + i + "']").val(data.Message);
+        });
+    }
+    function addcjfaq() {
+        $("#bcsx").append('<tr id="bcsx' + k + '">' +
+                                        '<td class="formValue">' +
+                                        '    <textarea id="[' + k + '].nr' + '" style="height:80px" name ="nr' + k + '" maxlength=500 type="text" class="txt"  ></textarea>' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '    <textarea id="[' + k + '].zrrR' + '" style="height:80px" name ="zrrR' + k + '" maxlength=500 type="text" class="txt"  ></textarea>' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + k + '].zrdateR' + '" name ="zrdateR' + k + '" maxlength=50 type="text" class="txt" onclick=\"WdatePicker({ dateFmt: \'yyyy-MM-dd\' })\" />' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '    <select id="[' + k + '].zxjg' + '" name ="zxjg' + k + '" maxlength=50 type="text" class="txt" />' +
+                                        '</td>' +
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjfaq(' + k + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                        '</tr>');
+        BindDropItem("select[name='zxjg" + k + "']", "是否完成", "是否完成");
+        k++;
+    }
+    function Deletecjf(id) {
+        //if (id == 0) return;
+        $("#hynr" + id).remove();
+
+        arrobj = $("select[name^='wo']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].wo');
+            $(arrobj[j]).attr('name', 'wo' + j);
+        });
+        arrobj = $("select[name^='pc']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].pc');
+            $(arrobj[j]).attr('name', 'pc' + j);
+        });
+        arrobj = $("select[name^='gx']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].gx');
+            $(arrobj[j]).attr('name', 'gx' + j);
+        });
+        arrobj = $("input[name^='color']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].color');
+            $(arrobj[j]).attr('name', 'color' + j);
+        });
+        arrobj = $("input[name^='pbl']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].pbl');
+            $(arrobj[j]).attr('name', 'pbl' + j);
+        });
+        arrobj = $("input[name^='scxap']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].scxap');
+            $(arrobj[j]).attr('name', 'scxap' + j);
+        });
+        arrobj = $("input[name^='sccpybc']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].sccpybc');
+            $(arrobj[j]).attr('name', 'sccpybc' + j);
+        });
+        arrobj = $("input[name^='yqsl']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].yqsl');
+            $(arrobj[j]).attr('name', 'yqsl' + j);
+        });
+        arrobj = $("input[name^='wipyjkc']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].wipyjkc');
+            $(arrobj[j]).attr('name', 'wipyjkc' + j);
+        });
+        arrobj = $("input[name^='yjtssj']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].yjtssj');
+            $(arrobj[j]).attr('name', 'yjtssj' + j);
+        });
+        //arrobj = $("input[name^='sjsl']");
+        //arrobj.each(function (j) {
+        //    $(arrobj[j]).attr('id', '[' + j + '].sjsl');
+        //    $(arrobj[j]).attr('name', 'sjsl' + j);
+        //});
+        //arrobj = $("input[name^='sjwipkc']");
+        //arrobj.each(function (j) {
+        //    $(arrobj[j]).attr('id', '[' + j + '].sjwipkc');
+        //    $(arrobj[j]).attr('name', 'sjwipkc' + j);
+        //});
+        //arrobj = $("input[name^='cy']");
+        //arrobj.each(function (j) {
+        //    $(arrobj[j]).attr('id', '[' + j + '].cy');
+        //    $(arrobj[j]).attr('name', 'cy' + j);
+        //});
+        //arrobj = $("input[name^='js']");
+        //arrobj.each(function (j) {
+        //    $(arrobj[j]).attr('id', '[' + j + '].js');
+        //    $(arrobj[j]).attr('name', 'js' + j);
+        //});
+        arrobj = $("input[name^='zrr']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].zrr');
+            $(arrobj[j]).attr('name', 'zrr' + j);
+        });
+        arrobj = $("input[name^='jhpb']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].jhpb');
+            $(arrobj[j]).attr('name', 'jhpb' + j);
+        });
+        arrobj = $("select[name^='ModifyUserName']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ModifyUserName');
+            $(arrobj[j]).attr('name', 'ModifyUserName' + j);
+        });
+
+        i--;
+    }
+    function Deletecjfaq(id) {
+        if (id == 0) return;
+        $("#bcsx" + id).remove();
+
+        arrobj = $("input[name^='nr']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].nr');
+            $(arrobj[j]).attr('name', 'nr' + j);
+        });
+        arrobj = $("input[name^='zrrR']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].zrrR');
+            $(arrobj[j]).attr('name', 'zrrR' + j);
+        });
+        arrobj = $("input[name^='zrdateR']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].zrdateR');
+            $(arrobj[j]).attr('name', 'zrdateR' + j);
+        });
+        arrobj = $("select[name^='zxjg']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].zxjg');
+            $(arrobj[j]).attr('name', 'zxjg' + j);
+        });
+        k--;
+    }
+    function setScqk() {
+        AjaxJson("/MFG/MFG_SCLH/SetSgqk", { KeyValue: KeyValue, createdate: createdate }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjf();
+                }
+                debugger
+                var wo = $("select[name = 'wo" + j + "']");
+                if (wo.attr('id')) {
+                    var value = $.trim(data[j].wo).replace("&nbsp;", "");
+                    wo.val(value);
+                }
+                var pc = $("select[name = 'pc" + j + "']");
+                if (pc.attr('id')) {
+                    var value = $.trim(data[j].pc).replace("&nbsp;", "");
+                    pc.val(value);
+                }
+                var gx = $("select[name = 'gx" + j + "']");
+                if (gx.attr('id')) {
+                    var value = $.trim(data[j].gx).replace("&nbsp;", "");
+                    gx.val(value);
+                }
+                debugger
+                var ModifyUserName = $("select[name = 'ModifyUserName" + j + "']");
+                if (ModifyUserName.attr('id')) {
+                    var value = $.trim(data[j].ModifyUserName).replace("&nbsp;", "");
+                    ModifyUserName.val(value);
+                }
+
+
+                var color = $("input[name = 'color" + j + "']");
+                if (color.attr('id')) {
+                    var value = $.trim(data[j].color).replace("&nbsp;", "");
+                    color.val(value);
+                }
+                var pbl = $("input[name = 'pbl" + j + "']");
+                if (pbl.attr('id')) {
+                    var value = $.trim(data[j].pbl).replace("&nbsp;", "");
+                    pbl.val(value);
+                }
+                var scxap = $("input[name = 'scxap" + j + "']");
+                if (scxap.attr('id')) {
+                    var value = $.trim(data[j].scxap).replace("&nbsp;", "");
+                    scxap.val(value);
+                }
+                var sccpybc = $("input[name = 'sccpybc" + j + "']");
+                if (sccpybc.attr('id')) {
+                    var value = $.trim(data[j].sccpybc).replace("&nbsp;", "");
+                    sccpybc.val(value);
+                }
+                var yqsl = $("input[name = 'yqsl" + j + "']");
+                if (yqsl.attr('id')) {
+                    var value = $.trim(data[j].yqsl).replace("&nbsp;", "");
+                    yqsl.val(value);
+                }
+                var wipyjkc = $("input[name = 'wipyjkc" + j + "']");
+                if (wipyjkc.attr('id')) {
+                    var value = $.trim(data[j].wipyjkc).replace("&nbsp;", "");
+                    wipyjkc.val(value);
+                }
+                var jytssj = $("input[name = 'jytssj" + j + "']");
+                if (jytssj.attr('id')) {
+                    var value = $.trim(data[j].jytssj).replace("&nbsp;", "");
+                    jytssj.val(value);
+                }
+
+                var zrr = $("input[name = 'zrr" + j + "']");
+                if (zrr.attr('id')) {
+                    var value = $.trim(data[j].zrr).replace("&nbsp;", "");
+                    zrr.val(value);
+                }
+
+                var jhpb = $("input[name = 'jhpb" + j + "']");
+                if (jhpb.attr('id')) {
+                    var value = $.trim(data[j].jhpb).replace("&nbsp;", "");
+                    jhpb.val(value);
+                }
+        
+                
+                var bccn = $("input[name = 'bccn" + j + "']");
+                if (wo.attr('id')) {
+                    var value = $.trim(data[j].bccn).replace("&nbsp;", "");
+                    bccn.val(value);
+                }
+
+                AjaxJson("/MFG/MFG_SCLH/selectF", { value: $.trim(data[j].scxap).replace("&nbsp;", ""), createdate: createdate }, function (sl) {
+                    var sccpybc = $("input[name = 'sccpybc" + j + "']");
+                    var yqsl = $("input[name = 'wipyjkc" + j + "']").val();
+                    var bccn = $("input[name = 'bccn" + j + "']").val();
+                    sccpybc.val((yqsl / bccn).toFixed(2));
+
+                    $("input[name='pbl" + j + "']").val(Math.floor(sccpybc.val() / 3 * 100) + "%");
+                    if ($("input[name='pbl" + j + "']").val() == "Infinity%" || $("input[name='pbl" + j + "']").val() == "NaN%") {
+                        $("input[name='pbl" + j + "']").val("0%")
+                    }
+                    if ((sl.rows / 24).toFixed(2) != 0.00) {
+                        sccpybc.val(sccpybc.val() + "+" + (sl.rows / 8).toFixed(2) + "(" + sl.tsx + ")");
+                    }
+
+                    if ($("input[name = 'sccpybc" + j + "']").val() == "Infinity" || $("input[name = 'sccpybc" + j + "']").val() == "NaN") {
+                        $("input[name = 'sccpybc" + j + "']").val("0")
+                    }
+
+
+                    if ($("select[name = 'gx" + j + "']").val() == "50") {
+
+                    }
+                });
+            });
+
+        });
+    }
+    function SetAqqk() {
+        AjaxJson("/MFG/MFG_SCLH/SetAqqk", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjfaq();
+                }
+                var nr = $("textarea[name = 'nr" + j + "']");
+                if (nr.attr('id')) {
+                    var value = $.trim(data[j].nr).replace("&nbsp;", "");
+                    nr.val(value);
+                }
+                var zrrR = $("textarea[name = 'zrrR" + j + "']");
+                if (zrrR.attr('id')) {
+                    var value = $.trim(data[j].zrrR).replace("&nbsp;", "");
+                    zrrR.val(value);
+                }
+                var zrdateR = $("input[name = 'zrdateR" + j + "']");
+                if (zrdateR.attr('id')) {
+                    var value = $.trim(formatDate(data[j].zrdateR, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    zrdateR.val(value);
+                }
+                var zxjg = $("select[name = 'zxjg" + j + "']");
+                if (zxjg.attr('id')) {
+                    var value = $.trim(data[j].zxjg).replace("&nbsp;", "");
+                    zxjg.val(value);
+                }
+            });
+
+        });
+    }
+    function GbShow(S) {
+        var url = "/MFG/MFG_SCLH/XZRYFrom";
+        openDialog(url, "Form", "人员", 950, 500, function (iframe) {
+            var jhpb = $("input[name = 'jhpb" + S + "']");
+            jhpb.val($.trim(iframe.zs));
+            iframe.AcceptClick();
+        });
+    }
+
+    function ShowBGS(S) {
+        //var sccpybc = $("input[name = 'sccpybc" + S + "']");
+        //var yqsl = $("input[name = 'yqsl" + S + "']").val();
+        //var bccn = $("input[name = 'bccn" + S + "']").val();
+        //sccpybc.val((yqsl / bccn).toFixed(2))
+        AjaxJson("/MFG/MFG_SCLH/selectF", { value: $("input[name = 'scxap" + S + "']").val(), createdate: createdate }, function (sl) {
+            var sccpybc = $("input[name = 'sccpybc" + S + "']");
+            var yqsl = $("input[name = 'wipyjkc" + S + "']").val();
+            var bccn = $("input[name = 'bccn" + S + "']").val();
+            var yjtssj = $("input[name = 'yjtssj" + S + "']").val();
+            debugger
+            sccpybc.val((yqsl / bccn).toFixed(2));
+            //sccpybc.val((sccpybc.val() * 1).toFixed(2) + (sl.rows / 8).toFixed(2));
+
+            //sccpybc.val(sccpybc.val()+"("+ (sl.rows / 24).toFixed(2)+")");
+            $("input[name='pbl" + S + "']").val(parseInt((parseFloat(sccpybc.val()) * 8.00 + parseFloat(yjtssj))/8.00 / 3.00 * 100) + "%");
+            if ((sl.rows / 24).toFixed(2) != 0.00) {
+                sccpybc.val(sccpybc.val() + "+" + (sl.rows / 8).toFixed(2) + "(" + sl.tsx + ")");
+            }
+
+
+            if ($("select[name = 'gx" + S + "']").val() == "50") {
+                $("input[name = 'scxap" + S + "']").val("N/A");
+                $("input[name = 'sccpybc" + S + "']").val(0);
+                //$("input[name = 'bccn" + S + "']").val("N/A");
+                $("input[name = 'pbl" + S + "']").val("N/A");
+                //$("input[name = 'wipyjkc" + S + "']").val("N/A");
+            }
+
+        });
+        if ($("input[name = 'sccpybc" + S + "']").val() == "Infinity" || $("input[name = 'sccpybc" + S + "']").val() == "NaN") {
+            $("input[name = 'sccpybc" + S + "']").val("0")
+        }
+        if ($("input[name='pbl" + S + "']").val() == "Infinity%" || $("input[name='pbl" + S + "']").val() == "NaN%") {
+            $("input[name='pbl" + S + "']").val("0%")
+        }
+
+    }
+    function ShowBG(S) {
+        var sjm = $("select[name='pc" + S + "']").val();
+        var sgx = $("select[name='gx" + S + "']").val();
+        var ssb = $("input[name='scxap" + S + "']").val();
+        var sccpybc = $("input[name='sccpybc" + S + "']").val();
+
+        if (sjm == "" || sjm == null) {
+            return false;
+        }
+        if (sgx == "" || sgx == null) {
+            return false;
+        }
+        if (ssb == "" || ssb == null) {
+            return false;
+        }
+        if (sccpybc == "" || sccpybc == null || sccpybc < 0) {
+            return false;
+        }
+        AjaxJson("/MFG/MFG_SCLH/SelectMax", { jm: sjm, gx: sgx, sb: ssb, sccpybc: sccpybc }, function (data) {
+            $("input[name='yqsl" + S + "']").val(data);
+            $("input[name='pbl" + S + "']").val(Math.floor(sccpybc / 3 * 100) + "%");
+        });
+    }
+    function SHowMoney() {
+        AjaxJson("/MFG/MFG_SCLH/SHowMoney", { KeyValue: KeyValue }, function (data) {
+            debugger
+            $("#yjq").val(data.yj);
+            $("#sjq").val(data.sj);
+        });
+    }
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MFG/MFG_SCLH/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                setScqk();
+                debugger
+                SetAqqk();
+                SHowMoney();
+                SHowpc();
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/MFG/MFG_SCLH/SubmitFormNewTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowloadSubgrid();
+            closeDialog();
+
+            //closeDialog();
+        });
+    }
+</script>
+@*<style>
+    * {
+        font-size: 20pt;
+    }
+
+    .form .formValue .txt, .form .formValue .txtselect, .form .formValue .txtArea {
+        font-size: 15pt;
+    }
+
+    .layui-layer-btn a {
+        height: 28px;
+        line-height: 28px;
+        margin: 0 6px;
+        padding: 0 15px;
+        background-color: #f1f1f1;
+        color: #d64646;
+        font-weight: 400;
+        cursor: pointer;
+        text-decoration: none;
+    }
+</style>*@
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>会议主题：</th>
+            <td class='formValue' colspan="3">
+                <input id="nr" type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue' colspan="1">
+                <input id="sarttime" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt" />
+            </td>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue' colspan="1">
+                <input id="endtime" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>会议记录时间：</th>
+            <td class='formValue' colspan="1">
+                <input id="CreateDate" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>预计盈利：</th>
+            <td class='formValue' colspan="1">
+                <input id="yjq" style="color:red" type="text" class="txt" />
+            </td>
+            <th class='formTitle '>实际盈利：</th>
+            <td class='formValue' colspan="1">
+                <input id="sjq" style="color:red" type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>OEE：</th>
+            <td class='formValue' colspan="1">
+                <input id="zpcc" type="text" readonly="readonly" class="txt" /><a href="#" onclick="selectLists()">查看</a>
+            </td>
+        </tr>
+        <tr>
+            <td style="color:red;font-weight:bold;text-align:center;font-size:20px" colspan="4">会议内容</td>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                <table class="form" id="hynr" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:center;width:6%">工单</th>
+                        <th class='formTitle ' style="text-align:center;width:8%">件码</th>
+                        <th class='formTitle ' style="text-align:center;width:3%">工序</th>
+                        <th class='formTitle ' style="text-align:center;width:5%">色标</th>
+                        <th class='formTitle ' style="text-align:center;width:8%">设备</th>
+                        <th class='formTitle ' style="text-align:center;width:4%">派工要求(班)</th>
+                        <th class='formTitle ' style="text-align:center;width:4%">班产产能(件)</th>
+                        <th class='formTitle ' style="text-align:center;width:4%">客户要求数量</th>
+                        <th class='formTitle ' style="text-align:center;width:4%;color:red">设备使用率</th>
+                        <th class='formTitle ' style="text-align:center;width:4%">预计完成量(A)</th>
+                        <th class='formTitle ' style="text-align:center;width:4%">预计调试时间(H)</th>
+
+                        <th class='formTitle ' style="text-align:center;width:10%">计划排班排人</th>
+                        <th class='formTitle ' style="text-align:center;width:4%">是否加入8D</th>
+
+                        @*<th class='formTitle ' style="text-align:center;width:10%">设备使用率</th>*@
+                        <th class='formTitle ' style="text-align:center;width:3%;padding:0"><a id="Button_AddAQ" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>
+                    </tr>
+                    <tr id="hynr0">
+                        <td class="formValue">
+                            <select id="[0].wo" name="wo0" maxlength=50 type="text" class="txt" style="text-align:right" onblur="SetWIPJC('wo0', 'pc0', 'gx0', 'wipyjkc0', 'yqsl0', '0', 'scxap0')"></select>
+                        </td>
+                        <td class="formValue">
+                            <select id="[0].pc" name="pc0" maxlength=50 type="text" class="txt" style="text-align:right" onchange="OnChagne_CPXH(0)" onblur="SetWIPJC('wo0','pc0','gx0','wipyjkc0','yqsl0','0')" />
+                        </td>
+                        <td class="formValue">
+                            <select id="[0].gx" name="gx0" maxlength=50 type="text" class="txt" style="text-align:right" onchange="SetWIPJC('wo0', 'pc0', 'gx0', 'wipyjkc0', 'yqsl0', '0', 'scxap0')" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].color" name="color0" maxlength=50 type="color" class="txt" style="text-align:right" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].mainId" type="text" class="txt" datacol="yes" style="display: none">
+                            <input id="[0].scxap" name="scxap0" maxlength=50 type="text" class="txt" onclick="selectList(0)" style="text-align:right" onblur="SHowISok('scxap0', 'pc0', 'gx0','0')" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].sccpybc" name="sccpybc0" readonly="readonly" style="text-align:right" maxlength=500 type="text" class="txt" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].bccn" name="bccn0" maxlength=50 type="text" style="text-align:right" readonly="readonly" class="txt" value="0" onblur="SetWIPJC('wo0', 'pc0', 'gx0', 'wipyjkc0', 'yqsl0', '0', 'scxap0')" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].yqsl" name="yqsl0" maxlength=50 type="text" style="text-align:right" class="txt" value="0" onblur="SetWIPJC('wo0', 'pc0', 'gx0', 'wipyjkc0', 'yqsl0', '0', 'scxap0')" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].pbl" name="pbl0" maxlength=50 type="text" style="text-align:right" readonly="readonly" class="txt" value="0" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].wipyjkc" name="wipyjkc0" style="text-align:right" maxlength=50 type="text" class="txt" value="0" onchange="ShowBGS(0)" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].yjtssj" name="yjtssj0" style="text-align:right" maxlength=50 type="text" class="txt" value="0"  onchange="ShowBGS(0)"/>
+                        </td>
+                        @*<td class="formValue">
+                                <input id="[0].sjsl" name="sjsl0" maxlength=50 type="text" class="txt" value="0"/>
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].sjwipkc" name="sjwipkc0" maxlength=50 type="text" class="txt" value="0"/>
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].cy" name="cy0" maxlength=50 type="text" class="txt" value="0"/>
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].js" name="js0" maxlength=50 type="text" class="txt" />
+                            </td>*@
+                        @*<td class="formValue">
+                                <input id="[0].zrr" name="zrr0" maxlength=50 type="text" style="text-align:right" class="txt" />
+                            </td>*@
+                        <td class="formValue">
+                            <input id="[0].jhpb" name="jhpb0" style="text-align:right" maxlength=50 type="text" class="txt" value="0" onclick="GbShow(0)" />
+                        </td>
+                        <td class="formValue">
+                            <select id="[0].ModifyUserName" name="ModifyUserName0" maxlength=50 type="text" class="txt" style="text-align:right" >
+                            </select>
+                        </td>
+                        <td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除" /></a></td>
+
+                        @*<td class="formValue">
+                                <input id="[0].sbsy" name="sbsy0" maxlength=50 type="text" readonly="readonly" class="txt" />
+                            </td>*@
+                        @*<td class="formValue" style="text-align:center;"></td>*@
+                    </tr>
+
+
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td style="color:red;font-weight:bold;text-align:center;font-size:20px" colspan="4">补充事项</td>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                <table class="form" id="bcsx" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:center;width:50%">内容</th>
+                        <th class='formTitle ' style="text-align:center;width:10%">责任人</th>
+                        <th class='formTitle ' style="text-align:center;width:10%">日期</th>
+                        <th class='formTitle ' style="text-align:center;width:10%">执行结果</th>
+                        <th class='formTitle ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>
+                    </tr>
+                    <tr id="bcsx0">
+                        <td class="formValue">
+                            <textarea id="[0].nr" name="nr0" style="height:80px" maxlength=500 type="text" class="txt"></textarea>
+                        </td>
+                        <td class="formValue">
+                            <textarea id="[0].zrrR" name="zrrR0" style="height:80px" maxlength=500 type="text" class="txt"></textarea>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].zrdateR" name="zrdateR0" maxlength=50 type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+                        </td>
+                        <td class="formValue">
+                            <select id="[0].zxjg" name="zxjg0" maxlength=50 type="text" class="txt" />
+                        </td>
+                        <td class="formValue" style="text-align:center;"></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

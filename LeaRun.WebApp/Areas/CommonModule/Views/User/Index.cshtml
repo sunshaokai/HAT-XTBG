@@ -1,0 +1,474 @@
+﻿@{
+    ViewBag.Title = "用户管理";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        //状态
+        BindDropItem("#State", "状态", "员工状态");
+
+        GetTree();
+        GetGrid();
+        $(window).resize(jqGridHeight);
+        SwitchListAndView();
+        //绑定键盘按下事件
+        $(document).keypress(function (e) {
+            //回车键事件
+            if (e.which == 13) {
+                $("#keywords").focus();
+                $("#keywords").select();
+                $("#btnSearch").click();
+            }
+        });
+    });
+
+    var CompanyId = "", DepartmentId = "", DepartmentName = "";
+    //加载左边树
+    function GetTree() {
+        var itemtree = {
+            onnodeclick: function (item) {
+                if (item.Type == "Company") {
+                    DepartmentId = "";
+                    CompanyId = item.CompanyId;     //公司ID
+                } else if (item.Type == "Department") {
+                    CompanyId = item.parentnodes;
+                    DepartmentId = item.id;         //部门ID
+                    DepartmentName = item.text;     //部门名称
+                }
+                $("#CenterTitle").html(" - " + item.text + "(" + item.value + ")");
+                btn_Search();
+            },
+            url: "@Url.Content("~/CommonModule/Department/TreeJson")"
+        };
+        $("#ItemsTree").treeview(itemtree);
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var state = $("#State").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/CommonModule/User/GridPageListJson")?keywords=" + escape(keywords) + "&state=" + state + "&CompanyId=" + CompanyId + "&DepartmentId=" + DepartmentId, page: 1
+        }).trigger('reloadGrid');
+    }
+
+    //加载表格
+    function GetGrid() {
+        var SelectRowIndx;
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/CommonModule/User/GridPageListJson")?state=1",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: '主键', name: 'userid', index: 'userid', width: 20, align: 'left', hidden: true,key:true, frozen: true },
+                 { label: '试用期', name: 'state', index: 'state', width: 20, align: 'left', hidden: true, frozen: true },
+                 { label: '工作时间', name: 'workingtime', index: 'workingtime', width: 20, align: 'left', hidden: true, frozen: true },
+                { label: '排序编码', name: 'sortcode', index: 'sortcode', width: 80, align: 'left', hidden: true, frozen: true },
+                { label: '序号', name: 'xh', index: 'xh', width: 40, align: 'left', frozen: true },
+                { label: '工号', name: 'code', index: 'code', width: 50, align: 'left', frozen: true },
+                { label: '登录账户', name: 'account', index: 'account', width: 80, align: 'left', frozen: true, hidden: true },
+                {
+                    label: '姓名', name: 'realname', index: 'realname', width: 60, align: 'left', frozen: true, formatter: function (cellvalue, options, rowObject) {
+                        return cellvalue;
+                    }
+                },
+                { label: '性别', name: 'gender', index: 'gender', width: 40, align: 'left' },
+                {
+                    label: '入职日期', name: 'entrytime', index: 'entrytime', width: 80, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '所在部门', name: 'departmentname', index: 'departmentname', width: 80, align: 'left' },
+                { label: '成本中心', name: 'cbzx', index: 'cbzx', width: 60, align: 'left', hidden: true },
+                { label: '职等', name: 'zj', index: 'zj', width: 45, align: 'left', hidden: true },
+                { label: '职位等级', name: 'zw', index: 'zw', width: 80, align: 'left', hidden: true },
+                { label: '薪酬类型', name: 'xctype', index: 'xctype', width: 60, align: 'left', hidden: true },
+                { label: '手机', name: 'mobile', index: 'mobile', width: 90, align: 'left' },
+                { label: '电话', name: 'telephone', index: 'telephone', width: 100, align: 'left', hidden: true },
+                { label: '邮箱', name: 'email', index: 'email', width: 200, align: 'left' },
+                { label: '个人邮箱', name: 'ownemail', index: 'ownemail', width: 200, align: 'left', hidden: true },
+                { label: '银行卡号', name: 'bankcard', index: 'bankcard', width: 200, align: 'left', hidden: true },
+            { label: '身份证号', name: 'identitycardnumber', index: 'identitycardnumber', width: 200, align: 'left' },
+                { label: '学历', name: 'education', index: 'education', width: 200, align: 'left', hidden: true },
+    {
+        label: '离职日期', name: 'turnovertime', index: 'turnovertime', width: 200, align: 'left', hidden: true,
+        formatter: function (cellvalue, options, rowObject) {
+            return formatDate(cellvalue, 'yyyy-MM-dd');
+        }
+    },
+                { label: '所在公司Id', name: 'companyid', hidden: true },
+                { label: '所在公司', name: 'companyname', index: 'companyname', width: 150, align: 'left' },
+
+                { label: '担任职务', name: 'duty', index: 'duty', width: 80, align: 'left', hidden: true },
+                {
+                    label: '有效', name: 'enabled', index: 'enabled', width: 45, align: 'left', hidden: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == '1') return "<img src='../../Content/Images/checkokmark.gif'/>";
+                        if (cellvalue == '0') return "<img src='../../Content/Images/checknomark.gif'/>";
+                    }
+                },
+                { label: '登录次数', name: 'logoncount', index: 'logoncount', width: 70, align: 'left', hidden: true },
+                {
+                    label: '最后登录时间', name: 'lastvisit', index: 'lastvisit', width: 120, align: 'left', hidden: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    }
+                },
+                { label: '说明', name: 'remark', index: 'remark', width: 300, align: 'left', hidden: true },
+                {
+                    label: '是否编辑薪资', name: 'ispay', index: 'ispay', width: 0, align: '', hidden: true, sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == 1)
+                            return "<font color='blue'>已编辑</font>";
+                        else
+                            return "<font color='red'>未编辑</font>";
+                    }
+                },
+            ],
+
+            pager: "#gridPager",
+            rowNum: 100,
+            viewrecords: true,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'code',
+            sortorder: 'asc',
+            shrinkToFit: false,
+            gridview: true,
+            onSelectRow: function () {
+                SelectRowIndx = GetJqGridRowIndx("#" + this.id);
+            },
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+                //debugger;
+                //for (var i = 0; i < datas.length; i++) {
+                //    if (datas[i].workingtime == "不定时工作时间") {
+                //        $("#" + datas[i].userid + " td").css("background-color", "blue");
+                //        $("#" + datas[i].userid + " td").css("color", "white");
+                //    }
+                //}
+                //for (var i = 0; i < datas.length; i++) {
+                //    if (datas[i].state == "试用期") {
+                //        $("#" + datas[i].userid + " td").css("background-color", "yellow");
+                //    } else if (datas[i].state == "待入职") {
+                //        $("#" + datas[i].userid + " td").css("background-color", "red");
+                //        $("#" + datas[i].userid + " td").css("color", "white");
+                //    }
+                //}
+
+                    LoadViewList();
+                    $("#" + this.id).jqGrid('setSelection', SelectRowIndx);
+            }
+        });
+        columnModelData("#gridTable");
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //高级查询
+    var QueryParamJson = "";
+    function btn_query() {
+        var keywords = $("#keywords").val();
+        QueryDialog("/Utility/QueryPage", "QueryPage", "查询过滤", 800, 500, function (iframe) {
+            top.frames[iframe].QueryClick(function (JsonData) {
+                QueryParamJson = JsonData;
+                $("#gridTable").jqGrid('setGridParam', {
+                    url: "@Url.Content("~/CommonModule/User/GridPageListJson")?keywords=" + escape(keywords) + "&CompanyId=" + CompanyId + "&DepartmentId=" + DepartmentId + "&ParameterJson=" + escape(JsonData), page: 1
+                }).trigger('reloadGrid');
+            });
+        });
+    }
+
+    function btn_SendEmail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/CommonModule/User/SendPreviousVisit", { userid: KeyValue }, function (data) {
+                tipDialog("邮件通知发送成功", 3, 1);
+            });
+        }
+    }
+
+
+    //新增
+    function btn_add() {
+        var url = "/CommonModule/User/HJFormHR?CompanyId=" + CompanyId + "&DepartmentId=" + DepartmentId
+        openDialog(url, "Form", "新增用户", $(window).width(), 600, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    function btn_addPayInfo() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        if (IsChecked(KeyValue)) {
+            promptDialog("", KeyValue, function (data) {
+                url = "/CommonModule/Base_User_Pay/PayForm?KeyValue=" + KeyValue;
+                openDialog(url, "Form", "编辑", $(window).width(), 400, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            });
+        }
+    }
+    //编辑
+    function btn_edit() {
+        //console.log(arguments);
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        var delay = arguments[0];
+        var a;
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/CommonModule/User/YHName", { userid: KeyValue }, function (data) {
+                a = data.RealName;
+            });
+            var url = "/CommonModule/User/HJFormHR?KeyValue=" + KeyValue + "&delay=" + delay;
+            openDialog(url, "Form", "编辑", 900, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        var gender = GetJqGridRowValue("#gridTable", "gender");
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/User/Detail?KeyValue=" + KeyValue + '&gender=' + escape(gender);
+            Dialog(url, "Detail", "用户明细", 800, 500);
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/CommonModule/User/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //重置密码
+    function btn_resetpassword() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        var Account = GetJqGridRowValue("#gridTable", "account");
+        var realname = GetJqGridRowValue("#gridTable", "realname");
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/User/ResetPassword?KeyValue=" + KeyValue + '&Account=' + Account + '&Type=1';
+            openDialog(url, "ResetPassword", "重置密码 - " + realname, 500, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //重置二次密码
+    function btn_secondaryPassword() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        var Account = GetJqGridRowValue("#gridTable", "account");
+        var realname = GetJqGridRowValue("#gridTable", "realname");
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/User/SecondaryPassword?KeyValue=" + KeyValue + '&Account=' + Account + '&Type=1';
+            openDialog(url, "SecondaryPassword", "重置二次密码 - " + realname, 500, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //用户角色
+    function btn_userrole() {
+        var UserId = GetJqGridRowValue("#gridTable", "userid");
+        var CompanyId = GetJqGridRowValue("#gridTable", "companyid");
+        var realname = GetJqGridRowValue("#gridTable", "realname");
+        if (IsChecked(UserId)) {
+            var url = "/CommonModule/User/UserRole?CompanyId=" + CompanyId + '&UserId=' + UserId;
+            openDialog(url, "UserRole", "用户角色 - " + realname, 900, 650, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //用户权限
+    function btn_AllotPermission() {
+        var UserId = GetJqGridRowValue("#gridTable", "userid");
+        var RealName = GetJqGridRowValue("#gridTable", "realname");
+        if (IsChecked(UserId)) {
+            var url = "/CommonModule/Permission/AllotPermission?ObjectId=" + UserId + '&Category=5';
+            openDialog(url, "AllotPermission", "用户权限 - " + RealName, 900, 650, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //数据范围
+    function btn_ScopePermission() {
+        var UserId = GetJqGridRowValue("#gridTable", "userid");
+        var RealName = GetJqGridRowValue("#gridTable", "realname");
+        if (IsChecked(UserId)) {
+            var url = "/CommonModule/Permission/ScopePermission?ObjectId=" + UserId + '&Category=5';
+            openDialog(url, "AllotPermission", "数据范围 - " + RealName, 900, 650, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //导入Excel
+    function btn_import() {
+        openDialog("/CommonModule/ExcelImport/ExcelImportDialog", "ExcelImportDialog", "用户信息导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    function btn_lZ()
+    {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/User/LZIndex?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 500, 300, function (iframe) {
+                iframe.AcceptClick();
+
+            });
+
+        }
+
+    }
+    //导出Excel
+    function btn_derive() {
+        var keywords = $("#keywords").val();
+        var state = $("#State").val();
+        Loading(true, "正在处理要导出数据...");
+        window.setTimeout(function () {
+            var url = '/CommonModule/User/Excelout?keywords=' + escape(keywords) + '&state=' + state + '&DepartmentId=' + DepartmentId;
+            location.href = url;
+            Loading(false);
+        }, 200);
+
+
+    }
+    //试用期延长
+    function btn_YC()
+    {
+        var KeyValue = GetJqGridRowValue("#gridTable", "userid");
+        if (IsDelData(KeyValue)) {
+            confirmDialog("提示", "注：您确定要发送吗？", function (r) {
+                if (r) {
+                    AjaxJson("/CommonModule/User/SyqState", { KeyValue: KeyValue }, function (data) {
+                        if (data.strJson != 1) {
+                            tipDialog(data.Message, 3, 1);
+                        } else {
+                            tipDialog("通知失败！", 3, -1);
+                        }
+                    });
+                }
+            });
+        }
+    }
+    //导出全部
+    function btn_deriveAll() {
+        AcceptClick();
+    }
+    function AcceptClick() {
+        var keywords = $("#keywords").val();
+        var state = $("#State").val();
+        Loading(true, "正在处理要导出数据...");
+        window.setTimeout(function () {
+            location.href = "/Utility/GetDeriveAllExcel?keywords=" + escape(keywords) + "&state=" + state + "&DepartmentId=" + DepartmentId;
+            Loading(false);
+        }, 200);
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+    /*视图begin=========================================================================*/
+    //切换到列表/视图
+    function SwitchListAndView() {
+        $('#grid_View').height($(window).height() - 78)
+        $('.switch-btns li').click(function () {
+            $('.switch-btns li').removeClass('selected');
+            $(this).addClass('selected');
+            if ($(this).attr('id') == 'li-switch-list') {
+                $(this).find('div').addClass('icon-btn-switch-list-select');
+                $("#li-switch-view").find('div').addClass('icon-btn-switch-view');
+                $("#li-switch-view").find('div').removeClass('icon-btn-switch-view-select');
+                $('#grid_List').show();
+                $('#grid_View').hide();
+            }
+            //显示视图
+            if ($(this).attr('id') == 'li-switch-view') {
+                $(this).find('div').addClass('icon-btn-switch-view-select');
+                $("#li-switch-list").find('div').addClass('icon-btn-switch-list');
+                $("#li-switch-list").find('div').removeClass('icon-btn-switch-list-select');
+                $('#grid_List').hide();
+                $('#grid_View').show();
+            }
+        })
+    }
+    //加载视图
+    function LoadViewList() {
+        var data = $("#gridTable").jqGrid("getRowData");
+        var html = "";
+        for (var i = 0; i < data.length; i++) {
+            var Genderimg = "Cardphoto";
+            if (data[i].gender == "男") {
+                Genderimg = "CardphotoA";
+            }
+            html += ' <div class="UserCard">';
+            html += '<div class="Cardhead">'
+            html += '     <div style="float: left">姓名：' + data[i].realname + '</div>'
+            html += '     <div style="float: right">NO：' + data[i].code + '</div>'
+            html += '</div>'
+            html += '<div>'
+            html += '    <div class="' + Genderimg + '"></div>'
+            html += '    <div class="CardInfo">'
+            html += '       部门：' + data[i].departmentname + '<br />'
+            if (!IsNullOrEmpty(data[i].duty)) {
+                html += '       职务：未填<br />'
+            } else {
+                html += '       职务：' + data[i].duty + '<br />'
+            }
+            html += '       电话：' + data[i].mobile + '<br />'
+            html += '   </div>'
+            html += '</div>'
+            html += '</div>'
+        }
+        $("#grid_View").html(html);
+    }
+    /*视图end=========================================================================*/
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;width:300px;margin-bottom:0!important;">
+        @*<div class="portlet-title">
+                <div class="caption" data-toggle="collapse" data-target="">
+                    <span class="caption-subject font-green-sharp bold uppercase">组织结构</span>
+                </div>
+            </div>*@
+        <div class="portlet-body">
+            <div class="ScrollBar" id="ItemsTree" style="position:absolute;top:20px;left:20px;bottom:10px;right:20px;"></div>
+        </div>
+    </div>
+    <div class="portlet light" style="position:absolute;top:0;left:310px;bottom:0;right:0;margin-bottom:0!important;">
+        @*<div class="portlet-title">
+                <div class="caption caption-md">
+                    <i class="icon-bar-chart theme-font hide"></i>
+                    用户列表<span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                    <span class="caption-helper hide"></span>
+                </div>
+            </div>*@
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-8">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <select id="State" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,183 @@
+@{
+    ViewBag.Title = "HR_ZPSQ[招聘申请]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        uploadify();
+        BindCombobox();
+        InitControl();
+    })
+    //初始化绑定下拉框
+    function BindCombobox() {
+        BindDropItem("#nd", "年度", "==请选择==");
+        //加载公司
+        $("#companyname").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#companyid").val(item.id);
+                    $('#companyname').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+        };
+        $("#comboBoxTree" + objId).treeview(itemtree);
+    })
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#departid").html("");
+        $("#departid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#companyid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#departid").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_ZPSQ/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['dgsj'] = formatDate(data['dgsj'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+                BindDepartment(); $("#departid").val(data.departid);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_ZPSQ/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_ZPSQ/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                   + "&KeyValue=" + encodeURIComponent(KeyValue)
+                    + "&gsmc=" + encodeURIComponent(gsmc)
+                    + "&bmmc=" + encodeURIComponent(bmmc)
+                    + "&zwmc=" + encodeURIComponent(zwmc)
+                    + "&zwdj=" + encodeURIComponent(zwdj)
+                    + "&zprs=" + encodeURIComponent(zprs)
+                    + "&gwxz=" + encodeURIComponent(gwxz)
+                    + "&dgsj=" + encodeURIComponent(dgsj)
+                    + "&bz=" + encodeURIComponent(bz)
+
+                   + "&hetongUrl=" + encodeURIComponent("/HR/HR_ZPSQ/Detail");
+            top.$.dialog({
+                id: "WorkflowForm",
+                width: 900,
+                height: 500,
+                max: true,
+                min: false,
+                lock: true,
+                title: "审批流程",
+                resize: false,
+                extendDrag: true,
+                content: 'url:' + RootPath() + url,
+                ok: false,
+                cancelVal: "关闭",
+                cancel: function () {
+
+                    top.frames[tabiframeId()].windowload();
+                    top.frames["WorkflowForm"].frameElement.api.close();
+                    closeDialog();
+                    return false;
+                }
+
+            });
+
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>职位名称：</th>
+            <td class='formValue'>
+                <input id="zwmc" maxlength=50 type="text" class="txt"  datacol="yes" err="职位名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>职位等级：</th>
+            <td class='formValue'>
+                <input id="zwdj" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>公司名称：</th>
+            <td class='formValue'>
+                <input id="companyid" type="hidden" class="txt" />
+                <input id="companyname" type="text" class="txt icontree" datacol="yes" err="公司名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>部门名称：</th>
+            <td class='formValue'>
+                <select id="departid" class="txt" datacol="yes" err="部门名称" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+      
+        <tr>
+            <th class='formTitle required'>计划招聘人数：</th>
+            <td class='formValue'>
+                <input id="zprs" maxlength=10 type="text" class="txt"  datacol="yes" err="计划招聘人数" checkexpession="isIntegerMoreZzs" />
+            </td>
+            <th class='formTitle required'>岗位薪资：</th>
+            <td class='formValue'>
+                <input id="gwxz" maxlength=50 type="text" class="txt"  datacol="yes" err="岗位薪资" checkexpession="isZs"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>到岗时间：</th>
+            <td class='formValue' colspan="3">
+                <input id="dgsj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate"  datacol="yes" err="到岗时间" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="bz" class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">简  历 ：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+     
+    </table>
+</form>

@@ -1,0 +1,61 @@
+﻿@{
+    ViewBag.Title = "图档管理-历史版本";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height());
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PPAP/PPAP_Main/GridListJsonTwo")?KeyValue=" + GetQuery('KeyValue'),
+            datatype: "json",
+            height: $(window).height(),
+            autowidth: true,
+            colModel: [
+                { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+
+                    { label: '编号', name: 'number', index: 'number', width: 0, align: 'left', sortable: true },
+                    { label: '名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                    { label: '版本', name: 'versionnumber', index: 'versionnumber', width: 0, align: 'left', sortable: true },
+                    { label: '版本说明', name: 'versiondescription', index: 'versiondescription', width: 0, align: 'left', sortable: true },
+                    { label: '原因', name: 'reason', index: 'reason', width: 0, align: 'left', sortable: true },
+                    { label: '创建人', name: 'createusername', index: 'createusername', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '创建日期', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                      //{ label: '文件', name: 'xmfzr', index: 'xmfzr', width: 0, align: 'left', sortable: true }
+            ],
+            //pager: "#gridPager",
+            sortname: 'version',
+            sortorder: 'asc',
+            shrinkToFit: true,
+            rownumbers: true,
+            gridview: true
+        });
+    }
+
+   
+
+  
+
+    
+
+</script>
+<div class="layoutPanel layout-center">
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <!--
+        <div id="gridPager"></div>
+        -->
+    </div>
+</div>
+

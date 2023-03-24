@@ -1,0 +1,143 @@
+@{
+    ViewBag.Title = "阿里报价流程查询";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script>
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_ALquotation/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: '主键', name: 'insid', index: 'insid',Key:true, hidden: true },
+                { label: "流水号", name: "item23", index: "item23", width: 300 },
+                {
+                    label: "公司名称", name: "item26", index: "item26", width: 120, align: "left",
+                },
+                {
+                    label: "币种", name: "item56", index: "item56", width: 120, align: "left",
+                },
+                {
+                    label: "状态", name: "item2", index: "item2", width: 120, align: "left", formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == "complete")
+                            return "<font color='blue'>完成</font>";
+                        else
+                            return "<font color='red'>进行中</font>";
+                    }
+                }
+            ],
+            loadonce: true,
+            viewrecords: true,
+            pager: "#gridPager",
+            sortname: 'item23',
+            sortorder: 'desc',
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            shrinkToFit: true,
+            subGrid: true,
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                debugger
+                $("#gridTable").setSelection(row_id);
+                var InsId = GetJqGridValue("#gridTable", row_id, "insid");
+                var subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/OA/OA_ALquotation/GridPageListJsonSon")?InsId=" + escape(InsId),
+                    datatype: "json",
+                    colModel: [
+                         { label: "主键", name: "id", index: "id", width: 120, sortable: false, hidden: true },
+                        { label: "件号", name: "item1", index: "item1", width: 300, Key: true, sortable: false },
+                        { label: "描述", name: "item2", index: "item2", width: 300, align: "left", sortable: false },
+                        { label: "平台号", name: "item3", index: "item3", width: 300, align: "left", sortable: false },
+                        { label: "发动机型号", name: "item4", index: "item4", width: 300, align: "left", sortable: false },
+                        { label: "数量", name: "item5", index: "item5", width: 300, align: "left", sortable: false },
+                        { label: "单位", name: "item6", index: "item6", width: 300, align: "left", sortable: false },
+                        { label: "应用", name: "item7", index: "item7", width: 300, align: "left", sortable: false },
+                        { label: "最小起订量", name: "item9", index: "item9", width: 300, sortable: false },
+                        { label: "优惠批量（数量）", name: "item10", index: "item10", width: 300, sortable: false },
+                        { label: "预估交期", name: "item12", index: "item12", width: 300, sortable: false },
+                        { label: "价格（未税）", name: "item13", index: "item13", width: 300, sortable: false },
+                        { label: "优惠价格（未税） ", name: "item14", index: "item14", width: 400, sortable: false }
+                    ],
+                    width: "1227",
+                    rowNum: "all"
+                });
+            }
+        });
+    }
+    //搜索
+    function btn_Search() {
+        var keyword = $("#keywords").val();
+        AjaxJson("/OA/OA_ALquotation/GridPageJsonNew", { KeyValue: keyword }, function (data) {
+            $("#gridTable").jqGrid("clearGridData", true).trigger("reloadGrid");
+            $("#gridTable").jqGrid('setGridParam', {
+                datatype: "jsonstring",
+                datastr: data
+            }).trigger("reloadGrid");
+        });
+    }
+    function btn_edit() {
+        
+        var index = GetJqGridRowIndx("#gridTable");
+        var Salesid = GetJqGridRowValue("#gridTable", "insid");
+        var KeyValue = GetJqGridRowValue("#gridTable_" + index + "_t", "item1");
+        if (IsCheckedToRemark(KeyValue,"请选中二级菜单")) {
+                var url = "/OA/OA_GYSCPXX/ALForm?KeyValue=" + KeyValue + "&Salesid=" + escape(Salesid);
+                openDialog(url, "ALForm", "编辑", 700, 330, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            }
+    }
+    @*function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_ALquotation/GridPageJsonNew")?KeyValue=" + escape(keywords), page: 1
+        }).trigger('reloadGrid')
+    }*@
+    //导出Excel
+    function btn_derive() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "insid");
+
+        if (IsDelData(KeyValue)) {
+            var url = '/OA/OA_ALquotation/export?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

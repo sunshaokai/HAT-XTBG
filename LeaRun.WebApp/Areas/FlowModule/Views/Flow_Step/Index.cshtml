@@ -1,0 +1,238 @@
+@{
+    ViewBag.Title = "Flow_Form[Flow_Form]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var subgrid_table_id;
+    var row_idStatic;
+    var subgrid_idStatic;
+    var FormId = GetQuery('KeyValue');//主键
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/FlowModule/Flow_Step/GetList")?FormId=" + FormId,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: 'Id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '序号', name: 'sort', index: 'sort', width: 20, align: 'left', sortable: true },
+                { label: '步骤名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                { label: '步骤说明', name: 'remark', index: 'remark', width: 0, align: 'left', sortable: true },
+                { label: '流转规则', name: 'flowrule', index: 'flowrule', width: 100, align: 'left', sortable: true, formatter: function (value) { return EnableFormatterMes(value) } },
+                { label: '是否会签', name: 'isallcheck', index: 'isallcheck', width: 60, align: 'left', sortable: true, formatter: function (value) { return EnableFormatter(value) } },
+                { label: '强制完成', name: 'compulsoryover', index: 'compulsoryover', width: 60, align: 'left', sortable: true, formatter: function (value) { return EnableFormatter(value) } },
+                { label: '编辑附件', name: 'iseditattr', index: 'iseditattr', width: 60, align: 'left', sortable: true, formatter: function (value) { return EnableFormatter(value) } },
+                { label: '分支数量', name: 'fzsl', index: 'fzsl', width: 60, align: 'left', sortable: true, formatter: function (value) { return CustomFormatter(value) } },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'sort',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            }, subGridRowExpanded: function (subgrid_id, row_id) {
+                row_idStatic = row_id;
+                subgrid_idStatic = subgrid_id;
+                $("#gridTable").setSelection(row_id)
+                var parentID = row_id;
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                debugger
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/FlowModule/Flow_StepRule/GridPageListJson")?StepId=" + escape(GetJqGridRowValue("#gridTable", "id")),
+                    datatype: "json",
+                    colModel: [
+                         { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '字段', name: 'attrname', index: 'attrname', width: 0, align: 'left', sortable: false },
+                        { label: '操作', name: 'operator', index: 'operator', width: 0, align: 'left', sortable: false },
+                        { label: '值', name: 'result', index: 'result', width: 0, align: 'left', sortable: false },
+                        { label: '下一步', name: 'nextstepname', index: 'nextstepname', width: 0, align: 'left', sortable: false, formatter: function (value) { return EnableFormatterEj(value) } },
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: 100,
+                    rownumbers: true,
+                    pager: "",
+
+                });
+            }
+        });
+    }
+    function CustomFormatter(value, success, error) {
+        return "<span class='label label-danger'>" + value + "</span>";
+    }
+    function EnableFormatterMes(value) {
+        switch (value) {
+            case 1:
+                return "<span class='label label-success'>自行指定人</span>";
+                break;
+            case 2:
+                return "<span class='label label-success'>按上级</span>";
+                break;
+            case 3:
+                return "<span class='label label-success'>按职位</span>";
+                break;
+            case 4:
+                return "<span class='label label-success'>按部门</span>";
+                break;
+            case 5:
+                return "<span class='label label-success'>按人员</span>";
+                break;
+            default:
+                return "尚未指定";
+                break;
+        }
+    }
+    //圆点状态设置，只有蓝和绿色
+    function EnableFormatter(value) {
+        if (value) {
+            return "<span class='label label-success'>是</span>";
+        } else {
+            return "<span class='label label-danger'>否</span>";
+        }
+    }
+    function EnableFormatterEj(value) {
+        if (value != null) {
+            return "<span class='label label-success'>" + value +"</span>";
+        } else {
+            return "<span class='label label-danger'>结束流程</span>";
+        }
+    }
+    //新增
+    function btn_add() {
+        var url = "/FlowModule/Flow_Step/Form?FormId=" + FormId;
+        openDialog(url, "Form", "新增Flow_Form[Flow_Form]", 820, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/FlowModule/Flow_Step/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑Flow_Form[Flow_Form]", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    ///FlowModule/Flow_Step/FormLayout?FormId=" + FormId
+    //设计分支
+    function btn_fzsj() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/FlowModule/Flow_StepRule/FormNew?KeyValue=" + FormId + "&StepId=" + KeyValue;
+            openDialog(url, "FormNew", "分支设计", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除分支
+    function btn_scfz() {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/FlowModule/Flow_StepRule/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //设计布局
+    function btn_sjbj() {
+        var url = "/FlowModule/Flow_Step/FormLayout?FormId=" + FormId;
+        FullopenDialog(url, "Form", "设计布局", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //流程总明细
+    function btn_ckxq() {
+        var url = "/FlowModule/Flow_Step/Details?FormId=" + FormId;
+        Dialog(url, "Details", "明细", 820, 500);
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/FlowModule/Flow_Step/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/FlowModule/Flow_Step/Detail?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "Flow_Form[Flow_Form]明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+   
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-10">
+                    <div class="btn-toolbar">
+                        <button type="button" id="lr-add" ids="d0493b68-3b54-45ac-8f28-68c4de43d7e1" onclick="btn_add()" class="btn green-meadow ">添加</button>
+                        <button type="button" id="lr-edit" ids="9cd2ba55-02e5-4fcc-baac-5c7f348b5afa" onclick="btn_edit()" class="btn yellow ">编辑</button>
+                        <button type="button" id="lr-delete" ids="8bbbcde9-e508-4add-93c1-f545538e7ee4" onclick="btn_delete()" class="btn red-sunglo ">删除</button>
+                        <div class="btn-group" style="margin-bottom:10px">
+                            <a id="btnrz" ids="42b981f6-ffc7-4b33-9c7b-32cd81872ce4" class="btn green" href="javascript:;" data-toggle="dropdown">
+                                <i class="fa fa-list-ul"></i> 2、设计分支  <i class="fa fa-angle-down"></i>
+                            </a>
+                            <ul class="dropdown-menu pull-right" style="min-width:105px">
+                                <li id="fzxz" ids="4c2dbb3a-5a99-485b-ba61-67e71b9dc868" onclick="btn_fzsj()">
+                                    <a href="javascript:;"><i class="fa fa-circle-o"></i>  新增分支 </a>
+                                </li>
+                                <li id="fzsc" ids="b23f0335-0068-42c4-b081-d611fabc98f7" onclick="btn_scfz()">
+                                    <a href="javascript:;"><i class="fa fa-circle-o"></i>  删除分支 </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <button type="button" id="btnEditLayout" class="btn red-sunglo " onclick="btn_sjbj()">3、设计布局</button>
+                        <button type="button" id="btnEditLayout" class="btn red-sunglo " onclick="btn_ckxq()">4、查看详情</button>
+
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+            <table id="gridTable"></table>
+            <div id="gridPager"></div>
+
+        </div>
+    </div>
+</div>
+
+

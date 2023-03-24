@@ -1,0 +1,195 @@
+﻿@{
+    ViewBag.Title = "SB_Index";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}  
+ 
+<script src="https://code.jquery.com/jquery-3.1.1.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts-gl/dist/echarts-gl.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts-stat/dist/ecStat.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts/dist/extension/dataTool.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts/map/js/china.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts/map/js/world.js"></script>
+<script type="text/javascript" src="https://api.map.baidu.com/api?v=1.0&ak=xfhhaTThl11qYVrqLZii6w8qE5ggnhrY&__ec_v__=20190126"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/echarts/dist/extension/bmap.min.js"></script>
+
+
+<script type="text/javascript">
+    var seriesJson;
+    var JsonBOX;
+    $(function () {
+        bindSeriesJson();
+    });
+
+    function bindSeriesJson() {
+        $.ajax({
+            type: "POST",
+            dataType: "text",
+            url: "/OA/SBka/bindSeriesJson",
+            success: function (response) {
+   
+                seriesJson = response;
+                GetChartData();
+            }
+        });
+    }
+
+
+
+    function btn_Search() {
+        var mmStartDate = $("#ppStartDate").val();
+        var mmEndDate = $("#ppEndDate").val();
+        debugger
+        $.ajax({
+            type: "POST",
+            dataType: "text",
+            url: "/OA/SBka/bindSeriesJson?starttime=" + mmStartDate + "&stoptime=" + mmEndDate,
+            success: function (response) {
+
+                seriesJson = response;
+                GetChartData();
+            }
+        });
+    }
+    function GetChartData() {
+        debugger
+        var m = seriesJson.split("~");
+        var legendJson = JSON.parse(m[0]);
+        var categoryJson = JSON.parse(m[1]);
+        var s3Json = JSON.parse(m[2]);
+        var dom = document.getElementById("container");
+        var myChart = echarts.init(dom);
+        var app = {};
+        var mmStartDate = $("#ppStartDate").val();
+        var mmEndDate = $("#ppEndDate").val();
+
+
+        option = null;
+        option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                    type: 'shadow'        // 默认为直线，可选为：'line' | 'shadow'
+                }
+            },
+            legend: {
+                data: legendJson
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+
+////6.10测试
+            tooltip : {
+                trigger: 'axis',
+                axisPointer: {
+                    type: "cross",
+                    label: {
+                        formatter: function (params) {
+                            if (params.seriesData.length === 0) {
+                                window.mouseCurValue = params.value;
+                            }
+                        }
+                    }
+                },
+                formatter: function (params) {               
+                    let res = "", sum = 0;
+                    for (let i = 0; i < params.length; i++) {
+                        let series = params[i];
+                        sum += Number(series.data);
+                        debugger                                    
+                        if (sum >= window.mouseCurValue) {
+                            
+                            $.ajax({
+                                type: "POST",
+                                dataType: "text",     
+                                url: "/OA/SBka/bind_提示框?s_机台=" + series.axisValue + "&s_wrong=" + series.seriesName + "&starttime=" + mmStartDate + "&=stoptime" + mmEndDate,
+                                success: function (response) {
+                                    debugger
+                                    JsonBOX = response;
+                                }
+                            });
+                            res += JsonBOX;
+                            break
+                        }
+                    }
+                    return res;
+                },
+                position: function (point, params, dom, rect, size) {
+                    //其中point为当前鼠标的位置，size中有两个属性：viewSize和contentSize，分别为外层div和tooltip提示框的大小
+                    var x = point[0];//
+                    var y = point[1];
+                    var viewWidth = size.viewSize[0];
+                    var viewHeight = size.viewSize[1];
+                    var boxWidth = size.contentSize[0];
+                    var boxHeight = size.contentSize[1];
+                    var posX = 0;//x坐标位置
+                    var posY = 0;//y坐标位置
+
+                    if (x < boxWidth) {//左边放不开
+                        posX = 5;
+                    } else {//左边放的下
+                        posX = x - boxWidth;
+                    }
+
+                    if (y < boxHeight) {//上边放不开
+                        posY = 5;
+                    } else {//上边放得下
+                        posY = y - boxHeight;
+                    }
+                    return [posX, posY];
+                }
+            },
+            xAxis: {
+                type: 'value'
+            },
+            yAxis: {
+                type: 'category',
+                data: categoryJson
+            },
+            series: s3Json
+        };;
+        if (option && typeof option === "object") {
+            myChart.setOption(option, true);
+        }
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+
+                <div class="col-xs-2">
+                    <input id="ppStartDate" type="text" class="form-control" placeholder="开始日期" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+                </div>
+                <div class="col-xs-2">
+                    <input id="ppEndDate" type="text" class="form-control" placeholder="结束日期" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+                </div>
+                <div class="col-xs-1">
+                    <div class="input-group">                      
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <div id="container" style="height: 100%"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+    
+

@@ -1,0 +1,52 @@
+@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var filepath = GetQuery('filepath')
+    $(function () {
+        GetGrid();
+    })
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/task/readMppJson")?filepath=" + filepath,
+            datatype: "json",
+            height: 420,
+            width: 700,
+            autowidth: true,           
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "id",
+            colModel: [
+                
+                { label: 'WBS编码', name: 'wbs', index: 'wbs', width: 100, align: 'left' },
+                { label: '任务名称', name: 'name', index: 'name', width: 500, align: 'left' },
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', hidden: true },
+
+            ],
+            pager: false,
+            rowNum: 1000,
+            rownumbers: true,
+            shrinkToFit: true,
+            pager: "false",
+            treeReader: {
+                parent_id_field: "parent_id",
+                level_field: "level",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+        },
+        });
+        columnModelData("#gridTable");
+    }
+</script>
+<form id="form1" style="margin: 1px"></form>
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style=" width:700px;">
+        <table id="gridTable"></table>
+    </div>
+</div>

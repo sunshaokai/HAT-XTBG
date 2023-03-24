@@ -1,0 +1,152 @@
+﻿@{
+    ViewBag.Title = "OfForm";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var PartCode = GetQuery('PartCode');
+    var YJWCL = GetQuery('YJWCL');
+  
+    function InoState() {
+        var isok = $("#isok").val();
+        if (isok == "3") {
+            alert("请先选择最终的结果！");
+            return;
+        }
+        $.ajax({
+            url: "/PMC/PMC_ProductionGreenLight/DJISBGY",
+            type: "post",
+            data: {
+                PartCode: PartCode,
+                YJWCL: YJWCL,
+                txtMessage: $("#ZGbhyy").val()
+            },
+            success: function (data) {
+                top.frames[tabiframeId()].windowload();
+                if (isXt == "1") {
+                    tipDialog("填写完成", 3, 1);
+                    top.frames[tabiframeId()].windowload();
+                    closeDialog();
+                } else {
+                    alert("提交成功！")
+                    window.top.opener = null;
+                    window.top.open('', '_self');
+                    window.top.close();
+                }
+            },
+            error: function (data) {
+                alert("提交失败！")
+            }
+        })
+    }
+
+
+</script>
+<style>
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1000px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    table.gridtable {
+        width: 40%;
+        height: 100px;
+        font-family: verdana,arial,sans-serif;
+        font-size: 11px;
+        color: #333333;
+        border-width: 1px;
+        border-color: #666666;
+        border-collapse: collapse;
+    }
+
+        table.gridtable th {
+            border-width: 1px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #dedede;
+        }
+
+        table.gridtable td {
+            border-width: 1px;
+            padding: 8px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #ffffff;
+        }
+
+    .form-onswitch {
+        border-color: #5FB878;
+        background-color: #5FB878 !important;
+    }
+
+        .form-onswitch i {
+            left: 100% !important;
+            margin-left: -30px;
+            background-color: #fff !important;
+        }
+</style>
+<form action="#" id="formc" class="">
+    <table class="gridtable" align="center">
+        <tr>
+            <th>操作人</th>
+            <th>刀具不够的原因及刀具编码信息</th>
+        </tr>
+        <tr>
+            <td>PMC</td>
+            <td>
+                <textarea id="ZGbhyy" class="form-control"></textarea>
+            </td>
+        </tr>
+    </table><br>
+    <div style="text-align:center">
+        <input type="button" id="btnSub" style="width:70px;height:30px;" value="提 交" onclick="InoState()" />
+    </div>
+</form>
+
+
+
+
+
+
+
+
+
+
+
+
+

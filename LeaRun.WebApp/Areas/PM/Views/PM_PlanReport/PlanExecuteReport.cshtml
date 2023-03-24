@@ -1,0 +1,148 @@
+﻿@{
+    ViewBag.Title = "进度执行报表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+@*<script src="~/Content/Scripts/lodop/LodopFuncs.js"></script>*@
+<script type="text/javascript">
+    $(document).ready(function () {
+        //GetGrid();
+        BindProject();
+        //$(window).resize(function () {
+        //    $("#gridTable").setGridWidth($(window).width());
+        //});
+        //$("#checkAll").click(function () {
+        //    $('input[name="subBox"]').attr("checked", this.checked);
+        //});
+        //var $subBox = $("input[name='subBox']");
+        //$subBox.click(function () {
+        //    $("#checkAll").attr("checked", $subBox.length == $("input[name='subBox']:checked").length ? true : false);
+        //});
+    });
+    //加载表格
+
+
+
+    //下拉框绑定项目计划
+    function BindProject() {
+        $("#projectid").html("");
+        $("#projectid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/task/ProjectListJson", { planid: $("#projectid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#projectid").append($("<option></option>").val(DataJson[i].planid).html(DataJson[i].pname));
+            });
+            $("#projectid").change(function () {
+                var planid = $("#projectid").val();
+                $("#zrr").empty();
+                $("#zrr").append("<option value=''>==请选择==</option>");
+                AjaxJson("/PM/PM_PlanReport/ZrrListJson", { planid: $("#projectid").val() }, function (DataJson) {
+                    $.each(DataJson, function (i) {
+                        $("#zrr").append($("<option></option>").val(DataJson[i].zrr).html(DataJson[i].realname));
+                    });
+                });
+            });
+        });
+
+    };
+
+
+    function btn_QueryReport() {
+        var planid = $("#projectid").val();
+        if (planid == "") {
+            tipDialog('请选择一个项目计划！', 4, 'warning');
+            return;
+        }
+        planname = $("#projectid").find("option:selected").text();
+        var zrr = $("#zrr").val();
+        var ReportUserName = "@ViewBag.ReportUserName";
+        var taskdate = $('#taskdate').val().replace("年", "-").replace("月", "");
+        var ReportType = "1";
+        var fil = "?planid=" + planid + "&planname=" + planname + "&zrr=" + zrr + "&taskdate=" + taskdate + "&ReportUserName=" + ReportUserName + "&ReportType" + ReportType;
+        var urlstr="@Href("~/PM/PM_PlanReport/PlanExecuteReportSub")";
+        var urlstr = encodeURI(urlstr + fil);
+        $("#ifr_report").attr("src", urlstr); 
+    }
+    window.onresize = function () {
+        
+        setAutoHeight();
+    }
+   
+    window.onload = function() {
+        
+        setAutoHeight();
+    }
+    function setAutoHeight() {
+        $("#ifr_report").height($(window).height() - 50);
+    }
+
+</script>
+<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @*<a id="lr-replace" class="tools_btn" title="刷新当前(Ctrl+Q)" onclick="Replace()"><span><b style='background: url(@Url.Content("~/Content/Images/Icon16/arrow_refresh.png")) no-repeat 50% 4px;'>刷新</b></span></a><div class="tools_separator"></div>
+            <a class="tools_btn" title="打印预览" onclick="prn1_preview()"><span><b style='background: url(@Url.Content("~/Content/Images/Icon16/printer.png")) no-repeat 50% 4px;'>打印预览</b></span></a>
+            <a class="tools_btn" title="直接打印" onclick="prn1_print()"><span><b style='background: url(@Url.Content("~/Content/Images/Icon16/printer.png")) no-repeat 50% 4px;'>直接打印</b></span></a>
+            <a class="tools_btn" title="选择打印机" onclick="prn1_printA()"><span><b style='background: url(@Url.Content("~/Content/Images/Icon16/printer.png")) no-repeat 50% 4px;'>选择打印机</b></span></a>
+            <div class="tools_separator"></div>
+            <a id="lr-leave" class="tools_btn" title="关闭当前窗口(Esc)" onclick="btn_back()"><span><b style='background: url(@Url.Content("~/Content/Images/Icon16/back.png")) no-repeat 50% 4px;'>离开</b></span></a>*@
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>
+                    项目：
+                </th>
+                <td class="formValue">
+                    <select id="projectid" class="txtselect" datacol="yes" style="width:200px; height:22px;"></select>
+
+                </td>
+                <th class="formTitle">月份：</th>
+                <td class="formValue">
+                    <input id="taskdate" type="text" class="txt Wdate" onfocus="WdatePicker({dateFmt:'yyyy年MM月'})" />
+                </td>
+                <!-- <td "formValue">
+                     <input type="checkbox" name="checkbox" id="checkAll" style="line-height:22px;" /><label style="line-height:22px;" for="checkAll">全周期</label>
+                 </td>-->
+                <th>
+                    责任人：
+                </th>
+                <td class="formValue">
+                    <select id="zrr" class="txtselect" datacol="yes" style="width:100px; height:22px;">
+                        <option value="">==请选择==</option>
+                    </select>
+                </td>
+                <td class="formValue">
+                    <input id="query" type="button" value="查询" onclick="btn_QueryReport()" class="btnSearch1" />
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <iframe id="ifr_report" name="ifr_report" width="100%" height="440" frameborder="0"></iframe>
+    </div>
+</div>
+@*<script language="javascript" type="text/javascript">
+    var LODOP; //声明为全局变量
+    function prn1_preview() {
+        CreateOneFormPage();
+        LODOP.PREVIEW();
+    };
+    function prn1_print() {
+        CreateOneFormPage();
+        LODOP.PRINT();
+    };
+    function prn1_printA() {
+        CreateOneFormPage();
+        LODOP.PRINTA();
+    };
+    function CreateOneFormPage() {
+        LODOP = getLodop();
+        LODOP.ADD_PRINT_HTM("2%", "1%", "96%", "98%", $(window.frames["ifr_report"].document).find("#PlanExecuteReportView_ReportViewer").html()); //document.getElementById("my_area").innerHTML
+        window.frames["ifr_report"].contentDocument
+
+    };
+    function prn2_preview() {
+        CreateTwoFormPage();
+        LODOP.PREVIEW();
+    };
+</script>*@

@@ -1,0 +1,85 @@
+﻿@{
+    ViewBag.Title = "OA_checkbll[设备状态]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+
+    debugger
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#state", "是否", "==请选择==");
+
+
+
+
+
+        InitControl();
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MFG/SBwrong/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/MFG/SBwrong/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+
+</script>
+<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+
+
+    <!--基本信息-->
+    <div id="basic" class="tabPanel">
+        <table class="form">
+            <tr>
+                <th class='formTitle '>错误类型：</th>
+                <td class='formValue'>
+                    <input id="wrong" name="wrong" maxlength=50 type="text" class="txt" datacol="yes" err="wrong"  disabled="disabled" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle '>开始时间：</th>
+                <td class='formValue' colspan="2">
+                    <input id="starttime" name="starttime" maxlength=50 type="text" class="txt" />
+                </td>
+                <th class='formTitle '>结束时间：</th>
+                <td class='formValue' colspan="2">
+                    <input id="stoptime" name="stoptime" maxlength=50 type="text" class="txt" />
+                </td>
+            </tr>
+
+
+        </table>
+    </div>
+</form>

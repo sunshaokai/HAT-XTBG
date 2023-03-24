@@ -1,0 +1,140 @@
+@{
+    ViewBag.Title = "OA_XZSG[ÐÐÕþÉê¹ºÉóºË]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //¼ÓÔØ±í¸ñ
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/OA/OA_XZSG/GridPageListJsonNew")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true,hidden:true  },
+                { label: 'µ¥ºÅ', name: 'odd', index: 'odd', width: 0, align: 'left', sortable: true},
+                { label: '×Ü½ð¶î', name: 'sum', index: 'sum', width: 0, align: 'left', sortable: true },
+               
+                {
+                    label: 'ÉêÇëÈÕÆÚ', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                 {
+                     label: 'ÉóºË×´Ì¬', name: 'lead', index: 'lead', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                         if (rowObject.lead == '3')
+                             return "<span style='color:blue'>ÒÑÉóºË</span>";
+                         else if (rowObject.lead == '4') {
+                             return "<span style='color:red'>ÉóºËÎ´Í¨¹ý</span>";
+                         } else {
+                             return "Î´ÉóºË";
+                         }
+                     }
+                 }
+        ],
+        pager: "#gridPager",
+        sortname: 'createdate',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        ondblClickRow: function (rowid, iRow, iCol, e) {
+            btn_detail();
+        }
+    });
+}
+    //ÉóºË
+    function IsPass(obj)
+    {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            AjaxJson("/OA/OA_XZSG/SetLeadFun?lead=" + obj, { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.rows == 1 ? "ÉóºËÒÑÍ¨¹ý£¡" : "ÉóºË²»Í¨¹ý£¡", 3, 1);
+                windowload();
+            });
+        }
+    }
+    function btn_editSH() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_XZSG/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "±à¼­", 770, 330, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+
+    function Confirm() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_XZSG/ConfirmForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "±à¼­", 770, 330, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+    //±à¼­
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_XZSG/LeaderForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "±à¼­", 770, 420, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //Ë¢ÐÂ
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //ÖØÐÂÔØÈë
+
+    }
+
+    //ËÑË÷
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_XZSG/GridPageListJsonNew")?keywords=" + keywords, page: 1
+    }).trigger('reloadGrid');
+   }
+
+
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+      
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="¹Ø¼ü×Ö">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="ËÑË÷">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

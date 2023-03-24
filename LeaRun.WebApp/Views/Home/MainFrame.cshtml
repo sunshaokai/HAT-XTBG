@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <link href="~/Content/Images/favicon.ico" rel="shortcut icon" type="image/x-icon" />
+    <title>主界面</title>
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/Scripts/jquery/jQuery.md5.js"></script>
+    <link href="~/Content/Styles/learunui-login.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/cookie/jquery.cookie.js"></script>
+    <!--引入弹窗组件start-->
+    <script src="~/Content/Scripts/lhgdialog/lhgdialog.min.js"></script>
+    <!--引入弹窗组件end-->
+    <!--自定义滚动条组件start-->
+    <script src="~/Content/Scripts/scrollbar/scrollbar.js"></script>
+    <link href="~/Content/Styles/zzsc.css" rel="stylesheet" />
+
+    <link href="~/Content/SuperAdmin/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/Content/SuperAdmin/css/form.css" rel="stylesheet">
+    <link href="~/Content/SuperAdmin/css/style.css" rel="stylesheet">
+    <link href="~/Content/SuperAdmin/css/animate.css" rel="stylesheet">
+    <link href="~/Content/SuperAdmin/css/generics.css" rel="stylesheet"> 
+    <script src="~/Content/SuperAdmin/js/bootstrap.min.js"></script>
+    <script src="~/Content/SuperAdmin/js/icheck.js"></script>
+    <script src="~/Content/SuperAdmin/js/functions.js"></script>
+    <script>
+
+    $(function () {
+      
+    })
+    function topTz(obj) {
+        switch (obj) {
+            case "hr":
+                top.window.location.href = '@Url.Content("~/Home/HRAccordionIndex")';
+                break;
+            case "em":
+                top.window.location.href = '@Url.Content("~/Home/EMAccordionIndex")';
+                break;
+            case "yqoa":
+                top.window.location.href = '@Url.Content("~/Home/OaAccordionIndex")';
+                break;
+            case "sdgl":
+                top.window.location.href = '@Url.Content("~/Home/AccordionIndex")';
+                break;
+            case "yqyy":
+                top.window.location.href = '@Url.Content("~/Home/AccordionIndex")';
+                break;
+            case "grzm":
+                top.window.location.href = '@Url.Content("~/Home/OAPersonalAccordionIndex")';
+                break;
+            case "ldzm":
+                top.window.location.href = '@Url.Content("~/Home/OALeaderAccordionIndex")';
+                break;
+            default:
+
+        }
+       
+    }
+    </script>
+</head>
+
+<body id="skin-blur-kiwi" style="text-align:center;vertical-align:middle;background-size:auto">
+    <div class="block-area" id="content-boxes">
+        <div class="row">
+            <div class="col-sm-4 col-md-4">
+                <div class="thumbnail tile" style="padding-top:10px;">
+                    <img src="~/Content/Images/webindexImg/icon1.png" width="100px" height="100px" alt="">
+                    <div class="p-15">
+                        <h4 style="font-family:黑体,微软雅黑,宋体">人力资源管理系统</h4>
+                        <p>
+                            <a href="#" onclick="topTz('hr')" class="btn btn-info btn-sm">进入</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 col-md-4">
+                <div class="thumbnail tile" style="padding-top:10px;">
+                    <img src="~/Content/Images/webindexImg/icon1.png" width="100px" height="100px" alt="">
+                    <div class="p-15">
+                        <h4 style="font-family:黑体,微软雅黑,宋体">物业管理系统</h4>
+                        <p>
+                            <a href="#" onclick="topTz('em')" class="btn btn-info btn-sm">进入</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 col-md-4">
+                <div class="thumbnail tile" style="padding-top:10px;">
+                    <img src="~/Content/Images/webindexImg/icon1.png" width="100px" height="100px" alt="" >
+                    <div class="p-15">
+                        <h4 style="font-family:黑体,微软雅黑,宋体">园区OA</h4>
+                        <p>
+                            <a href="#" onclick="topTz('yqoa')" class="btn btn-info btn-sm">进入</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4 col-md-4">
+                <div class="thumbnail tile" style="padding-top:10px;">
+                    <img src="~/Content/Images/webindexImg/icon2.png" width="100px" height="100px" alt="">
+                    <div class="p-15">
+                        <h4 style="font-family:黑体,微软雅黑,宋体">4D项目管理</h4>
+                        <p>
+                            <a href="#" onclick="topTz('sdgl')" class="btn btn-info btn-sm">进入</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-4 col-md-4">
+                <div class="thumbnail tile" style="padding-top:10px;">
+                    <img src="~/Content/Images/webindexImg/icon3.png" width="100px" height="100px" alt="">
+                    <div class="p-15">
+                        <h4 style="font-family:黑体,微软雅黑,宋体">园区运营（开发中）</h4>
+                        <p>
+                            <a href="#"  class="btn btn-info btn-sm">进入</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4 col-md-4">
+                <div class="thumbnail tile" style="padding-top:10px;">
+                    <img src="~/Content/Images/webindexImg/icon4.png" width="100px" height="100px" alt="">
+                    <div class="p-15">
+                        <h4 style="font-family:黑体,微软雅黑,宋体">个人桌面</h4>
+                        <p>
+                            <a href="#" onclick="topTz('ldzm')" class="btn btn-info btn-sm">进入</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 col-md-4">
+                <div class="thumbnail tile" style="padding-top:10px;">
+                    <img src="~/Content/Images/webindexImg/icon5.png" width="100px" height="100px" alt="">
+                    <div class="p-15">
+                        <h4 style="font-family:黑体,微软雅黑,宋体">领导桌面</h4>
+                        <p>
+                            <a href="#" onclick="topTz('ldzm')" class="btn btn-info btn-sm">进入</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

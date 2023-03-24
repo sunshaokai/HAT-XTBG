@@ -1,0 +1,74 @@
+@{
+    ViewBag.Title = "OA_DYJZC[OA_DYJZC]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_DYJZC/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_DYJZC/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectMultiName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=keeperid&NameControl=keepr&FrameName=Form&EmailControl=keeprEmail";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>资产编号：</th>
+            <td class='formValue'>
+                <input id="assetnumber" type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>打印机型号：</th>
+            <td class='formValue'>
+                <input id="printertype" type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>打印机名称：</th>
+            <td class='formValue'>
+                <input id="printername"  type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>设备序列号：</th>
+            <td class='formValue'>
+                <input id="displaynumber"  type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>IP地址：</th>
+            <td class='formValue'>
+                <input id="printerip"  type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>保管人：</th>
+            <td class='formValue'>
+                <input id="keeperid"  type="text" class="txt"  hidden="hidden" />
+                <input id="keeprEmail"  type="text" class="txt" hidden="hidden" />
+                <input id="keepr"  type="text" class="txt" onclick="selectMultiName()" readonly="readonly" datacol="yes" err="保管人" checkexpession="NotNull" />
+            </td>
+        </tr>
+    </table>
+</form>

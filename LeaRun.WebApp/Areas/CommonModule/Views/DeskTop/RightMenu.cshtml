@@ -1,0 +1,120 @@
+﻿<link href="~/Content/Scripts/layer/css/layui.css" rel="stylesheet" />
+<script src="~/Content/Scripts/jquery/jquery-2.1.1.min.js"></script>
+<div class="layui-container">
+    <div style="height:8px"></div>
+    <div class="layui-row">
+        <div class="layui-btn-container" id="btnCont">
+            
+        </div>
+    </div>
+
+</div>
+
+<style>
+    ::-webkit-scrollbar{
+        display:none;
+    }
+    body{
+        background-color:#FFFFFF;
+    }
+</style>
+
+<script>
+    
+    $(function () {
+        //$("button").css("font-size", "15x");
+
+        var styleTemp = "width:" + 80 + "px;background:#44b6ae;border-radius:100%;height:" + 80 + "px;font-family:'YouYuan' !important; font-size:15px";
+        var arr = new Array();
+        var btn = new Object();
+
+        var btn = {
+            id: "0",
+            name:"超管",
+            style: styleTemp
+        }
+        arr.push(btn);
+        var btn = {
+            id: "99",
+            name: "看板",
+            style: styleTemp
+        }
+        arr.push(btn);
+        var btn = {
+            id: "2",
+            name: "综合",
+            style: styleTemp
+        }
+        arr.push(btn);
+        var btn = {
+            id: "7",
+            name: "公司",
+            style: styleTemp
+        }
+        arr.push(btn);
+        var btn = {
+            id: "8",
+            name: "客户",
+            style: styleTemp
+        }
+        arr.push(btn);
+
+        //var btn = {
+        //    id: "9",
+        //    name: "天眼",
+        //    style: styleTemp
+        //}
+        //arr.push(btn);
+
+        var btn = {
+            id: "10",
+            name: "供应商",
+            style: styleTemp
+        }
+        arr.push(btn);
+        var Arrays = new Array();
+        for (i = 0 ; i < arr.length; i++) {
+            $.ajax({
+                async: false,//这里设置成同步
+                type : "GET",
+                url: "/CommonModule/Desktop/jiami",
+                traditional: true,//布尔值，规定是否使用参数序列化的传统样式。这样后台数组变量才能接受到值
+                data: { arr: arr[i].id },
+                dataType: "json",
+                success: function (data) {
+                    Arrays[i] = data;
+                    $("#btnCont").append(btnHtml(Arrays[i], arr[i].name, arr[i].style));
+                }
+            });
+        }
+    });
+        //for (j = 0 ; j < arr.length; j++) {
+        //    $("#btnCont").append(btnHtml(Arrays[j], arr[j].name, arr[j].style));
+        //}
+    //});
+
+    //function clickBtn(SystemId)
+    //{
+    //    //重定向到主页，传递系统ID到加载菜单数据处
+    //    parent.location.href = "/Home/OaAccordionIndex?id=" + SystemId;
+    //    for (var i = 0; i < arr.length; i++) {
+    //        $.ajax({
+    //            url: "/CommonModule/Desktop/jiami",
+    //            type: "post",
+    //            traditional: true,//布尔值，规定是否使用参数序列化的传统样式。这样后台数组变量才能接受到值
+    //            data: { arr: arr[i].id },
+    //            dataType: "json",
+    //            success: function (data) {
+    //                //var KeyValue = arr[i].id;
+    //                $("#btnCont").append(btnHtml(data[i], arr[i].name, arr[i].style));
+    //            }
+    //        });
+    //    }
+    //}
+    function clickBtn(SystemId) {
+        parent.location.href = "/Home/OaAccordionIndex?id=" + SystemId;
+    }
+    function btnHtml(id,name,style) {
+        return "<button class=\"layui-btn layui-btn-normal\"  onclick=\"clickBtn('" + id + "')\" style=\"" + style + "\">" + name + "</button>";
+    }
+</script>

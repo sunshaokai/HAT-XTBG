@@ -1,0 +1,285 @@
+﻿@{
+    ViewBag.Title = "PRApplyMaster[PRApplyMaster]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    $(function () {
+        BindDropItemByJsonNEW();
+        BindDropItem("#Colos", "关闭状态", "==事务状态==");
+
+        InitDropdownList();
+
+        GetGrid();
+    });
+
+    function BindDropItemByJsonNEW() {
+        debugger
+        AjaxJson("/PR/PR_Apply/GetUserDeptapply", {}, function (DataJson) {
+            JsonBindDropByEntity("#deptapply", "选择部门", DataJson);
+        });
+
+    }
+    var subgrid_table_id = '';
+    var subSubgrid_table_id = '';
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PR/PR_Apply/GridPageJsonMasterls")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel:
+                [
+                    {
+                        label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true, key: true,
+                    },
+                      { label: 'pr', name: 'prh', index: 'prh', width: 0, align: 'left', sortable: false, hidden: true },
+                    {
+                        label: '申请单号', name: 'prnumber', index: 'prnumber', width: 0, align: 'left', sortable: false,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return '<a target="_blank" href="http://localhost:8083/PR/PR_Apply/PRPrint?prNum=' + cellvalue + '">' + cellvalue + '</a>';
+                        }
+                    },
+                    { label: '申请部门', name: 'deptapply', index: 'deptapply', width: 0, align: 'left', sortable: false },
+                    { label: '申请人', name: 'personapply', index: 'personapply', width: 0, align: 'left', sortable: false },
+                    { label: '申请ID', name: 'personapplyid', index: 'personapplyid', width: 0, align: 'left', sortable: false, hidden: true },
+                    { label: '申请类别', name: 'categoryapply', index: 'categoryapply', width: 0, align: 'left', sortable: false },
+
+                    {
+                        label: '采购', name: 'buyer', index: 'buyer', width: 0, align: 'left', sortable: false,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if ($.trim(cellvalue) == "李") {
+                                return "生产性采购";
+                            } else {
+                                return "非生产性采购";
+                            }
+                        }
+                    },
+                    {
+                        label: '申请日期', name: 'date', index: 'date', width: 0, align: 'left', sortable: false,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    {
+                        label: '未完成数量', name: 'notcompletedcount', index: 'notcompletedcount', width: 0, align: 'left', sortable: false, hidden: true,
+
+                    },
+                    { label: '总金额', name: 'sum', index: 'sum', width: 0, align: 'left', sortable: false },
+                    
+                ],
+            loadonce: true,
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            shrinkToFit: true,
+            shrinkToFit: true,
+            subGrid: true,
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+                for (var i = 0; i < datas.length; i++) {
+                    if (datas[i].notcompletedcount == 0) {
+                        $("#" + datas[i].id).css("background-color", "#A7E0A7");
+                    } else {
+                        $("#" + datas[i].id).css("background-color", "yellow");
+                    }
+                }
+            },
+
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                debugger;
+                $("#gridTable").setSelection(row_id);
+                var parentID = row_id;
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/PR/PR_Apply/GridPageJsonMasterItemls")?parentID=" + escape(parentID),
+                    datatype: "json",
+                    colModel: [
+                        { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: 'ParentID', name: 'parentid', index: 'ParentID', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '物料编号', name: 'partnum', index: 'PartNum', width: 0, align: 'left', sortable: false },
+                        { label: '物料描述', name: 'partdesc', index: 'PartDesc', width: 0, align: 'left', sortable: false },
+                        { label: '数量', name: 'requirenum', index: 'RequireNum', width: 0, align: 'left', sortable: false },
+                        { label: '单位', name: 'unit', index: 'Unit', width: 0, align: 'left', sortable: false },
+                        { label: '交期', name: 'submitdate', index: 'SubmitDate', width: 0, align: 'left', sortable: false },
+                        { label: '收益部门', name: 'fordept', index: 'ForDept', width: 0, align: 'left', sortable: false },
+                        { label: '成本中心', name: 'costcenter', index: 'CostCenter', width: 0, align: 'left', sortable: false },
+                        { label: '费用代码', name: 'costcode', index: 'CostCode', width: 0, align: 'left', sortable: false },
+                        { label: '检索科目', name: 'checksubject', index: 'CheckSubject', width: 0, align: 'left', sortable: false },
+                        { label: '科目号', name: 'subjectnum', index: 'SubjectNum', width: 0, align: 'left', sortable: false },
+                        { label: '项目号', name: 'projectnum', index: 'ProjectNum', width: 0, align: 'left', sortable: false },
+                        { label: '备注', name: 'note', index: 'note', width: 0, align: 'left', sortable: false },
+                        { label: '为何申请', name: 'reasonapply', index: 'reasonapply', width: 0, align: 'left', sortable: false },
+                        { label: '不做的后果', name: 'consequence', index: 'consequence', width: 0, align: 'left', sortable: false },
+
+                        {
+                            label: '进度', name: 'progress', index: 'Progress', align: 'left', sortable: false,
+                            formatter: function (cellvalue, options, rowObject) {
+                                switch (cellvalue) {
+                                    case 4:
+                                        return '<font color="green">完成</font>';
+                                }
+                            }
+                        },
+                         {
+                             label: '操作', name: 'sfgx', index: 'sfgx', width: 0, align: 'left', sortable: false,
+                             formatter: function (cellvalue, options, rowObject) {
+                                 if (cellvalue=="0") {
+                                     return "<a href='#' onclick='BShow()'>同步</a>";
+                                 } else {
+                                     return "";
+                                 }
+                               
+                             }
+                         }, { label: '是否制作', name: 'boolstate', index: 'boolstate', width: 0, align: 'left', sortable: false },
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 50,
+                    height: 400,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    pager: "",
+                    rowNum: 100,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true,
+                    //multiselect: true,
+                    shrinkToFit: true,
+                    subGrid: true,
+                    subGridRowExpanded: function (subgrid_id, row_id) {
+                        debugger;
+                        $("#gridTable").setSelection(row_id, true);
+                        var parentID = row_id;
+                        subSubgrid_table_id = subgrid_id + "_t";
+                        $("#" + subgrid_id).html("<table id='" + subSubgrid_table_id + "'></table>");
+                        $("#" + subSubgrid_table_id).jqGrid({
+                            url: "@Url.Content("~/PR/PR_Apply/GridPageJsonMasterItemInquiry")?parentID=" + escape(parentID),
+                            datatype: "json",
+                            colModel: [
+                                { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                                { label: 'ParentID', name: 'parentid', index: 'parentid', width: 0, align: 'left', sortable: false, hidden: true },
+                                { label: '供应商', name: 'supp', index: 'supp', width: 0, align: 'left', sortable: false },
+                                { label: '采购数量', name: 'ordnum', index: 'ordnum', width: 0, align: 'left', sortable: false },
+                                { label: '采购单位', name: 'unit', index: 'unit', width: 0, align: 'left', sortable: false },
+                                { label: '单价', name: 'unitprice', index: 'unitprice', width: 0, align: 'left', sortable: false },
+                                { label: '金额', name: 'sumofprice', index: 'sumofprice', width: 0, align: 'left', sortable: false },
+                                { label: '税率', name: 'taxrate', index: 'taxrate', width: 0, align: 'left', sortable: false },
+                                { label: '税金', name: 'taxes', index: 'taxes', width: 0, align: 'left', sortable: false },
+                                { label: '总额', name: 'total', index: 'total', width: 0, align: 'left', sortable: false },
+                                { label: '付款条件', name: 'payment', index: 'payment', width: 0, align: 'left', sortable: false },
+                                { label: '说明', name: 'attachment', index: 'attachment', width: 0, align: 'left', sortable: false },
+                                {
+                                    label: '是否最优', name: 'isbest', index: 'isbest', width: 0, align: 'left', sortable: false,
+                                    formatter: function (cellvalue, options, rowObject) {
+                                        if (cellvalue == 0) {
+                                            return '<font></font>';
+                                        }
+                                        if (cellvalue == 1) {
+                                            return '<font color="blue">是</font>';
+                                        }
+                                    }
+                                },
+                            ],
+                            onSelectRow: function (id) {
+                                $("#" + subgrid_table_id).setSelection(row_id);
+                            },
+                            width: $('#' + subgrid_table_id).width() - 75,
+                            rowNum: "all",
+                            loadonce: true,
+                            viewrecords: true,
+                        });
+                    }
+                });
+            }
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    function BShow()
+    {
+
+        var prnumber = GetJqGridRowValue("#gridTable", "prh");//PR
+        var deptapply = GetJqGridRowValue("#gridTable", "deptapply");//申请部门
+        var partdesc = GetJqGridRowValue("#" + subgrid_table_id, "partdesc");//简要描述
+        var requirenum = GetJqGridRowValue("#" + subgrid_table_id, "requirenum");//数量
+        var unit = GetJqGridRowValue("#" + subgrid_table_id, "unit");//单位
+        var date = GetJqGridRowValue("#gridTable", "date");//批准日期
+        var submitdate = GetJqGridRowValue("#" + subgrid_table_id, "submitdate");//要求完成日期
+        var id = GetJqGridRowValue("#" + subgrid_table_id, "id");//id
+        if (IsChecked(id)) {
+            AjaxJson("/PR/PR_Apply/BShow", { id: id, prnumber: prnumber, deptapply: deptapply, partdesc: partdesc, requirenum: requirenum, unit: unit, date: date, submitdate: submitdate }, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+            });
+        }
+    }
+    function btn_search() {
+        var keywords = $("#keywords").val();
+        var deptapply = $("#deptapply").val();
+        var Colos = $("#Colos").val();
+        AjaxJson("/PR/PR_Apply/GridPageJsonMasterls", { keywords: keywords, deptapply: deptapply, Colos: Colos }, function (data) {
+            $("#gridTable").jqGrid('setGridParam', {
+                datatype: "jsonstring",
+                datastr: data
+            }).trigger("reloadGrid");
+        });
+        @*$("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PR/PR_Apply/GridPageJsonMaster")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');*@
+    }
+
+    function InitDropdownList() {
+        
+        AjaxJson("/PR/PR_Apply/InitDropdownList", {}, function (data) {
+            debugger;
+            if (data.Code != "1") {
+                $("#Colos").addClass("hidden_dropdown");
+                $("#deptapply").addClass("hidden_dropdown");
+            }
+        });
+    }
+
+</script>
+<style type="text/css">
+    .hidden_dropdown {
+        display:none;
+    }
+</style>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                    <div class="col-xs-2">
+                        <select id="Colos" class="form-control"></select>
+                    </div>
+                    <div class="col-xs-3">
+                        <select id="deptapply" class="form-control"></select>
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

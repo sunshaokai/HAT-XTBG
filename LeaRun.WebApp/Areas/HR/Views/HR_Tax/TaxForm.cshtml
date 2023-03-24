@@ -1,0 +1,89 @@
+@{
+    ViewBag.Title = "HR_Tax[税前后增减项]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindCombobox();
+        InitControl();
+    })
+    function BindCombobox() {
+        BindDropItem("#DataType", "数据类型", "==请选择==");
+        BindDropItem("#Year", "年度", "==请选择==");
+        BindDropItem("#Month", "月度", "==请选择==");
+
+        $("#Year").val((new Date()).getFullYear());
+        $("#Month").val((new Date()).getMonth()+1);
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_Tax/SetTaxForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_Tax/SubmitTaxForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelectAll?NameControl=RealName&FrameName=Form&CodeControl=Code";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>年：</th>
+            <td class='formValue'>
+                <select id="Year" type="text" class="txt"></select>
+            </td>
+            <th class='formTitle required'>月：</th>
+            <td class='formValue'>
+                <select id="Month" type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>姓名：</th>
+            <td class='formValue'>
+                <input id="RealName" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="姓名" checkexpession="NotNull"  />
+            </td>
+            <th class='formTitle '>工号：</th>
+            <td class='formValue'>
+                <input id="Code" maxlength=18 type="text" class="txt"  readonly />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>金额：</th>
+            <td class='formValue'>
+                <input id="Date" maxlength=18 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>数据类型：</th>
+            <td class='formValue'>
+                <select id="DataType" type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>说明：</th>
+            <td class='formValue'>
+                <input id="Explain" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

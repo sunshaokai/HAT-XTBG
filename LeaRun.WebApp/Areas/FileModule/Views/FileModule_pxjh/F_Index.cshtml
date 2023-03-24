@@ -1,0 +1,116 @@
+﻿@{
+    ViewBag.Title = "ISS_Skype[ISS_Skype]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+    <script type="text/javascript">
+        var Nams = "";
+        var avg = 0;
+        var dtt = 0;
+        $(function () {
+            BindDropItem("#groups", "组别", "==请选择==");
+            BindDropItem("#opit", "培训级别", "==请选择==");
+
+            $("#groups").change(function () {
+                Nams = $("#groups").find("option:selected").text();
+            });
+        })
+
+        function btn_Search() {
+            if ($("#name").val() == "") {
+                tipDialog("姓名不能为空！", 3, "-1");
+                return false;
+            }
+            if ($("#groups").val()=="") {
+                tipDialog("组别不能为空！", 3, "-1");
+                return false;
+            }
+            $(".qkb").remove();
+            $("#tbs").html("");
+            $("#sbmc").html("");
+            $("#kc").html("");
+            
+            AjaxJson("/FileModule/FileModule_pxjh/SBMC", { num: $("#groups").val() }, function (row) {
+                debugger
+            
+                if (row.Code <= 0) {
+                    $("#tbs").append("<td  height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>暂无数据！</strong></td>");
+                    return false;
+                }
+                var sum = row.Code * 1;
+                var ts = row.Code * 1-1;
+                //if ($("#groups").val() == "1") {
+                //    Nams = "CW加工";
+                //}
+                //else if ($("#groups").val() == "2") {
+                //    Nams = "SWA加工";
+                //} else if ($("#groups").val() == "3") {
+                //    Nams = "ALL";
+                //} else if($("#groups").val() == "4")
+                //{
+                //    Nams = "新人培训";
+                //}
+                $("#tbs").append("<td colspan='" + sum + "' height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>" + Nams + "</strong></td>");
+                $("#sbmc").append("<td colspan='1'  height='20' class='xl66' style='height:30.0pt'>设备名称</td>" + row.Message);
+                $("#kc").append(" <td height='20'  class='xl66' style='height:30.0pt'>设备操作相关课程</td><td height='20' colspan='" + ts + "' class='xl66' style='height:30.0pt'>基础课程代号</td>");
+                AjaxJson("/FileModule/FileModule_pxjh/SBCZKC", { num: $("#groups").val(), coun: row.Code, Name: $("#name").val(), JB: $("#opit").val() }, function (two) {
+                    avg = row.Code;
+                    dtt = two.dts;
+                    $("#Sbcz").append(two.Message)
+                });
+            });
+        }
+
+        function selectName() {
+            var url = "/SelectPageInfo/SelectUtility/IndexUserSelect?NameControl=name";
+            openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+                var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+                iframe.AcceptClick(w_index);
+            });
+        }
+        function Showt(type)
+        {
+            AjaxJson("/FileModule/FileModule_pxjh/EamilShow", { type: type, name: $("#name").val() }, function (rows) {
+                tipDialog("邮件通知成功！", 3, "1");
+            });
+        }
+    </script>
+
+    <form action="#" id="form1" class="">
+
+        <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+            <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+                <div class="portlet-body">
+                    <div class="row">
+                        <div class="col-xs-6">
+                            <span style="color:red; font-size:16px">欢迎使用此系统,请在右边的文本框中点击选择需要查询的人员,点击查询按钮,即可查出此人相关的资质数据。</span>
+                        </div>
+                        <div class="col-xs-2">
+                            <input id="name"  name="name" type="text" class="form-control" onclick="selectName()"  datacol="yes"  placeholder="请选择人员！">
+                        </div>
+                        <div class="col-xs-2">
+                            <select id="groups" typeof="text" class="form-control"></select>
+                        </div>
+                        <div class="col-xs-2">
+                            <div class="input-group">
+                                <select id="opit" type="text" class="form-control"></select>
+                                <span class="input-group-btn">
+                                    <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                        <table align='center' border='1' cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse; table-layout:fixed; margin-left:5px; margin-top:10px' id="Sbcz">
+                            <tr height='21' width='400' id='tbs'></tr>
+                            <tr height='24' style='text-align:center' id='sbmc'> </tr>
+                            <tr height='24' style='text-align:center' id='kc'>  </tr>
+                        </table>
+                        <div id="gridPager"></div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </form>

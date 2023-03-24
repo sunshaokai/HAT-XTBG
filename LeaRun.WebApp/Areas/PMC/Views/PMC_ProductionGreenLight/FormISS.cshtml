@@ -1,0 +1,515 @@
+﻿@{
+    ViewBag.Title = "PMC_ProductionGreenLight[生产绿灯]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#Ordertype", "订单类型", "==请选择==");
+        BindDropItem("#Prioritylevel", "优先级别", "==请选择==");
+        BindDropItemNew("#custemname", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                Salet();
+            });
+        } else {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/GetMaxValue", {}, function (data) {
+                $("#salesord").val(data.row);
+            });
+        }
+    }
+
+    function BindDropItemNew(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/PMC/PMC_ProductionGreenLight/GetCustmentNameList', {}, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").val(data[i].customershortname).html(data[i].customershortname));
+            }
+            Loading(false);
+        });
+    }
+
+    function Salet() {
+
+        AjaxJson("/PMC/PMC_ProductionGreenLight/Bind", { KeyValue: KeyValue }, function (data) {
+            debugger
+            if (data[0].staff != null && data[0].staff != "") {
+                $("#staffa").html(data[0].staff)
+            }
+            if (data[0].materials != null && data[0].materials != "") {
+                $("#materialsa").html(data[0].materials)
+            }
+            if (data[0].equipment != null && data[0].equipment != "") {
+                $("#equipmenta").html(data[0].equipment)
+            }
+            if (data[0].pfmea != null && data[0].pfmea != "") {
+                $("#pfmeaa").html(data[0].pfmea)
+            }
+            if (data[0].gng != null && data[0].gng != "") {
+                $("#gnga").html(data[0].gng)
+            }
+            if (data[0].environment != null && data[0].environment != "") {
+                $("#environmenta").html(data[0].environment)
+            }
+            if (data[0].safety != null && data[0].safety != "") {
+                $("#safetya").html(data[0].safety)
+            }
+            if (data[0].drawing != null && data[0].drawing != "") {
+                $("#drawinga").html(data[0].drawing)
+            }
+            if (data[0].procedures != null && data[0].procedures != "") {
+                $("#proceduresa").html(data[0].procedures)
+            }
+            if (data[0].ddjqad != null && data[0].ddjqad != "") {
+                $("#ddjqada").html(data[0].ddjqad)
+            }
+            if (data[0].gyfb != null && data[0].gyfb != "") {
+                $("#gyfba").html(data[0].gyfb)
+            }
+            if (data[0].mbom != null && data[0].mbom != "") {
+                $("#mboma").html(data[0].mbom)
+            }
+            if (data[0].jmqad != null && data[0].jmqad != "") {
+                $("#jmqada").html(data[0].jmqad)
+            }
+            if (data[0].xdd != null && data[0].xdd != "") {
+                $("#xdda").html(data[0].xdd)
+            }
+            if (data[0].qadpmc != null && data[0].qadpmc != "") {
+                $("#qadpmca").html(data[0].qadpmc)
+            }
+            if (data[0].qdkd != null && data[0].qdkd != "") {
+                $("#qdkda").html(data[0].qdkd)
+            }
+            if (data[0].gngg != null && data[0].gngg != "") {
+                $("#gngga").html(data[0].gngg)
+            }
+            //if (data[0].kjrpc != null && data[0].kjrpc != "") {
+            //    $("#kjrpca").html(data[0].kjrpc)
+            //}
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        var salesord = $("#salesord").val();
+        var itemnum = $("#itemnum").val();
+        var process = $("#process").val();
+        if (salesord != "" && salesord != null) {
+            if (itemnum != "" && itemnum != null) {
+                if (process != "" && process != null) {
+                    if (!CheckDataValid('#form1')) {
+                        return false;
+                    }
+                    debugger
+                    var postData = GetWebControls("#form1");
+                    AjaxJson("/PMC/PMC_ProductionGreenLight/SubmitFormISS?KeyValue=" + KeyValue, postData, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        top.frames[tabiframeId()].windowload();
+                        closeDialog();
+                    });
+                }
+                else {
+                    alert("请输入工序！");
+                }
+            }
+            else {
+                alert("请输入件码！");
+            }
+        }
+        else {
+            alert("请输入销售单号！");
+        }
+
+
+
+    }
+    function Bind(text) {
+        AjaxJson("/PMC/PMC_ProductionGreenLight/Bind?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function quanxuan1(a) {
+        debugger
+        ////找到下面所有的复选框
+        var ck = document.getElementsByClassName("qx");
+        var labelArray = $("label");
+        ////遍历所有复选框，设置选中状态。
+        for (var i = 0; i < ck.length; i++) {
+            if (a.checked)//判断全选按钮的状态是不是选中的
+            {
+                $('input[class="qx"]:eq('+i+')').attr("checked", "true")
+               // ck[i].setAttribute("checked", "checked");//如果是选中的，就让所有的状态为选中。
+            }
+            else {
+                ck[i].removeAttribute("checked");//如果不是选中的，就移除所有的状态是checked的选项。
+
+            }
+        }
+        for (var i = 0; i < labelArray.length; i++) {
+            if (a.checked)//判断全选按钮的状态是不是选中的
+            {
+                labelArray[i].setAttribute("class", "checked");
+            }
+            else {
+                labelArray[i].removeAttribute("class");
+
+            }
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="qdkdALL" style="vertical-align: middle;padding-left:20px">0</label>  &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="qdkd" name="qdkd" type="checkbox" class="qx" style="vertical-align: middle;"  />
+                    <label for="qdkd" style="vertical-align: middle;padding-left:20px">启动开灯&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="qdkda">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="drawingALL" style="vertical-align: middle;padding-left:20px">1.1</label>
+                    &nbsp;&nbsp;
+                </span>
+
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="drawing" name="drawing" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="drawing"  style="vertical-align: middle;padding-left:20px">图纸&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="drawinga">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="mbomALL" style="vertical-align: middle;padding-left:20px">2.1</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="mbom" name="mbom" type="checkbox" style="vertical-align: middle;" class="qx" />
+                    <label for="mbom" style="vertical-align: middle;padding-left:20px">MBOM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="mboma">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="proceduresALL" style="vertical-align: middle;padding-left:20px">2.2</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="procedures" name="procedures" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="procedures" style="vertical-align: middle;padding-left:20px">编程&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="proceduresa">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="gngALL" style="vertical-align: middle;padding-left:20px">2.3</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="gng" name="gng" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="gng" style="vertical-align: middle;padding-left:20px">首件检具&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="gnga">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+
+        <tr>
+
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="pfmeaALL" style="vertical-align: middle;padding-left:20px">3.1</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="pfmea" name="pfmea" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="pfmea" style="vertical-align: middle;padding-left:20px">PFM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="pfmeaa">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="gyfbALL" style="vertical-align: middle;padding-left:20px">3.2</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="gyfb" name="gyfb" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="gyfb" style="vertical-align: middle;padding-left:20px">工艺发布&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="gyfba">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="gnggALL" style="vertical-align: middle;padding-left:20px">4.1</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="gngg" name="gngg" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="gngg" style="vertical-align: middle;padding-left:20px">在线检具&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="gngga">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="materialsALL" style="vertical-align: middle;padding-left:20px">5.1</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="materials" name="materials" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="materials" style="vertical-align: middle;padding-left:20px">材料&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="materialsa">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="jmqadALL" style="vertical-align: middle;padding-left:20px">5.2</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="jmqad" name="jmqad" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="jmqad" style="vertical-align: middle;padding-left:20px">件码进QAD&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="jmqada">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="xddALL" style="vertical-align: middle;padding-left:20px">6.1</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="xdd" name="xdd" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="xdd" style="vertical-align: middle;padding-left:20px">下订单&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="xdda">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="ddjqadALL" style="vertical-align: middle;padding-left:20px">7.1</label>
+
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="ddjqad" name="ddjqad" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="ddjqad" style="vertical-align: middle;padding-left:20px">录入信息&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="ddjqada">&nbsp;申请中</span></label>
+
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+
+        <tr>
+
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="qadpmcALL" style="vertical-align: middle;padding-left:20px">8.1</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="qadpmc" name="qadpmc" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="qadpmc" style="vertical-align: middle;padding-left:20px">QAD/PMC生成&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="qadpmca">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="staffALL" style="vertical-align: middle;padding-left:20px">9.1</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="staff" name="staff" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="staff" style="vertical-align: middle;padding-left:20px">人员&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="staffa">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="environmentALL" style="vertical-align: middle;padding-left:20px">9.2</label>
+                    &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="environment" name="environment" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="environment" style="vertical-align: middle;padding-left:20px">环境&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="environmenta">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="safetyALL" style="vertical-align: middle;padding-left:20px">9.3</label>  &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="safety" name="safety" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="safety" style="vertical-align: middle;padding-left:20px">安全&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="safetya">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="equipmentALL" style="vertical-align: middle;padding-left:20px">9.4</label>  &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="equipment" name="equipment" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="equipment" style="vertical-align: middle;padding-left:20px">设备&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="equipmenta">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>
+                <span class="item">
+                    <label for="kjrpcALL" style="vertical-align: middle;padding-left:20px">10.1</label>  &nbsp;&nbsp;
+                </span>
+            </th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="kjrpc" name="kjrpc" type="checkbox" class="qx" style="vertical-align: middle;" />
+                    <label for="kjrpc" style="vertical-align: middle;padding-left:20px">排产&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;状态:<span id="kjrpca">&nbsp;申请中</span></label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+
+        </tr>
+        <tr>
+                <th class='formTitle '>
+                    <span class="item">
+                        <label for="quanxuan" style="vertical-align: middle;padding-left:20px"></label>  &nbsp;&nbsp;
+                    </span>
+                </th>
+                <td class='formValue'>
+                    <span class="item">
+                        <input id="quanxuan" name="quanxuan" type="checkbox" onchange="quanxuan1(this)" style="vertical-align: middle;" />
+                        <label for="quanxuan" style="vertical-align: middle;padding-left:20px">全选&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                        &nbsp;&nbsp;
+                    </span>
+                </td>
+
+            </tr>
+
+     
+        <tr style="display:none">
+            <td class='formValue'>
+                <input id="salesord" maxlength=50 type="text" class="txt" readonly="readonly" />
+                <input id="stateReason" maxlength=50 type="text" class="txt" />
+                <input id="itemnum" maxlength=50 type="text" class="txt" />
+                <input id="salenum" maxlength=50 type="text" class="txt" value="N/A" />
+                <input id="process" maxlength=50 type="text" readonly="readonly" class="txt" value="OP04-OP40" />
+                <select id="Ordertype" maxlength=50 type="text" class="txt"></select>
+                <select id="Prioritylevel" maxlength=50 type="text" class="txt"></select>
+                <select id="custemname" maxlength=50 type="text" class="txt"></select>
+                <input id="yjtime" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" datacol="yes" checkexpession="NotNull" />
+                <input id="ECNJL" maxlength=50 type="text" class="txt" />
+                <input id="PR" maxlength=50 type="text" class="txt" />
+                <select id="Satess" maxlength=50 type="text" class="txt">
+                    <option value="否">否</option>
+                    <option value="是">是</option>
+                </select>
+                <input id="clpr" maxlength=50 type="text" class="txt" placeholder="否请输入PR号" />
+                <input id="khjq" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" datacol="yes" />
+                <input id="jlsl" maxlength=50 type="text" class="txt" />
+                <input id="tsjs" maxlength=50 type="text" class="txt" />
+                <input id="zfnum" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+
+
+    </table>
+</form>

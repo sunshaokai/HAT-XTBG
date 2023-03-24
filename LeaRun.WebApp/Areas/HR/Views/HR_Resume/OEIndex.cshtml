@@ -1,0 +1,139 @@
+﻿@{
+    ViewBag.Title = "OEIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_Resume/GridPageJsonNew1")" ,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                   { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '姓名', name: 'realname', index: 'realname', width: 0, align: 'left', sortable: true },
+                { label: '标签名称', name: 'labelname', index: 'labelname', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '应聘职位', name: 'jobapplication', index: 'jobapplication', width: 0, align: 'left', sortable: true },
+                { label: '性别', name: 'gender', index: 'gender', width: 0, align: 'left', sortable: true },
+                {
+                    label: '出生日期', name: 'birthday', index: 'birthday', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '工作年限', name: 'workinglife', index: 'workinglife', width: 0, align: 'left', sortable: true },
+                { label: '移动电话', name: 'mobile', index: 'mobile', width: 0, align: 'left', sortable: true },
+                { label: '电子邮件', name: 'email', index: 'email', width: 0, align: 'left', sortable: true },
+                { label: '目前居住地', name: 'currentresidence', index: 'currentresidence', width: 0, align: 'left', sortable: true },
+                { label: '通讯地址', name: 'postaladdress', index: 'postaladdress', width: 0, align: 'left', sortable: true },
+                { label: '户口', name: 'registeredresidence', index: 'registeredresidence', width: 0, align: 'left', sortable: true },
+                { label: '现在（前）工作单位', name: 'existingunit', index: 'existingunit', width: 0, align: 'left', sortable: true },
+                { label: '现在（前）职位', name: 'presentposition', index: 'presentposition', width: 0, align: 'left', sortable: true },
+                { label: '学校名称', name: 'graduateschool', index: 'graduateschool', width: 0, align: 'left', sortable: true },
+                { label: '专业名称', name: 'professional', index: 'professional', width: 0, align: 'left', sortable: true },
+                { label: '最高学历', name: 'education', index: 'education', width: 0, align: 'left', sortable: true },
+                { label: '期望月薪（税前）', name: 'expectedsalary', index: 'expectedsalary', width: 0, align: 'left', sortable: true },
+                {
+                    label: '投递时间', name: 'deliverytime', index: 'deliverytime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '负责人邮箱', name: 'leaderemail', index: 'leaderemail', width: 0, align: 'left', sortable: true,hidden:true },
+
+                 {
+                     label: '邮箱通知', name: 'isemail', index: 'isemail', width: 60, align: '', sortable: true,
+                     formatter: function (cellvalue, options, rowObject) {
+                         if (cellvalue == 1)
+                             return "<font color='blue'>已通知</font>";
+                         else
+                             return "<font color='red'>未通知</font>";
+                     }
+                 },
+               {
+                     label: '面试通知', name: 'isinterview', index: 'isinterview', width: 0, align: '', sortable: true,
+                     formatter: function (cellvalue, options, rowObject) {
+                         if (cellvalue == 1)
+                             return "<font color='blue'>已通知</font>";
+                         else
+                             return "<font color='red'>未通知</font>";
+                      }
+                  },
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            multiselect: true,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+    //导入
+    function btn_import() {
+        openDialog("/CommonModule/ExcelImport/ExcelImportDialog", "ExcelImportDialog", "简历信息导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+            closeDialog();
+        });
+    }
+    //发送给部门主管
+    function btn_sendToLeader() {
+        debugger;
+        var isemail = GetJqGridRowValue("#gridTable", "isemail");
+        if (isemail.indexOf("已通知") > 0) {
+            tipDialog("选中数据存在已经通知过的邮件，请核实后在发送，避免重复发送!", 5, -1);
+            return;
+        }
+        var id = GetJqGridRowValue("#gridTable", "id");
+        var leaderemail = GetJqGridRowValue("#gridTable", "leaderemail");
+        AjaxJson("/HR/HR_Resume/SendToLeaderNew", { id: id, leaderemail: leaderemail }, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            windowload();
+        });
+    }
+    //筛选简历
+    function btn_sx() {
+        debugger
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_Resume/SHowSxNew")", page: 1
+        }).trigger('reloadGrid');
+        windowload();
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+  
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

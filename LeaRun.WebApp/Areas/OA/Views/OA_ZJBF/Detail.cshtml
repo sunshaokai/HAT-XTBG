@@ -1,0 +1,137 @@
+@{
+    ViewBag.Title = "OA_ZJBF[OA_ZJBF]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_ZJBF/SetFormNew", { KeyValue: KeyValue }, function (data) {
+                data['rq'] = formatDate(data['rq'], 'yyyy-MM-dd');
+                SetWebLable(data);
+                GetFile(KeyValue);
+            });
+        }
+    }
+</script>
+<style>
+   .form .formTitle {
+        width: 130px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>流程类别：</th>
+            <td class='formValue'>
+                <label id="lclbname" />
+            </td>
+
+            <th class='formTitle '>日期：</th>
+            <td class='formValue'>
+                <label id="rq" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>编号：</th>
+            <td class='formValue'>
+                <label id="bh" />
+            </td>
+
+            <th class='formTitle '>拨付主体：</th>
+            <td class='formValue'>
+                <label id="bfzt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>收款主体：</th>
+            <td class='formValue'>
+                <label id="skzt" />
+            </td>
+
+            <th class='formTitle '>合同编号：</th>
+            <td class='formValue'>
+                <label id="htbh" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同内容：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="htnr" class="txtArea" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同金额：</th>
+            <td class='formValue'>
+                <label id="htje" />
+            </td>
+            <th class='formTitle '>合同金额大写：</th>
+            <td class='formValue'>
+                <label id="htjedx" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同履行进度：</th>
+            <td class='formValue'>
+                <label id="htlxjd" />
+            </td>
+            <th class='formTitle '>审计情况：</th>
+            <td class='formValue'>
+                <label id="sjqk" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>审计确认合同金额：</th>
+            <td class='formValue'>
+                <label id="sjqrhtje" />
+            </td>
+            <th class='formTitle '>审计确认合同金额大写：</th>
+            <td class='formValue'>
+                <label id="sjqrhtjedx" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>累计已支付金额：</th>
+            <td class='formValue'>
+                <label id="ljyzfje" />
+            </td>
+            <th class='formTitle '>累计已支付金额大写：</th>
+            <td class='formValue'>
+                <label id="ljyzfjedx" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>本次申请支付金额：</th>
+            <td class='formValue'>
+                <label id="bcsqzfje" />
+            </td>
+            <th class='formTitle '>本次申请支付金额大写：</th>
+            <td class='formValue'>
+                <label id="bcsqzfjedx" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <td style="width: 60px;">
+                                <label>相关附件：</label>
+                            </td>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,164 @@
+﻿@{
+    ViewBag.Title = "PrintIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#year", "年度", "==年度==");
+        $("#year").val((new Date).getFullYear());
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //表格列表
+    function GetGrid() {
+        var year = $("#year").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_YGJX/GetReportYgjxByYear")?Year=" + year,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                
+                { label: '员工姓名', name: 'realname', index: 'realname', width: 0, align: 'center', sortable: true },
+                { label: '部门名称', name: 'departname', index: 'departname', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'janjf', index: 'janjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'janof', index: 'janof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'febjf', index: 'febjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'febof', index: 'febof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'marjf', index: 'marjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'marof', index: 'marof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'aprjf', index: 'aprjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'aprof', index: 'aprof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'mayjf', index: 'mayjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'mayof', index: 'mayof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'junjf', index: 'junjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'junof', index: 'junof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'juljf', index: 'juljf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'julof', index: 'julof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'augjf', index: 'augjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'augof', index: 'augof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'sepjf', index: 'sepjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'sepof', index: 'sepof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'octjf', index: 'octjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'octof', index: 'octof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'novjf', index: 'novjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'novof', index: 'novof', width: 0, align: 'center', sortable: true },
+                { label: '加分', name: 'decjf', index: 'decjf', width: 0, align: 'center', sortable: true },
+                { label: '减分', name: 'decof', index: 'decof', width: 0, align: 'center', sortable: true },
+                
+            ],
+            pager: false,
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+        //表头合并
+        $("#gridTable").jqGrid('setGroupHeaders', {
+            useColSpanStyle: true,
+            groupHeaders: [
+              { startColumnName: 'janif', numberOfColumns: 2, titleText: '一月' },
+              { startColumnName: 'febjf', numberOfColumns: 2, titleText: '二月' },
+              { startColumnName: 'marjf', numberOfColumns: 2, titleText: '三月' },
+              { startColumnName: 'aprjf', numberOfColumns: 2, titleText: '四月' },
+              { startColumnName: 'mayjf', numberOfColumns: 2, titleText: '五月' },
+              { startColumnName: 'junjf', numberOfColumns: 2, titleText: '六月' },
+              { startColumnName: 'juljf', numberOfColumns: 2, titleText: '七月' },
+              { startColumnName: 'augjf', numberOfColumns: 2, titleText: '八月' },
+              { startColumnName: 'sepjf', numberOfColumns: 2, titleText: '九月' },
+              { startColumnName: 'octjf', numberOfColumns: 2, titleText: '十月' },
+              { startColumnName: 'novjf', numberOfColumns: 2, titleText: '十一月' },
+              { startColumnName: 'decjf', numberOfColumns: 2, titleText: '十二月' }
+            ]
+        });
+       
+    }
+    //要打印数据源，子页面调用的函数
+    function PrintDataSource() {
+        var titleModel = "<tr><td rowspan='2'></td><td rowspan='2'></td><td colspan='2'>一月</td><td colspan='2'>二月</td></tr><tr>";
+        var columnModel = $("#gridTable").jqGrid('getGridParam', 'colModel');
+        var dataModel = $("#gridTable").jqGrid("getRowData");
+        var JsonData = {
+            titleModel: titleModel,
+            columnModel: columnModel,
+            dataModel: dataModel
+        }
+        return JsonData;
+    }
+    //点击打印
+    function btn_Print() {
+        PrintDialog("/Utility/PrintPage", "PrintPage", "打印当前页", 1200, 500, function (iframe) {
+            top.frames[iframe].SubmitPrint();
+        });
+    }
+    //搜索
+    function btn_Search() {
+        var year = $("#year").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_YGJX/GetReportYgjxByYear")?year=" + year, page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+
+
+
+@*<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>年份：</th>
+                <td>
+                    <select id="year"></select>
+                </td>
+                <td>
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+            </tr>
+        </table>
+
+    </div>
+    列表
+    <div id="grid_List">
+        <table id="gridTable"></table>
+      
+
+    </div>
+</div>*@
+
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">事务交办</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-8">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <select id="year" class="form-control" placeholder="年份"></select>
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+            </div>
+        </div>
+    </div>
+</div>

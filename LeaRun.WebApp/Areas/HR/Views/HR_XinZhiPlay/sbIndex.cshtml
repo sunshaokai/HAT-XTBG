@@ -1,0 +1,102 @@
+﻿@{
+    ViewBag.Title = "sbIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_XinZhiPlay/GridPageJsonNew11")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '姓名', name: 's_xm', index: 's_xm', width: 0, align: 'left', sortable: true },
+                    { label: '证件号码', name: 's_zjhm', index: 's_zjhm', width: 0, align: 'left', sortable: true },
+                    { label: '缴费起始年月', name: 's_jfqsny', index: 's_jfqsny', width: 0, align: 'left', sortable: true },
+                    { label: '缴费终止年月', name: 's_jfzzny', index: 's_jfzzny', width: 0, align: 'left', sortable: true },
+                    { label: '养老缴费基数', name: 's_yljfjs', index: 's_yljfjs', width: 0, align: 'left', sortable: true },
+                    { label: '养老单位缴', name: 's_yldwj', index: 's_yldwj', width: 0, align: 'left', sortable: true },
+                    { label: '养老个人缴', name: 's_ylgrj', index: 's_ylgrj', width: 0, align: 'left', sortable: true },
+                    { label: '医疗单位缴', name: 's_yldwjh', index: 's_yldwjh', width: 0, align: 'left', sortable: true },
+                    { label: '医疗个人缴(含救助金', name: 's_ylgrjh', index: 's_ylgrjh', width: 0, align: 'left', sortable: true },
+                    { label: '失业单位缴', name: 's_sydwj', index: 's_sydwj', width: 0, align: 'left', sortable: true },
+                    { label: '失业个人缴', name: 's_sygrj', index: 's_sygrj', width: 0, align: 'left', sortable: true },
+                    { label: '工伤单位缴', name: 's_gsdwj', index: 's_gsdwj', width: 0, align: 'left', sortable: true },
+                    { label: '生育单位缴', name: 's_syj', index: 's_syj', width: 0, align: 'left', sortable: true },
+                    { label: '个人缴纳', name: 's_grjl', index: 's_grjl', width: 0, align: 'left', sortable: true },
+                    { label: '公司缴纳', name: 's_gsjl', index: 's_gsjl', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_XinZhiPlay/GridPageJsonNew11")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //导入Excel
+    function btn_DRExcel() {
+        openDialog("/HR/HR_XinZhiPlay/DRExcel1", "DRExcel1", "社保明细导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+            closeDialog();
+            windowload();
+        });
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+               
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="请输入起始年月,例如:202006">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+
+              
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ISS机房实时监控图</title>
+    <meta charset="UTF-8">
+    <script src="~/Content/Scripts/GoJs/go.js"></script>
+    @*<script src="~/Content/Scripts/GoJs/assets/js/goSamples.js"></script>*@
+    <script src="~/Content/Scripts/ping/ping.js"></script>
+    <script src="~/Content/Scripts/jquery/jquery-2.1.1.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script id="code">
+        //ping
+        var p = new Ping();
+        function InitPing(ip) {
+            var pingVal = -1;
+            p.ping(ip, function (data) {
+                pingVal = data;
+            });
+            return pingVal;
+        }
+        function init() {
+            InitPing();
+            var $ = go.GraphObject.make;  // for conciseness in defining templates
+            myDiagram =
+              $(go.Diagram, "myDiagramDiv",
+                {
+                    initialContentAlignment: go.Spot.TopLeft,
+                    isReadOnly: true,  // allow selection but not moving or copying or deleting
+                    "toolManager.hoverDelay": 100,  // how quickly tooltips are shown
+                    "toolManager.mouseWheelBehavior": go.ToolManager.WheelZoom  // mouse wheel zooms instead of scrolls
+                });
+
+            myDiagram.add(
+              $(go.Part,  // this Part is not bound to any model data
+                {
+                    layerName: "Background", position: new go.Point(0, 0),
+                    selectable: false, pickable: false
+                },
+                //$(go.Picture, "/Content/Scripts/GoJs/assets/images/bg1.gif")
+                $(go.Picture, "/Content/Scripts/GoJs/assets/images/bg2.png")
+              ));
+
+            myDiagram.nodeTemplate =
+              $(go.Node,
+                new go.Binding("location", "loc"),  // specified by data
+                { locationSpot: go.Spot.Center },   // at center of node
+
+                      { click: nodeDoubleClick },
+
+      //$(go.Picture,
+      //      { margin: 10, width: 20, height: 20, background: "transparent" },
+      //      new go.Binding("source")),
+
+             $(go.Shape, "Rectangle",
+            { width: 10, height: 10, stroke: null },
+            new go.Binding("fill", "color")),  // also specified by data
+
+      //$(go.TextBlock,
+      //      "Default Text",
+      //      { stroke: "black", font: "11px" },
+      //      new go.Binding("text", "value")),
+
+                { // this tooltip shows the name and picture of the kitten
+                    toolTip:
+                      $(go.Adornment, "Auto",
+                        $(go.Shape, { fill: "lightyellow" }),
+                        $(go.Panel, "Vertical",
+
+                          //$(go.Picture,
+                          //  new go.Binding("source", "src", function (s) { return "/Content/Scripts/GoJs/assets/images/" + s + ".png"; })),
+
+                          $(go.TextBlock, { margin: 3 },
+                            new go.Binding("text", "key"))
+                        )
+                      )  // end Adornment
+                }
+              );
+
+            // pretend there are four kittens
+            //myDiagram.model.nodeDataArray = [
+            //  { key: "Alonzo", src: "10x10", value: 200, loc: new go.Point(120, 130), color: "red" }
+            //];
+
+            var origscale = NaN;
+            myDiagram.addDiagramListener("InitialLayoutCompleted", function (e) { origscale = myDiagram.scale; });
+            myDiagram.addDiagramListener("ViewportBoundsChanged", function (e) {
+                if (isNaN(origscale)) return;
+                var newscale = myDiagram.scale;
+                if (e.subject.scale === newscale) return;  // optimization: don't scale Nodes when just scrolling/panning
+                myDiagram.skipsUndoManager = true;
+                myDiagram.startTransaction("scale Nodes");
+                myDiagram.nodes.each(function (node) {
+                    node.scale = origscale / newscale;
+                });
+                myDiagram.commitTransaction("scale Nodes");
+                myDiagram.skipsUndoManager = false;
+            });
+            function randomMovement() {
+                AjaxJson("/OA/OA_Mpointmgt/GetServerIp", { }, function (dataIP) {
+                    var ipStr = "";
+                    for (var i = 0; i < dataIP.length; i++) {
+                        ipStr += dataIP[i].PTIP + ",";
+                    }
+                    ipStr = ipStr.substring(0, ipStr.length - 1);
+                    AjaxJsonAsync("/CommonModule/DeskTop/PingServerIp", { ipStr: ipStr }, function (data) {
+                        var model = myDiagram.model;
+                        model.startTransaction("update locations");
+                        var array = new Array();
+                        var colorStr = {};
+                        //往右X减  往下Y加
+                        for (var i = 0; i < dataIP.length; i++) {
+                            colorStr[dataIP[i].PTIP] = { src: dataIP[i].PTsize, value: dataIP[i].设备名称, loc: new go.Point(dataIP[i].XPoint, dataIP[i].YPoint), color: dataIP[i].PTColor };
+                        }
+                        //colorStr["ptip"] = { src: "ptsize", loc: new go.Point(xpoint, ypoint), color: "ptcolor" };
+                        var countPing = 0;
+                        jQuery.each(colorStr, function (_key) {
+                            var arrayTemp = data.row.split(',');
+                        
+                            arrayTemp[countPing] == 'Success' ? colorStr[_key].color = "green" : colorStr[_key].color = "red";
+                            var obj = { key: _key, src: colorStr[_key].src, value: colorStr[_key].value, loc: colorStr[_key].loc, color: colorStr[_key].color };
+                            array.push(obj);
+                            countPing++;
+                        });
+
+                        model.nodeDataArray = array;
+                        model.commitTransaction("update locations");
+                    });
+                         });
+                   
+                }
+                function loop() {
+                    setTimeout(function () { randomMovement(); loop(); }, 10000);
+                }
+                loop();  // start the simulation
+            }
+       
+       
+       
+
+            function nodeDoubleClick(e, node) {
+                $("#Loading").html("正在加载...");
+                alert(node.data.key);
+                //$.ajax({
+                //    url: 'GetElementInfo.ashx',
+                //    data: { "ElementID": node.data.key },
+                //    success: function (data) {
+                //        if (data != "false") {
+                //            data = eval("(" + data + ")");
+                //            var name = data.name;
+                //            var commont = data.commont;
+
+                //            $("#Info").html("<span>点位名称：" + name + "</span></br><span>点位描述:" + commont + "</span>")
+
+                //            $("#Info").show();;
+                //            tag = true;
+
+                //        }
+                //    }
+                // });
+            }
+</script>
+</head>
+<body onload="init()">
+    <div id="sample">
+        <div id="myDiagramDiv" style="width:100%; height:610px"></div>
+    </div>
+</body>
+</html>

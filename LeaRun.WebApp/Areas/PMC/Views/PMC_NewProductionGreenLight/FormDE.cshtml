@@ -1,0 +1,73 @@
+@{
+    ViewBag.Title = "询单绿灯表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PMC/PMC_ProductionGreenLight/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>销售单号：</th>
+            <td class='formValue'>
+                <input id="salesord" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+
+            <th class='formTitle required'>件码：</th>
+            <td class='formValue'>
+                <input id="itemnum" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>工序：</th>
+            <td class='formValue'>
+                <input id="process" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+
+            <th class='formTitle required'>工序描述：</th>
+            <td class='formValue'>
+                <input id="processdesc" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+        </tr>
+      
+        <tr>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="drawing" name="drawing" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                    <label for="drawing" style="vertical-align: middle;padding-left:20px">图纸</label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+            <th class='formTitle'>图纸绿灯问题：</th>
+            <td class='formValue'>
+                <input id="drawingremark" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+       
+    </table>
+</form>

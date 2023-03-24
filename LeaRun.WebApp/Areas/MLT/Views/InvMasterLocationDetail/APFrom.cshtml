@@ -1,0 +1,249 @@
+﻿@{
+    ViewBag.Title = "ISS_Skype[ISS_Skype]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        BindDropItem("select[name='Status0']", "Status", "==请选择==");
+        BindDropItem("select[name='Type0']", "TypesA", "==请选择==");
+        InitControl();
+        $("#Button_AddAQ").click(addcjf);
+       
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MLT/InvMasterLocationDetail/SysSetForm", { KeyValue: KeyValue }, function (data) {
+                setScqk();
+                SetWebControls(data);
+
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/MLT/InvMasterLocationDetail/SysSubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    var i = 1;
+    var k = 1;
+    function addcjf() {
+        $("#hynr").append('<tr id="hynr' + i + '">' +
+          '<td class="formValue"><input id="[' + i + '].bid" type="text" class="txt"  style="display: none"><select id="[' + i + '].Type' + '" name ="Type' + i + '"  class="txt"  ></select></td> ' +
+        '<td class="formValue"><input id="[' + i + '].ItemNo' + '"  name ="ItemNo' + i + '"  maxlength=50 type="text" class="txt"     /></td>' +
+           '<td class="formValue"><input id="[' + i + '].ItemStatDate' + '"  name ="ItemStatDate' + i + '"  maxlength=50 type="text" class="txt"  onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd\' })"  /></td>' +
+          '<td class="formValue"><input id="[' + i + '].Originalsue' + '" name ="Originalsue' + i + '"  class="txt" /></td>' +
+            '<td class="formValue"><input id="[' + i + '].Supplier' + '" name ="Supplier' + i + '"  class="txt" /></td>' +
+              '<td class="formValue"><input id="[' + i + '].Bmtonde' + '" name ="Bmtonde' + i + '"  class="txt" /></td>' +
+                '<td class="formValue"><input id="[' + i + '].NewStaus' + '" name ="NewStaus' + i + '"  class="txt" /></td>' +
+                  '<td class="formValue"><select id="[' + i + '].Status' + '" name ="Status' + i + '"  class="txt"  ></select></td>' +
+
+          '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+              '</tr>');
+        BindDropItem("select[name='Status" + i + "']", "Status", "==请选择==");
+        BindDropItem("select[name='Type" + i + "']", "TypesA", "==请选择==");
+        i++;
+    }
+
+    function setScqk() {
+        AjaxJson("/MLT/InvMasterLocationDetail/SetSgqk", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                debugger
+
+                if (j > 0) {
+                    addcjf();
+                }
+                //if (j == 0) {
+                //    BindDropItem("select[name='Status0']", "Status", "==请选择==");
+                //    BindDropItem("select[name='Type0']", "TypesA", "==请选择==");
+                //}
+                debugger
+                var Status = $("select[name = 'Status" + j + "']");
+                if (Status.attr('id')) {
+                    var value = $.trim(data[j].Status).replace("&nbsp;", "");
+                    Status.val(value);
+                }
+                var Type = $("select[name = 'Type" + j + "']");
+                if (Type.attr('id')) {
+                    var value = $.trim(data[j].Type).replace("&nbsp;", "");
+                    Type.val(value);
+                }
+                var ItemNo = $("input[name = 'ItemNo" + j + "']");
+                if (ItemNo.attr('id')) {
+                    var value = $.trim(data[j].ItemNo).replace("&nbsp;", "");
+                    ItemNo.val(value);
+                }
+                var ItemStatDate = $("input[name = 'ItemStatDate" + j + "']");
+                if (ItemStatDate.attr('id')) {
+                    var value = $.trim(data[j].ItemStatDate).replace("&nbsp;", "");
+                    ItemStatDate.val(value);
+                }
+                var Originalsue = $("input[name = 'Originalsue" + j + "']");
+                if (Originalsue.attr('id')) {
+                    var value = $.trim(data[j].Originalsue).replace("&nbsp;", "");
+                    Originalsue.val(value);
+                }
+                var Supplier = $("input[name = 'Supplier" + j + "']");
+                if (Supplier.attr('id')) {
+                    var value = $.trim(data[j].Supplier).replace("&nbsp;", "");
+                    Supplier.val(value);
+                }
+                var Bmtonde = $("input[name = 'Bmtonde" + j + "']");
+                if (Bmtonde.attr('id')) {
+                    var value = $.trim(data[j].Bmtonde).replace("&nbsp;", "");
+                    Bmtonde.val(value);
+                }
+                var NewStaus = $("input[name = 'NewStaus" + j + "']");
+                if (NewStaus.attr('id')) {
+                    var value = $.trim(data[j].NewStaus).replace("&nbsp;", "");
+                    NewStaus.val(value);
+                }
+
+            });
+
+        });
+    }
+
+    function Deletecjf(id) {
+        //if (id == 0) return;
+        $("#hynr" + id).remove();
+
+        arrobj = $("input[name^='审批人']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].审批人');
+            $(arrobj[j]).attr('name', '审批人' + j);
+        });
+        arrobj = $("input[name^='审批级别']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].审批级别');
+            $(arrobj[j]).attr('name', '审批级别' + j);
+        });
+        arrobj = $("input[name^='审批日期']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].审批日期');
+            $(arrobj[j]).attr('name', '审批日期' + j);
+        });
+        arrobj = $("input[name^='审批状态']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].审批状态');
+            $(arrobj[j]).attr('name', '审批状态' + j);
+        });
+
+        i--;
+    }
+
+
+    //角色用户批量
+    function selectMultiName(g) {
+        var username = "[" + g + "].审批人";
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?NameControl=" + escape(username);
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>PrName：</th>
+            <td class='formValue'>
+                <input id="PrName" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>Supplier：</th>
+            <td class='formValue'>
+                <input id="Supplier" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>Sample：</th>
+            <td class='formValue'>
+                <input id="Sample" maxlength=500 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>TypePart：</th>
+            <td class='formValue'>
+                <input id="TypePart" maxlength=500 type="text" class="txt" />
+            </td>
+
+        </tr>
+
+        <tr>
+            <th class='formTitle '>Mateterial：</th>
+            <td class='formValue'>
+                <input id="Mateterial" maxlength=500 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>RawPart：</th>
+            <td class='formValue'>
+                <input id="RawPart" maxlength=500 type="text" class="txt" />
+            </td>
+        </tr>
+
+
+        <tr>
+            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                <table class="form" id="hynr" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:center;width:6%">Type</th>
+                        <th class='formTitle ' style="text-align:center;width:4%">ItemNo</th>
+                        <th class='formTitle ' style="text-align:center;width:3%">ItemStatDate</th>
+                        <th class='formTitle ' style="text-align:center;width:3%">Originalsue</th>
+                        <th class='formTitle ' style="text-align:center;width:3%">Supplier</th>
+                        <th class='formTitle ' style="text-align:center;width:3%">Bmtonde</th>
+                        <th class='formTitle ' style="text-align:center;width:3%">NewStaus</th>
+                        <th class='formTitle ' style="text-align:center;width:3%">Status</th>
+
+                        <th class='formTitle ' style="text-align:center;width:3%;padding:0">
+                            <a id="Button_AddAQ" href="javascript:void(0);">
+                                <img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" />
+                            </a>
+                        </th>
+                    </tr>
+                    <tr id="hynr0">
+                        <td class="formValue">
+                           <select id="[0].Type" name="Type0" maxlength=50 type="text" class="txt"></select>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].bid" type="text" class="txt" datacol="yes" style="display: none">
+
+                            <input id="[0].ItemNo" name="ItemNo0" maxlength=50 class="txt" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].ItemStatDate" name="ItemStatDate0" maxlength=500 type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].Originalsue" name="Originalsue0" maxlength=500 type="text" class="txt" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].Supplier" name="Supplier0" maxlength=50 type="text" class="txt" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].Bmtonde" name="Bmtonde0" maxlength=50 type="text" class="txt" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].NewStaus" name="NewStaus0" maxlength=50 type="text" class="txt" />
+                        </td>
+                        <td class="formValue">
+                            <select id="[0].Status" name="Status0" class="txt"></select>
+                        </td>
+
+                        <td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除" /></a></td>
+                    </tr>
+
+
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

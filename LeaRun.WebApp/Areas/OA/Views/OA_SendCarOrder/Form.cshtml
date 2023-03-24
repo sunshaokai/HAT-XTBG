@@ -1,0 +1,138 @@
+@{
+    ViewBag.Title = "OA_SendCarOrder[派车单]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_SendCarOrder/SetSendCarOrderForm", { KeyValue: KeyValue }, function (data) {
+
+                data['ApplicationStartDate'] = formatDate(data['ApplicationStartDate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['ApplicationEndDate'] = formatDate(data['ApplicationEndDate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd');
+
+
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_SendCarOrder/SendCarOrderSubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+    function selectApplicationCarListid() {
+        var url = "/OA/OA_SendCarOrder/ApplicationCarListSelect";
+        openDialog(url, "ApplicationCarListSelect", "用车申请单选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //selectCarListid
+    function selectCarListid() {
+        var url = "/OA/OA_SendCarOrder/CarListSelect";
+        openDialog(url, "CarListSelect", "车辆选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+    function selectName() {
+        var url = "/OA/OA_SendCarOrder/UserSelect?IdControl=DriverUserId&NameControl=DriverUserName";
+        openDialog(url, "UserSelect", "驾驶员选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+
+            <th class='formTitle required'>编号：</th>
+            <td class='formValue'>
+                <input id="ScoId" type="hidden" class="txt" />
+                <input id="SendCode" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>用车申请单：</th>
+            <td class='formValue'>
+                <input id="AcId" type="hidden" class="txt" />
+                
+                <input id="AcName" type="text" class="txt icontree" readonly="readonly" onclick="selectApplicationCarListid()" datacol="yes" err="用车申请单" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>用车开始时间：</th>
+            <td class='formValue'>
+
+                <input id="ApplicationStartDate" maxlength=23 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle required'>用车结束时间：</th>
+            <td class='formValue'>
+                <input id="ApplicationEndDate" maxlength=23 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>所在公司：</th>
+            <td class='formValue'>
+
+                <input id="ApplicationCompanyName" type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle required'>所在部门：</th>
+            <td class='formValue'>
+                <input id="ApplicationDepartmentName" type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请人：</th>
+            <td class='formValue'>
+                <input id="ApplicationCreateUserName" type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle required'>派遣车辆：</th>
+            <td class='formValue'>
+                <input id="AmaId" type="hidden" class="txt" />
+                <input id="AmaName" maxlength=50 type="text" class="txt icontree" readonly="readonly" onclick="selectCarListid()" datacol="yes" err="派遣车辆" checkexpession="NotNull" />
+            </td>
+        </tr>
+
+        <tr>
+            <th class='formTitle required'>驾驶员：</th>
+            <td class='formValue'>
+                <input id="DriverUserId" type="hidden" class="txt" />
+                <input id="DriverUserName" class="txt icontree" readonly="readonly" onclick="selectName()" datacol="yes" err="驾驶员" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <input id="CreateDate" type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建人：</th>
+            <td class='formValue'>
+                <input id="CreateUserId" type="hidden" readonly="readonly" />
+                <input id="CreateUserName" type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+    </table>
+</form>

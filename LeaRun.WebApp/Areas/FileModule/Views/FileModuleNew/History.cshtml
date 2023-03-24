@@ -1,0 +1,169 @@
+﻿@{
+    ViewBag.Title = "图档管理-历史版本";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height());
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/FileModule/FileModuleNew/HistoryGridListJson")?KeyValue=" + GetQuery('KeyValue'),
+            datatype: "json",
+            height: $(window).height(),
+            autowidth: true,
+            colModel: [
+                { label: '主键', name: 'id', index: 'id', hidden: true },
+                { label: '主文档主键', name: 'fileid', index: 'fileid', hidden: true },
+                //{ label: 'sort', name: 'sort', index: 'sort', hidden: true },
+                { label: 'icon', name: 'icon', index: 'icon', hidden: true },
+                //{ label: '主文档名称', name: 'name', index: 'name', width: 120, align: 'left', sortable: true },
+                //{ label: '版本', name: 'version', index: 'version', width: 80, align: 'left', sortable: true },
+                {
+                    label: '版本', name: 'version', index: 'version', width: 50, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return cellvalue + ".0";
+                    }
+                },
+                { label: '资料编号', name: 'abstracts', index: 'abstracts', width: 120, align: 'left', sortable: true },
+                { label: '组别', name: 'groups', index: 'groups', width: 60, align: 'left', sortable: true },
+                { label: '任务1', name: 'task1', index: 'task1', width: 60, align: 'left', sortable: true },
+                { label: '任务2', name: 'task2', index: 'task2', width: 60, align: 'left', sortable: true },
+                { label: 'IP', name: 'ip', index: 'ip', width: 60, align: 'left', sortable: true },
+                { label: '资料名称', name: 'fullname', index: 'fullname', width: 120, align: 'left', sortable: true },
+                {
+                    label: '审批状态', name: 'status', index: 'status', width: 80, align: 'left', sortable: true, hidden: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        //if (rowObject.filetype == "文件夹") {
+                        //    return "";
+                        //}
+                        switch (cellvalue) {
+                            case 0:
+                                return "未审批";
+                            case 1:
+                                return "已审批";
+                            case 2:
+                                return "审批中";
+                            case 3:
+                                return "审批未通过";
+                            default:
+                                return "未知";
+                        }
+                    }
+                },
+                {
+                    label: '文件名', name: 'filename', index: 'filename', width: 120, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        //if (rowObject.icon == "-1") {
+                        //    return "<div style='cursor:pointer;'><img style='padding-bottom:3px;padding-right:2px;' src='../../Content/Scripts/tree/images/folder.gif' />" + cellvalue + "</div>";
+                        //} else {
+                        if (rowObject.icon == "new") {
+                            return "<div style=''><img style='padding-bottom:3px;padding-right:2px;' src='../../Content/Images/Icon16/page_white.png' />" + cellvalue + "</div>";
+                        } else {
+                            return "<div style=''><img style='padding-bottom:3px;padding-right:2px;' src='../../Content/Images/Icon16/file_extension_" + rowObject.icon + ".png' />" + cellvalue + "</div>";
+                        }
+                        //}
+                    }
+                },
+                { label: '后缀名', name: 'fileextensions', index: 'fileextensions', hidden: true },
+                //{ label: '类型', name: 'filetype', index: 'filetype', width: 80, align: 'left' },
+                //{
+                //    label: '大小', name: 'filesize', index: 'filesize', width: 80, align: 'left',
+                //    formatter: function (cellvalue, options, rowObject) {
+                //        return CountFileSize(cellvalue);
+                //    }
+                //},
+                {
+                    label: '创建时间', name: 'createdate', index: 'createdate', width: 100, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '创建人', name: 'createusername', index: 'createusername', width: 100, align: 'left', sortable: true },
+                {
+                    label: '审批时间', name: 'approvedate', index: 'approvedate', hidden: true, width: 100, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '审批人', name: 'approveusername', index: 'approveusername', width: 100, align: 'left', sortable: true,hidden:true },
+                { label: 'workid', name: 'workid', index: 'workid', align: 'left', hidden: true },
+                //{ label: '文件共享', name: 'sharing', index: 'sharing', width: 0, align: 'left',sortable: true  },
+                { label: '项目ID', name: 'ptid', index: 'ptid', hidden: true },
+                //{ label: '项目名称', name: 'pname', index: 'pname', width: 120, align: 'left', sortable: true },
+                @*{
+                    label: '下载', name: 'dlid', index: 'dlid', align: 'center', width: 50, sortable: false,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return "<a href='javascript:btn_download()');\"><img src='@Url.Content("~/Content/Images/Icon16/inbox_download.png")' /></a>";
+                        return "<a href=\"#\" onclick=\"btn_download('" + rowObject.id + "')\"><img src='@Url.Content("~/Content/Images/Icon16/inbox_download.png")' /></a>";
+                    }
+                }*@
+            ],
+            //pager: "#gridPager",
+            sortname: 'version',
+            sortorder: 'asc',
+            shrinkToFit: true,
+            rownumbers: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+
+    //查看
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var fileextensions = GetJqGridRowValue("#gridTable", "fileextensions");
+        if (IsChecked(KeyValue)) {
+            //top.frames[tabiframeId()].document.getElementById("HistoryFileId").value = KeyValue;
+            top.frames[tabiframeId()]._btn_detail(fileextensions, KeyValue);
+            closeDialog();
+        }
+    }
+
+    //计算文件大小函数(保留两位小数),Size为字节大小
+    function CountFileSize(Size) {
+        var m_strSize = "";
+        var FactSize = 0;
+        FactSize = Size;
+        if (FactSize < 1024.00)
+            m_strSize = FactSize + " 字节";
+        else if (FactSize >= 1024.00 && FactSize < 1048576)
+            m_strSize = (FactSize / 1024.00).toFixed(2) + " KB";
+        else if (FactSize >= 1048576 && FactSize < 1073741824)
+            m_strSize = (FactSize / 1024.00 / 1024.00).toFixed(2) + " MB";
+        else if (FactSize >= 1073741824)
+            m_strSize = (FactSize / 1024.00 / 1024.00 / 1024.00) + " GB";
+        return m_strSize;
+    }
+
+    //下载
+    function btn_download(id) {
+        //var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(id)) {
+            var url = '/FileModule/FileModuleNew/Download?KeyValue=' + id;
+            location.href = url;
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+</script>
+<div class="layoutPanel layout-center">
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <!--
+        <div id="gridPager"></div>
+        -->
+    </div>
+</div>
+

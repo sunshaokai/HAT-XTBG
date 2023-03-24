@@ -1,0 +1,161 @@
+@{
+    ViewBag.Title = "OA_ProjectReport[OA_ProjectReport]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_ProjectReport/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["Reportprogress"] = 0;
+        AjaxJson("/OA/OA_ProjectReport/SubmitForm?KeyValue=" + KeyValue + "&Reportprogress=" + $("#Reportprogress").text() + "&RWJDX=" + widthBar, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function Report(det) {
+        var dr = det;
+        if (dr != null && dr != "") {
+            AjaxJson("/OA/OA_ProjectReport/Name", {}, function (data) {
+                $("#Reportperson").val(data);
+            });
+        }
+    }
+</script>
+
+    <style>
+        .scale_panel {
+            color: #999;
+            width: 200px;
+            position: absolute;
+            line-height: 18px;
+            left: 60px;
+            top: -0px;
+        }
+
+            .scale_panel .r {
+                float: right;
+            }
+
+        .scale span {
+            background: url(images/scroll.gif) no-repeat;
+            width: 8px;
+            height: 16px;
+            position: absolute;
+            left: -2px;
+            top: -5px;
+            cursor: pointer;
+        }
+
+        .scale {
+            background-repeat: repeat-x;
+            background-position: 0 100%;
+            background-color: #E4E4E4;
+            border-left: 1px #83BBD9 solid;
+            width: 200px;
+            height: 3px;
+            position: relative;
+            font-size: 0px;
+            border-radius: 3px;
+        }
+
+            .scale div {
+                background-repeat: repeat-x;
+                background-color: #3BE3FF;
+                width: 0px;
+                position: absolute;
+                height: 3px;
+                width: 0;
+                left: 0;
+                bottom: 0;
+            }
+
+        .lanren {
+            font-size: 15px;
+            line-height: 30px;
+            position: relative;
+            height: 30px;
+            list-style: none;
+        }
+    </style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>汇报内容：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="Reportcontent" maxlength=50 type="text" class="txt" style="width:100%;height:80px" onchange="Report('#Reportcontent')"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle ' colspan="2" style="text-align:left">
+                汇报进度（完成百分比）
+            </th>
+            <td class='lanren' colspan="2">
+                <span id="Reportprogress">0%</span>
+                <div class="scale_panel">
+                    <span class="r">100</span>0
+                    <div class="scale" id="bar">
+                        <div id="RWJDX"></div>
+                        <span id="btn"></span>
+                    </div>
+                </div>
+                <script>
+                    var widthBar = 0;
+                    var scale = function (btn, bar, Reportprogress) {
+                        this.btn = document.getElementById(btn);
+                        this.bar = document.getElementById(bar);
+                        this.Reportprogress = document.getElementById(Reportprogress);
+                        this.step = this.bar.getElementsByTagName("div")[0];
+                        this.init();
+                    };
+                    scale.prototype = {
+                        init: function () {
+                            var f = this, g = document, b = window, m = Math;
+                            f.btn.onmousedown = function (e) {
+                                var x = (e || b.event).clientX;
+                                var l = this.offsetLeft;
+                                var max = f.bar.offsetWidth - this.offsetWidth;
+                                g.onmousemove = function (e) {
+                                    var thisX = (e || b.event).clientX;
+                                    var to = m.min(max, m.max(-2, l + (thisX - x))); 
+                                    f.btn.style.left = to + 'px';
+                                    f.ondrag(m.round(m.max(0, to / max) * 100), to);
+                                    b.getSelection ? b.getSelection().removeAllRanges() : g.selection.empty();
+                                };
+                                g.onmouseup = new Function('this.onmousemove=null');
+                            };
+                        },
+                        ondrag: function (pos, x) {
+                            widthBar = x;
+                            this.step.style.width = Math.max(0, x) + 'px';
+                            this.Reportprogress.innerHTML = pos + '%';
+                        }
+                    }
+                    new scale('btn', 'bar', 'Reportprogress');
+                </script>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>汇报人：</th>
+            <td class='formValue' colspan="3">
+                <input id="Reportperson" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

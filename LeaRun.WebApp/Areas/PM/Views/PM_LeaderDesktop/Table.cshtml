@@ -1,0 +1,164 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        InitGrid();
+        /*
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            if (_width < ($(window).width() - 20)) {
+                st = true;
+            }
+            else {
+                st = false;
+            }
+            $("#gridTable").jqGrid('shrinkToFit', st).trigger("reloadGrid");
+        });
+        */
+        /**/
+        $(window).resize(function () {
+            //$("#gridTable").setGridWidth($(window).width());
+            //$("#gridTable").jqGrid('GridDestroy');
+            $("#grid_List").empty();
+            $("#grid_List").append('<table id="gridTable"></table>');
+            InitGrid();
+        });
+        
+    })
+
+    var st = false;//shrinkToFit  根据总列宽以及表格宽计算，是否要动态更改列宽    false
+    //var _width = 0;//总列宽
+
+    function InitGrid() {
+        AjaxJson("/PM/PM_LeaderDesktop/GetGridColModel", { KeyValue: GetQuery('KeyValue') }, function (data) {
+            /**/
+            var _width = 0;
+            $.each(data.colModel, function (i) {
+                _width += data.colModel[i].width;
+            });
+            if (_width < ($(window).width() - 20)) {
+                st = true;
+            }
+            else {
+                st = false;
+            }
+            
+            GetGrid(data);
+        });
+    }
+    //加载表格
+    function GetGrid(data) {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_LeaderDesktop/GridPageListJson")?KeyValue=" + GetQuery('KeyValue'),
+            datatype: "json",
+            //height: 'auto',
+            height: 175,//180时firefox底部会被遮住一部分，其余浏览器均正常。
+            autowidth: true,
+            colModel: data.colModel,
+            //pager: "#gridPager",
+            rowNum: 1000,
+            sortname: 'actualbegintime',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: st,
+            autoScroll: false,
+            gridview: true
+            //ondblClickRow: function (rowid, iRow, iCol, e) {
+            //    btn_detail();
+            //}
+        });//.trigger('reloadGrid');
+        //columnModelData("#gridTable");
+    }
+    //自定义报警列格式
+    jQuery.extend($.fn.fmatter, {
+        alarmFormatter: function (cellvalue, options, rowdata) {
+            if (cellvalue == null)//先判断null值，cellvalue如果为int?则可以放在switch中判断
+            {
+                return '<img class="alarmimg" src="/Content/Images/alarmNew/null.png"  />';
+            }
+            var cels = cellvalue.split("*");
+            switch (cels[0]) {
+                case "0":
+                    return "<a href=\"#\" onclick=\"rwhb_detail('" + cels[1] + "','" + cels[2] + "','" + cels[3] + "')\"><img class=\"alarmimg\" src=\"/Content/Images/alarmNew/grey.png\"  /></a>";
+                    //return '<img class="alarmimg" src="/Content/Images/alarmNew/grey.png"  />';
+                    break;
+                case "1":
+                    return "<a href=\"#\" onclick=\"rwhb_detail('" + cels[1] + "','" + cels[2] + "','" + cels[3] + "')\"><img class=\"alarmimg\" src=\"/Content/Images/alarmNew/green.png\"  /></a>";
+                    //return '<img class="alarmimg" src="/Content/Images/alarmNew/green.png"  />';
+                    break;
+                case "2":
+                    return "<a href=\"#\" onclick=\"rwhb_detail('" + cels[1] + "','" + cels[2] + "','" + cels[3] + "')\"><img class=\"alarmimg\" src=\"/Content/Images/alarmNew/yellowLight.png\"  /></a>";
+                    //return '<img class="alarmimg" src="/Content/Images/alarmNew/yellowLight.png"  />';
+                    break;
+                case "3":
+                    return "<a href=\"#\" onclick=\"rwhb_detail('" + cels[1] + "','" + cels[2] + "','" + cels[3] + "')\"><img class=\"alarmimg\" src=\"/Content/Images/alarmNew/redLight.png\"  /></a>";
+                    //return '<img class="alarmimg" src="/Content/Images/alarmNew/redLight.png"  />';
+                    break;
+                    //case 4:
+                    //return '<img class="alarmimg" src="/Content/Images/alarmNew/orangeLight.png"  />';
+                    //break;
+                default:
+                    return "";
+                    //return '<img class="alarmimg" src="/Content/Images/alarmNew/null.png"  />';
+            }
+        },
+        xxjdDetail: function (cellvalue, options, rowdata) {
+            return "<a href=\"#\" style=\"color:green\" onclick=\"xxjd_detail('" + cellvalue + "')\">查看</a>";
+        },
+        dateFormatter: function (cellvalue, options, rowObject) {
+            return formatDate(cellvalue, 'yyyy-MM-dd');
+        },
+        jdwcqkFormatter: function (cellvalue, options, rowdata) {
+            var cels = cellvalue.split("*");
+            return "<img class=\"alarmimg\" src=\"/Content/Images/alarmNew/green.png\">&nbsp;" + cels[0] + "</img>&nbsp;&nbsp;<img class=\"alarmimg\" src=\"/Content/Images/alarmNew/yellowLight.png\">&nbsp;" + cels[1] + "</img>&nbsp;&nbsp;<img class=\"alarmimg\" src=\"/Content/Images/alarmNew/redLight.png\">&nbsp;" + cels[2] + "</img>";
+        }
+    });
+    //形象进度明细
+    /*
+    function xxjd_detail(ptid) {
+        //selRowId = $('#gridTable').jqGrid('getGridParam', 'selrow'),
+        //celValue = $('#gridTable').jqGrid('getCell', selRowId, 'ptid');
+        //var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsChecked(ptid)) {
+            //var url = "/PM/PM_LeaderDesktop/XxjdDetail?KeyValue=" + ptid;
+            var url = "/PM/PM_LeaderDesktop/XxjdList?KeyValue=" + ptid;
+            Dialog(url, "Detail", "形象进度列表", 900, 600);
+        }
+    }
+    */
+    function xxjd_detail(ptid) {
+        if (IsChecked(ptid)) {
+            var url = "/PM/PM_LeaderDesktop/XxjdDetail?KeyValue=" + ptid;
+            Dialog(url, "Detail", "形象进度明细", 900, 660);
+        }
+    }
+    //任务汇报明细
+    function rwhb_detail(ppid, id, ptid) {
+        //var KeyValue = GetJqGridRowValue("#gridTable", "ppid");
+        //var id = GetJqGridRowValue("#gridTable", "id");
+        //var ptid = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsChecked(ppid)) {
+            var url = "/PM/task/Detail?KeyValue=" + ppid + "&id=" + id + "&ptid=" + ptid;
+            Dialog(url, "Detail", "任务汇报明细", 900, 500);
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div style="margin:5px">
+        <img class="alarmimg" src="~/Content/Images/alarmNew/green.png" alt="' + cellvalue + '" />按时完成&nbsp;&nbsp;&nbsp;&nbsp;
+        <img class="alarmimg" src="~/Content/Images/alarmNew/yellowLight.png" />延迟完成&nbsp;&nbsp;&nbsp;&nbsp;
+        <img class="alarmimg" src="~/Content/Images/alarmNew/redLight.png" alt="' + cellvalue + '" />延误未完成&nbsp;&nbsp;&nbsp;&nbsp;
+        <!--
+        <img class="alarmimg" src="~/Content/Images/alarmNew/orangeLight.png" alt="' + cellvalue + '" />延迟开始
+        -->
+        <img class="alarmimg" src="~/Content/Images/alarmNew/null.png" alt="' + cellvalue + '" />无此项&nbsp;&nbsp;&nbsp;&nbsp;
+        <img class="alarmimg" src="~/Content/Images/alarmNew/grey.png" alt="' + cellvalue + '" />未到日期&nbsp;&nbsp;&nbsp;&nbsp;
+    </div>
+    <div id="grid_List" style="width:100%">
+        <table id="gridTable"></table>
+    </div>
+</div>
+

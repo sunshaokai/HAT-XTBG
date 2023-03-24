@@ -1,0 +1,692 @@
+@{
+    ViewBag.Title = "FileModule_pxjh[FileModule_pxjh]》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var y = 0;
+    $(function () {
+
+        BindDropItemstr("select[name='p_pxkcmc0']", "==选择培训课程==");
+        BindDropItem("select[name='P_ipdj0']", "IP", "==请选择==");
+        BindDropItem("#K_sqbmlx", "部门类型", "==请选择==");
+        $("#Button_Add").click(AddCC);
+        $("#Button_AddTo").click(AddCCTo);
+        AjaxJson('/FileModule/FileModule_pxjh/DepartNum', {}, function (data) {
+            $("#K_bh").val(data.Message);
+        });
+        InitControl();
+        AjaxJson('/FileModule/FileModule_pxjh/DepartName', { name: $("#K_sqr").val() }, function (data) {
+            $("#K_dename").val(data[0].realname);
+        });
+        var rules = {
+            B_sqstatime: {
+                required: true
+            }
+        };
+        handleValidation(rules);
+
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FileModule/FileModule_pxjh/SetForm", { KeyValue: KeyValue }, function (data) {
+                debugger
+                SetWebControlsNew(data);
+                SetCC();
+                SetCCTo();
+            });
+        }
+    }
+    var ryMainId = "";
+    function SetCC() {
+        AjaxJson("/FileModule/FileModule_pxjh/SetSubForm", { KeyValue: KeyValue }, function (data) {
+            debugger
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddCC();
+                }
+                debugger
+                var p_pskc = $("input[name = 'p_pskc" + j + "']");
+                if (p_pskc.attr('id')) {
+                    var value = $.trim(data[j].p_pskc).replace("&nbsp;", "");
+                    p_pskc.val(value);
+                    if (j == 0) {
+                        ryMainId = data[j].id;
+                    }
+                }
+                var p_pxkcmc = $("input[name = 'p_pxkcmc" + j + "']");
+                if (p_pxkcmc.attr('id')) {
+                    var value = $.trim(data[j].p_pxkcmc).replace("&nbsp;", "");
+                    p_pxkcmc.val(value);
+                }
+                var p_tgfs = $("input[name = 'p_tgfs" + j + "']");
+                if (p_tgfs.attr('id')) {
+                    var value = $.trim(data[j].p_tgfs).replace("&nbsp;", "");
+                    p_tgfs.val(value);
+                }
+                var p_ipdj = $("select[name = 'P_ipdj" + j + "']");
+                if (p_ipdj.attr('id')) {
+                    var value = $.trim(data[j].p_ipdj).replace("&nbsp;", "");
+                    p_ipdj.val(value);
+                }
+                var p_pxkcms = $("input[name = 'P_pxkcms" + j + "']");
+                if (p_pxkcms.attr('id')) {
+                    var value = $.trim(data[j].p_pxkcms).replace("&nbsp;", "");
+                    p_pxkcms.val(value);
+                }
+                var p_pxsc = $("input[name = 'p_pxsc" + j + "']");
+                if (p_pxsc.attr('id')) {
+                    var value = $.trim(data[j].p_pxsc).replace("&nbsp;", "");
+                    p_pxsc.val(value);
+                }
+
+            });
+        });
+    }
+    function SetCCTo() {
+        AjaxJson("/FileModule/FileModule_pxjh/SetSubFormTo", { KeyValue: ryMainId }, function (data) {
+            debugger
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddCCTo();
+                }
+                debugger
+                var B_BM = $("input[name = 'B_BM" + j + "']");
+                if (B_BM.attr('id')) {
+                    var value = $.trim(data[j].b_bm).replace("&nbsp;", "");
+                    B_BM.val(value);
+                }
+                var B_SXRY = $("input[name = 'B_SXRY" + j + "']");
+                if (B_SXRY.attr('id')) {
+                    var value = $.trim(data[j].b_sxry).replace("&nbsp;", "");
+                    B_SXRY.val(value);
+                }
+
+
+            });
+        });
+    }
+    function BindDropItemstr(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/FileModule/FileModule_pxjh/GetUserDeptapply', {}, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").html(data[i].name));
+
+            }
+            Loading(false);
+        });
+    }
+
+    //保存事件
+    function AcceptClick() {
+        debugger
+
+        var postData = GetWebControlsNew("#form1");
+        AjaxJson("/FileModule/FileModule_pxjh/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function Show() {
+        AjaxJson("/FileModule/FileModule_pxjh/ShowName", { name: $("#name").val() }, function (data) {
+            $("input[name='p_pskc0']").val(data[0].versionmark);
+        });
+    }
+    i = 1;
+    function AddCC() {
+
+        $("#CC").append('   <div id="CC' + i + '" data-repeater-list="group-c">' +
+                                        '<div id="CC' + i + '" data-repeater-item class="mt-repeater-item">' +
+                                           ' <div class="row mt-repeater-row">' +
+                                                '<div class="col-xs-2">'+
+                                                    '<div class="form-group">'+
+                                                       ' <label class="control-label">培训课程选择'+
+                                                        '<span class="required" aria-required="true"> * </span>' +
+                                                        '</label>' +
+                                                        ' <div class="input-icon right">'+
+                                                        ' <i class="fa"></i>'+
+                                                        '<input type="text" id="[' + i + '].p_pskc" name="p_pskc' + i + '"  readonly="readonly" class="form-control"  required />' +
+                                                         '</div>' +
+                                                    '</div>' +
+                                                 '</div>'+
+                                               ' <div class="col-xs-2">'+
+                                                    '<label class="control-label">培训课程名称</label>'+
+                                                    '<span class="required" aria-required="true"> * </span>'+
+                                                    '<input type="text" id="['+i+'].p_pxkcmc" name="p_pxkcmc'+i+'" class="form-control" readonly="readonly" />'+
+                                                '</div>'+
+                                                '<div class="col-xs-2">'+
+                                                    '<label class="control-label">通过分数</label>'+
+                                                   ' <span class="required" aria-required="true"> * </span>'+
+                                                  '  <input type="text" id="['+i+'].p_tgfs" name="p_tgfs'+i+'" class="form-control" value="100" readonly="readonly"/>'+
+                                               ' </div>'+
+                                               ' <div class="col-xs-2">'+
+                                                    '<label class="control-label">IP等级</label>'+
+                                                   ' <span class="required" aria-required="true"> * </span>'+
+                                                   ' <select id="[' + i + '].P_ipdj" name="P_ipdj' + i + '" disabled maxlength=50 type="text" class="form-control" readonly="readonly"></select>' +
+                                               ' </div>'+
+                                                '<div class="col-xs-2">'+
+                                                    '<label class="control-label">培训课程描述</label>'+
+                                                  '  <input type="text" id="['+i+'].P_pxkcms" name="P_pxkcms'+i+'" class="form-control" readonly="readonly"/>'+
+                                                '</div>'+
+                                                '<div class="col-xs-1">'+
+                                                    '<label class="control-label">培训时长</label>'+
+                                                    '<span class="required" aria-required="true"> * </span>'+
+                                                    '<input type="text" id="['+i+'].p_pxsc" name="p_pxsc'+i+'" class="form-control" readonly="readonly" />'+
+                                               ' </div>' +
+                                       ' </div>' +
+                                    '</div>');
+        BindDropItemstr("select[name='p_pxkcmc" + i + "']", "==选择培训课程==");
+        BindDropItem("select[name='P_ipdj" + i + "']", "IP", "==请选择==");
+        i++;
+    }
+    function time() {
+        WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' });
+    }
+
+    function selectMultiName2(g) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?&NameControl=[" + g + "].B_SXRY&DepartmentNameControl=[" + g + "].B_BM";
+        openDialog(url, "UserSelect", "选择员工", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    y = 1;
+    function AddCCTo() {
+        $("#CCD").append('<div id="CCD' + y + '" data-repeater-list="group-c">' +
+                                        '<div id="CCD0" data-repeater-item class="mt-repeater-item">' +
+                                            '<div class="row mt-repeater-row">' +
+                                                '<div class="col-xs-4">' +
+                                                  '  <label class="control-label">部门</label>' +
+                                                   ' <span class="required" aria-required="true"> * </span>' +
+                                                  '  <input type="text" id="[' + y + '].B_BM" name="B_BM' + y + '" class="form-control" readonly="readonly" />' +
+                                               ' </div>' +
+                                               '<div class="col-xs-4" style="padding-right:0;">'+
+                                                    '<div class="form-group">'+
+                                                        '<label class="control-label">受训人员'+
+                                                            '<span class="required" aria-required="true"> * </span>'+
+                                                        '</label>'+
+                                                        '<div class="input-icon right">'+
+                                                            '<i class="fa"></i>'+
+                                                '    <input type="text" id="[' + y + '].B_SXRY" name="B_SXRY' + y + '" class="form-control"  readonly="readonly" required />' +
+                                                        '</div>' +
+                                                    '</div>' +
+                                               '</div>' +
+
+                                       ' </div>' +
+                                    '</div>');
+        y++;
+    }
+
+    function ShowDate() {
+
+        var times = $("#X_Time").val();
+        var S_WCRQ = $("input[name = 'S_WCRQ" + 0 + "']");
+        S_WCRQ.val(times);
+    }
+    function selectSubject(t,h) {
+        debugger
+        openDialog("/FileModule/FileModule_pxjh/SelecFrom","From", "选择培训资料", 800, 600, function (iframe) {
+            debugger
+            $(t).val($.trim(iframe.p_pskc0));
+            $("input[name='p_pxkcmc" + h + "']").val($.trim(iframe.p_pxkcmc0));
+            $("input[name='p_pxsc" + h + "']").val($.trim(iframe.p_pxsc0));
+            $("input[name='P_pxkcms" + h + "']").val($.trim(iframe.P_pxkcms0));
+            $("select[name='P_ipdj" + h + "']").val($.trim(iframe.P_ipdj0));
+
+            iframe.AcceptClick();
+        })
+    }
+
+    function selectMultiName() {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?&NameControl=K_sqr";
+        openDialog(url, "UserSelect", "选择员工", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function DeleteCC(id) {
+        if (id == 0) return;
+        $("#CC" + id).remove();
+
+        arrobj = $("input[name^='ItemName']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ItemName');
+            $(arrobj[j]).attr('name', 'ItemName' + j);
+        });
+        arrobj = $("input[name^='Number']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Number');
+            $(arrobj[j]).attr('name', 'Number' + j);
+        });
+        arrobj = $("input[name^='Company']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Company');
+            $(arrobj[j]).attr('name', 'Company' + j);
+        });
+        arrobj = $("input[name^='Application']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Application');
+            $(arrobj[j]).attr('name', 'Application' + j);
+        });
+
+        i--;
+    }
+    function DeleteCCTo(id) {
+        if (id == 0) return;
+        $("#CCD" + id).remove();
+
+        arrobj = $("input[name^='ItemName']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ItemName');
+            $(arrobj[j]).attr('name', 'ItemName' + j);
+        });
+        arrobj = $("input[name^='Number']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Number');
+            $(arrobj[j]).attr('name', 'Number' + j);
+        });
+        arrobj = $("input[name^='Company']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Company');
+            $(arrobj[j]).attr('name', 'Company' + j);
+        });
+        arrobj = $("input[name^='Application']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Application');
+            $(arrobj[j]).attr('name', 'Application' + j);
+        });
+
+        i--;
+    }
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1400px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+</style>
+
+
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <div class="timeline1-body-head-caption">
+                                    <span class="timeline1-body-alerttitle font-blue-madison">培训申请单</span>>&nbsp;&nbsp;&nbsp;<span style="color:red">申请培训时间（二选一）</span>
+                                    <span class="timeline1-body-time font-grey-cascade"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <hr style="color:red">
+                        <div class="timeline1-body-content">
+
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            <span class="required" aria-required="true"> * </span>
+                                            编号
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="K_bh" name="K_bh" type="text" class="form-control" value="" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            <span class="required" aria-required="true"> * </span>
+                                            申请部门
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="K_sqbm" name="K_sqbm" type="text" class="form-control" value="@LeaRun.Utilities.ManageProvider.Provider.Current().DepartmentName" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            申请人
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="K_sqr" type="text" class="form-control" onclick="selectMultiName()" datacol="yes" value="@LeaRun.Utilities.ManageProvider.Provider.Current().UserName" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            申请日期
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="K_sqrq" name="K_sqrq" type="text" class="form-control" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            申请部门类型
+                                        </label>
+                                        <div class="input-icon right">
+                                            <select id="K_sqbmlx" name="K_sqbmlx" maxlength=50 type="text" class="form-control"  readonly="readonly"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            开始时间
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input type="text" id="B_sqstatime" name="B_sqstatime"  readonly="readonly" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @*<div class="col-xs-4">
+                                        <label class="control-label">①结束时间</label>
+                                        <input type="text" id="B_sqendtime" name="B_sqendtime" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" class="form-control" />
+                                    </div>
+                                    <div class="col-xs-4">
+                                        <label class="control-label">②开始时间</label>
+                                        <input type="text" id="B_sqstatimeto" name="B_sqstatime" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" class="form-control" />
+                                    </div>
+                                    <div class="col-xs-4">
+                                        <label class="control-label">②结束时间</label>
+                                        <input type="text" id="B_sqendtimeto" name="B_sqendtime" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" class="form-control" />
+                                    </div>*@
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">培训内容及时间</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="CC" data-repeater-list="group-c">
+                                        <div id="CC0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-2">
+                                                    <div class="form-group">
+                                                        <label class="control-label">
+                                                            培训课程选择
+                                                            <span class="required" aria-required="true"> * </span>
+                                                        </label>
+                                                        <div class="input-icon right">
+                                                            <i class="fa"></i>
+                                                            <input type="text" id="[0].p_pskc" name="p_pskc0" class="form-control"  readonly="readonly" required />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">培训课程名称</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="[0].p_pxkcmc" name="p_pxkcmc0" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">通过分数</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="[0].p_tgfs" name="p_tgfs0" class="form-control" value="100" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">IP等级</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <select id="[0].P_ipdj" name="P_ipdj0" maxlength=50 type="text" disabled class="form-control" readonly="readonly"></select>
+
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">培训课程描述</label>
+                                                    <input type="text" id="[0].P_pxkcms" name="P_pxkcms0" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-1">
+                                                    <label class="control-label">培训时长</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="[0].p_pxsc" name="p_pxsc0" class="form-control" readonly="readonly" />
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">
+                                    培训人员
+                                    <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="CCD" data-repeater-list="group-c">
+                                        <div id="CCD0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-4">
+                                                    <label class="control-label">部门</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="[0].B_BM" name="B_BM0" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-4" style="padding-right:0;">
+                                                    <div class="form-group">
+                                                        <label class="control-label">
+                                                            受训人员
+                                                            <span class="required" aria-required="true"> * </span>
+                                                        </label>
+                                                        <div class="input-icon right">
+                                                            <i class="fa"></i>
+                                                            <input type="text" id="[0].B_SXRY" name="B_SXRY0"  readonly="readonly" class="form-control" required />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">审核栏</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="CCD" data-repeater-list="group-c">
+                                        <div id="CCD0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">审批步骤</label>
+                                                    <input type="text" value="一、" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">审批人</label>
+                                                    <input type="text" id="K_dename" value="部门负责人" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-4">
+                                                    <label class="control-label">备注意见</label>
+                                                    <input type="text" id="K_bz1" name="K_bz1" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">签字</label>
+                                                    <input type="text" id="K_qz1" name="K_qz1" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">日期</label>
+                                                    <input type="text" id="K_rq1" name="K_rq1" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" readonly="readonly" />
+                                                </div>
+
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">审批步骤</label>
+                                                    <input type="text" value="二、" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">审批人</label>
+                                                    <input type="text" value="袁贤锋" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-4">
+                                                    <label class="control-label">备注意见</label>
+                                                    <input type="text" id="K_bz2" name="K_bz2" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">签字</label>
+                                                    <input type="text" id="K_qz2" name="K_qz2" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">日期</label>
+                                                    <input type="text" id="K_rq2" name="K_rq2" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" readonly="readonly" />
+                                                </div>
+
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">审批步骤</label>
+                                                    <input type="text" value="三、" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">审批人</label>
+                                                    <input type="text" value="Peter Tang" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-4">
+                                                    <label class="control-label">备注意见</label>
+                                                    <input type="text" id="K_bz3" name="K_bz3" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">签字</label>
+                                                    <input type="text" id="K_qz3" name="K_qz3" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">日期</label>
+                                                    <input type="text" id="K_rq3" name="K_rq3" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" readonly="readonly" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <button id="submitBtn" type="submit" class="btn green" style="width:96px;margin-right:10px;display:none">确认</button>
+        </form>
+    </div>
+</div>
+
+
+
+
+

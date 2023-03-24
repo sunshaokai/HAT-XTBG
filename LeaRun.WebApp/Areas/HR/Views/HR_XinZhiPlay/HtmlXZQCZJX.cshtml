@@ -1,0 +1,193 @@
+﻿@{
+    ViewBag.Title = "HtmlXZQCZJX";
+    Layout = "~/Views/Shared/_LayoutIndexOverFlowY.cshtml";
+}
+<style>
+    .page-container-bg-solid {
+        position: absolute !important;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        overflow-x: auto;
+        overflow-y: auto;
+        background: #eef1f5;
+    }
+</style>
+<script type="text/javascript">
+    $(function () {
+        BindCombobox();
+        $("#yearSelect").val((new Date()).getFullYear());
+        $("#monthSelect").val((new Date()).getMonth()+1);
+        InitControl();
+    })
+    function BindCombobox() {
+        BindDropItem("#yearSelect", "年度", "==请选择==");
+        BindDropItem("#monthSelect", "月度", "==请选择==");
+    }
+    function Appendzero(obj) {
+        if (obj < 10) return "0" + "" + obj;
+        else return obj;
+    }
+    function getLastMonthAndDay(year, month) {
+        debugger
+        var nowDate = new Date(year + "-" + month + "-26");
+        var year = nowDate.getFullYear();
+        var month = nowDate.getMonth();
+        if (month == 0) {
+            month = 12;
+            year = year - 1;
+        }
+        var lastDay = new Date(year, month, 0);
+        return year + "-" + Appendzero(month) + "-26";
+    }
+
+    function InitControl() {
+        var year = $("#yearSelect").val();
+        var month = $("#monthSelect").val();
+       debugger
+        var startDay = getLastMonthAndDay(year, month);
+      
+        var endDay = year + "-" + Appendzero(month) + "-25";
+        var syStartDay = getLastMonthAndDay((new Date(startDay)).getFullYear(), (new Date(startDay)).getMonth()+1);
+        var endDayAll = year + "-" + Appendzero(month) + "-26";
+        AjaxJson("/HR/HR_XinZhiPlay/GetXZQCZJXData1", { startDay: startDay, endDay: endDayAll }, function (data) {
+            $("#id1").html(data.Message);
+        });
+        AjaxJson("/HR/HR_XinZhiPlay/GetXZQCZJXData2", { startDay: startDay, endDay: endDay }, function (data) {
+            $("#id2").html(data.Message);
+        });
+        AjaxJson("/HR/HR_XinZhiPlay/GetXZQCZJXData3", { startDay: startDay, endDay: endDay }, function (data) {
+            $("#id3").html(data.Message);
+        });
+        AjaxJson("/HR/HR_XinZhiPlay/GetXZQCZJXData4", { startDay: startDay, syStartDay: syStartDay, endDay: endDay, year: year, month: month }, function (data) {
+            $("#id4").html(data.Message);
+        });
+        AjaxJson("/HR/HR_XinZhiPlay/GetXZQCZJXData5", { year: year, month: month }, function (data) {
+            $("#id5").html(data.Message);
+        });
+        AjaxJson("/HR/HR_XinZhiPlay/GetXZQCZJXData6", { year: year, month: month, startDay: startDay, endDay: endDay }, function (data) {
+            $("#id6").html(data.Message);
+        });
+    }
+</script>
+
+<div class="row" style="overflow-y"><div class="col-md-12 col-sm-12 margin-bottom-5" style="text-align:center"><h1><select id="yearSelect" style="width:100px;    height: 45px;
+    padding: 6px 6px;" onchange="InitControl()"></select>年<select id="monthSelect" style="width:100px;    height: 45px;  padding: 6px 6px;" onchange="InitControl()">
+    </select>月薪资增减项清册</h1></div></div>
+<div class="row">
+    <div class="col-md-3 col-sm-3 margin-bottom-5">
+        <div class="panel panel-primary">
+            <div class="panel-heading"> 一、薪酬总额对比</div>
+            <div class="panel-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>本月薪酬总额（应税）</th>
+                            <th>上月薪酬总额（应税）</th>
+                        </tr>
+                    </thead>
+                    <tbody id="id1"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-2 margin-bottom-5">
+        <div class="panel panel-primary">
+            <div class="panel-heading"> 二、本月离职薪酬变动明细</div>
+            <div class="panel-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>本月离职人员姓名</th>
+                            <th>本月薪酬</th>
+                        </tr>
+                    </thead>
+                    <tbody id="id2"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-2 margin-bottom-5">
+        <div class="panel panel-primary">
+            <div class="panel-heading"> 三、本月入职薪酬变动明细</div>
+            <div class="panel-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>本月入职人员姓名</th>
+                            <th>本月薪酬</th>
+                        </tr>
+                    </thead>
+                    <tbody id="id3"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5 col-sm-5 margin-bottom-5">
+        <div class="panel panel-primary">
+            <div class="panel-heading"> 四、人员薪酬变动明细</div>
+            <div class="panel-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>薪资变化人员姓名</th>
+                            <th>调薪说明</th>
+                            <th>上月薪酬</th>
+                            <th>本月薪酬</th>
+                            <th>差额</th>
+                        </tr>
+                    </thead>
+                    <tbody id="id4"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    
+    <div class="col-md-6 col-sm-6 margin-bottom-5">
+        <div class="panel panel-primary">
+            <div class="panel-heading"> 五、员工减项明细</div>
+            <div class="panel-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>部门</th>
+                            <th>姓名</th>
+                            <th>明细选项</th>
+                            <th>明细项内容说明</th>
+                            <th>项次金额</th>
+                        </tr>
+                    </thead>
+                    <tbody id="id5"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-sm-6 margin-bottom-5">
+        <div class="panel panel-primary">
+            <div class="panel-heading"> 六、员工增项明细</div>
+            <div class="panel-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>部门</th>
+                            <th>姓名</th>
+                            <th>明细选项</th>
+                            <th>明细项内容说明</th>
+                            <th>项次金额</th>
+                        </tr>
+                    </thead>
+                    <tbody id="id6"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

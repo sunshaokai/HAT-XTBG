@@ -1,0 +1,122 @@
+@{
+    ViewBag.Title = "DE_Drawing[DE_Drawing]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        //BindDropItem("#state", "是否", "==请选择==");
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/DE_Drawing/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['starttime'] = formatDate(data['starttime'], 'yyyy-MM-dd');
+                data['endtime'] = formatDate(data['endtime'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var msg = "新增失败";
+        var ide = "";
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/DE_Drawing/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            if (KeyValue == "" || KeyValue == null || KeyValue == undefined) {
+                ide = data.Message;
+            } else {
+                ide = KeyValue;
+            }
+            SaveFileTo(ide);
+            if (data.Code == "1") {
+                msg = "新增成功";
+            }
+            tipDialog(msg, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function SaveFileTo(KeyValue) {
+        var AccessoryJson = new Array();
+        $("#FileUpList").find("a").each(function () {
+            var Accessory = {
+                AccessoryId: $(this).attr('id'),
+                FileName: $(this).attr('FileName'),
+                FilePath: $(this).attr('path'),
+                FileSize: $(this).attr('FileSize'),
+            };
+            AccessoryJson.push(JSON.stringify(Accessory));
+        });
+        var AccessoryData = {
+            KeyValue: KeyValue,
+            AccessoryJson: "[" + eval(AccessoryJson) + "]"
+        }
+        AjaxJson("/OA/DE_Drawing/SaveAccessoryCommon", AccessoryData);
+    }
+    function selectDepartment(id, name) {
+        var url = "/SelectPageInfo/SelectUtility/DepartmentSelect?phksid=" + id + "&phksname=" + name;
+        openDialog(url, "DepartmentSelectForm", "选择部门", 450, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+
+@*<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>*@
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>图纸名称：</th>
+            <td class='formValue' colspan="3">
+                <input id="name" maxlength=50 type="text" class="txt"datacol="yes" err="图纸名称" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>使用部门：</th>
+            <td class='formValue' colspan="3">
+                <input id="departid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="departname" maxlength=100 type="text" class="txt" onclick="selectDepartment('departid', 'departname')" datacol="yes" err="使用部门" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>开始时间：</th>
+            <td class='formValue'>
+                <input id="starttime" maxlength=23 type="text"  class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="开始时间" checkexpession="NotNull"/>
+            </td>
+
+            <th class='formTitle required'>结束时间：</th>
+            <td class='formValue'>
+                <input id="endtime" maxlength=23 type="text"  class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="结束时间" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <span style="color:red;font-weight:bold">注意：上传的PDF图纸内容不能多于10页</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">图纸上传：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" datacol="yes" err="图纸" checkexpession="NotNull"/>
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;" >
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,177 @@
+﻿@{
+    ViewBag.Title = "FormInquiry";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+@*<script src="~/Content/Scripts/ueditor/ueditor.all.min.js"></script>*@
+
+<!--编辑器组件start-->
+@*<script src="~/Content/Scripts/ckeditor/ckeditor.js"></script>*@
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script>
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        uploadify();
+        BindDropItem("#Payment", "付款条件", "==请选择==");
+        if (!GetQuery("parentId")) {
+            //初始化
+            AjaxJson("/PR/PR_Apply/RFQSetInquiry", { id: GetQuery("id") }, function (data) {
+
+                SetWebControls(data);
+                GetFileFormAuto(GetQuery("id"), "FileUpList");
+            });
+        }
+    })
+
+    //提交
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        debugger;
+        var postData = GetWebControls("#form1");
+        SaveFile(GetQuery("id"));
+        if (GetQuery("parentId")) {
+            //新增
+            postData.ParentID = GetQuery("parentId");
+            AjaxJson("/PR/PR_Apply/RFQSubmitInquiry?parentId=" + GetQuery("id"), postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                // top.frames[tabiframeId()].windowThreeReloadGrid();
+                top.frames[tabiframeId()].windowloadSubgrid();
+                closeDialog();
+
+            });
+        } else if (GetQuery("id")) {
+            //编辑
+            AjaxJson("/PR/PR_Apply/RFQSubmitInquiry?id=" + GetQuery("id"), postData, function (data) {
+                SaveFile(GetQuery("id"));
+                tipDialog(data.Message, 3, data.Code);
+                //top.frames[tabiframeId()].windowThreeReloadGrid();
+                top.frames[tabiframeId()].windowloadSubgrid();
+                closeDialog();
+
+            });
+        }
+        return true;
+    }
+
+    //选择税率事件
+    function selectTaxRate() {
+        openDialog("/PR/PR_Apply/TaxRateForm", "", "税率表", 800, 600, function (iframe) {
+            var rate = $.trim(iframe.selectedRate);
+            $("#TaxRate").val(rate + '%');
+            iframe.AcceptClick();
+           debugger
+            var total = parseFloat($.trim($("#Total").val()));
+            var taxes = total / (1 + rate/100) * rate/100;
+            var totalWithoutTaxes = total - taxes;
+            $("#Taxes").val(taxes.toFixed(2));
+          $("#SumOfPrice").val(totalWithoutTaxes.toFixed(2));
+
+
+        })
+    }
+
+    function selectSupplier() {
+        openDialog("/PR/PR_Apply/SupplierForm", "", "供应商选择", 800, 600, function (iframe) {
+            $("#Supp").val($.trim(iframe.selectedSupplier));
+            iframe.AcceptClick();
+        })
+    }
+
+    function getTotal() {
+        var total = parseInt($("#OrdNum").val()) * parseFloat($("#UnitPrice").val());
+        $("#Total").val(total);
+    }
+
+</script>
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+        <tr>
+            <th colspan="2" class='formTitle required '>采购数量：</th>
+            <td colspan="4" class='formValue'>
+                <input id="OrdNum" onchange="getTotal()" type="text" class="txt" checkexpession="NotNull" err="采购数量" datacol="yes" />
+            </td>
+            <th colspan="2" class='formTitle required '>供应商：</th>
+            <td colspan="4" class='formValue'>
+                <input id="Supp" onfocus="selectSupplier()" type="text" class="txt" checkexpession="NotNull" err="供应商" datacol="yes" />
+            </td>
+        </tr>
+        <tr>
+            <th colspan="2" class='formTitle required '>采购单位：</th>
+            <td colspan="4" class='formValue'>
+                <input id="Unit" type="text" class="txt" checkexpession="NotNull" err="采购单位" datacol="yes" />
+            </td>
+            <th colspan="2" class='formTitle required '>单价：</th>
+            <td colspan="4" class='formValue'>
+                <input id="UnitPrice" onchange="getTotal()" type="text" class="txt" checkexpession="NotNull" err="单价" datacol="yes" />
+            </td>
+        </tr>
+        <tr>
+            <th colspan="2" class='formTitle required '>总额：</th>
+            <td colspan="4" class='formValue'>
+                <input id="Total" readonly="readonly" style="background-color:#DCDCDC" type="text" class="txt" checkexpession="NotNull" err="总额" datacol="yes" />
+            </td>
+            <th colspan="2" class='formTitle required '>税率：</th>
+            <td colspan="4" class='formValue'>
+                <input id="TaxRate" onfocus="selectTaxRate()" type="text" class="txt" checkexpession="NotNull" err="税率" datacol="yes" />
+            </td>
+        </tr>
+        <tr>
+            <th colspan="2" class='formTitle required '>税额：</th>
+            <td colspan="4" class='formValue'>
+                <input id="Taxes" readonly="readonly" style="background-color:#DCDCDC" type="text" class="txt" checkexpession="NotNull" err="税额" datacol="yes" />
+            </td>
+            <th colspan="2" class='formTitle required '>不含税金额：</th>
+            <td colspan="4" class='formValue'>
+                <input id="SumOfPrice" readonly="readonly" style="background-color:#DCDCDC" type="text" class="txt" checkexpession="NotNull" err="不含税金额" datacol="yes" />
+            </td>
+
+        </tr>
+        <tr>
+            <th colspan="2" class='formTitle required '>付款条件：</th>
+            <td colspan="4" class='formValue'>
+                <select id="Payment" type="text" class="txt" checkexpession="NotNull" err="付款条件" datacol="yes"></select>
+            </td>
+            <th colspan="2" class='formTitle required '>说明：</th>
+            <td colspan="4" class='formValue'>
+                <input id="Attachment" type="text" class="txt" checkexpession="NotNull" err="说明" datacol="yes" />
+            </td>
+        </tr>
+        <tr>
+            <th colspan="2" class='formTitle required '>最优选择：</th>
+            <td colspan="4" class='formValue'>
+                <label for="IsBest" style="vertical-align: middle;padding-left:20px" class="">最优选择</label>
+                <input id="IsBest" name="IsSelected" type="checkbox" style="vertical-align: middle;" checked="checked">
+            </td>
+
+        </tr>
+        <tr>
+            <td colspan="3">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">报价上传：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

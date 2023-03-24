@@ -1,0 +1,235 @@
+@{
+    ViewBag.Title = "Gis_build[Gis地图]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+  <script type="text/javascript">
+    $(document).ready(function () {
+        GetGrid();
+        tabiframeName();
+        $(window).resize(jqGridHeight);
+
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+    });
+    //加载表格
+    function GetGrid() {
+        jQuery("#gridTable").jqGrid({
+            treeGrid: true,
+            treeGridModel: 'adjacency', //treeGrid模式，跟json元数据有关 ,adjacency/nested
+            ExpandColumn: 'buildtype',
+            height: jqGridHp(),
+            scroll: "true",
+            url: "@Url.Content("~/EM/Gis_build/TreeGridListJson")",
+            datatype: "json",
+            autowidth:true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'center', sortable: true, hidden: true },
+                    { label: '建筑类型', name: 'buildtype', index: 'buildtype', width: 0, align: 'left', sortable: true, formatter: alarmFormatter },
+                { label: '编码', name: 'buildcode', index: 'buildcode', width: 0, align: 'center', sortable: true },
+                { label: '名称', name: 'buildname', index: 'buildname', width: 0, align: 'center', sortable: true },
+                { label: '设备类别', name: 'equipmenttype', index: 'equipmenttype', width: 0, align: 'center', sortable: true, hidden: true },
+                { label: '备注', name: 'buildremark', index: 'buildremark', width: 0, align: 'center', sortable: true },
+                { label: '父级编码', name: 'parentid', index: 'parentid', width: 0, align: 'center', sortable: true, hidden: true },
+
+                { label: '地图编码', name: 'mapid', index: 'mapid', width: 0, align: 'center', sortable: true, hidden: true },
+                { label: '地图编码', name: 'mapname', index: 'mapname', width: 0, align: 'center', sortable: true, hidden: true },
+            ],
+            pager: "false",
+            sortname: 'id',
+            sortorder: "desc",
+            treeReader: {
+                level_field: "level",
+                parent_id_field: "parentid",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded"
+            },
+            mtype: "POST",
+          
+            rowNum: "-1",     // 显示全部记录
+            shrinkToFit: true,  // 控制水平滚动条
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        }).trigger('reloadGrid');
+    }
+    //自定义报警列格式
+    function alarmFormatter(cellvalue, options, rowdata) {
+        switch (cellvalue) {
+            case "0":
+                return "<b style=\"color:green\">园区</b>";
+                break
+            case "1":
+                return "<b style=\"color:red\">建筑</b>";
+                break;
+            case "2":
+                return "<b style=\"color:blue\">楼层</b>";
+                break;
+            case "3":
+                return "<b style=\"color:black\">设备</b>";
+                break;
+            default:
+                return "";
+        }
+    }
+
+ 
+      //新增地图
+      function btn_add(type) {
+          var url = "";
+          var pid = GetJqGridRowValue("#gridTable", "id");
+          var mapid = GetJqGridRowValue("#gridTable", "mapid");
+          var mapname = GetJqGridRowValue("#gridTable", "mapname");
+          var buildtype = GetJqGridRowValue("#gridTable", "buildtype");
+          switch (type) {
+              case "0":
+                  url = "/EM/Gis_build/FormMap";
+                  break;
+              case "1":
+                  if (buildtype != "<b style=\"color:green\">园区</b>")
+                  {
+                      tipDialog("请选择园区！", 3, -1);
+                      return;
+                  }
+                  url = "/EM/Gis_build/FormLY?pid=" + escape(pid) + "&mapid=" + escape(mapid) + "&mapname=" + escape(mapname);
+                  break;
+              case "2":
+                  if (buildtype != "<b style=\"color:red\">建筑</b>") {
+                      tipDialog("请选择建筑！", 3, -1);
+                      return;
+                  }
+                  url = "/EM/Gis_build/FormLC?pid=" + escape(pid) + "&mapid=" + escape(mapid) + "&mapname=" + escape(mapname);
+                  break;
+              case "3":
+                  if (buildtype != "<b style=\"color:blue\">楼层</b>") {
+                      tipDialog("请选择楼层！", 3, -1);
+                      return;
+                  }
+                  url = "/EM/Gis_build/FormSB?pid=" + escape(pid) + "&mapid=" + escape(mapid) + "&mapname=" + escape(mapname);
+                  break;
+              default:
+
+          }
+          openDialog(url, "Form", "新增", 980, 210, function (iframe) {
+              iframe.AcceptClick()
+          });
+      }
+     
+   
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var buildtype = GetJqGridRowValue("#gridTable", "buildtype");
+        if (IsChecked(KeyValue)) {
+            var url = "/EM/Gis_build/Form?KeyValue=" + KeyValue + "&buildtype=" + escape(buildtype);
+            openDialog(url, "Form", "编辑", 980, 210, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var buildtype = GetJqGridRowValue("#gridTable", "buildtype");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/EM/Gis_build/Detail?KeyValue=" + KeyValue + "&buildtype=" + escape(buildtype);
+            Dialog(url, "Detail", "明细", 980, 210, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var isLeaf = GetJqGridRowValue("#gridTable", "isLeaf");
+        if (IsDelData(KeyValue)) {
+            if (isLeaf == "true") {
+                var delparm = 'KeyValue=' + KeyValue;
+                delConfig('/EM/Gis_build/Delete', delparm, KeyValue.split(",").length);
+            } else {
+                tipDialog('存在子节点，无法删除数据！', 4, 'warning');
+            }
+        }
+    }
+</script>
+@*<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <td class="formValue">
+                    <span>
+                        展开层级：
+                        <button id="button1" class="btnSearch1">1</button>
+                        <button id="button2" class="btnSearch1">2</button>
+                        <button id="button3" class="btnSearch1">3</button>
+                        <button id="button4" class="btnSearch1">4</button>
+                        <button id="button5" class="btnSearch1">5</button>
+                    </span>
+                </td>
+            </tr>
+        </table>
+
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>*@
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="btn-group btn-group-solid">
+                        <button type="button" id="button1" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级1">1</button>
+                        <button type="button" id="button2" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级2">2</button>
+                        <button type="button" id="button3" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级3">3</button>
+                        <button type="button" id="button4" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级4">4</button>
+                        <button type="button" id="button5" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级5">5</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

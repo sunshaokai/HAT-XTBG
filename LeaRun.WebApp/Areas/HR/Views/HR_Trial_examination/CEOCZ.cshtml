@@ -1,0 +1,186 @@
+﻿@{
+    ViewBag.Title = "OfForm";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var luj1 = GetQuery('luj1');
+    var luj2 = GetQuery('luj2');
+    var isXt = GetQuery('isXt');
+    $(function () {
+        if (luj1 == "") {
+            luj1 = '@ViewBag.luj1';
+        }
+        if (luj2 == "") {
+            luj2 = '@ViewBag.luj2';
+        }
+        $("#tp1").attr("src", "http://localhost:8083//Resource/ConvertFiles/pdf/" + luj1 + ".pdf.image/1.png");
+        $("#tp2").attr("src", "http://localhost:8083//Resource/ConvertFiles/pdf/" + luj2 + ".pdf.image/1.png");
+        if (isXt == "1") {
+            $("#btnSub").hide();
+        }
+    });
+    function InoState() {
+        var isok = $("#isok").val();
+        if (isok == "3") {
+            alert("请先选择最终的结果！");
+            return;
+        }
+        $.ajax({
+            url: "/HR/HR_Trial_examination/CEOSh",
+            type: "post",
+            data: {
+                KeyValue: KeyValue,
+                tion: $("#ZGbhyy").val(),
+                isok: $("#isok").val(),
+                ysj: $("#ysj").val()
+            },
+            success: function (data) {
+                top.frames[tabiframeId()].windowload();
+                if (isXt == "1") {
+                    tipDialog("审核完成", 3, 1);
+                    top.frames[tabiframeId()].windowload();
+                    closeDialog();
+                } else {
+                    alert("提交成功！")
+                    window.top.opener = null;
+                    window.top.open('', '_self');
+                    window.top.close();
+                }
+            },
+            error: function (data) {
+                alert("提交失败！")
+            }
+        })
+    }
+
+
+</script>
+<style>
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1000px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    table.gridtable {
+        width: 40%;
+        height: 100px;
+        font-family: verdana,arial,sans-serif;
+        font-size: 11px;
+        color: #333333;
+        border-width: 1px;
+        border-color: #666666;
+        border-collapse: collapse;
+    }
+
+        table.gridtable th {
+            border-width: 1px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #dedede;
+        }
+
+        table.gridtable td {
+            border-width: 1px;
+            padding: 8px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #ffffff;
+        }
+
+    .form-onswitch {
+        border-color: #5FB878;
+        background-color: #5FB878 !important;
+    }
+
+        .form-onswitch i {
+            left: 100% !important;
+            margin-left: -30px;
+            background-color: #fff !important;
+        }
+</style>
+<form action="#" id="formc" class="">
+    <table class="gridtable" align="center">
+        <tr>
+            <th>批准人</th>
+            <th>CEO评价</th>
+        </tr>
+        <tr>
+            <td>CEO</td>
+            <td>
+                <textarea id="ZGbhyy" class="form-control"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <label>最终结论: </label>
+            </td>
+            <td>
+                <select id="isok">
+                    <option value="3">==请选择==</option>
+                    <option value="1">通过</option>
+                    <option value="2">试用期延长</option>
+                    <option value="0">试用期淘汰</option>
+                </select>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                试用期延长<input type="text" id="ysj" name="name"   />月  <label style="color:red">(通过无需填写)</label>
+               
+            </td>
+        </tr>
+
+    </table><br>
+    <div style="text-align:center">
+        <input type="button" id="btnSub" style="width:70px;height:30px;" value="提 交" onclick="InoState()" />
+    </div>
+    <br><img id="tp1" src="#" /><br>
+    <img id="tp2" src="#" /><br>
+</form>
+
+
+
+
+
+
+
+
+
+
+
+
+

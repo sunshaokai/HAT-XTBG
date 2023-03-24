@@ -1,0 +1,73 @@
+@{
+    ViewBag.Title = "DL_CD[DL_CD]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/DL_CD/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>id：</th>
+            <td class='formValue'>
+                <label id="id" />
+            </td>
+            <th class='formTitle '>xqj：</th>
+            <td class='formValue'>
+                <label id="xqj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>c1：</th>
+            <td class='formValue'>
+                <label id="c1" />
+            </td>
+            <th class='formTitle '>c2：</th>
+            <td class='formValue'>
+                <label id="c2" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>c3：</th>
+            <td class='formValue'>
+                <label id="c3" />
+            </td>
+            <th class='formTitle '>c4：</th>
+            <td class='formValue'>
+                <label id="c4" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>c5：</th>
+            <td class='formValue'>
+                <label id="c5" />
+            </td>
+            <th class='formTitle '>c6：</th>
+            <td class='formValue'>
+                <label id="c6" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>c7：</th>
+            <td class='formValue'>
+                <label id="c7" />
+            </td>
+            <th class='formTitle '>c8：</th>
+            <td class='formValue'>
+                <label id="c8" />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

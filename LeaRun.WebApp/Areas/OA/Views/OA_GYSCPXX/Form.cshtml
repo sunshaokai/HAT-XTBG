@@ -1,0 +1,191 @@
+﻿@{
+    ViewBag.Title = "OA_GYSCPXX[OA_GYSCPXX]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--上传文件组件start-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script src="~/Content/Scripts/AccessoryUpload/accessoryUpload.js"></script>
+<!--上传文件组件end-->
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#classification", "自定义字段分类", "==请选择==");
+        uploadifyK('zp');
+        $("#zpUploadify-button").css("margin-left", "52px");
+        $("#zpyc").hide();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_GYSCPXX/SetFormNew", { KeyValue: KeyValue }, function (data) {
+                data['LeadTime'] = formatDate(data['LeadTime'], 'yyyy-MM-dd');
+                GetFileFormK(data, 'zp');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        var json = "";
+        $(".tabPanel[id!='basic']").each(function () {
+            var idVal = $(this).attr("id");
+            json += JSON.stringify(GetWebControls("#" + idVal + "")) + ",";
+        });
+        json = json.substring(0, json.length - 1);
+        postData["BuildFormJson"] = json;
+        AjaxJson("/OA/OA_GYSCPXX/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //上传文件
+    function uploadifyK(objId) {
+        $("#" + objId + 'Uploadify').uploadify({
+            uploader: '/CommonModule/User/UploadFile',
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "上传图片",
+            height: 24,
+            width: 70,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                $("#zpe").attr("src", DataJson.Path);
+                $("#zp").val(DataJson.Path);
+            }
+        });
+    }
+
+    function GetFileFormK(data, objId) {
+        if (data[objId] != null) {
+            $("#zpe").attr("src", data['zp']);
+        }
+    }
+</script>
+<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <div class="bd" style="border-bottom: none; margin: 1px;">
+        <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+            <div class="tab_list_top" style="position: absolute">
+                <div id="Tabbasic" class="tab_list bd actived" onclick="Tabchange('basic')">基本信息</div>
+                @Html.Raw(@LeaRun.WebApp.BaseCommon.CreateBuildFormTab())
+                @*<div id="TabCustomAttribute" class="tab_list bd " onclick="Tabchange('CustomAttribute')">自定义属性</div>*@
+            </div>
+        </div>
+    </div>
+    <div class="ScrollBar" style="margin: 1px; overflow: hidden;">
+        <!--基本信息-->
+        <div id="basic" class="tabPanel">
+            <table class="form">
+                <tr>
+                    <th class='formTitle '>供应商名称：</th>
+                    <td class='formValue'>
+                        <input id="SupplierName" maxlength=50 type="text" class="txt" />
+                    </td>
+                    <th class='formTitle '>供应商代码：</th>
+                    <td class='formValue'>
+                        <input id="SupplierCode" maxlength=50 type="text" class="txt" />
+                    </td>
+                    <th class='formTitle '>产品名称：</th>
+                    <td class='formValue'>
+                        <input id="ItemName" maxlength=50 type="text" class="txt" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle '>供应商件号：</th>
+                    <td class='formValue'>
+                        <input id="Suppliernumber" maxlength=50 type="text" class="txt" />
+                    </td>
+                    <th class='formTitle '>涡轮增压器P/N：</th>
+                    <td class='formValue'>
+                        <input id="TurboPart" maxlength=50 type="text" class="txt" />
+                    </td>
+                    <th class='formTitle '>涡轮增压器平台号：</th>
+                    <td class='formValue'>
+                        <input id="TurboModel" maxlength=50 type="text" class="txt" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle '>特点描述：</th>
+                    <td class='formValue' colspan="5">
+                        <textarea id="Description" maxlength=50 type="text" class="txt"></textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle '>最小起订量：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="MOQ" maxlength=50 type="text" class="txt" />
+                    </td>
+                    <th class='formTitle '>交期：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="LeadTime" maxlength=23 type="text" onchange="onblurcount()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm' })" class="txt Wdate" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle '>其他重要参数：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="Parameters" maxlength=50 type="text" class="txt" />
+                    </td>
+                    <th class='formTitle '>适用车型：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="CarModel" maxlength=50 type="text" class="txt" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle '>材质：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="Meterial" maxlength=50 type="text" class="txt" />
+                    </td>
+                    <th class='formTitle '>预算价格：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="ChraNo" maxlength=50 type="text" class="txt" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle '>分类：</th>
+                    <td class='formValue' colspan="2">
+                        <select id="classification" maxlength=50 type="text" class="txt"></select>
+                    </td>
+                    <th class='formTitle ' colspan="3"></th>
+                    <td class='formValue' id="zpyc">
+                        <input id="zp" maxlength=50 type="text" class="txt" />
+                    </td>
+                </tr>
+            </table>
+            <table>
+            <tr>
+                <td style="border-bottom-color:transparent;background:#F7F7F7;text-align:center;">
+                    <div>
+                        <input id="zpUploadify" name="zpUploadify" type="file" style="text-align:center;" />
+                        <img src="~/Content/Images/fileType/gif_72.png" width="288" height="300" id="zpe" />
+                    </div>
+                </td>
+            </tr>
+            </table>
+        </div>
+        <!--自定义属性-->
+        @*<div id="CustomAttribute" class="tabPanel" style="display: none;">*@
+        @Html.Raw(@LeaRun.WebApp.BaseCommon.CreateBuildForm(2))
+        @* </div> *@
+    </div>
+</form>

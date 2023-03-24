@@ -1,0 +1,176 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var subgrid_table_id;
+    var row_idStatic;
+    var subgrid_idStatic;
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/HSGridJsopNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '产品型号', name: 'cpxh', index: 'cpxh', width: 0, align: 'left', sortable: true },
+                    { label: '工单号', name: 'gdh', index: 'gdh', width: 0, align: 'left', sortable: true },
+                    { label: 'OP04库存', name: 'op04', index: 'op04', width: 0, align: 'left', sortable: true },
+                    { label: 'OP05库存', name: 'op05', index: 'op05', width: 0, align: 'left', sortable: true },
+                    { label: 'OP20库存', name: 'op20', index: 'op20', width: 0, align: 'left', sortable: true },
+                    { label: 'OP30库存', name: 'op30', index: 'op30', width: 0, align: 'left', sortable: true },
+                    { label: 'OP40库存', name: 'op40', index: 'op40', width: 0, align: 'left', sortable: true },
+                    { label: 'OP50库存', name: 'op50', index: 'op50', width: 0, align: 'left', sortable: true, hidden: true },
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            sortname: 'cpxh',
+            sortorder: 'asc',
+            gridview: true,gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            }, subGridRowExpanded: function (subgrid_id, row_id) {
+                row_idStatic = row_id;
+                subgrid_idStatic = subgrid_id;
+                $("#gridTable").setSelection(row_id)
+                var parentID = row_id;
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                debugger
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/OA/OA_PMCSCPG/HSGridJsopNewTo")?keywords=" + escape(GetJqGridRowValue("#gridTable", "id")),
+                datatype: "json",
+                colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '工序', name: 'gx', index: 'gx', width: 0, align: 'left', sortable: true },
+                    { label: '消耗量', name: 'xhl', index: 'xhl', width: 0, align: 'left', sortable: true },
+                     { label: '工单号', name: 'jgd', index: 'jgd', width: 0, align: 'left', sortable: true },
+                      { label: '设备编号', name: 'sbbh', index: 'sbbh', width: 0, align: 'left', sortable: true },
+                ],
+                onSelectRow: function (id) {
+                    $("#gridTable").setSelection(row_id);
+                },
+                width: $("#gridTable").width() - 75,
+                rowNum: "all",
+                rownumbers: true,
+                pager: "",
+                height: 500,
+                rowNum: 100,
+                rowList: [100, 150, 200, 250, 1000],
+                gridview: true,
+
+                });
+    }
+        });
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/HSForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 700, 330, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //搜索
+    function btn_SearchNew() {
+        var cpxh = $("#cpxh").val();
+        var gdh = $("#gdh").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/HSGridJsopNew")?cpxh=" + escape(cpxh)+"&gdh="+escape(gdh), page: 1
+    }).trigger('reloadGrid');
+    }
+
+
+
+    //新增
+    function btn_addto() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cpxh = GetJqGridRowValue("#gridTable", "cpxh");
+        if (IsDelData(KeyValue)) {
+        debugger
+        var url = "/OA/OA_PMCSCPG/HSFFormTo?KeyValue=" + KeyValue + "&cpxh=" + cpxh;
+        openDialog(url, "FForm", "新增", 770, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+        }
+    }
+    ////编辑
+    //function btn_updateto() {
+    //    debugger
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "id");
+    //    var id = GetJqGridRowValue("#" + subgrid_table_id, "id");
+    //    if (IsChecked(id)) {
+    //        var url = "/OA/OA_PMCSCPG/PMCFFormTo?id=" + id + "&KeyValue=" + KeyValue;
+    //        openDialog(url, "FForm", "编辑", 770, 300, function (iframe) {
+    //            iframe.AcceptClick();
+    //        });
+    //    }
+    //}
+
+
+    //删除
+    function btndelto() {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfigSubgrid('/OA/OA_PMCSCPG/PMCKFDeleteTo', delparm, KeyValue.split(",").length);
+        }
+    }
+
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-8">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="cpxh" type="text" class="form-control" placeholder="请输入产品型号"   />
+                       
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="gdh" type="text" class="form-control" placeholder="请输入工单号" />
+                        <span class="input-group-btn">
+                            <button id="btnSearchNew" onclick="btn_SearchNew()" datacol="yes" err="时间" checkexpession="NotNull" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

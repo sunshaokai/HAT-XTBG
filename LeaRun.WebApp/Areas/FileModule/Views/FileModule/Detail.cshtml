@@ -1,0 +1,163 @@
+@{
+    ViewBag.Title = "图档管理-查看文件";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FileModule/FileModule/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>ID：</th>
+            <td class='formValue'>
+                <label id="id" />
+            </td>
+            <th class='formTitle '>文档主键：</th>
+            <td class='formValue'>
+                <label id="FileId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>文档名称：</th>
+            <td class='formValue'>
+                <label id="Name" />
+            </td>
+            <th class='formTitle '>文件夹主键：</th>
+            <td class='formValue'>
+                <label id="FolderId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>审批状态：</th>
+            <td class='formValue'>
+                <label id="Status" />
+            </td>
+            <th class='formTitle '>流程实例ID：</th>
+            <td class='formValue'>
+                <label id="WorkID" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>版本：</th>
+            <td class='formValue'>
+                <label id="Version" />
+            </td>
+            <th class='formTitle '>版本说明：</th>
+            <td class='formValue'>
+                <label id="VersionMark" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>当前版本：</th>
+            <td class='formValue'>
+                <label id="CurrentMark" />
+            </td>
+            <th class='formTitle '>关联目标数据：</th>
+            <td class='formValue'>
+                <label id="TargetId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>关联目标数据名称：</th>
+            <td class='formValue'>
+                <label id="TargetName" />
+            </td>
+            <th class='formTitle '>文件名称：</th>
+            <td class='formValue'>
+                <label id="FileName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>文件路径：</th>
+            <td class='formValue'>
+                <label id="FilePath" />
+            </td>
+            <th class='formTitle '>文件大小：</th>
+            <td class='formValue'>
+                <label id="FileSize" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>文件后缀名：</th>
+            <td class='formValue'>
+                <label id="FileExtensions" />
+            </td>
+            <th class='formTitle '>文件类型：</th>
+            <td class='formValue'>
+                <label id="FileType" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>图标：</th>
+            <td class='formValue'>
+                <label id="Icon" />
+            </td>
+            <th class='formTitle '>文件共享：</th>
+            <td class='formValue'>
+                <label id="Sharing" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>有效：</th>
+            <td class='formValue'>
+                <label id="Enabled" />
+            </td>
+            <th class='formTitle '>排序码：</th>
+            <td class='formValue'>
+                <label id="SortCode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>删除标记：</th>
+            <td class='formValue'>
+                <label id="DeleteMark" />
+            </td>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建用户主键：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <label id="CreateUserName" />
+            </td>
+        </tr>
+        <tr>
+            @*<th class='formTitle '>所属项目：</th>
+            <td class='formValue'>
+                <label id="ptid" />
+            </td>*@
+            <th class='formTitle '>所属部门：</th>
+            <td class='formValue' colspan="3">
+                <label id="DepartmentId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>所属公司：</th>
+            <td class='formValue'>
+                <label id="CompanyId" />
+            </td>
+            <th class='formTitle '>文件描述：</th>
+            <td class='formValue'>
+                <label id="FileDetail" />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

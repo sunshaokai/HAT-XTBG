@@ -1,0 +1,386 @@
+@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        BindCombobox();
+        InitControl();
+        $("#Button_Add").click(AddCC);
+    })
+
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FlowModule/Flow_Form/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControlsNewCheckBox(data);
+                SetCC();
+            });
+        }
+        var rules = {
+            Name: {
+                required: true
+            }
+        };
+        handleValidation(rules);
+    }
+    //保存事件
+    function AcceptClick() {
+        var postData = GetWebControlsNew("#form1");
+        AjaxJson("/FlowModule/Flow_Form/SubmitxmslForm?KeyValue=" + KeyValue , postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //初始化绑定下拉框
+    function BindCombobox() {
+        BindDropItem("select[name='TypeName0']", "所属类别", "==请选择==");
+        BindDropItem("#TypeId", "所属类别", "==所属类别=="); 
+        //BindDropItem("#IsExternal", "是否", "==请选择=="); 
+        //BindDropItem("#State", "是否", "==请选择=="); 
+    }
+    i = 1; 
+    function DeleteCC(id) {
+        if (id == 0) return;
+        $("#CC" + id).remove();
+        arrobj = $("select[name^='TypeName']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].TypeName');
+            $(arrobj[j]).attr('name', 'TypeName' + j);
+        });
+        arrobj = $("select[name^='AttrName']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].AttrName');
+            $(arrobj[j]).attr('name', 'AttrName' + j);
+        });
+        i--;
+    }
+    function AddCC() {
+        $("#CC").append('<div id="CC' + i + '" data-repeater-item class="mt-repeater-item">' +
+            '<div class="row mt-repeater-row">' +
+            '<div class="col-xs-2">' +
+            '<label class="control-label">字段分类</label>' +
+            '<select type="text" id="[' + i + '].TypeName' + '" name ="TypeName' + i + '"  class="form-control" onchange="Jhwc(' + i +')" ></select>' +
+            '</div>' +
+            '<div class="col-xs-2">' +
+            '<label class="control-label">字段选择</label>' +
+            '<select type="text" id="[' + i + '].AttrName' + '" name ="AttrName' + i + '"  class="form-control" ></select>' +
+            '</div>' +
+            '<div class="col-xs-1">' +
+            '<a href="javascript:DeleteCC(' + i + ');" data-repeater-delete class="btn btn-danger mt-repeater-delete" style="margin-top:23px;"><i class="fa fa-close"></i></a>' +
+            '</div>' +
+            '</div>' +
+            '</div>');
+       
+        BindDropItem("select[name='TypeName" + i + "']", "所属类别", "==所属类别==");
+        
+        i++;
+    }
+    function SetCC() {
+        AjaxJson("/FlowModule/Flow_Form/SetSubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddCC();
+                }
+                JhwcAll(j);
+                var TypeName = $("select[name = 'TypeName" + j + "']");
+                if (TypeName.attr('id')) {
+                    var value = $.trim(data[j].TypeName).replace("&nbsp;", "");
+                    TypeName.val(value);
+                }
+                var AttrName = $("select[name = 'AttrName" + j + "']");
+                if (AttrName.attr('id')) {
+                    var value = $.trim(data[j].AttrName).replace("&nbsp;", "");
+                    AttrName.val(value);
+                }
+            });
+        });
+    }
+
+    function Jhwc(j) {
+        debugger
+        var field = $('select[name="TypeName' + j + '"]').find('option:selected').text();
+        $("select[name='AttrName" + j + "']").html("");
+        AjaxJson("/FlowModule/Flow_Form/FindFormAttrByType", { TypeName: field }, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                $("select[name = 'AttrName" + j + "']").append('<option value="' + data.rows[i].id + '">' + data.rows[i].title + '</option>');
+            }
+        })
+    }
+    function JhwcAll(j) {
+        debugger
+        $("select[name='AttrName" + j + "']").html("");
+        AjaxJson("/FlowModule/Flow_Form/FindFormAttrByType", { TypeName: '' }, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                $("select[name = 'AttrName" + j + "']").append('<option value="' + data.rows[i].id + '">' + data.rows[i].title + '</option>');
+            }
+        })
+    }
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #67809F;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+  .timeline1 .timeline1-body {
+    position: relative;
+    padding: 20px;
+    margin-top: 20px;
+    margin:0 auto;
+    width: 1000px;
+    background-color: #f5f6fa;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    border-radius: 4px;
+}
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">设计表单</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">表单主表信息</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr style="color:red">
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <label class="control-label" style="color:red">
+                                        欢迎您使用Kyle Sun 工作流 (简称KSFLOW)！
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            表单名称
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Name" name="Name" type="text" class="form-control" placeholder="请输入表单名称" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            说明
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="Remark" name="Remark" type="text" class="form-control" placeholder="请输入说明" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            表单来源
+                                        </label>
+                                       
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <div class="md-checkbox">
+                                                <input type="checkbox" id="IsExternal" class="md-check">
+                                                <label for="IsExternal">
+                                                    <span class="inc"></span>
+                                                    <span class="check"></span>是否是外部来源
+                                                </label>
+                                            </div>
+                                            @*<select id="IsExternal" name="IsExternal" class="form-control" type="text"></select>*@
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-9" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            是否是外部来源
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            选择是表示表单来自其他模块,无需继续填写第二步内容,当选择外部连接时请在下方文本框中填写,创建,修改,详细的绝对路径，用,隔开，格式：
+                                            /Areas/FlowModule/Views/External/Create.cshtml,
+                                            /Areas/FlowModule/Views/External/Edit.cshtml,
+                                            /Areas/FlowModule/Views/External/Details.cshtml
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            外部来源URL
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ExternalURL" name="ExternalURL" type="text" class="form-control" placeholder="请输入表单名称" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            使用部门
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="UsingDep" name="UsingDep" type="text" class="form-control" placeholder="请输入使用部门" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            表单分类
+                                            <span class="required"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <select id="TypeId" name="TypeId" class="form-control" type="text"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            是否启用
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="md-checkbox">
+                                            <input type="checkbox" id="State" class="md-check">
+                                            <label for="State">
+                                                <span class="inc"></span>
+                                                <span class="check"></span>
+                                              是否启用
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">字段选择</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="CC" data-repeater-list="group-c">
+                                        <div id="CC0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">字段分类</label>
+                                                    <select type="text" id="[0].TypeName" name="TypeName0" placeholder="分类" class="form-control" onchange="Jhwc(0)"></select>
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">字段选择</label>
+                                                    <select type="text" id="[0].AttrName" name="AttrName0" placeholder="字段" class="form-control"></select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <a id="Button_Add" href="javascript:;" data-repeater-create class="btn btn-info mt-repeater-add">
+                                        <i class="fa fa-plus"></i> 添加更多
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+

@@ -1,0 +1,94 @@
+@{
+    ViewBag.Title = "工程检查表》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<link href="~/Content/Styles/StyleSheet.css" rel="stylesheet" />
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_gcjc/SetgcjcForm?type=4&mark=4", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['fcdate'] = formatDate(data['zgdate'], 'yyyy-MM-dd');
+                /*
+                $.each(data['fujian'].rows, function (j) {
+                    $("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px;"><a href=\"javascript:btn_download(\'' + data['fujian'].rows[j].networkfileid + '\');\">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)</a></p>');
+                })
+                */
+                SetWebLable(data);
+                $.each(data['fujian'].rows, function (i) {//+ ' alt=\"grass-blades\" width=\"700\" height=\"400\" />\</div>');
+                    $("#sliderimage").append('<div id=' + data['fujian'].rows[i].networkfileid + '>\<img src=' + data['fujian'].rows[i].filepath.substr(1, data['fujian'].rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"700\" height=\"400\" />\</div>');
+                    if (data['fujian'].rows[i].filedetail != null) {
+                        $("#sliderimage").append('<div id=' + data['fujian'].rows[i].networkfileid + '>\<img src=\"\" alt=' + data['fujian'].rows[i].filedetail.substr(0, data['fujian'].rows[i].filedetail.length) + ' width=\"700\" height=\"30\" />\</div>');
+                    }
+                    else {
+                        $("#sliderimage").append('<div id=' + data['fujian'].rows[i].networkfileid + '>\<img src=\"\" alt=\"\" width=\"700\" height=\"30\" />\</div>');
+                    }
+                    $("#tt").append(' <a href=\"#' + data['fujian'].rows[i].networkfileid + '\"><img src=' + data['fujian'].rows[i].filepath.substr(1, data['fujian'].rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"50\" height=\"50\" />\</a>');
+                });
+            });
+        }
+    }
+    function btn_download(KeyValue) {
+        if (IsChecked(KeyValue)) {
+            var url = '/ExampleModule/Document/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>整改单号：</th>
+            <td class='formValue'>
+                <label id="zglistid" />
+            </td>
+            <th class='formTitle'>项目名称：</th>
+            <td class='formValue'>
+                <label id="projectname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>复查单号：</th>
+            <td class='formValue'>
+                <label id="fclistid" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>复查日期：</th>
+            <td class='formValue'>
+                <label id="fcdate" />
+            </td>
+            <th class='formTitle'>复查人：</th>
+            <td class='formValue'>
+                <label id="fcrname" />
+            </td>
+        </tr>       
+        <tr>
+            <th class='formTitle'>复查情况：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="fcqk" class="txtArea" rows="15" maxlength=500></textarea>
+            </td>
+        </tr>
+        <!--
+        <tr>
+            <th class='formTitle'>附件：</th>
+            <td class='formValue' colspan="3">
+                <div id="FileUpList" style=" padding-left:5px;">
+                </div>
+            </td>
+        </tr>
+        -->
+    </table>
+</form>
+<div id="boximage" style="width:700px!important;">
+    <div id="sliderimage" style="width:700px!important; height:430px!important;">
+    </div>
+    <div id="thumbimage" style="width:700px!important;">
+        <div id="tt">
+        </div>
+    </div>
+</div>

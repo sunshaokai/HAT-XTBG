@@ -1,0 +1,114 @@
+@{
+    ViewBag.Title = "OA_QJLC[请假流程]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_QJLC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['qjkssj'] = formatDate(data['qjkssj'], 'yyyy-MM-dd  hh:mm');
+                data['qjjssj'] = formatDate(data['qjjssj'], 'yyyy-MM-dd  hh:mm');
+                SetWebLable(data);
+                GetFile(KeyValue);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请单号：</th>
+            <td class='formValue' colspan="3">
+                <label id="sqdh" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>申请人姓名：</th>
+            <td class='formValue'>
+                <label id="sqrusername" />
+            </td>
+            <th class='formTitle required'>申请人工号：</th>
+            <td class='formValue'>
+                <label id="sqrcode" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>填表人姓名：</th>
+            <td class='formValue'>
+                <label id="tbrusername" />
+            </td>
+
+            <th class='formTitle required'>填表人工号：</th>
+            <td class='formValue'>
+                <label id="tbrcode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>假别：</th>
+            <td class='formValue'>
+                <label id="jb" />
+            </td>
+            <th class='formTitle '>可休时间：</th>
+            <td class='formValue'>
+                <label id="kxsj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>代理人部门：</th>
+            <td class='formValue'>
+                <label id="dlbmdeptname" />
+            </td>
+            <th class='formTitle required'>代理人姓名：</th>
+            <td class='formValue' >
+                <label id="dlrusername" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>请假开始时间：</th>
+            <td class='formValue'>
+                <label id="qjkssj" />
+            </td>
+            <th class='formTitle required'>请假结束时间：</th>
+            <td class='formValue'>
+                <label id="qjjssj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>共计：</th>
+            <td class='formValue' colspan="3">
+                <label id="gj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>请假原因：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="qjyy" readonly="readonly" class="txt" ></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <td style="width: 60px;">
+                                <label>附件：</label>
+                            </td>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,115 @@
+@{
+    ViewBag.Title = "HR_YGPX[员工培训记录]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#year", "年度", "==请选择==");
+        BindDropItem("#month", "月度", "==请选择==");
+        $("#year").val((new Date).getFullYear());
+        $("#month").val((new Date).getMonth() + 1);
+        BindDropItem("#pxxs", "培训形式", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_YGPX/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_YGPX/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>年份：</th>
+            <td class='formValue'>
+                <select id="year" class="txt" datacol="yes" err="年份" checkexpession="NotNull" ></select>
+            </td>
+            <th class='formTitle required'>月份：</th>
+            <td class='formValue'>
+                <select id="month" class="txt" datacol="yes" err="月份" checkexpession="NotNull" ></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>培训项目：</th>
+            <td class='formValue' colspan="3">
+                <input id="pxxm" maxlength=100 type="text" class="txt" datacol="yes" err="培训项目" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>培训内容：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="pxnr" class="txt" maxlength=200 style="height:100px" datacol="yes" err="培训内容" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>培训对象：</th>
+            <td class='formValue'>
+                <input id="pxdx" maxlength=100 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle '>人数：</th>
+            <td class='formValue'>
+                <input id="rs" maxlength=10 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+                <input id="kssj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <input id="jssj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>地点：</th>
+            <td class='formValue' colspan="3">
+                <input id="dd" maxlength=100 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>培训形式：</th>
+            <td class='formValue'>
+                <select id="pxxs" class="txt"></select>
+            </td>
+            <th class='formTitle '>教师：</th>
+            <td class='formValue'>
+                <input id="teacher" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>费用：</th>
+            <td class='formValue'>
+                <input id="cost" maxlength=18 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>负责人：</th>
+            <td class='formValue'>
+                <input id="fzr" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="bz" class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

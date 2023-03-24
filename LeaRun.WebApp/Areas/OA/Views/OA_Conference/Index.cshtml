@@ -1,0 +1,147 @@
+@{
+    ViewBag.Title = "会议纪要表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#ctype", "ConferenceType", "==会议类型==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_Conference/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '会议ID', name: 'cid', index: 'cid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '会议名称', name: 'cname', index: 'cname', width: 0, align: 'left', sortable: true },
+                    { label: '会议编号', name: 'ccode', index: 'ccode', width: 0, align: 'left', sortable: true },
+                    { label: '会议类型', name: 'ctype', index: 'ctype', width: 0, align: 'left', sortable: true },
+                    { label: '会议主题', name: 'ctheme', index: 'ctheme', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '会议时间', name: 'ctime', index: 'ctime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                        }
+                    },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_Conference/Form"
+        openDialog(url, "Form", "新增会议纪要", 770, 495, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "cid");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_Conference/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑会议纪要", 770, 495, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "cid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_Conference/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "cid");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_Conference/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "会议纪要明细", 770, 555);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        
+        var ctype = $("#ctype").val();
+        var riqi1 = $('#riqi1').val().replace("年", "-").replace("月", "-").replace("日", "");
+        var riqi2 = $('#riqi2').val().replace("年", "-").replace("月", "-").replace("日", "");
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_Conference/GridPageListJson")?keywords=" + escape(keywords)
+                                                                 + "&ctype=" + escape(ctype)
+                                                                 + "&riqi1=" + escape(riqi1)
+                                                                 + "&riqi2=" + escape(riqi2), page: 1
+    }).trigger('reloadGrid');
+    }
+  
+</script>
+<!--工具栏-->
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">事务交办</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <input id="riqi1" type="text" class="form-control" placeholder="开始时间" onclick="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <input id="riqi2" type="text" class="form-control" placeholder="结束时间" onclick="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <select id="ctype" class="form-control"  placeholder="会议类型"></select>
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:170px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

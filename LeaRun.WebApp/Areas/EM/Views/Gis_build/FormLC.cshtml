@@ -1,0 +1,76 @@
+@{
+    ViewBag.Title = "Gis_build[Gis地图]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var pid = GetQuery('pid');//主键
+    var mapid = GetQuery('mapid');
+    var mapname = GetQuery('mapname');
+    $(function () {
+    
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/Gis_build/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["mapid"] = unescape(mapid);
+        postData["mapname"] = unescape(mapname);
+        postData["parentid"] = pid;
+        AjaxJson("/EM/Gis_build/SubmitFormGisNew?KeyValue=" + KeyValue, postData, function (data) {
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+           
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>楼层编码：</th>
+            <td class='formValue'>
+                <input id="id" maxlength=36 type="text" class="txt" hidden="hidden" />
+                <input id="buildcode" maxlength=50 type="text" class="txt"  datacol="yes" err="楼层编码" checkexpession="NotNull"  />
+            </td>
+            <th class='formTitle required'>楼层名称：</th>
+            <td class='formValue'>
+                <input id="buildname" maxlength=50 type="text" class="txt" datacol="yes" err="楼层名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+       
+       
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="buildremark" class="txt" style="height:100px"></textarea>
+                <input id="buildtype" maxlength=50 type="text" class="txt" value="2" hidden="hidden" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>排序：</th>
+            <td class='formValue' colspan="3">
+                <input id="buildsort" maxlength=50 type="text" class="txt"/>
+            </td>
+        </tr>
+      
+    </table>
+</form>

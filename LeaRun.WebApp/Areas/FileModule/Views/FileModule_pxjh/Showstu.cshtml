@@ -1,0 +1,65 @@
+﻿@{
+    ViewBag.Title = "签到";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var ccid = GetQuery('ccid');//主键
+    var html = "";
+    var hhml = "";
+    var num = 0;
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FileModule/FileModule_pxjh/selNo", { KeyValue: KeyValue }, function (data) {
+                num = data.length;
+                for (var i = 0; i < data.length; i++) {
+                    var stu = "";
+                    if (data[i].b_qd=="是") {
+                        hhml = "<th class='formTitle required'>是否出勤：</th>\
+            <td class='formValue'>\
+<select  id='B_qd" + i + "'> <option value='是' selected='selected'>是</option><option value='否'>否</option></select>\
+            </td>";
+                    } else {
+                        hhml = "<th class='formTitle required'>是否出勤：</th>\
+            <td class='formValue'>\
+<select  id='B_qd" + i + "'> <option value='是' >是</option><option value='否' selected='selected'>否</option></select>\
+            </td>   </tr>";
+                    }
+                
+                    html += " <tr>\
+            <th class='formTitle required'>姓名：</th>\
+            <td class='formValue'>\
+                <input id='B_SXRY" + i + "' maxlength=50 type='text' class='txt' value='" + data[i].b_sxry + "' readonly='readonly' />\
+            </td>";
+                    html += hhml;
+                }
+                $("#tal").append(html);
+            });
+        }
+    }
+    //<input id='B_stuNo" + i + "' maxlength=50 type='text' class='txt' value='" + stu + "'  />\
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (num == 0) {
+            tipDialog("保存失败！没有数据", 3, "-1");
+            return false;
+        }
+        for (var i = 0; i < num; i++) {
+            AjaxJson("/FileModule/FileModule_pxjh/UpdateCJTo", { Name: $("#B_SXRY" + i + "").val(), StuNo: $("#B_qd" + i + "").val(), KeyValue: KeyValue }, function (data) {
+
+            });
+        }
+        tipDialog("保存成功！", 3, "1");
+        closeDialog();
+        
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form" id="tal"></table>
+</form>

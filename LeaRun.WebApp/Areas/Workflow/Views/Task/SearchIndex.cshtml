@@ -1,0 +1,123 @@
+﻿@{
+    ViewBag.Title = "流程查询";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight);
+        tabiframeName();
+    })
+   
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/Workflow/Task/FlowListJson")",
+            datatype: "json",
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "parentid",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '流程编号', name: 'No', index: 'No', align: 'left', width: 50, sortable: true, key: true },
+                    { label: '流程名称', name: 'Name', index: 'Name', width: 200, align: 'left', sortable: true },                    
+                    { label: '流程类别', name: 'parentid', index: 'parentid', width: 100, align: 'left', sortable: true, hidden: true },
+                    { label: '是否流程', name: 'isflow', index: 'isflow', width: 100, align: 'left', sortable: true, hidden: true },
+            ],
+            pager: "false",
+            rownumbers: true,
+            shrinkToFit: true,            
+            rowNum: 100000,
+            treeReader: {
+                parent_id_field: "parentid",
+                level_field: "level",
+                leaf_field: "isleaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            },
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_search();
+            }
+        });
+    }
+
+    //发起流程
+    function btn_search() {
+        var wf_No = GetJqGridRowValue("#gridTable", "No");
+        var wf_Name = GetJqGridRowValue("#gridTable", "Name");
+        var wf_isflow = GetJqGridRowValue("#gridTable", "isflow");        
+        if (IsChecked(wf_No) && wf_isflow=="true") {
+            var url = "@BP.WF.Glo.CCFlowAppPath" + "WF/Rpt/Search.aspx?RptNo=ND" + Number(wf_No) + "MyRpt&FK_Flow=" + wf_No;
+            
+            //top.$.dialog({
+            //    id: "searchWFForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: wf_Name,
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        windowload();
+            //        top.frames["searchWFForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+
+            //lcDialog(url, "searchWFForm", wf_Name, 900, 500, function () {
+            //    windowload();
+            //});
+
+            FullDialog(url, "searchWFForm", wf_Name);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+</script>
+@*<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+
+    </div>
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>*@
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:-40px;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

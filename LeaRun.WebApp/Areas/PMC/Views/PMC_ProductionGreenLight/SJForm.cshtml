@@ -1,0 +1,120 @@
+﻿@{
+    ViewBag.Title = "OA_SQDKF[OA_SQDKF]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/SetFormSt", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        } 
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PMC/PMC_ProductionGreenLight/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //function selectName() {
+    //    var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?CodeControl=zrr";
+    //    openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+    //        var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+    //        iframe.AcceptClick(w_index);
+    //    });
+    //}
+
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?CodeControl=zrr";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectNameTo() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?CodeControl=pzr";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+</script>
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+        <tr>
+            <th class='formTitle '>开灯顺序：</th>
+            <td class='formValue'>
+                <input id="kdsx" type="text" class="txt" datacol="yes" err="开灯顺序">
+            </td>
+            <th class='formTitle required'>事项顺序：</th>
+            <td class='formValue'>
+                <input id="sxsx" type="text"  class="txt" datacol="yes" err="事项顺序">
+            </td>
+        </tr>
+        <tr>
+          
+            <th class='formTitle required'>前置顺序：</th>
+            <td class='formValue'>
+                <input id="qzsx" type="text" class="txt" datacol="yes" err="前置顺序">
+            </td>
+            <th class='formTitle required'>绿灯名称：</th>
+            <td class='formValue'>
+                <input id="nr" type="text" class="txt" datacol="yes" err="绿灯名称">
+            </td>
+            @*<th class='formTitle required'>申请人：</th>
+            <td class='formValue'>
+                <input id="AptId" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="Apt" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="申请人" checkexpession="NotNull" value="@LeaRun.Utilities.ManageProvider.Provider.Current().UserName" />
+            </td>*@
+        </tr>
+        <tr>
+            <th class='formTitle required'>责任部门：</th>
+            <td class='formValue'>
+                <input id="zrbm" type="text" class="txt"  />
+            </td>
+            <th class='formTitle required'>责任部门人员：</th>
+            <td class='formValue'>
+                <input id="zrr" type="text" class="txt" onclick="selectName()"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>批准部门：</th>
+            <td class='formValue'>
+                <input id="pzbm" type="text" class="txt" >
+            </td>
+            <th class='formTitle required'>批准部门人员：</th>
+            <td class='formValue'>
+                <input id="pzr" type="text" class="txt" datacol="yes"onclick="selectNameTo()"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>绿灯字段：</th>
+            <td class='formValue'>
+                <input id="proName" type="text" class="txt" datacol="yes" err="绿灯字段">
+            </td>
+            <th class='formTitle required'>定时时间：</th>
+            <td class='formValue'>
+                <input id="DSYJ" type="text" class="txt" datacol="yes" err="定时时间">
+            </td>
+        </tr>
+    </table>
+
+</form>

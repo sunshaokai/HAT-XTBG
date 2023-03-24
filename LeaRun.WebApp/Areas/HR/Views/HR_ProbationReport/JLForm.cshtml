@@ -1,0 +1,417 @@
+@{
+    ViewBag.Title = "HR_ProbationReport[HR_ProbationReport]》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#StandardOne", "标准", "==请选择==");
+        BindDropItem("#StandardTwo", "标准", "==请选择==");
+        BindDropItem("#StandardThree", "标准", "==请选择==");
+        BindDropItem("#StandardFour", "标准", "==请选择==");
+        BindDropItem("#StandardFive", "标准", "==请选择==");
+        BindDropItem("#StandardSix", "标准", "==请选择==");
+        InitControl();
+        AjaxJson("/HR/HR_ProbationReport/information", { KeyValue: KeyValue }, function (data) {
+            $("#Code").val(data.Code);
+            $("#Name").val(data.RealName);
+            $("#Position").val(data.PostName);
+            $("#Department").val(data.DepartmentName);
+            $("#Dateavailable").val(formatDate(data.CreateDate, 'yyyy-MM-dd'));
+        });
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_ProbationReport/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['Dateavailable'] = formatDate(data['Dateavailable'], 'yyyy-MM-dd');
+                data['Correction'] = formatDate(data['Correction'], 'yyyy-MM-dd');
+                SetWebControlsNew(data);
+            });
+        }
+        var rules = {
+            JLEvaluate: {
+                required: true
+            },
+            JLautograph: {
+                required: true
+            }
+        };
+        handleValidation(rules);
+    }
+    function JLname(det) {
+        var dr = $(det).val();
+        if (dr != null && dr != "") {
+            AjaxJson("/HR/HR_ProbationReport/JLName", {}, function (data) {
+                $("#JLautograph").val(data);
+            });
+        }
+
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_ProbationReport/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<style>
+     .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1300px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+    .timeline1-body-alerttitle {
+        font-size: 16px;
+    }
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">
+                Probation Report Form<br>
+                试用期工作报告
+            </span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">基础信息</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            工号
+                                        </label>
+                                        <input id="Code" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                姓名
+                                            </label>
+                                            <input id="Name" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                部门
+                                            </label>
+                                            <input id="Department" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                职位
+                                            </label>
+                                            <input id="Position" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            到职日期
+                                        </label>
+                                        <input id="Dateavailable" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            申请转正日期
+                                        </label>
+                                        <input id="Correction" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            是否了解工作职责，请描述本职岗位的工作职责
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <textarea id="Operatingduty" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px" readonly="readonly"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">试用期间个人指标达成</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-left:0;">
+                                    <label class="control-label" style="color:red">
+                                        Rating Keys等级：E= Exceed Herm-Archer Standard; A = At Herm-Archer Standard; B= Below Herm-Archer Standard/即E=超过标准，A=达到标准，B=低于标准
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="row mt-repeater-row">
+                                    <div class="col-xs-3" style="text-align: center;padding-right:0;">
+                                        <label class="control-label">试用期个人指标</label>
+                                        <input id="t1" maxlength=50 type="text" class="form-control" value="A不断成长 专注利源" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t2" maxlength=50 type="text" class="form-control" value="B争取领导 展现才能" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t3" maxlength=50 type="text" class="form-control" value="C争取结果 预防为先" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t4" maxlength=50 type="text" class="form-control" value="D量化变革 检讨学习" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t5" maxlength=50 type="text" class="form-control" value="E团结纪律 有效沟通" style="text-align: center;height:70px" readonly="readonly" /><br>
+                                        <input id="t6" maxlength=50 type="text" class="form-control" value="F技术创新 质量到位" style="text-align: center;height:70px" readonly="readonly" />
+                                    </div>
+                                    <div class="col-xs-5" style="text-align: center;padding-right:0;">
+                                        <label class="control-label">定义</label>
+                                        <span class="form-control" style="text-align:left;height:70px">主动积极寻求个人与公司的成长机会，创造条件，能主动掌握信息，奋力完成组织或部门交付之使命。能不断充实专业知能，累积成长经验</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">不自限于职责范畴，勇于积极并主动采取适当行动解决问题，显示领导的能力。</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">计划能力强，一切工作以“不达目标不罢休”为信念而展开，使用各种有效的工具及预防措施，事先且全面地，寻找并排除工作开展后的任何可能障碍。</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">使用6-Sigma的工具，不断监测业务指标走势，并及时地做适当的变革和调整。使用5－Why找到出错根源，不断的检讨、学习、改进，成为有丰富经验和技能的公司骨干。</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">注重团队合作和公司纪律，经由S.M.A.R.T.的沟通、策划，接受挑战并高效地完成任务。</span><br>
+                                        <span class="form-control" style="text-align:left;height:70px">力求在专利上胜过同行，在质量管理上，做到知行合一。</span><br>
+                                    </div>
+                                    <div class="col-xs-1" style="text-align: center;padding-right:0;">
+                                        <label class="control-label">标准</label>
+                                        <input id="StandardOne" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="StandardTwo" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="StandardThree" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="StandardFour" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="StandardFive" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" /><br>
+                                        <input id="StandardSix" maxlength=50 type="text" class="form-control" style="text-align:center;height:70px" readonly="readonly" />
+                                    </div>
+                                    <div class="col-xs-3" style="text-align: center;padding-right:0;">
+                                        <label class="control-label">评  价</label>
+                                        <textarea id="EvaluateOne" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="EvaluateTwo" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="EvaluateThree" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="EvaluateFour" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="EvaluateFive" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea><br>
+                                        <textarea id="EvaluateSix" maxlength=50 type="text" class="form-control" style="width:100%; height:70px; text-align:left" readonly="readonly"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!--
+                        <div class="row">
+                            <div class="form-group">
+                                <label class="control-label">
+                                    <span class="required" aria-required="true"> 注： </span>
+                                </label>
+                            </div>
+                        </div>
+                        -->
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison"></span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;text-align: left">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            你对自己在试用期间工作成就及重大改进事项中，残留哪些问题需待改进?
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <textarea id="Improvement" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px" readonly="readonly"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;text-align: left">
+                                    <div class="form-group" style="text-align: left">
+                                        <label class="control-label">
+                                            对公司愿景&战略及整体经营上有何建议事项?
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <textarea id="Recommendations" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px" readonly="readonly"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;text-align: left">
+                                    <div class="form-group" style="text-align: left">
+                                        <label class="control-label">
+                                            为提升个人现有工作绩效，你需要哪些训练或帮助?
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <textarea id="Training" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px" readonly="readonly"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;text-align: left">
+                                    <div class="form-group" style="text-align: left;color:red">
+                                        <label class="control-label">
+                                            100～91：表现为优异，足堪其它同仁表率;　90～81：表现略较其它人为佳<br>80～71：符合本职位一般标准;　 70～61：有待加强;   60分以下：回想起来不堪回首
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;text-align: left">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            请为自己在试用期间的表现综合评分
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                            <input id="Score" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-8" style="padding-right:0;text-align: left">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            直属主管评价及建议
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                            <textarea id="ZGEvaluate" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px" readonly="readonly"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-xs-2" style="padding-right:0;text-align: left">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            主管签名
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGautograph" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px;text-align:center" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-8" style="padding-right:0;text-align: left">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            部门经理评价及建议
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <textarea id="JLEvaluate" name="JLEvaluate" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px;text-align:left" onchange="JLname('#JLEvaluate')"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-2" style="padding-right:0;text-align: left">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            经理签名
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="JLautograph" name="JLautograph" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px;text-align:center" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;text-align: center;color:red">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            HR03-A.0【注：本表由试用期人员本人填写,作为是否通过试用期的参考资料】
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">操作</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                            <div class="timeline1-body-head-actions"> </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <button id="submitBtn" type="submit" class="btn green" style="width:96px;margin-right:10px;">确认</button>
+                                <button type="button" class="btn default" style="width:96px;" onclick="closeDialog()">返回</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,264 @@
+﻿
+@{
+    ViewBag.Title = "巡检";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<style>
+    .col-sm-12 {
+        padding:5px;
+    
+    }
+
+    div {
+        font-size:16px;
+    }
+</style>
+
+<script type="text/javascript">
+    var mm问卷ID = "@Request["QuestionID"]";
+
+    var mm答卷ID = "@ViewData["PaperID"]";
+
+
+    $(function () {
+        BindQuestionList();
+
+
+    });
+
+    function BindQuestionList() {
+        $.ajax({
+            type: "POST",
+            dataType: "json",
+            url: "/OA/OA_PMCSCPG/BindQuestionList",
+            data: { QuestionID: mm问卷ID, Random: new Date().getTime() },
+            async: true,
+            error: function () {
+                $("#QuestionList").html("BindQuestionList错误，请联系ISS部门");
+            },
+            success: function (json) {
+
+
+                if (json.length > 0) {
+                    var mmResult = "";
+                    for (var i = 0; i < json.length; i++) {
+                        
+                        var mm序号 = i + 1;
+                        var mm题目ID = unescape(json[i].题目ID);
+                        var mm题目类型ID = unescape(json[i].题目类型ID);
+                        var mm题目内容 = unescape(json[i].题目内容);
+
+                        mmResult += "<div class=\"row\">";
+                        mmResult += "  <div class=\"col-sm-12\">" + mm序号 + ".&nbsp;" + mm题目内容 + "</div>";
+                        mmResult += "</div>";
+
+                        mmResult += "<div class=\"row\"><div class=\"col-sm-12\" id=\""+mm题目ID+"\">";
+                        mmResult += "</div></div>";
+                        //mmResult += BindItem(mm题目ID, mm题目类型ID);
+
+                        mmResult += "<div class=\"row\" id=\"area_"+mm题目ID+"\" style=\"display:none;\"><div class=\"col-sm-12\">";
+                        mmResult += "<textarea id=\"txt_" + mm题目ID + "\" style=\"width:100%;\" class=\"form-control\" rows=\"2\" placeholder=\"不符合处描述\"></textarea>";
+                        mmResult += "</div></div>";
+                        mmResult += "<div class=\"row\" id=\"sub_" + mm题目ID + "\" style=\"display:none;\"><div class=\"col-sm-12\">";
+                        mmResult += "<input type=\"button\" class=\"btn btn-success\" value=\"提交\" onclick=\"btn_saveItem('" + mm题目ID + "')\"/>";
+                        mmResult += "</div></div>";
+                        
+
+                        BindItem(mm题目ID, mm题目类型ID)
+                    }
+                    $("#QuestionList").html(mmResult);
+
+                    //绑定答案
+                    setTimeout(function () {
+                        BindAnswerList();
+                    }, 1000);
+                }
+
+            }
+        });
+    }
+
+
+    function BindItem(pp题目ID, pp题目类型ID) {
+        var mmResult = "";
+        $.ajax({
+            type: "POST",
+            dataType: "json",
+            url: "/OA/OA_PMCSCPG/BindItem",
+            data: { ItemID: pp题目ID, Random: new Date().getTime() },
+            async: true,
+            error: function () {
+                alert("BindItem错误，请联系ISS部门");
+            },
+            success: function (json) {
+                if (json.length > 0) {
+                    //mmResult += "<div class=\"row\"><div class=\"col-sm-12\">";
+                    var mmResult = "";
+                    for (var i = 0; i < json.length; i++) {
+                        var mm选项ID = unescape(json[i].选项ID);
+                        var mm选项字母 = unescape(json[i].选项字母);
+                        var mm选项内容 = unescape(json[i].选项内容);
+                        if (pp题目类型ID == "1") {
+                           
+                            mmResult += "<label class=\"radio-inline\">" +
+  "<input type=\"radio\" name=\"" + pp题目ID + "\" id=\"" + pp题目ID + "_" + mm选项ID + "\" value=\"" + mm选项ID + "\" >" + mm选项字母 + "." + mm选项内容 + "</label>";
+                        }
+                    }
+                    //mmResult += "</div></div>";
+
+                    $("#" + pp题目ID).html(mmResult);
+                }
+            }
+
+        });
+        return mmResult;
+    }
+
+    function BindAnswerList() {
+        $.ajax({
+            type: "POST",
+            dataType: "json",
+            url: "/OA/OA_PMCSCPG/BindAnserList",
+            data: { PaperID: mm答卷ID, Random: new Date().getTime() },
+            async: true,
+            error: function () {
+                alert("BindAnswerList错误，请联系ISS部门");
+            },
+            success: function (json) {
+                if (json.length > 0) {
+                    for (var i = 0; i < json.length; i++) {
+                        var mm题目ID = unescape(json[i].题目ID);
+                        var mm答案 = unescape(json[i].答案);
+                        var mm备注 = unescape(json[i].备注);
+                        var mm题目类型ID = unescape(json[i].题目类型ID);
+                        if (mm题目类型ID == "1") {
+                            $(":radio[value='" + mm答案 + "']").prop("checked", "checked");
+                            if (mm备注 != "") {
+                                $("#txt_" + mm题目ID).val(mm备注);
+                                $("#area_" + mm题目ID).show();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    $(document).delegate("input[type='radio']", "click", function () {
+        var mm题目ID = $(this).prop("name");
+        if ($(this).parent().text() == "B.否") {
+            $("#area_" + mm题目ID).css("display", "block");
+            $("#sub_" + mm题目ID).css("display", "block");
+        }
+        else {
+            $("#area_" + mm题目ID).css("display", "none");
+            $("#sub_" + mm题目ID).css("display", "none");
+
+            SaveItem(mm题目ID);
+        }
+
+    });
+
+    //否的情况下 需要填写备注
+    function btn_saveItem(pp题目ID) {
+        $("#area_" + pp题目ID).css("display", "none");
+        $("#sub_" + pp题目ID).css("display", "none");
+
+        if (mm答卷ID == "") {
+            var mmReturn = SavePaper();//验证是否是第一次答卷
+            if (mmReturn == "-1") {
+                alert("非合理巡检时间点，请在巡检时间点前后半小时巡检！");
+                return;
+            } else if (mmReturn == "-2") {
+                alert("SavePaper异常，请联系ISS部门！");
+                return;
+            }
+        }
+        $("#" + pp题目ID + "_" + pp题目ID + "01").removeAttr("checked");
+        $("#" + pp题目ID + "_" + pp题目ID + "02").attr("checked", "checked");
+        var mm答案 = $(":radio[name=\"" + pp题目ID + "\"][checked]").val()
+        var mm备注 = escape($("#txt_" + pp题目ID).val().trim());
+        if (mm备注 == "") {
+            alert("请填写不符合处描述");
+            return;
+        }
+
+        $.ajax({
+            type: "POST",
+            dataType: "text",
+            url: "/OA/OA_PMCSCPG/SaveItem",
+            data: { PaperID: mm答卷ID, ItemID: pp题目ID, Anser: mm答案, Remark: mm备注, Random: new Date().getTime() },
+            async: false,
+            error: function () {
+                alert("btn_saveItem错误，请联系ISS部门");
+            },
+            success: function (response) {
+                if (response != "") {
+                    alert(response);
+                }
+
+                $("#area_" + pp题目ID).css("display", "none");
+            }
+        });
+    }
+
+    //是的情况下 不需要填写备注
+    function SaveItem(pp题目ID) {
+        debugger
+        if (mm答卷ID == "") {
+            var mmReturn = SavePaper();//验证是否是第一次答卷
+            if (mmReturn == "-1") {
+                alert("非合理巡检时间点，请在巡检时间点前后半小时巡检！");
+                return;
+            } else if (mmReturn == "-2") {
+                alert("SavePaper异常，请联系ISS部门！");
+                return;
+            }
+        }
+        $("#" + pp题目ID + "_" + pp题目ID + "01").attr("checked", "checked");
+        $("#" + pp题目ID + "_" + pp题目ID + "02").removeAttr("checked");
+        var mm答案 = $(":radio[name=\"" + pp题目ID + "\"][checked]").val()
+        $.ajax({
+            type: "POST",
+            dataType: "text",
+            url: "/OA/OA_PMCSCPG/SaveItem",
+            data: { PaperID: mm答卷ID, ItemID: pp题目ID, Anser: mm答案, Random: new Date().getTime() },
+            async: false,
+            error: function () {
+                alert("SaveItem错误，请联系ISS部门");
+            },
+            success: function (response) {
+                if (response != "") {
+                    alert(response);
+                }
+            }
+        });
+    }
+
+    //新增答卷
+    function SavePaper() {
+        var strArray0 = "";
+        $.ajax({
+            type: "POST",
+            dataType: "text",
+            url: "/OA/OA_PMCSCPG/SavePaper",
+            data: { QuestionID: mm问卷ID, Random: new Date().getTime() },
+            async: false,
+            error: function () {
+                alert("SavePaper错误，请联系ISS部门");
+            },
+            success: function (response) {
+                var mmArray = response.split(':');
+                if (mmArray.length > 1) {
+                    mm答卷ID = mmArray[1];
+                }
+                strArray0 = mmArray[0];
+            }
+        });
+        return strArray0;
+    }
+</script>
+<div id="QuestionList">
+
+</div>

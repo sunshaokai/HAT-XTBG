@@ -1,0 +1,158 @@
+﻿@{
+    ViewBag.Title = "SalesOrder";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    function GetGrid() {
+        //加载数据
+        $('#gridTable').jqGrid({
+            url: "@Url.Content("/OA/Saler/SalesMainDataList")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: '销售订单', name: 'salesord', index: 'salesord', width: 80, align: '', sortable: true },
+                { label: 'id', name: 'id', index: 'id', width: 80, align: '', sortable: true, hidden: true },
+
+                    { label: '行号', name: 'line', index: 'line', width: 50, align: '', sortable: true },
+                    { label: '销往', name: 'shipto', index: 'shipto', width: 150, align: '', sortable: true },
+                    { label: '物料号', name: 'itemnum', index: 'itemnum', width: 150, align: '', sortable: true },
+                    { label: '描述', name: 'descr', index: 'descr', width: 150, align: '', sortable: true },
+                    { label: 'um', name: 'um', index: 'um', width: 60, align: '', sortable: true },
+                    { label: '订购量', name: 'qtyorded', index: 'qtyorded', width: 80, align: '', sortable: true },
+                     {
+                         label: 'QAD已发量', name: 'qtyshipped', index: 'qtyshipped', width: 80, align: '', sortable: true
+                     },
+                    { label: '未发量', name: 'qtywf', index: 'qtywf', width: 80, align: '', sortable: true },
+                  { label: '可用库存', name: 'stocknum', index: 'stocknum', width: 80, align: '', sortable: true },
+                  { label: '预计发货数量', name: 'yfnum', index: 'yfnum', width: 90, align: '', sortable: true },
+                  {
+                      label: '<font color="red">？全部发出</font>', name: 'isfull', index: 'isfull', width: 80, align: '', sortable: true,
+                      formatter: function (cellValue, options, rowObject) {
+                          if (cellValue == 1) {
+                              return "<font color='blue'>全部发出</font>";
+                          } else if (cellValue == 2) {
+                              return "<font color='red'>部分发出</font>";
+                          } else if (cellValue == 0) {
+                              return "<font color='red'>未发</font>";
+                          } else {
+                              return cellValue;
+                          }
+                      }
+                  },
+            ],
+            pager: "#gridPager",
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'SalesOrd',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            multiselect: true,
+            gridview: true,
+        });
+    };
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var returnKeyValue = "";
+        var shipto = GetJqGridRowValue("#gridTable", "shipto");
+        var isfull = GetJqGridRowValue("#gridTable", "isfull");
+        var arr = shipto.split(",");
+        for (var i = 0; i < arr.length; i++) {
+            if (arr.length == 1) {
+                if (isfull.split(',')[i].indexOf("全部") <= 0) {
+                    returnKeyValue += KeyValue.split(',')[i] + ",";
+                }
+                continue;
+            }
+            if (isfull.split(',')[i].indexOf("全部") <= 0) {
+                returnKeyValue += KeyValue.split(',')[i] + ",";
+            }
+            if (i+1  == arr.length) {
+                continue;
+            }
+            if (arr[i] != arr[i + 1]) {
+                tipDialog("请选择同一个客户销售订单！", 3, -1);
+                return;
+            }
+            
+        }
+        returnKeyValue = returnKeyValue.trimRight(',');
+        if (returnKeyValue != "") {
+            var url = "/OA/Saler/SalesOrderForm?KeyValue=" + returnKeyValue;
+            FullopenDialog(url, "SalesOrderForm", "新增", function (iframe) {
+                iframe.AcceptClick();
+            });
+        } else {
+            tipDialog("您选择的待发货订单均以发出！", 3, -1);
+        }
+    }
+    //退回
+    function retreat() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var Is = GetJqGridRowValue("#gridTable", "isfull");
+        if (Is.toString() == "<font color=" + '"red"' +">未发</font>") {
+            AjaxJson("/OA/Saler/SalerDelete", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, data.Code, data.Success);
+                windowload();
+            });
+        }
+        else {
+            alert("已发货订单无法退回");
+        }
+    }
+
+    //关闭待发货订单
+    function closeSales() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        AjaxJson("/OA/Saler/CloseSlaes", { KeyValue: KeyValue }, function (data) {
+            tipDialog(data.Message, data.Code, data.Success);
+            windowload();
+        });
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var saleOrd = $("#saleOrd").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/Saler/SalesSearch")?saleOrd=" + escape(saleOrd), page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="saleOrd" type="text" class="form-control" placeholder="请输入销售单号">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

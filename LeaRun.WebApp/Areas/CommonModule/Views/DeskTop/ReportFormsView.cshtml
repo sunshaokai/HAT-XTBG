@@ -1,0 +1,1076 @@
+﻿
+<!DOCTYPE html>
+<!--[if IE 8]> <html class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html>
+<!--<![endif]-->
+<head>
+    <title>综合行政平台</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="~/Content/Scripts/tree/tree.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome-animation.min.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-switch/css/bootstrap-switch.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Scripts/bootstrap-tour/bootstrap-tour.css" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <link href="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2-bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/morris/morris.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.css" rel="stylesheet" type="text/css" />
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="~/Content/Metronic/global/css/components.css" rel="stylesheet" id="style_components" type="text/css" />
+    <link href="~/Content/Metronic/global/css/plugins.min.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    @*
+        <link href="~/Content/Metronic/apps/css/todo-2.min.css" rel="stylesheet" type="text/css" />
+        <link href="~/Content/Metronic/pages/css/profile.min.css" rel="stylesheet" type="text/css" />*@
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME LAYOUT STYLES -->
+    <link href="~/Content/Metronic/layouts/layout2/css/layout.css" rel="stylesheet" type="text/css" />
+    <!--<link href="~/Content/Metronic/layouts/layout2/css/themes/grey.css" rel="stylesheet" type="text/css" id="style_color" />-->
+    <link href="~/Content/Metronic/layouts/layout2/css/themes/blue.css" rel="stylesheet" type="text/css" id="style_color" />
+    <link href="~/Content/Metronic/layouts/layout2/css/custom.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME LAYOUT STYLES -->
+    <link rel="shortcut icon" href="~/Content/Metronic/Custom/images/favicon.ico" />
+    <script src="~/Scripts/stock.js"></script>
+    <script src="~/Scripts/highcharts-zh_CN.js"></script>
+    <link href="~/Content/Metronic/Custom/jqgrid/ui.jqgrid.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/Custom/StyleSheetCustom.css" rel="stylesheet" type="text/css" />
+    <link href="~/Scripts/font-awesome.min.css" rel="stylesheet" />
+    <style>
+        .theme-panel .tour {
+            top: 10px;
+            right: 2px;
+            height: 40px;
+            width: 40px;
+            border-radius: 50% !important;
+            cursor: pointer;
+            position: absolute;
+            text-align: center;
+            background-color: #fff;
+        }
+
+            .theme-panel .tour i {
+                position: relative;
+                top: 12px;
+                font-size: 20px;
+                color: #9fb3ca;
+            }
+
+        .popover-title {
+            background-color: #17C4BB;
+            color: #fff;
+            border-bottom: 0px solid #ebebeb;
+            border-radius: 0;
+        }
+
+        .str_wrap {
+            padding-left: 3em;
+            padding-right: 3em;
+            background: #fefefe;
+            height: 3em;
+            line-height: 3em;
+            font-size: 1.2em;
+        }
+
+        #container, #button-container {
+            max-width: 800px;
+            margin: 1em auto;
+        }
+
+        #pdf {
+            border: 1px solid silver;
+            border-radius: 3px;
+            background: #a4edba;
+            padding: 0.5em 1em;
+        }
+
+            #pdf i {
+                margin-right: 1em;
+            }
+
+        #container {
+            max-width: 800px;
+            margin: 1em auto;
+        }
+    </style>
+</head>
+
+<body class="page-container-bg-solid" style="position:absolute!important;top:0;left:0;right:0;bottom:0;overflow-y:auto;">
+    <div class="page-container">
+
+        <div class="page-content-wrapper">
+            <div class="page-content" style="margin-left:0!important;padding:10px;">
+                <div class="theme-panel">
+                    <div class="tour tooltips" data-container="body" data-placement="left" data-html="true" data-original-title="帮助" onclick="showTour()">
+                        <i class="icon-settings"></i>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="todo-ui">
+                            <div class="todo-content">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light ">
+                                            <div class="portlet-title">
+                                                <div class="caption caption-md">
+                                                    <i class="icon-note font-blue-madison"></i>
+                                                    <span class="caption-subject font-blue-madison bold uppercase">工作看板</span>
+                                                    <span class="caption-helper font-red">部门非管理人员KPI考核数据(此间统计均为工作时间统计,我们的目的是激励员工向既定的目标前进，同时对偏离既定路线的行为进行纠正)</span>
+                                                </div>
+                                            </div>
+                                            <div class="portlet-body" style="margin:0 auto;height:150px;">
+                                                <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+                                                    <div id="dashboard_stat" class="dashboard-stat green-meadow">
+                                                        <div class="visual">
+                                                            <i class="fa fa-shopping-cart fa-icon-medium"></i>
+                                                        </div>
+                                                        <div class="details">
+                                                            <div class="number">
+                                                                <span id="count_order" data-counter="counterup" data-value="@ViewBag.YWCRW"></span>
+                                                            </div>
+                                                            <div class="desc"> 已完成任务 </div>
+                                                        </div>
+                                                        <a id="dashboard_link" class="more" onclick="AddTabMenu('bc1046ec-cf18-4dd3-b340-359b008e55c7', '@Url.Content("/OA/OA_SWJB/Index")?state=0', '已完成任务', '', 'true');">
+                                                            View more
+                                                            <i class="m-icon-swapright m-icon-white"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+                                                    <div class="dashboard-stat blue">
+                                                        <div class="visual">
+                                                            <i class="fa fa-comments fa-icon-medium"></i>
+                                                        </div>
+                                                        <div class="details">
+                                                            <div class="number">
+                                                                <span id="count_address" data-counter="counterup" data-value="@ViewBag.JXZRW"></span>
+                                                            </div>
+                                                            <div class="desc"> 进行中任务 </div>
+                                                        </div>
+                                                        <a class="more" onclick="AddTabMenu('bc1046ec-cf18-4dd3-b340-359b008e55c7', '@Url.Content("/OA/OA_SWJB/Index")?state=1', '进行中任务', '', 'true');">
+                                                            View more
+                                                            <i class="m-icon-swapright m-icon-white"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+                                                    <div class="dashboard-stat yellow-casablanca">
+                                                        <div class="visual">
+                                                            <i class="fa fa-group fa-icon-medium"></i>
+                                                        </div>
+                                                        <div class="details">
+                                                            <div class="number">
+                                                                <span id="count_consigner" data-counter="counterup" data-value="@ViewBag.YQRW"></span>
+                                                            </div>
+                                                            <div class="desc"> 逾期任务 </div>
+                                                        </div>
+                                                        <a class="more" onclick="AddTabMenu('bc1046ec-cf18-4dd3-b340-359b008e55c7', '@Url.Content("/OA/OA_SWJB/Index")?state=2', '逾期任务', '', 'true');">
+                                                            View more
+                                                            <i class="m-icon-swapright m-icon-white"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+                                                    <div class="dashboard-stat purple">
+                                                        <div class="visual">
+                                                            <i class="fa fa-globe fa-icon-medium"></i>
+                                                        </div>
+                                                        <div class="details">
+                                                            <div class="number">
+                                                                <span id="count_sku" data-counter="counterup" data-value="@ViewBag.WKSRW"></span>
+                                                            </div>
+                                                            <div class="desc"> 未开始任务 </div>
+                                                        </div>
+                                                        <a class="more" onclick="AddTabMenu('bc1046ec-cf18-4dd3-b340-359b008e55c7', '@Url.Content("/OA/OA_SWJB/Index")?state=3', '未开始任务', '', 'true');">
+                                                            View more
+                                                            <i class="m-icon-swapright m-icon-white"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="portlet light " id="kpitb">
+                                            <div class="portlet-body" style="margin:0 auto;">
+                                                <div id="echarts_bar30" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="portlet light " id="kpitb">
+                                            <div class="portlet-body" style="margin:0 auto;">
+                                                <div id="echarts_bar50" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="portlet light" id="kqsjId">
+                                            <div class="portlet-title">
+                                                <div class="caption">
+                                                    <i class="fa fa-bar-chart font-green"></i>
+                                                    <span class="caption-subject font-green bold uppercase">节省金额</span>
+                                                    <span class="caption-helper cptitle"></span>
+                                                </div>
+                                            </div>
+                                            <div class="portlet-body">
+                                                <div id="echarts_bar15" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="portlet light" id="grjxId">
+                                            <div class="portlet-title">
+                                                <div class="caption">
+                                                    <i class="fa fa-line-chart font-green"></i>
+                                                    <span class="caption-subject font-green bold uppercase">个人绩效</span>
+                                                    <span class="caption-helper cptitle"></span>
+                                                </div>
+                                                <ul class="nav nav-tabs">
+                                                    @*<li class="active">
+                                                            <a href="#tab_3_1" data-toggle="tab"> 王运龙 </a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="#tab_3_2" data-toggle="tab"> 管流钢 </a>
+                                                        </li>*@
+                                                    @Html.Raw(ViewBag.Tab)
+                                                </ul>
+                                            </div>
+                                            <div class="portlet-body">
+                                                <div class="tab-content" id="personKpiId">
+                                                    @*<div class="tab-pane active" id="tab_3_1">
+                                                            <div id="echarts_bar23" class="chart" style="height: 300px;"> </div>
+                                                        </div>
+                                                        <div class="tab-pane" id="tab_3_2">
+                                                            <div id="echarts_bar31" style="height:300px;"></div>
+                                                        </div>*@
+                                                    @Html.Raw(ViewBag.TabPane)
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                                @*测试代码*@
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div id="container"></div>
+                                        <div id="button-container">
+                                            <button id="pdf">
+                                                <i class="fa fa-download"></i> Download PDF
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                @*测试结束代码*@
+
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light " id="kpilb">
+                                            <div class="portlet-title">
+                                                <div class="caption caption-md">
+                                                    <i class="icon-note font-blue-madison"></i>
+                                                    <span class="caption-subject font-blue-madison bold uppercase">工作任务项</span>
+                                                    <span class="caption-helper font-red"> 红色代表低效，蓝色代表时间安排过于宽松，应当注意此类数据！</span>
+                                                </div>
+                                            </div>
+                                            <div class="portlet-body" id="grid_List">
+                                                <table id="gridTable"></table>
+                                                <div class="row" style="width:700px;margin-top:5px;">
+                                                    <div class="col-xs-2">
+                                                        <i class="fa fa-check font-green-meadow"> 已结束</i>
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <i class="fa fa-circle font-grey-cascade"> 未开始</i>
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <i class="fa fa-circle font-green-meadow"> 处理中</i>
+                                                    </div>
+                                                    <div class="col-xs-2">
+                                                        <i class="fa fa-circle font-red"> 已逾期</i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="portlet light " id="lyzcId">
+                                            <div class="portlet-title tabbable-line">
+                                                <div class="caption caption-md">
+                                                    <i class="fa fa-pie-chart font-green"></i>
+                                                    <span class="caption-subject font-green bold uppercase">领用资产报表</span>
+                                                </div>
+                                                <ul class="nav nav-tabs">
+                                                    <li class="active">
+                                                        <a href="#tab_1_1" data-toggle="tab"> 电脑配件 </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="#tab_1_2" data-toggle="tab"> 行政用品 </a>
+                                                    </li>
+                                                    @*
+                                                        <li>
+                                                            <a href="#tab_1_3" data-toggle="tab"> 人员统计 </a>
+                                                        </li>*@
+                                                </ul>
+                                            </div>
+                                            <div class="portlet-body">
+                                                <div class="tab-content">
+                                                    <div class="tab-pane active" id="tab_1_1">
+                                                        <div class="portlet-body" id="grid_ListGDZC" style="height:300px;">
+                                                            <table id="gridPersonTable"></table>
+                                                        </div>
+                                                    </div>
+                                                    <div class="tab-pane" id="tab_1_2">
+                                                        <div id="echarts_bar21" style="height:300px;"></div>
+                                                    </div>
+                                                    <div class="tab-pane" id="tab_1_3">
+                                                        <div id="echarts_bar22" style="height:300px;"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="portlet light " id="pxzlId">
+                                            <div class="portlet-title tabbable-line">
+                                                <div class="caption caption-md">
+                                                    <i class="fa fa-line-chart font-green"></i>
+                                                    <span class="caption-subject font-green bold uppercase">部门培训资料</span>
+                                                </div>
+                                                <ul class="nav nav-tabs">
+                                                    <li class="active">
+                                                        <a href="#tab_2_1" data-toggle="tab"> 开发心得 </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="#tab_2_2" data-toggle="tab"> 技术文档 </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <div class="portlet-body">
+                                                <div class="tab-content">
+                                                    <div class="tab-pane active" id="tab_2_1">
+                                                        <div class="portlet-body" id="grid_ListGZXD" style="height:300px;">
+                                                            <table id="gridWorkTable"></table>
+                                                        </div>
+                                                    </div>
+                                                    <div class="tab-pane" id="tab_2_2">
+
+                                                    </div>
+
+                                                    @*<div class="tab-pane" id="tab_2_3">
+                                                            <div id="echarts_bar27" style="height:300px;"></div>
+                                                        </div>*@
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light " style="height:700px">
+                                            <div class="portlet-title tabbable-line">
+                                                <div class="caption caption-md">
+                                                    <i class="fa fa-pie-chart font-green"></i>
+                                                    <span class="caption-subject font-green bold uppercase">页面操作记录看板</span>
+                                                </div>
+                                            </div>
+                                            <div id="layout" class="layout" style="height:600px">
+                                                <!--左边-->
+                                                <div class="layoutPanel layout-west col-md-2">
+                                                    <div class="btnbartitle" style="width:200px">
+                                                        <div>
+                                                            导航目录
+                                                        </div>
+                                                    </div>
+                                                    <div class="ScrollBar" id="ItemsTree" style="height:500px;width:200px"></div>
+                                                    <div class="btnbartitle" style="width:200px">
+                                                        <div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-10">
+                                                    <div id="echarts_bar32" style="height:500px"></div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="portlet light " id="jfjkId">
+                                        <div class="portlet-title tabbable-line">
+                                            <div class="caption caption-md">
+                                                <i class="fa fa-pie-chart font-green"></i>
+                                                <span class="caption-subject font-green bold uppercase">ISS机房服务器实时监控</span>
+                                            </div>
+
+                                            <div id="str1" class="str_wrap">
+                                                <p style="color: red ">有服务器断开，请注意检查！</p>
+                                            </div>
+
+                                        </div>
+                                        <div class="portlet-body">
+                                            <div class="tab-content">
+                                                <iframe src="~/CommonModule/DeskTop/ServerComputerDisplay" allowtransparency="true" style="background-color: transparent" title="test" frameborder="0" width="100%" height="630px"></iframe>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    <!-- END CONTAINER -->
+    <!--[if lt IE 9]>
+    <script src="~/Content/Metronic/global/plugins/respond.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/excanvas.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/ie8.fix.min.js"></script>
+    <![endif]-->
+    <!-- BEGIN CORE PLUGINS -->
+    <!--脚本调用-->
+    <!---->
+    <script src="~/Content/Metronic/layouts/layout/scripts/layout.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/js.cookie.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-slimscroll/jquery.slimscroll.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.blockui.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/bootstrap-tour/bootstrap-tour.js" type="text/javascript"></script>
+    <!-- END CORE PLUGINS -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <script src="~/Content/Scripts/tree/tree.js"></script>
+    <script src="~/Content/Metronic/Custom/jqgrid/i18n/grid.locale-cn.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/Custom/jqgrid/jquery.jqGrid.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.sparkline.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/jquery.validate.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/additional-methods.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/select2/js/select2.full.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/moment.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/morris/morris.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/morris/raphael-min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.waypoints.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.counterup.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/amcharts.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/serial.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/pie.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/radar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/light.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/patterns.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/chalk.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/ammap.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/maps/js/worldLow.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amstockcharts/amstock.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/horizontal-timeline/horizontal-timeline.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.resize.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.categories.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-gl.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-ecStat.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-dataTool.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-bmap.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-simplex.js"></script>
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL SCRIPTS -->
+    <script src="~/Content/Metronic/global/scripts/app.js" type="text/javascript"></script>
+    <!-- END THEME GLOBAL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="~/Content/Metronic/apps/scripts/todo-2.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/pages/scripts/profile.min.js" type="text/javascript"></script>
+    <!--<script src="~/Content/Metronic/pages/scripts/charts-amcharts.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/pages/scripts/charts-echarts.js" type="text/javascript"></script>-->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/layouts/layout2/scripts/layout.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/layout2/scripts/demo.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-sidebar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-nav.min.js" type="text/javascript"></script>
+    <!-- END THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/Scripts/scrollbar/scrollbar.js"></script>
+    <script src="~/Content/Scripts/Index.js"></script>
+    <script src="~/Content/Scripts/echart-framework.js"></script>
+    <link href="~/Content/Scripts/js/css/default.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/js/css/normalize.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/js/css/liMarquee.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/js/jquery.liMarquee.js"></script>
+    <script src="~/Scripts/exporting.js"></script>
+    <script src="~/Scripts/highcharts-gantt.js"></script>
+    <script src="~/Scripts/highcharts-zh_CN.js"></script>
+    <link href="~/Scripts/font-awesome.min.css" rel="stylesheet" />
+    <script src="~/Scripts/stock.js"></script>
+    <style type="text/css">
+        .str_wrap {
+            padding-left: 3em;
+            padding-right: 3em;
+            background: #fefefe;
+            height: 3em;
+            line-height: 3em;
+            font-size: 1.2em;
+        }
+
+        #container {
+            max-width: 100%;
+            margin: 1em auto;
+        }
+    </style>
+    <script>
+        var Code = '@ViewBag.Code';
+        var id = '';
+        var myChart21, myChart22, myChart23, myChart24, myChart25, myChart26, myChart27, myChart28;
+        $(document).ready(function () {
+            $.jgrid.defaults.styleUI = "Bootstrap";
+            $('#str1').liMarquee();
+            GetGrid();
+            GetTree();
+            //加载表格,电脑固定资产数据
+            GetGridPersonGDZC();
+            // GetCostAccountView("echarts_bar32", ModuleId, ModuleName);
+            GetWorkGrid();
+            $(window).resize(function () {
+                $("#gridTable").setGridWidth($("#grid_List").width());
+            });
+            AjaxJson("/CommonModule/DeskTop/main", {}, function (data) {
+                for (var i = 0; i < data.length; i++) {
+                    switch (data[i].name) {
+                        case "部门月度按时完成率统计图":
+                            var opt1 = MyECharts.ChartOptionTemplates.Bar('部门月度按时完成率统计图', '%', data[i].charts);
+                            MyECharts.RenderChart(opt1, 'echarts_bar50');
+                            break;
+                        case "部门月度工作效率统计图":
+                            var opt1 = MyECharts.ChartOptionTemplates.Bar('部门月度工作效率统计图', '%', data[i].charts);
+                            MyECharts.RenderChart(opt1, 'echarts_bar30');
+                            break;
+                        case "部门月度节省成本统计图":
+                            var opt1 = MyECharts.ChartOptionTemplates.Bar('部门月度节省成本统计图', 'CNY', data[i].charts);
+                            MyECharts.RenderChart(opt1, 'echarts_bar15');
+                            break;
+                        case "快速开发平台页面操作图表":
+                            var opt = MyECharts.ChartOptionTemplates.Bar("快速开发平台页面操作图表", '', data[i].charts);
+                            MyECharts.RenderChart(opt, 'echarts_bar32');
+                            break;
+                        default:
+
+                    }
+
+                }
+
+                //var opt = MyECharts.ChartOptionTemplates.Bar("快速开发平台页面操作图表", '', data[3]);
+                //MyECharts.RenderChart(opt, 'echarts_bar32');
+                //var opt1 = MyECharts.ChartOptionTemplates.Bar('部门月度工作效率统计图', '%', data[1]);
+                //MyECharts.RenderChart(opt1, 'echarts_bar30');
+                //var opt1 = MyECharts.ChartOptionTemplates.Bar('部门月度节省成本统计图', 'CNY', data[2]);
+                //MyECharts.RenderChart(opt1, 'echarts_bar15');
+                //var opt1 = MyECharts.ChartOptionTemplates.Bar('部门月度按时完成率统计图', '%', data[0]);
+                //MyECharts.RenderChart(opt1, 'echarts_bar50');
+            });
+            //月工作效率
+            //AjaxJson("/OA/OA_SWJB/GetEChartData", { Code: Code }, function (data) {
+            //    var opt1 = MyECharts.ChartOptionTemplates.Bar('部门月度工作效率统计图', '%', data);
+            //    MyECharts.RenderChart(opt1, 'echarts_bar30');
+            //});
+            //月按时完成率
+            //AjaxJson("/OA/OA_SWJB/GetEChartDataAs", { Code: Code }, function (data) {
+            //    var opt1 = MyECharts.ChartOptionTemplates.Bar('部门月度按时完成率统计图', '%', data);
+            //    MyECharts.RenderChart(opt1, 'echarts_bar50');
+            //});
+            //月节省金额
+            //$.getJSON("/CommonModule/DeskTop/GetJsJeViewEChartData", { Code: Code }, function (data) {
+            //    var opt1 = MyECharts.ChartOptionTemplates.Bar('部门月度节省成本统计图', 'CNY', data);
+            //    MyECharts.RenderChart(opt1, 'echarts_bar15');
+            //});
+            //个人KPI绩效
+            GetPersonKPI();
+            $('a[href="#tab_1_2"]').on('shown.bs.tab', function (e) {
+            });
+            $('a[href="#tab_1_3"]').on('shown.bs.tab', function (e) {
+            });
+
+
+            $('a[href="#tab_2_1"]').on('shown.bs.tab', function (e) {
+            });
+            $('a[href="#tab_2_3"]').on('shown.bs.tab', function (e) {
+            });
+
+            tour.init();
+            tour.start();
+        });
+
+        var ModuleId = "", ModuleName = "";
+        //加载左边树
+        function GetTree() {
+            var itemtree = {
+                onnodeclick: function (item) {
+                    ModuleId = item.id;            //ID
+                    ModuleName = item.text;        //名称
+                    GetCostAccountView("echarts_bar32", ModuleId, ModuleName);
+                },
+                url: "@Url.Content("~/CommonModule/DeskTop/Getlister")"
+            };
+            $("#ItemsTree").treeview(itemtree);
+        }
+
+        function GetCostAccountView(controlId, id, name) {
+            AjaxJson("/CommonModule/DeskTop/GetPagetb", { ModuleId: id }, function (data) {
+                var opt = MyECharts.ChartOptionTemplates.Bar(name + "页面操作图表", '', data);
+                MyECharts.RenderChart(opt, controlId);
+            });
+        }
+
+        function GetPersonKPI() {
+            PersonKPI($("#echarts_bar0").attr('name'), 'echarts_bar0');
+
+            for (var k = 0; k < $("#personKpiId div.tab-pane").length; k++) {
+                $('a[href="#tab_3_' + (k + 1) + '"]').bind("click", { index: k }, clickHandler);
+            }
+        }
+        function clickHandler(event) {
+            var i = event.data.index;
+            $('a[href="#tab_3_' + (i + 1) + '"]').on('shown.bs.tab', function (e) {
+                PersonKPI($("#echarts_bar" + i).attr('name'), 'echarts_bar' + i);
+            });
+        }
+
+        function PersonKPI(userid, controlId) {
+            AjaxJson("/OA/OA_SWJB/GetEChartData", { personId: userid, Code: Code }, function (data) {
+                var opt1 = MyECharts.ChartOptionTemplates.Bar('个人工作效率统计', '%', data);
+                MyECharts.RenderChart(opt1, controlId);
+            });
+        }
+
+        //加载表格
+        function GetGrid() {
+            $("#gridTable").jqGrid({
+                url: "@Url.Content("~/OA/OA_SWJB/GridPageListJsonReport")?Code=" + Code,
+                datatype: "json",
+                height: 'auto',
+                autowidth: true,
+                colModel: [
+                        { label: 'id', name: 'id', index: 'id', width: 0, align: '', sortable: true, hidden: true },
+                          { label: '事务发起人', name: 'jbrname', index: 'jbrname', width: 100, align: '', sortable: true, hidden: true },
+                        { label: '事务标题', name: 'title', index: 'title', width: 300, align: '', sortable: true },
+                        { label: '交办内容', name: 'jbnr', index: 'jbnr', width: 0, align: '', sortable: true, hidden: true },
+                        { label: '交办人id', name: 'userid', index: 'userid', width: 0, align: '', sortable: true, hidden: true },
+                        { label: '交办人姓名', name: 'username', index: 'username', width: 100, align: '', sortable: true, summaryType: 'count' },
+
+                         {
+                             label: '交期', name: 'jssj', index: 'jssj', width: 120, align: '', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                                 return formatDate(cellvalue, 'yyyy-MM-dd hh:mm');
+                             }
+                         },
+                          {
+                              label: '完成时间', name: 'wcsj', index: 'wcsj', width: 120, align: '', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                                  return formatDate(cellvalue, 'yyyy-MM-dd hh:mm');
+                              }
+                          },
+                           { label: '预期(M)', name: 'yqsj', index: 'yqsj', width: 60, align: '', sortable: true },
+                        { label: '实际(M)', name: 'sjtime', index: 'sjtime', width: 60, align: '', sortable: true },
+                        //{ label: '实际(Minutes)', name: 'sjtime', index: 'sjtime', width: 100, align: '', sortable: true, formatter: "number", summaryType: 'sum', summaryTpl: '<b>ALL: {0}</b>' },
+                        {
+                            label: '<font color=\'red\'>按时？</font>', name: 'isas', index: 'isas', width: 50, align: '', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                var _isas = cellvalue;
+                                if (_isas == "未按时") {
+                                    _isas = '<i class="fa fa-circle font-red" style="margin-left:10px;"></i>';
+
+                                } else if (_isas == "按时") {
+                                    _isas = '<i class="fa fa-check font-green-meadow" style="margin-left:10px;"></i>';
+                                }
+                                return _isas;
+                            }
+                        },
+                        {
+                            label: '工作效率(%)', name: 'dgrwxl', index: 'dgrwxl', width: 80, align: '', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                                if (parseFloat(cellvalue) < 100) {
+                                    return "<font color='red'>" + cellvalue + "</font>";
+                                } else if (parseFloat(cellvalue) > 120) {
+                                    return "<font color='blue'>" + cellvalue + "</font>";
+                                } else {
+                                    return "<font color='green'>" + cellvalue + "</font>";
+                                }
+                            }
+                        },
+                         {
+                             label: '状态', name: '', index: '', width: 40, align: '', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                                 if (rowObject.sjtime != 0) {
+                                     if (parseFloat(rowObject.dgrwxl) >= 100) {
+                                         return '<i class="fa fa-thumbs-up font-green-meadow" style="margin-left:10px;"></i>';
+                                     } else {
+                                         return '<i class="fa fa-thumbs-down font-red-pink" style="margin-left:10px;"></i>';
+                                     }
+                                 } else {
+                                     return '<i class="fa fa-wrench faa-wrench animated  font-green-meadow" style="margin-left:10px;"></i>';
+                                 }
+                             }
+                         },
+                        { label: '事务发起人id', name: 'jbrid', index: 'jbrid', width: 0, align: '', sortable: true, hidden: true },
+
+                         { label: '事务状态', name: 'state', index: 'state', width: 0, align: '', sortable: true, hidden: true },
+                         //{ label: '是否延期', name: 'isyq', index: 'isyq', width: 0, align: '', sortable: true },
+                        {
+                            label: '进度', name: 'isyq', index: 'isyq', width: 50, align: '', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                var _isyq = cellvalue;
+                                if (_isyq == "已结束") {
+                                    _isyq = '<i class="fa fa-check font-green-meadow" style="margin-left:10px;"></i>';
+                                } else if (_isyq == "任务未开始") {
+                                    _isyq = '<i class="fa fa-circle font-grey-cascade" style="margin-left:10px;"></i>';
+                                } else if (_isyq == "正在处理中") {
+                                    _isyq = '<i class="fa fa-circle font-green-meadow" style="margin-left:10px;"></i>';
+                                } else if (_isyq == "已逾期") {
+                                    _isyq = '<i class="fa fa-circle font-red" style="margin-left:10px;"></i>';
+                                }
+                                return _isyq;
+                            }
+                        },
+                ],
+                pager: "false",
+                sortname: 'jssj',
+                sortorder: 'desc',
+                rownumbers: true,
+                shrinkToFit: true,
+                gridview: true,
+                rowNum: -1,//显示全部数据
+                grouping: true,
+                groupingView: {
+                    groupField: ['username'],
+                    groupColumnShow: [false],
+                    groupText: ['<b>{0}    总任务数： <font color="red"> {username}</font></b> '],
+                    groupCollapse: false,
+                    groupOrder: ['asc'],
+                    groupSummary: [false],
+                    showSummaryOnHide: true,
+                    groupDataSorted: true
+                },
+                footerrow: false,
+                userDataOnFooter: false,
+
+                ondblClickRow: function (rowid, iRow, iCol, e) {
+                    btn_detail();
+                }
+            });
+        }
+
+        //明细
+        function btn_detail() {
+            var KeyValue = GetJqGridRowValue("#gridTable", "id");
+            if (IsChecked(KeyValue)) {
+                var url = "/OA/OA_SWJB/Detail?KeyValue=" + KeyValue;
+                Dialog(url, "Detail", "明细", 820, 500, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            }
+        }
+
+        //向导
+        var tour = new Tour({
+            steps: [
+                {
+                    element: "",
+                    title: "开始向导",
+                    content: "部门KPI工作看板"
+                },
+                {
+                    element: "#dashboard_stat",
+                    title: "已完成任务",
+                    placement: "auto",
+                    content: "部门已完成任务显示在这里"
+                },
+                {
+                    element: "#dashboard_link",
+                    title: "已完成任务详细",
+                    placement: "auto",
+                    content: "点击这里查看详细页面"
+                },
+                {
+                    element: "#kpitb",
+                    title: "部门工作效率月度统计",
+                    placement: "auto",
+                    content: "部门工作效率月度统计"
+                },
+                {
+                    element: "#kpilb",
+                    placement: "auto",
+                    title: "部门人员任务详情",
+                    content: "部门人员所有任务</br>双击条目查看任务详情"
+                },
+                {
+                    element: "#grjxId",
+                    placement: "auto",
+                    title: "个人KPI数据",
+                    content: "此处是部门中每个人的每月KPI数据"
+                },
+                {
+                    element: "#kqsjId",
+                    placement: "auto",
+                    title: "考勤数据详情",
+                    content: "该模块展示个人考勤数据"
+                },
+                {
+                    element: "#lyzcId",
+                    placement: "auto",
+                    title: "部门领用资产详情",
+                    content: "部门人员领用资产一览表"
+                },
+                {
+                    element: "#pxzlId",
+                    placement: "auto",
+                    title: "部门人员培训资料详情",
+                    content: "部门人员所有培训资料数据"
+                },
+                 {
+                     element: "#jfjkId",
+                     placement: "auto",
+                     title: "公司机房服务器详情",
+                     content: "公司机房服务器通断状态显示"
+                 },
+                {
+                    element: "",
+                    title: "完成向导",
+                    content: "请开始审阅部门工作"
+                }
+            ],
+            backdrop: true,
+            orphan: true,
+            template: '<div class="popover" role="tooltip"> <div class="arrow"></div> <h3 class="popover-title"></h3> <div class="popover-content"></div> <div class="popover-navigation"> <div class="btn-group"> <button class="btn btn-sm blue-hoki btn-outline" data-role="prev">上一步</button> <button class="btn btn-sm blue-hoki btn-outline" style="margin-left:8px;" data-role="next">下一步</button> <button class="btn btn-sm red-sunglo" style="margin-left:8px;" data-role="pause-resume" data-pause-text="暂停" data-resume-text="继续">暂停</button> </div> <button class="btn btn-sm green" style="margin-left:50px;" data-role="end">结束向导</button> </div> </div>'
+        });
+        function showTour() {
+            tour.restart();
+        }
+        //加载表格,电脑固定资产数据
+        function GetGridPersonGDZC() {
+            $("#gridPersonTable").jqGrid({
+                url: "/OA/OA_GDZC/GetPersonGDZCData",
+                datatype: "json",
+                height: jqGridHpReport("grid_ListGDZC") + 50,
+                autowidth: true,
+                colModel: [
+                        { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                        { label: '电脑类型', name: 'computertype', index: 'computertype', width: 0, align: 'left', sortable: true },
+                        { label: '计算机名', name: 'pcname', index: 'pcname', width: 0, align: 'left', sortable: true },
+                        { label: '型号', name: 'version', index: 'version', width: 200, align: 'left', sortable: true },
+                        {
+                            label: '购买年月', name: 'tobuytime', index: 'tobuytime', width: 0, align: 'left', sortable: true,
+                            formatter: function (cellvalue, options, rowObject) {
+                                return formatDate(cellvalue, 'yyyy-MM-dd');
+                            }
+                        },
+                        { label: '保管人', name: 'keeper', index: 'keeper', width: 0, align: 'left', sortable: true },
+                ],
+                pager: "",
+                sortname: 'createdate',
+                sortorder: 'desc',
+                rownumbers: true,
+                shrinkToFit: true,
+                gridview: true,
+            });
+        }
+
+        AjaxJson("/OA/OA_SWJB/JDTSel", {}, function (data) {
+            debugger
+            var html = "";
+            // const strToObj = JSON.parse(html)
+            //	项目进度展示图表
+            var today = new Date(),
+         day = 1000 * 60 * 60 * 24,
+        // Utility functions
+        dateFormat = Highcharts.dateFormat,
+        defined = Highcharts.defined,
+        isObject = Highcharts.isObject,
+        reduce = Highcharts.reduce;
+            // Set to 00:00:00:000 today
+            debugger
+            today.setUTCHours(0);
+            today.setUTCMinutes(0);
+            today.setUTCSeconds(0);
+            today.setUTCMilliseconds(0);
+           
+            today = today.getTime();
+            var dataT = [];
+            var one = {
+                name: '服务列表',
+                id: 'new_offices',
+                owner: 'ISS'
+            };
+            dataT.push(one);
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                
+                dataT.push({
+                    name: data[i].title,
+                    id: 'prepare_building',
+                    parent: 'new_offices',
+                    start: data[i].ajhksj*1,
+                    end: data[i].ajhjss*1,
+                    //start: today - (2 * day),
+                    //end: today + (6 * day),
+                    completed: {
+                        amount: data[i].rwjdx * 0.01
+                    },
+                    owner: data[i].aclr,
+                });
+            }
+
+            debugger
+            Highcharts.ganttChart('container', {
+                title: {
+                    text: '	项目进度展示图表'
+                },
+                xAxis: {
+                    minPadding: 0.10,
+                    maxPadding: 0.10
+                },
+                //xAxis: {
+                //    currentDateIndicator: true,
+                //    min: today - 15 * day,
+                //    max: today + 15 * day
+                //},
+                navigator: {
+                    enabled: true,
+                    series: {
+                        type: 'gantt',
+                    },
+                    yAxis: {
+                        uniqueNames: true
+                    }
+                },
+              
+
+
+
+                series: [{
+                    name: 'ISS',
+                    data: dataT
+                }
+                ],
+                tooltip: {
+                    pointFormatter: function () {
+                        var point = this,
+                            format = '%e. %b',
+                            options = point.options,
+                            completed = options.completed,
+                            amount = isObject(completed) ? completed.amount : completed,
+                            status = ((amount || 0) * 100) + '%',
+                            lines;
+                        lines = [{
+                            value: point.name,
+                            style: 'font-weight: bold;'
+                        }, {
+                            title: '开始时间',
+                            value: dateFormat(format, point.start)
+                        }, {
+                            visible: !options.milestone,
+                            title: '结束时间',
+                            value: dateFormat(format, point.end)
+                        }, {
+                            title: '完成度',
+                            value: status
+                        }, {
+                            title: '责任人',
+                            value: options.owner || 'unassigned'
+                        }];
+                        return reduce(lines, function (str, line) {
+                            var s = '',
+                                style = (
+                                    defined(line.style) ? line.style : 'font-size: 0.8em;'
+                                );
+                            if (line.visible !== false) {
+                                s = (
+                                    '<span style="' + style + '">' +
+                                    (defined(line.title) ? line.title + ': ' : '') +
+                                    (defined(line.value) ? line.value : '') +
+                                    '</span><br/>'
+                                );
+                            }
+                            return str + s;
+                        }, '');
+                    }
+                },
+               
+            });
+            debugger
+            document.getElementById('pdf').addEventListener('click', function () {
+                Highcharts.charts[0].exportChart({
+                    type: 'application/pdf'
+                });
+            });
+        });
+        // Activate the custom button
+
+
+
+
+        //加载表格
+        function GetWorkGrid() {
+            $("#gridWorkTable").jqGrid({
+                url: "@Url.Content("~/OA/OA_InformationPublish/GridPageJsonNew")?newsType=6",
+                datatype: "json",
+                height: jqGridHpReport("grid_ListGZXD") + 50,
+                autowidth: true,
+                colModel: [
+                    { label: '信息编号', name: 'informationid', index: 'informationid', width: 0, align: '', sortable: true, hidden: true },
+                    { label: '信息主题', name: 'subject', index: 'subject', width: 500, align: '', sortable: true },
+                    { label: '发布人', name: 'publisher', index: 'publisher', width: 80, align: '', sortable: true },
+                    {
+                        label: '发布日期', name: 'publishdate', index: 'publishdate', width: 200, align: '', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                        }
+                    },
+                    //{ label: '浏览次数', name: 'VisitCount', index: 'VisitCount', width: 0, align: '',sortable: true  },
+                ],
+                pager: "",
+                sortname: 'publishdate',
+                sortorder: 'desc',
+                rownumbers: true,
+                shrinkToFit: true,
+                gridview: true,
+                ondblClickRow: function (rowid, iRow, iCol, e) {
+                    var KeyValue = GetJqGridRowValue("#gridWorkTable", "informationid");
+                    if (IsChecked(KeyValue)) {
+                        var url = "/OA/OA_InformationPublish/Detail?KeyValue=" + KeyValue;
+                        Dialog(url, "Detail", "明细", 1000, 600);
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

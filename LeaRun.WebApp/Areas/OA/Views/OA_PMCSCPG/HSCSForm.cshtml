@@ -1,0 +1,206 @@
+﻿@{
+    ViewBag.Title = "核数过灯选择页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var createdate = GetQuery('createdate');//主键
+
+    $(function () {
+        BindDropItem("select[name='gx0']", "工序", "工序");
+        BindDropItem("select[name='zxjg0']", "是否完成", "是否完成");
+        //BindDropItemNew("select[name='wo0']", "请选择");
+        //BindDropItemNewTo("select[name='pc0']", "请选择");
+        InitControl();
+        $("#Button_Add").click(addcjfaq);
+        $("#Button_AddAQ").click(addcjf);
+    })
+    function BindDropItemNew(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        getAjax('/OA/OA_PMCSCPG/BinDingItemsJsonTo2', {}, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $.each(itemjson, function (i) {
+                $(ControlId).append($("<option></option>").val(itemjson[i].code).html(itemjson[i].fullname));
+            });
+            Loading(false);
+        });
+    }
+    function BindDropItemNewTo(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        getAjax('/OA/OA_PMCSCPG/BinDingItemsJsonTo', {}, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $.each(itemjson, function (i) {
+                $(ControlId).append($("<option></option>").val(itemjson[i].code).html(itemjson[i].fullname));
+            });
+            Loading(false);
+        });
+    }
+    function OnChagne_CPXH(i) {
+
+        debugger
+        var cpxh = $("select[name='pc" + i + "']").val()
+        $("select[name='wo" + i + "']").empty();
+        AjaxJson("/OA/OA_PMCSCPG/LjhsrTo", { KeyValue: cpxh }, function (data) {
+            for (var g = 0; g < data.workOrd.length; g++) {
+                $("select[name='wo" + i + "']").append("<option>" + data.workOrd[g].workord + "</option>");
+            }
+        });
+
+    }
+    function selectList(g) {
+        debugger
+        var url = "/MFG/MFG_SCLH/MSCCZJT?num=" + g;
+        openDialog(url, "XZJT", "选择机台", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    var i = 1;
+    var k = 1;
+    function addcjf() {
+
+        $("#hynr").append('<tr id="hynr' + i + '">' +
+            '<td class="formValue"> <input id="[' + i + '].type" name ="type' + i + '" class="txtselect" readonly="readonly"  style="text-align:center" /></td>' +
+          '<td class="formValue"><input id="[' + i + '].lhmc' + '" name ="lhmc' + i + '" maxlength=50  readonly="readonly"   type="text"  style="text-align:center" class="txt"   /></td>' +
+          '<td class="formValue"><input id="[' + i + '].xhbm' + '" name ="xhbm' + i + '" maxlength=50  readonly="readonly"  type="text" style="text-align:center" class="txt"   readonly="readonly"  onclick="selectSubject('+i+')"  /></td>' +
+
+           '</tr>');
+
+        i++;
+    }
+
+    function Deletecjf(id) {
+        if (id == 0) return;
+        $("#hynr" + id).remove();
+
+        arrobj = $("select[name^='wo']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].wo');
+            $(arrobj[j]).attr('name', 'wo' + j);
+        });
+        arrobj = $("select[name^='pc']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].pc');
+            $(arrobj[j]).attr('name', 'pc' + j);
+        });
+        arrobj = $("select[name^='gx']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].gx');
+            $(arrobj[j]).attr('name', 'gx' + j);
+        });
+
+        i--;
+    }
+    function setScqk() {
+        AjaxJson("/OA/OA_PMCSCPG/SetSgqk", { KeyValue: KeyValue, createdate: createdate }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjf();
+                }
+                var lhmc = $("input[name = 'lhmc" + j + "']");
+                if (lhmc.attr('id')) {
+                    var value = $.trim(data[j].lhmc).replace("&nbsp;", "");
+                    lhmc.val(value);
+                }
+                var xhbm = $("input[name = 'xhbm" + j + "']");
+                if (xhbm.attr('id')) {
+                    var value = $.trim(data[j].xhbm).replace("&nbsp;", "");
+                    xhbm.val(value);
+                }
+                var type = $("input[name = 'type" + j + "']");
+                if (type.attr('id')) {
+                    var value = $.trim(data[j].type).replace("&nbsp;", "");
+                    type.val(value);
+                }
+
+            });
+
+        });
+    }
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                setScqk();
+                SetAqqk();
+                SHowpc();
+            });
+        }
+    }
+    function selectSubject(t) {
+        var type = $("input[name='lhmc" + t + "']").val()
+        openDialog("/OA/OA_PMCSCPG/DJSFIndex?type=" + type, "", "编号", 800, 600, function (iframe) {
+        
+            var type = $("input[name='xhbm" + t + "']").val($.trim(iframe.toolcode))
+        
+            iframe.AcceptClick();
+            //;
+        })
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_PMCSCPG/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            //closeDialog();
+        });
+    }
+</script>
+<style>
+    * {
+        font-size: 20pt;
+    }
+
+    .form .formValue .txt, .form .formValue .txtselect, .form .formValue .txtArea {
+        font-size: 15pt;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+
+        <tr>
+            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                <table class="form" id="hynr" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:center;width:5%">类型</th>
+                        <th class='formTitle ' style="text-align:center;width:8%">料号</th>
+                        <th class='formTitle ' style="text-align:center;width:15%">序号</th>
+
+                    </tr>
+                    <tr id="hynr0">
+                        <td class="formValue">
+                            <input id="[0].type" name="type0" style="text-align:center" readonly="readonly" maxlength=50 type="text" class="txt" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].lhmc" readonly="readonly" style="text-align:center" name="lhmc0" maxlength=50 type="text" class="txt" />
+                            @*<input id="[0].wo" name="wo0" maxlength=50 type="text" class="txt" />*@
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].xhbm" style="text-align:center" name="xhbm0" maxlength=50 type="text" class="txt"  readonly="readonly" placeholder="原材料无需选择用于展示" />
+                        </td>
+
+
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+
+
+    </table>
+</form>

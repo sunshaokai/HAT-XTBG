@@ -1,0 +1,400 @@
+﻿@{
+    ViewBag.Title = "SalesFXIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    function GetGrid() {
+        //加载数据
+        $('#gridTable').jqGrid({
+            url: "@Url.Content("/OA/Saler/SalesMainList")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 50, align: '', sortable: true, hidden: true },
+                { label: 'proformainvoiceid', name: 'proformainvoiceid', index: 'proformainvoiceid', width: 80, align: '', sortable: true, hidden: true },
+                { label: '发货单号', name: 'fhdh', index: 'fhdh', width: 90, align: '', sortable: true },
+                      { label: '客户名称', name: 'customershortname', index: 'customershortname', width: 60, align: '', sortable: true },
+                    { label: '公司名称', name: 'customername', index: 'customername', width: 200, align: '', sortable: true, hidden: true },
+                    { label: '地址', name: 'address', index: 'address', width: 245, align: '', sortable: true, hidden: true },
+                    { label: '客户编码', name: 'shipto', index: 'shipto', width: 100, align: '', sortable: true, hidden: true },
+                    { label: '收货人', name: 'contactname', index: 'contactname', width: 100, align: '', sortable: true, hidden: true },
+                    { label: '联系电话', name: 'phoneno', index: 'phoneno', width: 130, align: '', sortable: true, hidden: true },
+                    { label: '币别', name: 'currency', index: 'currency', width: 100, align: '', sortable: true },
+                    { label: '货款总额', name: 'hktotal', index: 'hktotal', width: 130, align: '', sortable: true },
+                    { label: '模具总额', name: 'mjtotal', index: 'mjtotal', width: 130, align: '', sortable: true, hidden: true },
+                    { label: '运单号', name: 'waybillnumber', index: 'waybillnumber', width: 130, align: '', sortable: true },
+                    { label: '账款到期日', name: 'maturitydate', index: 'maturitydate', width: 180, align: '', sortable: true },
+                    { label: '已经收货款额', name: 'receivedamount', index: 'receivedamount', width: 130, align: '', sortable: true, hidden: true },
+                    { label: '控制单号', name: '控制单号', index: '控制单号', width: 130, align: '', sortable: true},
+                     {
+                         label: '邮编', name: 'youb', index: 'youb', width: 50, align: '', sortable: true, hidden: true
+                     },
+                    { label: '顾客文件随货发运', name: 'gkwj', index: 'gkwj', width: 50, align: '', sortable: true, hidden: true },
+                  { label: '运费', name: 'yunf', index: 'yunf', width: 50, align: '', sortable: true, hidden: true },
+                  { label: '付款方式', name: 'fhway', index: 'fhway', width: 80, align: '', sortable: true, hidden: true },
+                  { label: '货运公司', name: 'hycompany', index: 'hycompany', width: 80, align: '', sortable: true, hidden: true },
+                   {
+                       label: '形式发票', name: 'xsfp', index: '', width: 80, align: '', sortable: true,
+                       formatter: function (cellvalue, options, rowObject) {
+                           if (rowObject.proformainvoiceid == "" || rowObject.proformainvoiceid == null)
+                               return "<font color='red'>未生成</font>";
+                           else if (rowObject.proformainvoiceid != "" && rowObject.proformainvoiceid != null)
+                               return "<font color='blue'>已生成</font>";
+                           else
+                               return "<font color='red'>未生成</font>";
+                       }
+                   },
+                  {
+                      label: '财务审核', name: 'cwsh', index: 'cwsh', width: 80, align: '', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          if (cellvalue == 0)
+                              return "<font color='red'>未审核</font>";
+                          else if (cellvalue == 1)
+                              return "<font color='blue'>已提交</font>";
+                          else if (cellvalue == 2)
+                              return "<font color='blue'>审核通过</font>";
+                          else if (cellvalue == 3)
+                              return "<font color='blue'>审核未过</font>";
+                      }
+                  },
+                  {
+                      label: '仓库审核', name: 'cksh', index: 'cksh', width: 80, align: '', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          if (cellvalue == 0)
+                              return "<font color='red'>未审核</font>";
+                          else if (cellvalue == 1)
+                              return "<font color='blue'>已提交</font>";
+                          else if (cellvalue == 2)
+                              return "<font color='blue'>审核通过</font>";
+                          else if (cellvalue == 3)
+                              return "<font color='blue'>审核未过</font>";
+                      }
+                  },
+                   {
+                       label: '开票状态', name: 'kpzt', index: 'kpzt', width: 80, align: '', sortable: true,
+                       formatter: function (cellvalue, options, rowObject) {
+                           if (cellvalue == '1')
+                               return "<font color='blue'>已开票</font>";
+                           else 
+                               return "<font color='red'>未开票</font>";
+                       }
+                   },
+            ],
+            pager: "#gridPager",
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'orddate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    };
+    function btn_Xsfp() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var opi = {
+                CustomerName: GetJqGridRowValue("#gridTable", "customershortname"),
+                InvoiceNo: GetJqGridRowValue("#gridTable", "fhdh"),
+                Attention: GetJqGridRowValue("#gridTable", "contactname"),
+                TEL: GetJqGridRowValue("#gridTable", "phoneno")
+            };
+            var array = new Array();
+            array.push(JSON.stringify(opi));
+            var arrayFinal = {
+                opi: "[" + eval(array) + "]",
+            };
+            var proformainvoiceid = GetJqGridRowValue("#gridTable", "proformainvoiceid");
+            AjaxJson("/OA/OA_ProformaInvoice/SetRowData", arrayFinal, function (data) {
+                var url = "/OA/OA_ProformaInvoice/OverForm?KeyValue=" + proformainvoiceid;
+                openDialog(url, "OA_ProformaInvoiceForm", "形式发票数据", 600, 500, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            });
+        }
+    }
+
+    function btn_packlist() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cwsh = GetJqGridRowValue("#gridTable", "cwsh");
+        if (cwsh.indexOf("未审核") != -1 || cwsh.indexOf("审核未过") != -1) {
+            if (KeyValue != "") {
+                var url = "/OA/Saler/SalesFXXDForm?KeyValue=" + KeyValue;
+                FullopenDialog(url, "SalesFXXDForm", "箱单数据", function (iframe) {
+                    iframe.AcceptClick();
+                });
+            }
+        }
+        else {
+            tipDialog("已提交无法修改！", 3, -1);
+        }
+    }
+
+    function btn_form() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cwsh = GetJqGridRowValue("#gridTable", "cwsh");
+        if (cwsh.indexOf("未审核") != -1 || cwsh.indexOf("审核未过") != -1) {
+            if (KeyValue != "") {
+                var url = "/OA/Saler/SalesFXForm?KeyValue=" + KeyValue;
+                FullopenDialog(url, "SalesOrderForm", "修改", function (iframe) {
+                    iframe.AcceptClick();
+                });
+            }
+        }
+        else {
+            tipDialog("已提交无法修改！", 3, -1);
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/Saler/DeleteSalesFXIndex', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    function btn_Detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (KeyValue != "") {
+            var url = "/OA/Saler/SalesFXDetail?KeyValue=" + KeyValue;
+            Dialog(url, "SalesFXDetail", "详情", 820, 495, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    function btn_Submit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cwsh = GetJqGridRowValue("#gridTable", "cwsh");
+        var xsfp = GetJqGridRowValue("#gridTable", "xsfp");
+        if (xsfp.indexOf("已生成") != -1) {
+
+
+            if (cwsh.indexOf("未审核") != -1 || cwsh.indexOf("审核未过") != -1) {
+                if (IsChecked(KeyValue)) {
+                    AjaxJson("/OA/Saler/SalesSubmit", { KeyValue: KeyValue }, function (data) {
+                        if (data.strJson != 1) {
+                            tipDialog("已提交审核！", 3, 1);
+                            windowload();
+                        } else {
+                            tipDialog("提交失败！", 3, -1);
+                        }
+                    });
+                }
+            }
+            else {
+                tipDialog("请不要重复提交！", 3, -1);
+            }
+        }
+        else {
+            tipDialog("请生成形式发票后提交！", 3, -1);
+        }
+    }
+
+    function btn_Pass() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cwsh = GetJqGridRowValue("#gridTable", "cwsh");
+        if (cwsh.indexOf("已提交") != -1 || cwsh.indexOf("审核未过") != -1) {
+            if (IsChecked(KeyValue)) {
+                AjaxJson("/OA/Saler/SalesPass", { KeyValue: KeyValue }, function (data) {
+                    if (data.strJson != 1) {
+                        tipDialog("审核通过！", 3, 1);
+                        windowload();
+                    } else {
+                        tipDialog("未完成操作！", 3, -1);
+                    }
+                });
+            }
+        }
+        else {
+            tipDialog("该数据尚未提交审核或者已经审核通过！", 3, -1);
+        }
+    }
+
+    function btn_Over() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cwsh = GetJqGridRowValue("#gridTable", "cwsh");
+        if (cwsh.indexOf("已提交") != -1 || cwsh.indexOf("审核通过") != -1) {
+            if (IsChecked(KeyValue)) {
+                AjaxJson("/OA/Saler/SalesOver", { KeyValue: KeyValue }, function (data) {
+                    if (data.strJson != 1) {
+                        tipDialog("该数据已打回！", 3, 1);
+                        windowload();
+                    } else {
+                        tipDialog("未完成操作！", 3, -1);
+                    }
+                });
+            }
+        }
+        else {
+            tipDialog("该数据尚未提交审核或者审核未通过！", 3, -1);
+        }
+    }
+
+    function btn_PassCK() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cwsh = GetJqGridRowValue("#gridTable", "cksh");
+        if (cwsh.indexOf("已提交") != -1 || cwsh.indexOf("审核未过") != -1) {
+            if (IsChecked(KeyValue)) {
+                AjaxJson("/OA/Saler/CKPass", { KeyValue: KeyValue }, function (data) {
+                    if (data.strJson != 1) {
+                        tipDialog("审核通过！", 3, 1);
+                        windowload();
+                    } else {
+                        tipDialog("未完成操作！", 3, -1);
+                    }
+                });
+            }
+        }
+        else {
+            tipDialog("该数据尚未提交审核或者已经审核通过！", 3, -1);
+        }
+    }
+
+    function btn_OverCK() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var cwsh = GetJqGridRowValue("#gridTable", "cksh");
+        if (cwsh.indexOf("已提交") != -1 || cwsh.indexOf("审核通过") != -1) {
+            if (IsChecked(KeyValue)) {
+                AjaxJson("/OA/Saler/CKOver", { KeyValue: KeyValue }, function (data) {
+                    if (data.strJson != 1) {
+                        tipDialog("该数据已打回！", 3, 1);
+                        windowload();
+                    } else {
+                        tipDialog("未完成操作！", 3, -1);
+                    }
+                });
+            }
+        }
+        else {
+            tipDialog("该数据尚未提交审核或者审核未通过！", 3, -1);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/Saler/GridPageList")?keywords=" + escape(keywords), page: 1
+        }).trigger('reloadGrid');
+    }
+    //下载
+    function btn_downFile() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            confirmDialog("下载提示", "累了吗？不要急，下载完这些就能发货了" + '<i class="fa fa-thumbs-up font-green-meadow" style="margin-left:10px;"></i>',
+                function (data) {
+                    var url = '/OA/Saler/DownFile?KeyValue=' + KeyValue + '&type=1';
+                    location.href = url;
+                },
+                function (data) {
+                    var url = '/OA/Saler/DownFile?KeyValue=' + KeyValue + '&type=2';
+                    location.href = url;
+                },
+                function (data) {
+                    var url = '/OA/Saler/DownFile?KeyValue=' + KeyValue + '&type=3';
+                    location.href = url;
+                },
+                function (data) {
+                    var url = '/OA/Saler/DownFile?KeyValue=' + KeyValue + '&type=4';
+                    location.href = url;
+                });
+        }
+    }
+    function confirmDialog(_title, msg, callBack, callBack2, callBack3, callBack4) {
+        top.layer.confirm(msg, {
+            title: _title,
+            area: "425px",
+            skin: 'layui-layer-molv',
+            btn: ['发货单', '形式发票', '出口报关单', '箱单', '取消'],
+            btn3: function (index, layero) {
+                callBack3(true);
+                return true;
+            },
+            btn4: function (index, layero) {
+                callBack4(true);
+                return true;
+            }
+        }, function (index, layero) {
+            top.layer.close(index);
+            callBack(true);
+            return true;
+        }, function (index) {
+            top.layer.close(index);
+            callBack2(true);
+            return true;
+        });
+    }
+    //申请开票
+    function Sqkp() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (KeyValue != "") {
+            var url = "/OA/Saler/SalesKPsqxg?KeyValue=" + KeyValue;
+            FullopenDialog(url, "SalesKPsqxg", "申请开票", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+        //var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        //if (KeyValue != "") {
+        //    AjaxJson("/OA/Saler/Kpxx", { KeyValue: KeyValue }, function (data) {
+        //        tipDialog(data.Message, data.Code, data.Success);
+        //        windowload();
+        //    });
+        //}
+    }
+</script>
+<script language="javascript" type="text/javascript" src="../../Scripts/My97DatePicker/WdatePicker.js"></script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+
+                @*<div class="col-xs-2">
+                        <input id="FhDh" type="text" class="form-control" placeholder="发货单号">
+                    </div>*@
+                @*<div class="col-xs-2">
+                        <input id="CustomerShortName" type="text" class="form-control" placeholder="客户名称">
+                    </div>*@
+
+                @*<div class="col-xs-2">
+                        <div class="input-group">
+                            <input id="ShipTo" type="text" class="form-control" placeholder="客户编码/名称/发货单号">
+                            <span class="input-group-btn">
+                                <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </div>*@
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="客户编码/名称/发货单号">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

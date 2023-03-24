@@ -1,0 +1,192 @@
+@{
+    ViewBag.Title = "HR_HTQD[合同签订]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#htztlx", "合同状态", "==合同状态==");
+        BindDropItem("#htqdqk", "合同签订情况", "==合同签订情况==");
+        uploadify();
+        BindCombobox();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_HTQD/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['htqdrq'] = formatDate(data['htqdrq'], 'yyyy-MM-dd');
+                data['htksrq'] = formatDate(data['htksrq'], 'yyyy-MM-dd');
+                data['htjsrq'] = formatDate(data['htjsrq'], 'yyyy-MM-dd');
+                data['qzrq'] = formatDate(data['qzrq'], 'yyyy-MM-dd');
+                data['jchzzhtrq'] = formatDate(data['jchzzhtrq'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+                BindDepartment(); $("#departid").val(data.departid);
+            });
+        }
+    }
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#companyname").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#companyid").val(item.id);
+                    $('#companyname').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+        };
+        $("#comboBoxTree" + objId).treeview(itemtree);
+    })
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#departid").html("");
+        $("#departid").append("<option value=''>==部门==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#companyid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#departid").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_HTQD/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=userid&NameControl=username&FrameName=Form";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>甲方单位：</th>
+            <td class='formValue'>
+                <input id="jfdw" maxlength=50 type="text" class="txt" datacol="yes" err="甲方单位" checkexpession="NotNull"  />
+            </td>
+            <th class='formTitle required'>乙方姓名：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="username" maxlength=50 type="text" class="txt" datacol="yes" err="乙方姓名" onclick="selectName()" checkexpession="NotNull"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>公司名称：</th>
+            <td class='formValue'>
+                <input id="companyid" type="hidden" class="txt" />
+                <input id="companyname" type="text" class="txt icontree" datacol="yes" err="公司名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>部门名称：</th>
+            <td class='formValue'>
+                <select id="departid" class="txt" datacol="yes" err="部门名称" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同编号：</th>
+            <td class='formValue'>
+                <input id="htbh" maxlength=100 type="text" class="txt" datacol="yes" err="合同编号" checkexpession="NotNull"  />
+            </td>
+            @*<th class='formTitle '>部门名称：</th>
+            <td class='formValue'>
+                <input id="szbm" maxlength=50 type="text" class="txt"   />
+            </td>*@
+            <th class='formTitle '>合同类别：</th>
+            <td class='formValue'>
+                <input id="htlb" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同签订日期：</th>
+            <td class='formValue'>
+                <input id="htqdrq" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle required'>合同开始日期：</th>
+            <td class='formValue'>
+                <input id="htksrq" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同结束日期：</th>
+            <td class='formValue'>
+                <input id="htjsrq" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle required'>合同状态类型：</th>
+            <td class='formValue'>
+                <select id="htztlx" class="txt" datacol="yes" err="合同状态类型" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同试用期（月）：</th>
+            <td class='formValue'>
+                <input id="htsyq" maxlength=10 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>合同期限（月）：</th>
+            <td class='formValue'>
+                <input id="htqx" maxlength=10 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>签证日期：</th>
+            <td class='formValue'>
+                <input id="qzrq" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle '>解除或终止合同日期：</th>
+            <td class='formValue'>
+                <input id="jchzzhtrq" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同签订情况：</th>
+            <td class='formValue' colspan="3">
+                <select id="htqdqk" class="txt" datacol="yes" err="合同签订情况" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>解除或终止合同原因：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="jczzhtyy" maxlength=500 class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="bz" maxlength=200 class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">合同附件：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

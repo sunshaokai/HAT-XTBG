@@ -1,0 +1,185 @@
+@{
+    ViewBag.Title = "S_HR_CheckRecord[人事考勤表]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var starttime = $("#StartTime").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/S_HR_CheckRecord/GridPageListJson")?starttime=" + starttime,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '部门', name: 'departmentname', index: 'departmentname', width: 0, align: 'left', sortable: true },
+                    { label: '员工姓名', name: 'realname', index: 'realname', width: 0, align: 'left', sortable: true },
+                    { label: '考勤编号', name: 'code', index: 'code', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '考勤日期', name: 'checkdate', index: 'checkdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                     },
+                    { label: '星期', name: 'xq', index: 'xq', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '班次', name: 'bc', index: 'bc', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue != "白") {
+                                return "<span style='color:blue'>" + cellvalue + "</span>";
+                            } else {
+                                return cellvalue;
+                            }
+
+                        }
+                    },
+                    {
+                        label: '上班打卡', name: 'sbsj', index: 'sbsj', width: 0, align: 'left', sortable: true
+                    },
+                    {
+                        label: '下班打卡', name: 'xbsj', index: 'xbsj', width: 0, align: 'left', sortable: true
+                    },
+                    { label: '总时长(H)', name: 'hs', index: 'hs', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '补助', name: 'bz', index: 'bz', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == 1) {
+                                return "<span style='color:blue'>"+cellvalue+"</span>";
+                            } else {
+                                return cellvalue;
+                            }
+                           
+                        }
+                    },
+                   { label: '餐补', name: 'cfbt', index: 'cfbt', width: 0, align: 'left', sortable: true },
+                    { label: '请假备注', name: 'html', index: 'html', width: 200, align: 'left', sortable: true },
+                     { label: '加班调休备注', name: 'htmls', index: 'htmls', width: 200, align: 'left', sortable: true },
+
+            ],
+            pager: "#gridPager",
+            sortname: 'cfbt',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            rowNum: 60, //每页显示记录数
+            viewrecords: true, //是否显示行数
+            rowList: [60, 120, 1000, 2000], //可调整每页显示的记录数
+            multiselect: true,
+            //ondblClickRow: function (rowid, iRow, iCol, e) {
+            //       btn_detail();
+            //   }
+        });
+    }
+    //新增
+    //function btn_add() {
+    //    var url = "/OA/OA_YGJQWH/Form"
+    //    openDialog(url, "Form", "新增", 770, 495, function (iframe) {
+    //        iframe.AcceptClick();
+    //    });
+    //}
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var username = GetJqGridRowValue("#gridTable", "username");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/S_HR_CheckRecord/Form?KeyValue=" + KeyValue + "&username=" + escape(username);
+            openDialog(url, "Form", "编辑", 770, 495, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/S_HR_CheckRecord/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 300);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var starttime = $("#StartTime").val();
+        var endtime = $("#EndTime").val();
+        var realname = $("#username").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/S_HR_CheckRecord/GridPageListJson")?starttime=" + escape(starttime) + "&realname=" + escape(realname) + "&endtime=" + escape(endtime), page: 1
+        }).trigger('reloadGrid');
+    }
+    function btn_SetCbWTrue() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            AjaxJson("/OA/S_HR_CheckRecord/SetBind", { KeyValue: KeyValue, cb : 1 }, function (data) {
+                tipDialog(data.Message, data.Code);
+                windowload();
+            });
+        }
+    }
+    function btn_SetCbWFalse() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            AjaxJson("/OA/S_HR_CheckRecord/SetBind", { KeyValue: KeyValue, cb: 0 }, function (data) {
+                tipDialog(data.Message, data.Code);
+                windowload();
+            });
+        }
+    }
+
+    function btn_Excel()
+    {
+        var starttime = $("#StartTime").val();
+        var endtime = $("#EndTime").val();
+        var realname = $("#username").val();
+        window.location.href = "/OA/S_HR_CheckRecord/DCExcel?starttime=" + escape(starttime) + "&realname=" + escape(realname) + "&endtime=" + escape(endtime);
+    }
+</script>
+<!--工具栏-->
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+       
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",-1)" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetUpMonthDay("","",0)" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="username" type="text" class="form-control" placeholder="姓名">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,76 @@
+﻿@{
+    ViewBag.Title = "年度查询";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+        var Nams = "";
+        var avg = 0;
+        $(function () {
+            btn_Search();
+        })
+
+        function btn_Search() {
+           
+            //$(".qkb").remove();
+            //$("#tbs").html("");
+            //$("#sbmc").html("");
+            //$("#kc").html("");
+
+            AjaxJson("/FileModule/FileModule_Exce/SBMCTo", { num: $("#groups").val() }, function (row) {
+                debugger
+
+                if (row.Code <= 0) {
+                    $("#tbs").append("<td  height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>暂无数据！</strong></td>");
+                    return false;
+                }
+                var sum = row.Code * 1 + 1;
+                var date = new Date();
+                Nams = date .getFullYear()+"年度各部门培训时数";
+                $("#tbs").append("<td colspan='"+sum +"' height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>"+Nams+"</strong></td>");
+                $("#sbmc").append("<td colspan='1'  height='15' class='xl66' style='height:30.0pt;background-color:cornflowerblue;color: black;'> </td>" + row.Message);
+                AjaxJson("/FileModule/FileModule_Exce/SBCZKCTo", { num: $("#groups").val(), coun: row.Code, Name: $("#name").val(), JB: $("#opit").val() }, function (two) {
+                    debugger
+                    avg = row.Code;
+                    $("#Sbcz").append(two.Message);
+                    
+                });
+              
+            });
+        }
+        //发送至邮箱
+        function zgEmail() {
+            var htmls = $("#grid_List").html();
+            AjaxJson("/FileModule/FileModule_Exce/ShowAitm", { HTMl: htmls }, function (data) {
+                    tipDialog(data.Message, 3, data.Code);
+                    top.frames[tabiframeId()].windowload();
+                    closeDialog();
+                });
+        }
+</script>
+
+<form action="#" id="form1" class="">
+
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+        <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+            <div class="portlet-body">
+                <div class="row">
+                    <div class="col-xs-10">
+                    </div>
+                    <div class="col-xs-2">
+                        <button id="dsds" onclick="zgEmail()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom">
+                            发送表格至邮箱
+                        </button>
+                    </div>
+                </div>
+                <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                    <table align='center' border='1' cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse; table-layout:fixed; margin-left:5px; margin-top:10px' id="Sbcz">
+                        <tr height='21' width='400' id='tbs'></tr>
+                        <tr height='24' style='text-align:center' id='sbmc'> </tr>
+                    </table>
+                    <div id="gridPager"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,123 @@
+@{
+    ViewBag.Title = "项目信息表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            //$("#gridTable").setGridHeight($(window).height() - 102);
+        });
+        $(document).keypress(function (e) {
+            //回车键事件
+            if (e.which == 13) {
+                $("#keywords").focus();
+                $("#keywords").select();
+                $("#btnSearch").click();
+            }
+        });
+    })
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PM/PM_ProjecInfo/GridPageListJson")?keywords=" + escape(keywords), page: 1
+        }).trigger('reloadGrid');
+    }
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_ProjecInfo/GridPageListJson")",
+            datatype: "json",
+            height: 80,
+            autowidth: true,
+            colModel: [
+                    { label: '主键', name: 'ptid', index: 'ptid', align: 'left', sortable: true, hidden: true },
+                    { label: '项目名称', name: 'pname', index: 'pname', width: 200, align: 'left', sortable: true },
+                    { label: '工程类别', name: 'pcategory', index: 'pcategory', width: 80, align: 'left', sortable: true },
+                    { label: '建筑面积', name: 'parea', index: 'parea', width: 100, align: 'left', sortable: true },
+                    { label: '工程造价', name: 'pcost', index: 'pcost', width: 100, align: 'left', sortable: true },
+                    { label: '项目经理', name: 'pmanager', index: 'pmanager', width: 50, align: 'left', sortable: true },
+                    //{
+                    //    label: '计划开工时间', name: 'planbegintime', index: 'planbegintime', width: 100, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    //        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    //    }
+                    //},
+                    //{
+                    //    label: '计划竣工时间', name: 'planendtime', index: 'planendtime', width: 100, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    //        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    //    }
+                    //},
+                    //{
+                    //    label: '工程地点', name: 'plocation', index: 'plocation', align: 'left', sortable: true,
+                    //}
+            ],
+            pager: "#gridPager",
+            sortname: 'CreateDate',
+            sortorder: 'desc',
+            //shrinkToFit: true,
+            rownumbers: true,
+            gridview: true,
+            rowNum: 3,
+            ondblClickRow: function (rowid,iRow,iCol,e) {
+                btn_detail();
+            }
+        });
+    }
+
+
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_ProjecInfo/Form"
+        openDialog(url, "Form", "新增项目信息", 770, 445, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_ProjecInfo/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑项目信息", 770, 445, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue+"&DeleteMark=1";
+            delConfig('/PM/PM_ProjecInfo/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_ProjecInfo/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "ProjecInfoDetail", "项目信息明细", 770, 450);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //项目参建方
+    function btn_ListCustomer() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_ProjectCustomer/Index?KeyValue=" + KeyValue;
+            Dialog(url, "CustomerDetail", "项目参建方", 800, 550);
+        }
+    }
+</script>
+<div class="layoutPanel layout-center">  
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

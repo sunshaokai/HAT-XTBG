@@ -1,0 +1,593 @@
+﻿@{
+    ViewBag.Title = "用户管理》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--上传文件组件start-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script src="~/Content/Scripts/AccessoryUpload/accessoryUpload.js"></script>
+<!--上传文件组件end-->
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        uploadifyK('zp');
+        BindCombobox();
+        InitControl();
+        $("#SWFUpload_0").css("margin-left", "20px");
+        $("#zpUploadify-button").css("margin-left", "52px");
+
+        //判断新增的时候。如果选择了left项目，公司、部门会自动赋值
+        if (!!GetQuery('CompanyId')) {
+            //获取公司名称
+            AjaxJson("/CommonModule/Company/SetForm", { KeyValue: GetQuery('CompanyId') }, function (data) {
+                $("#CompanyId").val(data.CompanyId);
+                $("#CompanyName").val(data.FullName);
+            });
+            //绑定部门
+            BindDepartment(); $("#DepartmentId").val(GetQuery('DepartmentId'));
+        }
+    })
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#CompanyName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#CompanyId").val(item.id);
+                    $('#CompanyName').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        })
+        //工作性质
+        BindDropItem("#WorkingProperty", "WorkingProperty", "==请选择==");
+        //职务
+        BindDropItem("#Duty", "Duty", "==请选择==");
+        //学历
+        BindDropItem("#Education", "Education", "==请选择==");
+        //最高学位
+        BindDropItem("#Degree", "Degree", "==请选择==");
+        //职业资格
+        BindDropItem("#Competency", "Professional", "==请选择==");
+
+        //人事信息
+        //政治面貌
+        BindDropItem("#zzmm", "政治面貌", "==请选择==");
+        //编制归属
+        BindDropItem("#bzgs", "编制归属", "==请选择==");
+        //婚姻状况
+        BindDropItem("#hyzk", "MaritalStatus", "==请选择==");
+        //学历
+        BindDropItem("#xl", "Education", "==请选择==");
+        //合同签订情况
+        BindDropItem("#htqdqk", "合同签订情况", "==请选择==");
+        //招聘途径
+        BindDropItem("#zptj", "招聘途径", "==请选择==");
+        //人员性质
+        BindDropItem("#ryxz", "人员性质", "==请选择==");
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#DepartmentId").html("");
+        $("#DepartmentId").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#CompanyId").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#DepartmentId").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/User/SetUserForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['rzrq'] = formatDate(data['rzrq'], 'yyyy-MM-dd');
+                data['Birthday'] = formatDate(data['Birthday'], 'yyyy-MM-dd');
+                data['sbgmsj'] = formatDate(data['sbgmsj'], 'yyyy-MM-dd');
+                data['gjjgmsj'] = formatDate(data['gjjgmsj'], 'yyyy-MM-dd');
+                data['cjgzsj'] = formatDate(data['cjgzsj'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                GetFileFormK(data, 'zp');
+                BindDepartment(); $("#DepartmentId").val(data.DepartmentId);
+                $("#Password").val("******");
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            postData["BuildFormJson"] = JSON.stringify(GetWebControls("#CustomAttribute"));
+            postData["zp"] = $("#zpImage").attr("src");
+            AjaxJson("/CommonModule/User/SubmitUserForm?KeyValue=" + GetQuery('KeyValue'), postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+
+    function selectLeader() {
+        var url = "/CommonModule/User/SelectLeader";
+        openDialog(url, "SelectLeader", "直属领导选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+    //上传文件
+    function uploadifyK(objId) {
+        $("#" + objId + 'Uploadify').uploadify({
+            uploader: '/CommonModule/User/UploadFile',
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "上传头像",
+            height: 24,
+            width: 70,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                $("#zpImage").attr("src", DataJson.Path);
+                //$("#" + objId + 'display').html('');
+                //$("#" + objId + 'display').append('<p style="padding-bottom: 5px;"><img width="100px" height="100px" src="' + DataJson.Path + '" id="' + objId + 'Img" /><a id="' + DataJson.Id + '" FileName="' + DataJson.Name + '" FileSize="' + DataJson.Size + '" path="' + DataJson.Path + '" class="nui-txt-link" onclick="DeleteFileK(this.id)">删除</a></p>');
+                //$("#" + objId).val(DataJson.Path);
+            }
+        });
+    }
+    function GetFileFormK(data, objId) {
+        if (data[objId] != null) {
+            $("#zpImage").attr("src", data['zp']);
+            //$("#" + objId + 'display').append('<p style="padding-bottom: 5px;"><img width="100px" height="100px" src="' + data[objId] + '" id="' + objId + 'Img" /></p>');
+        }
+    }
+    //删除文件
+    function DeleteFileK(id) {
+        var $Id = $("#" + id);
+        var path = $Id.attr('path');
+        AjaxJson("/CommonModule/User/DeleteUploadFile", { Path: '~/R' + path.split('/R')[1] }, function (Data) {
+            $Id.parent().remove();
+        });
+    }
+</script>
+<form id="form1">
+    <div id="message" style="display: none; padding: 1px; padding-bottom: 0px;"></div>
+    <div class="bd" style="border-bottom: none; margin: 1px;">
+        <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+            <div class="tab_list_top" style="position: absolute">
+                <div id="Tabbasic" class="tab_list bd actived" onclick="Tabchange('basic')">基本信息</div>
+                @*<div id="Tabwork" class="tab_list bd " onclick="Tabchange('work')">工作相关</div>
+                    <div id="TabCustomAttribute" class="tab_list bd " onclick="Tabchange('CustomAttribute')">自定义属性</div>*@
+            </div>
+        </div>
+    </div>
+    <div class="ScrollBar" style="margin: 1px; overflow: hidden;">
+        <!--基本信息-->
+        <div id="basic" class="tabPanel">
+            <table class="form">
+                <tr>
+                    <td rowspan="4" style="border-bottom-color:transparent;background:#F7F7F7;text-align:center;margin:0 auto;padding:0 auto;">
+                        <div>
+                            <img src="~/Content/Images/fileType/gif_72.png"  id="zpImage" />
+                            <input id="zpUploadify" name="zpUploadify" type="file" style="text-align:center;margin:0 auto;padding:0 auto;"  />
+                        </div>
+                      
+                    </td>
+
+
+                    <th class="formTitle required">工号：</th>
+                    <td class="formValue">
+
+                        <input id="zp" type="text" class="txt" hidden="hidden" />
+                        <input id="Code" onblur="FieldExist(this.id,'Base_User','UserId','工号')" type="text" class="txt" datacol="yes" err="工号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">档案编号：</th>
+                    <td class="formValue">
+                        <input id="dabh" type="text" class="txt" datacol="yes" err="档案编号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">登录账户：</th>
+                    <td class="formValue">
+                        <input id="Account" type="text" class="txt" datacol="yes" err="登录账户" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">
+                        登录密码：
+                    </th>
+                    <td class="formValue required">
+                        <input id="Password" type="Password" class="txt" datacol="yes" err="登录密码" checkexpession="NotNull" />
+                    </td>
+
+                </tr>
+                <tr>
+                    <th class="formTitle">姓名：</th>
+                    <td class="formValue required">
+                        <input id="RealName" type="text" class="txt" datacol="yes" err="真实" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">政治面貌：</th>
+                    <td class="formValue">
+                        <select id="zzmm" class="txtselect" datacol="yes" err="政治面貌" checkexpession="NotNull"></select>
+                    </td>
+                    <th class="formTitle required">联系手机：</th>
+                    <td class="formValue">
+                        <input id="Mobile" type="text" class="txt" datacol="yes" err="手机" checkexpession="MobileOrNull" />
+                    </td>
+                    <th class="formTitle required">编制归属：</th>
+                    <td class="formValue">
+                        <select id="bzgs" class="txtselect" datacol="yes" err="编制归属" checkexpession="NotNull"></select>
+                    </td>
+
+
+                </tr>
+                @*<tr>
+                    <th class="formTitle">一级部门：</th>
+                    <td class="formValue">
+                        <select id="yjbm" class="txtselect" ></select>
+                    </td>
+                    <th class="formTitle">二级部门：</th>
+                    <td class="formValue">
+                        <select id="ejbm" class="txtselect" ></select>
+                    </td>
+                    <th class="formTitle">三级部门：</th>
+                    <td class="formValue">
+                        <select id="sjbm" class="txtselect" ></select>
+                    </td>
+                    <th class="formTitle">职务：</th>
+                    <td class="formValue">
+                        <select id="zw" class="txtselect"></select>
+                    </td>
+                </tr>*@
+                <tr>
+                    <th class="formTitle">入职日期：</th>
+                    <td class="formValue">
+                        <input id="rzrq" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+                    </td>
+                    <th class="formTitle required">入职年限：</th>
+                    <td class="formValue">
+                        <input id="rznx" type="text" class="txt" datacol="yes" err="入职年限" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">身份证号：</th>
+                    <td class="formValue">
+                        <input id="sfzh" type="text" class="txt" datacol="yes" err="身份证号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">性别：</th>
+                    <td class="formValue">
+                        <select id="Gender" class="txtselect">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                   
+                    <th class="formTitle">出生日期：</th>
+                    <td class="formValue">
+                        <input id="Birthday" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+                    </td>
+                    <th class="formTitle required">年龄：</th>
+                    <td class="formValue">
+                        <input id="age" type="text" class="txt" datacol="yes" err="年龄" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">婚姻状况：</th>
+                    <td class="formValue">
+                        <select id="hyzk" class="txtselect"></select>
+                    </td>
+                    <th class="formTitle required">民族：</th>
+                    <td class="formValue">
+                        <input id="mz" type="text" class="txt" datacol="yes" err="民族" checkexpession="NotNull" />
+                    </td>
+
+
+                </tr>
+                <tr>
+                    <td class="formTitle" rowspan="10" style="border-top-color:transparent;"></td>
+                    <th class="formTitle required">籍贯：</th>
+                    <td class="formValue">
+                        <input id="jg" type="text" class="txt" datacol="yes" err="籍贯" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">户口所在地：</th>
+                    <td class="formValue">
+                        <input id="hkszd" type="text" class="txt" datacol="yes" err="户口所在地" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">户籍地址：</th>
+                    <td class="formValue">
+                        <input id="hjdz" type="text" class="txt" datacol="yes" err="户籍地址" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">联系地址：</th>
+                    <td class="formValue">
+                        <input id="lxdz" type="text" class="txt" datacol="yes" err="联系地址" checkexpession="NotNull" />
+                    </td>
+
+
+                </tr>
+                <tr>
+                    <th class="formTitle required">紧急联系人：</th>
+                    <td class="formValue">
+                        <input id="jjlxr" type="text" class="txt" datacol="yes" err="紧急联系人" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">紧急联系人方式：</th>
+                    <td class="formValue">
+                        <input id="jjlxrfs" type="text" class="txt" datacol="yes" err="紧急联系人方式" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">学历：</th>
+                    <td class="formValue">
+                        <select id="xl" class="txtselect"></select>
+                    </td>
+                    <th class="formTitle required">毕业院校：</th>
+                    <td class="formValue">
+                        <input id="byyx" type="text" class="txt" datacol="yes" err="毕业院校" checkexpession="NotNull" />
+                    </td>
+
+
+                </tr>
+
+                <tr>
+                    <th class="formTitle required">资格证书：</th>
+                    <td class="formValue">
+                        <input id="zgzs" type="text" class="txt" datacol="yes" err="资格证书" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">合同签订情况：</th>
+                    <td class="formValue">
+                        <select id="htqdqk" class="txtselect"></select>
+                    </td>
+                    <th class="formTitle required">合同主体：</th>
+                    <td class="formValue">
+                        <input id="htzt" type="text" class="txt" datacol="yes" err="合同主体" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">社保基数：</th>
+                    <td class="formValue">
+                        <input id="grsbh" type="text" class="txt" datacol="yes" err="社保基数" checkexpession="NotNull" />
+                    </td>
+
+
+                </tr>
+                <tr>
+                    <th class="formTitle">社保购买时间：</th>
+                    <td class="formValue">
+                        <input id="sbgmsj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+                    </td>
+                    <th class="formTitle required">公积金基数：</th>
+                    <td class="formValue">
+                        <input id="gjjzh" type="text" class="txt" datacol="yes" err="公积金账号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">公积金购买时间：</th>
+                    <td class="formValue">
+                        <input id="gjjgmsj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+                    </td>
+                    <th class="formTitle">参加工作时间：</th>
+                    <td class="formValue">
+                        <input id="cjgzsj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" />
+                    </td>
+
+
+                </tr>
+                <tr>
+                    <th class="formTitle required">工龄：</th>
+                    <td class="formValue">
+                        <input id="gl" type="text" class="txt" datacol="yes" err="工龄" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">上家公司名称：</th>
+                    <td class="formValue">
+                        <input id="sjgsmc" type="text" class="txt" datacol="yes" err="上家公司名称" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">上家公司任职岗位：</th>
+                    <td class="formValue">
+                        <input id="sjgsrzgw" type="text" class="txt" datacol="yes" err="上家公司任职岗位" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">招聘途径：</th>
+                    <td class="formValue">
+                        <select id="zptj" class="txtselect"></select>
+                    </td>
+
+                </tr>
+                <tr>
+
+                    <th class="formTitle required">试用期薪资：</th>
+                    <td class="formValue">
+                        <input id="syqxz" type="text" class="txt" datacol="yes" err="试用期薪资" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">转正薪资：</th>
+                    <td class="formValue">
+                        <input id="zzxz" type="text" class="txt" datacol="yes" err="转正薪资" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">现任职薪资：</th>
+                    <td class="formValue">
+                        <input id="xrzxz" type="text" class="txt" datacol="yes" err="现任职薪资" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">人员性质：</th>
+                    <td class="formValue">
+                        <select id="ryxz" class="txtselect"></select>
+                    </td>
+
+                </tr>
+                <tr>
+
+                    <th class="formTitle required">农行卡号：</th>
+                    <td class="formValue">
+                        <input id="nhkh" type="text" class="txt" datacol="yes" err="农行卡号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">交行卡号：</th>
+                    <td class="formValue">
+                        <input id="jhkh" type="text" class="txt" datacol="yes" err="工行卡号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">所在公司：</th>
+                    <td class="formValue">
+                        <input id="CompanyId" type="hidden" />
+                        <input id="CompanyName" type="text" class="txt icontree" datacol="yes" err="所在公司" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">所在部门：</th>
+                    <td class="formValue">
+                        <select id="DepartmentId" class="txtselect" datacol="yes" err="所在部门" checkexpession="NotNull"></select>
+                    </td>
+
+                </tr>
+                <tr>
+                    <th class="formTitle">直属领导：</th>
+                    <td class="formValue">
+                        <input id="Leader" type="hidden" />
+                        <input id="LeaderName" type="text" class="txt icontree" readonly="readonly" onclick="selectLeader()" datacol="yes" err="直属领导" />
+                    </td>
+
+                    <th class="formTitle">状态：</th>
+                    <td class="formValue">
+                        <span class="item">
+                            <input id="InnerUser" name="InnerUser" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                            <label for="InnerUser" style="vertical-align: middle;padding-left:20px">内部员工</label>
+                            &nbsp;&nbsp;
+                        </span>
+                        <span class="item">
+                            <input id="Enabled" name="Enabled" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                            <label for="Enabled" style="vertical-align: middle;padding-left:20px">有效</label>
+                        </span>
+                        @*<label style="vertical-align: middle; color: red;">注意：禁用该用户后，将不能登录。</label>*@
+                    </td>
+                    <th class="formTitle">在职：</th>
+                    <td class="formValue">
+                        <span class="item">
+                            <input id="IsDimission" name="IsDimission" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                            <label for="IsDimission" style="vertical-align: middle;">在职</label>
+                        </span>
+                    </td>
+                    <th class="formTitle">排序编码：</th>
+                    <td class="formValue">
+                        <span class="item">
+                            <input id="SortCode" type="text" class="txt" />
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">
+                        说明：
+                    </th>
+                    <td class="formValue" colspan="7">
+                        <textarea id="Remark" class="txt" style="height:100px"></textarea>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        @*<!--工作相关-->
+            <div id="work" class="tabPanel" style="display: none;">
+                <table class="form">
+                    <tr>
+                        <th class="formTitle">工作性质：</th>
+                        <td class="formValue">
+                            <select id="WorkingProperty" class="txtselect">
+                            </select>
+                        </td>
+                        <th class="formTitle">入职日期：</th>
+                        <td class="formValue">
+                            <input id="WorkingDate" type="text" class="txt Wdate" onfocus="WdatePicker()" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="formTitle">身份证号：</th>
+                        <td class="formValue">
+                            <input id="IDCard" type="text" class="txt" />
+                        </td>
+                        <th class="formTitle">担任职务：</th>
+                        <td class="formValue">
+                            <select id="Duty" class="txtselect">
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="formTitle">年龄：</th>
+                        <td class="formValue">
+                            <input id="Age" type="text" class="txt" datacol="yes" err="年龄" checkexpession="NumOrNull" onfocus="IsNumber(this.id)" />
+                        </td>
+                        <th class="formTitle">工资卡号：
+                        </th>
+                        <td class="formValue">
+                            <input id="BankCode" type="text" class="txt" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="formTitle">短号：</th>
+                        <td class="formValue">
+                            <input id="OfficeCornet" type="text" class="txt" />
+                        </td>
+                        <th class="formTitle">办公电话：</th>
+                        <td class="formValue">
+                            <input id="OfficePhone" type="text" class="txt" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="formTitle">传真：</th>
+                        <td class="formValue">
+                            <input id="OfficeFax" type="text" class="txt" />
+                        </td>
+                        <th class="formTitle">邮编：</th>
+                        <td class="formValue">
+                            <input id="OfficeZipCode" type="text" class="txt" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="formTitle">办公地址：
+                        </th>
+                        <td class="formValue" colspan="3">
+                            <input id="OfficeAddress" type="text" class="txt" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="formTitle">最高学历：</th>
+                        <td class="formValue">
+                            <select id="Education" class="txtselect">
+                            </select>
+                        </td>
+                        <th class="formTitle">最高学位：</th>
+                        <td class="formValue">
+                            <select id="Degree" class="txtselect">
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="formTitle">所学专业：</th>
+                        <td class="formValue">
+                            <input id="Major" type="text" class="txt" />
+                        </td>
+                        <th class="formTitle">毕业院校：
+                        </th>
+                        <td class="formValue">
+                            <input id="School" type="text" class="txt" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="formTitle">毕业时间：</th>
+                        <td class="formValue">
+                            <input id="GraduationDate" type="text" class="txt Wdate" onfocus="WdatePicker()" />
+                        </td>
+                        <th class="formTitle">职业资格：</th>
+                        <td class="formValue">
+                            <select id="Competency" class="txtselect">
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="formTitle">紧急联系：</th>
+                        <td class="formValue">
+                            <input id="EmergencyContact" type="text" class="txt" />
+                        </td>
+                        <th class="formTitle">在职：</th>
+                        <td class="formValue">
+                            <span class="item">
+                                <input id="IsDimission" name="IsDimission" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                                <label for="IsDimission" style="vertical-align: middle;">在职</label>
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <!--自定义属性-->
+            <div id="CustomAttribute" class="tabPanel" style="display: none;">
+                @Html.Raw(@LeaRun.WebApp.BaseCommon.CreateBuildForm(2))
+            </div>*@
+    </div>
+
+</form>

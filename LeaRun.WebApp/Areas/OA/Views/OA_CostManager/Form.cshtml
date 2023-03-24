@@ -1,0 +1,150 @@
+@{
+    ViewBag.Title = "OA_CostManager[费用管理]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+
+    $(function() {
+        BindCombobox();
+        InitControl();
+        $('#CostName').change(function () {
+            if ($('#CostName').val() == "SYS-013") {
+                $("#bxLabel").css('display', 'block');
+                $("#InsuranceEndDate").css('display', 'block');
+            }
+        });
+    });
+
+    function BindCombobox() {
+        //BindDropItem("#LicensePlateNum", "VehicleModel", "==请选择==");
+        BindDropItem("#CostName", "CostNameList", "==请选择==");
+    }
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_CostManager/SetFormNew", { KeyValue: KeyValue }, function (data) {
+                data['PayDate'] = formatDate(data['PayDate'], 'yyyy-MM-dd');
+                data['InsuranceEndDate'] = formatDate(data['InsuranceEndDate'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        } else {
+            $("#PlayPerson").val('@ViewBag.UserName');
+
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_CostManager/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_CostManager/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                    + "&KeyValue=" + encodeURIComponent(KeyValue)
+                    + "&cph=" + encodeURIComponent($('#LicensePlateNumName').val())
+                    + "&CostNameNew=" + encodeURIComponent($('#CostName').val())
+                    + "&paydate=" + encodeURIComponent($('#PayDate').val())
+                    + "&payamount=" + encodeURIComponent($('#PayAmount').val())
+                    + "&receivedepart=" + encodeURIComponent($('#ReceiveDepart').val())
+                    + "&playperson=" + encodeURIComponent($('#PlayPerson').val())
+                    + "&remark=" + encodeURIComponent($('#Remark').val())
+
+                    + "&hetongUrl=" + encodeURIComponent("/OA/OA_CostManager/Detail");
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+           
+        });
+    }
+
+    function selectCarListid() {
+        var url = "/OA/OA_CostManager/CarListSelect";
+        openDialog(url, "CarListSelect", "车辆选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            @*<th class='formTitle '>费用ID：</th>
+            <td class='formValue'>*@
+                <input id="CostId" maxlength=36 type="hidden" class="txt"   />
+            @*</td>*@
+            <th class='formTitle required'>车牌号：</th>
+            <td class='formValue'>
+                <input id="LicensePlateNum" type="hidden">
+                <input id="LicensePlateNumName" maxlength=50 type="text" class="txt icontree" readonly="readonly" onclick="selectCarListid()" datacol="yes" err="车牌号" checkexpession="NotNull" />
+                
+                @*<input id="LicensePlateNum" maxlength=200 type="text" class="txt" checkexpession="NotNull"/>*@
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required '>费用名称：</th>
+            <td class='formValue'>
+                <select id="CostName" class="txtselect" datacol="yes" err="费用名称" checkexpession="NotNull"></select>
+                @*<input id="CostName" maxlength=200 type="text" class="txt" checkexpession="NotNull"/>*@
+            </td>
+            <th class='formTitle required'>交费日期：</th>
+            <td class='formValue'>
+                <input id="PayDate" type="text" class="txt Wdate"  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="" checkexpession="NotNull" />
+                @*<input id="PayDate" maxlength=23 type="text" class="txt" checkexpession="NotNull"/>*@
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>交费金额：</th>
+            <td class='formValue'>
+                <input id="PayAmount" maxlength=18 type="text" class="txt" datacol="yes" err="交费金额" checkexpession="isZs" />
+            </td>
+            <th class='formTitle required'>收费单位：</th>
+            <td class='formValue'>
+                <input id="ReceiveDepart" maxlength=50 type="text" class="txt" datacol="yes" err="收费单位" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>经手人： </th>
+            <td class='formValue'>
+                <input id="PlayPerson" readonly="true" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '><label id="bxLabel" style="display:none;">保险到期日期：</label></th>
+            <td class='formValue'><input id="InsuranceEndDate" type="text" class="txt Wdate" style="display:none;" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>用车事由： </th>
+            <td class='formValue' colspan="3">
+                <textarea id="Remark" style="width:98%;height:90px;" class="txt" datacol="yes" err="用车事由" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

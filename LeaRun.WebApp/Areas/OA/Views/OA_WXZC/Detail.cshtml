@@ -1,0 +1,83 @@
+@{
+    ViewBag.Title = "OA_WXZC[OA_WXZC]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_WXZC/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                //SetWebControls(data);
+                data['tobuytime'] = formatDate(data['tobuytime'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>软件名称：</th>
+            <td class='formValue'>
+                <label id="softname" />
+            </td>
+            <th class='formTitle '>软件描述：</th>
+            <td class='formValue'>
+                <label id="softcomment" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>数量：</th>
+            <td class='formValue'>
+                <label id="softnumber" />
+            </td>
+            <th class='formTitle '>单位：</th>
+            <td class='formValue'>
+                <label id="unit" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>购入时间：</th>
+            <td class='formValue'>
+                <label id="tobuytime" />
+            </td>
+            <th class='formTitle '>使用人员：</th>
+            <td class='formValue'>
+                <label id="keeper" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>是否有加密狗：</th>
+            <td class='formValue'>
+                <label id="cryptographic"  />
+            </td>
+            <th class='formTitle '>是否有许可证文件：</th>
+            <td class='formValue'>
+                <label id="license"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>是否有序列号：</th>
+            <td class='formValue'>
+                <label id="number"  />
+            </td>
+            <th class='formTitle '>其他文件：</th>
+            <td class='formValue'>
+                <label id="Other" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>使用部门：</th>
+            <td class='formValue'>
+                <label id="Trialdepartment"  />
+            </td>
+            <th class='formTitle '>软件价格：</th>
+            <td class='formValue'>
+                <label id="Softwareprice"  />
+            </td>
+        </tr>
+    </table>
+</form>

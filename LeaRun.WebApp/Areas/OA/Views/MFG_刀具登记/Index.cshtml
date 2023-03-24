@@ -1,0 +1,244 @@
+@{
+    ViewBag.Title = "刀具操作";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var subgrid_table_id;
+    var row_idStatic;
+    var subgrid_idStatic;
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+
+    //加载表格
+    function GetGrid() {
+        var jgdh = $("#jgdh").val();
+        $("#gridTable").jqGrid({
+           url: "@Url.Content("~/OA/MFG_刀具登记/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+         colModel: [
+                { label: '主键', name: 'id', index: 'id', width: 0, align: 'left',sortable: true ,hidden :true },
+                { label: '设备名称', name: 'sbm', index: 'sbm', width: 0, align: 'left',sortable: true  },
+                { label: '设备编号', name: 'sbb', index: 'sbb', width: 0, align: 'left', sortable: true },
+                { label: '登记日期', name: 'djrq', index: 'djrq', width: 0, align: 'left', sortable: true },
+                { label: '登记人', name: 'djr', index: 'djr', width: 0, align: 'left', sortable: true },
+
+
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        subGrid: true,
+        sortname: 'djrq',
+        sortorder: 'asc',
+        gridComplete: function () {
+            var datas = $("#gridTable").jqGrid("getRowData");
+        },
+        subGridRowExpanded: function (subgrid_id, row_id) {
+            row_idStatic = row_id;
+            subgrid_idStatic = subgrid_id;
+            $("#gridTable").setSelection(row_id)
+            var parentID = row_id;
+            subgrid_table_id = subgrid_id + "_t";
+            $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+            $("#" + subgrid_table_id).jqGrid({
+                url: "@Url.Content("~/OA/MFG_刀具登记/GridPageListJsonTo")?keywords=" + escape(parentID),
+            datatype: "json",
+            colModel: [
+                 { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                   { label: 'bid', name: 'bid', index: 'bid', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '类别', name: '类别', index: '类别', width: 0, align: 'left', sortable: true },
+                { label: '编号', name: '刀具编号', index: '刀具编号', width: 100, align: 'left', sortable: false },
+                { label: '名称', name: '刀具名称', index: '刀具名称', width: 0, align: 'left', sortable: false },
+                { label: '登记日期', name: '登记日期', index: '登记日期', width: 0, align: 'left', sortable: false, },
+                { label: '登记人', name: '登记人', index: '登记人', width: 0, align: 'left', sortable: false, },
+                {
+                    label: '状态', name: '状态', index: '状态', width: 0, align: 'left', sortable: false,
+                   
+                },
+
+            ],
+            onSelectRow: function (id) {
+                $("#gridTable").setSelection(row_id);
+            },
+            width: $("#gridTable").width() - 75,
+            rowNum: "all",
+            loadonce: true,
+            viewrecords: true,
+            rownumbers: true,
+            multiselect: true,
+            pager: "",
+            height: 500,
+            rowNum: 1000,
+            rowList: [100, 150, 200, 250, 1000],
+            gridview: true
+        });
+    }
+    });
+    }
+    //新增
+    function btn_add() {
+        debugger
+        var url = "/OA/MFG_刀具登记/Form";
+        openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //新增刀具
+    function btn_addto() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/MFG_刀具登记/AddDJ?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/MFG_刀具登记/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/MFG_刀具登记/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/MFG_刀具登记/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 300);
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/MFG_刀具登记/GridPageListJson")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+    //刷新
+    function windowloadSubgrid() {
+        debugger
+        $("#gridTable").setSelection(row_idStatic)
+        var parentID = row_idStatic;
+        subgrid_table_id = subgrid_idStatic + "_t";
+        $("#" + subgrid_idStatic).html("<table id='" + subgrid_table_id + "'></table>");
+        $("#" + subgrid_table_id).jqGrid({
+            url: "@Url.Content("~/OA/MFG_刀具登记/GridPageListJsonTo")?keywords=" + escape(parentID),
+        datatype: "json",
+        colModel: [
+             { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+               { label: 'bid', name: 'bid', index: 'bid', width: 0, align: 'left', sortable: false, hidden: true },
+                  { label: '类别', name: '类别', index: '类别', width: 0, align: 'left', sortable: false },
+            { label: '刀具编号', name: '刀具编号', index: '刀具编号', width: 100, align: 'left', sortable: false },
+            { label: '刀具名称', name: '刀具名称', index: '刀具名称', width: 0, align: 'left', sortable: false },
+            { label: '登记日期', name: '登记日期', index: '登记日期', width: 0, align: 'left', sortable: false, },
+            { label: '登记人', name: '登记人', index: '登记人', width: 0, align: 'left', sortable: false, },
+            {
+                label: '状态', name: '状态', index: '状态', width: 0, align: 'left', sortable: false,
+                //formatter: function (cellvalue, options, rowObject) {
+                //    if (cellvalue == "1") {
+                //        return "<span style='color:blue'>正常</span>";
+                //    } else if (cellvalue == "2") {
+                //        return "<span style='color:blue'>报废</span>";
+                //    } else {
+                //        return "";
+                //    }
+                //}
+            },
+
+        ],
+        onSelectRow: function (id) {
+            $("#gridTable").setSelection(row_idStatic);
+        },
+        width: $("#gridTable").width() - 75,
+        rowNum: "all",
+        loadonce: true,
+        viewrecords: true,
+        rownumbers: true,
+        multiselect: true,
+        pager: "",
+        height: 500,
+        rowNum: 1000,
+        rowList: [100, 150, 200, 250, 1000],
+        gridview: true
+    });
+    }
+    //修改刀具
+    function btn_Upda()
+    {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/MFG_刀具登记/UpdaForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+            
+        }
+    }
+    //删除刀具
+    function btnSC() {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+    
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfigSubgrid('/OA/MFG_刀具登记/DeleDJ', delparm, KeyValue.split(",").length);
+        }
+    }
+
+
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

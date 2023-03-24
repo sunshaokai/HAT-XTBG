@@ -1,0 +1,283 @@
+﻿@{
+    ViewBag.Title = "系统桌面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Desk/iSmartAbleWidget.css" rel="stylesheet" type="text/css" />
+<script src="~/Content/Scripts/jquery/jquery-1.9.1.min.js"></script>
+<script src="~/Desk/jquery-ui-1.10.2.custom.min.js" type="text/javascript"></script>
+
+<!--
+<div id="columns">
+    <ul id="column1" class="column" style="margin-bottom:15px;">
+        <li class="widget color-green" id="widget_1">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（公用建筑类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:250px!important">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=1" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_2">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（民用建筑类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:250px!important">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=2" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_3">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（市政工程类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:250px!important">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=3" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_4">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（工业建筑类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:250px!important">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=4" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_5">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（装饰装潢类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:250px!important">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=5" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_6">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（其他类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:250px!important">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=6" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>     class="autoHeight"
+    </ul>
+</div>
+-->
+<div id="columns" style="padding:10px!important;">
+    <ul id="column1" class="column" style="margin-bottom:15px;">
+        <li class="widget color-green" id="widget_1">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（公用建筑类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:auto!important;">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=1" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_2">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（民用建筑类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:auto!important;">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=2" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_3">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（市政工程类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:auto!important;">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=3" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_4">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（工业建筑类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:auto!important;">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=4" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_5">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（装饰装潢类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:auto!important;">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=5" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+        <li class="widget color-green" id="widget_6">
+            <div class="widget-head">
+                <h3>
+                    &nbsp;&nbsp;总进度一览表（其他类）
+                </h3>
+            </div>
+            <div class="widget-content" style="height:auto!important;">
+                <iframe src="~/PM/PM_LeaderDesktop/Table?KeyValue=6" allowtransparency="true" style="background-color:transparent" title="test" frameborder="0" width="100%" height="250" scrolling="no"></iframe>
+            </div>
+        </li>
+    </ul>
+</div>
+@**@
+    <script type="text/javascript">
+        $(document).ready(function () {
+            InitWidget();
+        })
+
+        function InitWidget() {
+            $("#widget_1").hide();
+            $("#widget_2").hide();
+            $("#widget_3").hide();
+            $("#widget_4").hide();
+            $("#widget_5").hide();
+            $("#widget_6").hide();
+            AjaxJson("/PM/PM_LeaderDesktop/GetModelList", {}, function (data) {
+                $.each(data.rows, function (i) {
+                    var t = data.rows[i].pcategory.toString();
+                    switch (t) {
+                        case "公用建筑":
+                            $("#widget_1").show();
+                            break;
+                        case "民用建筑":
+                            $("#widget_2").show();
+                            break;
+                        case "市政工程":
+                            $("#widget_3").show();
+                            break;
+                        case "工业建筑":
+                            $("#widget_4").show();
+                            break;
+                        case "装饰装潢":
+                            $("#widget_5").show();
+                            break;
+                        case "其他":
+                            $("#widget_6").show();
+                            break;
+                        default:
+
+                    }
+                });
+            });
+        }
+    </script>
+
+<script type="text/javascript">
+    /* 收缩时候底部状态栏会上移
+    $(window).ready(function () {
+        var WidgetIndexJSON;
+        var html = '';
+        WidgetIndexJSON = { "column1": ",widget_1,widget_2,widget_3,widget_4,widget_5,widget_6" };
+        jQuery.each(WidgetIndexJSON, function (n, v) {
+            var arrIDs = v.substring(1).split(',');
+            html += '<ul id="' + n + '" class="column">';
+            for (var i in arrIDs) {
+                html += jQuery('#' + arrIDs[i]).get(0).outerHTML;
+            }
+            html += '</ul>';
+        });
+        $('#columns').html(html);
+        iSmartAbleWidget.init();
+    });
+    */
+</script>
+@*
+    <script type="text/javascript">
+        function InitWidget() {
+            $("#widget_1").hide();
+            $("#widget_2").hide();
+            $("#widget_3").hide();
+            $("#widget_4").hide();
+            $("#widget_5").hide();
+            $("#widget_6").hide();
+            AjaxJson("/PM/PM_LeaderDesktop/GetModelList", {}, function (data) {
+                $.each(data.rows, function (i) {
+                    var t = data.rows[i].pcategory.toString();
+                    switch (t) {
+                        case "公用建筑":
+                            $("#widget_1").show();
+                            break;
+                        case "民用建筑":
+                            $("#widget_2").show();
+                            break;
+                        case "市政工程":
+                            $("#widget_3").show();
+                            break;
+                        case "工业建筑":
+                            $("#widget_4").show();
+                            break;
+                        case "装饰装潢":
+                            $("#widget_5").show();
+                            break;
+                        case "其他":
+                            $("#widget_6").show();
+                            break;
+                        default:
+
+                    }
+                });
+            });
+        }
+
+        //iframe 自适应内容高度
+        function doIframe() {
+            o = document.getElementsByTagName('iframe');
+            for (i = 0; i < o.length; i++) {
+                if (/\bautoHeight\b/.test(o[i].className)) {
+                    setHeight(o[i]);
+                    addEvent(o[i], 'load', doIframe);
+                    addEvent(o[i], 'resize', doIframe);
+                }
+            }
+        }
+
+        function setHeight(e) {
+            if (e.contentDocument) {
+                e.height = e.contentDocument.body.offsetHeight + 20;//35
+            } else {
+                e.height = e.contentWindow.document.body.scrollHeight;
+            }
+        }
+
+        function addEvent(obj, evType, fn) {
+            if (obj.addEventListener) {
+                obj.addEventListener(evType, fn, false);
+                return true;
+            } else if (obj.attachEvent) {
+                var r = obj.attachEvent("on" + evType, fn);
+                return r;
+            } else {
+                return false;
+            }
+        }
+
+        if (document.getElementById && document.createTextNode) {
+            addEvent(window, 'load', doIframe);
+            addEvent(window, 'load', InitWidget);
+            //addEvent(window, 'resize', doIframe);
+            //Table中 根据总列宽以及表格宽计算，是否要动态更改列宽
+            //此处必须注释掉，否则同时触发window.resize事件，导致未加载完table就生成iframe高度，只显示一部分table
+            //table中 列宽固定100 总列宽小于窗口宽度时，会自动放大列宽。window.resize时没有必要调整iframe高度
+            //如果不用InitWidget动态显示类别，则addEvent(window, 'resize', doIframe);可以使用，没有上述bug
+        }
+    </script>
+*@
+<script type="text/javascript" src="~/Desk/iSmartAbleWidget.js"></script>
+

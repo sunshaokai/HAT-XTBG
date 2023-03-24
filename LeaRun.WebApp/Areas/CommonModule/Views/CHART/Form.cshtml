@@ -1,0 +1,743 @@
+@{
+    ViewBag.Title = "XFJL[下发记录监控表]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var i = 0;
+
+    function getLocalStroge() {
+        if (typeof localStorage == 'object') {
+            return localStorage;
+        } else if (typeof globalStroge == 'object') {
+            return globalStroge[location.host];
+        }
+    }
+    var storage = getLocalStroge();
+
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        $('#startUsingShow').click(function () {
+            if ($('#startUsing').val()=='0') {
+                $('#startUsingShow').text('启用');
+                $('#startUsing').val('1');
+            } else {
+                $('#startUsingShow').text('不启用');
+                $('#startUsing').val('0');
+            }
+        })
+        //清楚缓存
+        $('#clearCache').click(function () {
+            storage.clear();
+            alert('清楚成功');
+        })
+        BindDropItem("#server", "服务器", "==请选择==");
+
+        $("#Button_Add").click(
+            function () {
+                addcjf();
+            });
+
+        libraryTables();
+
+        $('#server').change(function () {
+
+
+            $('#childlibrary').find('option:gt(0)').remove();
+            $('#childlibrarytable').find('option:gt(0)').remove();
+
+            var zz = /_/g;
+            var server = $('#server').val();
+            if (zz.test(server)) {
+                $('#childlibrary').val(server.split('_')[0]);
+            } else {
+                $('#childlibrary').val(server);
+            }
+            num = null;
+            chlibrarytable();
+        })
+        ///
+        $('#childlibrarytable').change(function () {
+            childfield();
+            for (var c = 0; c < i; c++) {
+                childfield(c);
+            }
+        });
+
+        $('#mainlibrarytable').change(function () {
+            mainfield();
+        });
+
+        $('#mainlibrarytable').change(function () {
+            mainfield();
+            num = '1';
+            chlibrarytable();
+            num = null;
+        });
+            
+        $('#server').click(function () {
+            if (i != 0) {
+                tipCss($('#server'), '子项全部删除才能修改');
+                $('#server').attr('disabled', 'disabled');
+                $('#server').css('background-color', '#F5F5F6');
+                return;
+            }
+        });
+        InitControl();
+    })
+    //得到一个对象实体
+    var SetNum;
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            if (!isNotNull(storage.getItem(KeyValue))) {
+                var data = JSON.parse(storage.getItem(KeyValue));
+                for (var i in data) {
+                    if (i == 'childlibrarytable') {
+                        SetNum = data[i];
+                        $('#' + i + '').find('option').text(data[i]);
+                        $('#' + i + '').find('option:selected').val(data[i]);
+                    } else {
+                        $('#' + i + '').val(data[i]);
+                    }
+                }
+                SetSubFrom();
+                var startUsing = $('#startUsing').val();
+                console.log(startUsing);
+                if (startUsing == '0') {
+                    $('#startUsingShow').text("不启用");
+                } else {
+                    $('#startUsingShow').text("启用");
+                }
+                return;
+            }
+                AjaxJson("/CommonModule/CHART/SetForm", { KeyValue: KeyValue }, function (data) {
+                    if (!storage.getItem(KeyValue)) {
+                        storage.setItem(KeyValue,JSON.stringify(data));
+                    }
+
+                    for (var i in data) {
+                        if (i == 'childlibrarytable') {
+                            SetNum = data[i];
+                            $('#' + i + '').find('option').text(data[i]);
+                            $('#' + i + '').find('option:selected').val(data[i]);
+                        } else {
+                            $('#' + i + '').val(data[i]);
+                        }
+                    }
+                    SetSubFrom();
+                });
+
+            var startUsing=$('#startUsing').val();
+            console.log(startUsing);
+            if (startUsing == '0') {
+                $('#startUsingShow').text("不启用");
+            } else {
+                $('#startUsingShow').text("启用");
+            }
+
+
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (i == 0) {
+            tipDialog("必须增加一条子数据信息", 3, -1);
+            return false;
+        }
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var Ccount = 0; //主外键
+//        var Acount = 0   //初始
+        
+        for (var k = 0; k < i; k++) {
+            if (isNotNull($('input[name="initialize' + k + '"]').val())&&$('select[name="relation' + k + '"]').find('option:selected').val() == '初始') {
+                tipCss($('input[name="initialize' + k + '"]'), '初始值不能为空');
+                return;
+            }
+            if ($('select[name="relation' + k + '"]').find('option:selected').text() == '主外键') {
+                Ccount++;
+            }
+            //         if ($('select[name="relation' + k + '"]').find('option:selected').text() == '初始' && ($('input[name="initialize' + k + '"]').val().toLowerCase() == 'int' || $('input[name="initialize' + k + '"]').val().toLowerCase() == 'guid')) {
+            //              Acount++;
+            //         }
+            if ($('input[name="initialize' + k + '"]').val().toLowerCase() == 'int') {
+                $('input[name="initialize' + k + '"]').val('int');
+            }
+            if ($('input[name="initialize' + k + '"]').val().toLowerCase() == 'guid') {
+                $('input[name="initialize' + k + '"]').val('guid');
+            }
+            if ($('input[name="mfieldstate' + k + '"]').val() == 'int' && $('input[name="cfieldstate' + k + '"]').val() == 'varchar') {
+                continue;
+            }
+            if ($('input[name="mfieldstate' + k + '"]').val() == 'date' && $('input[name="cfieldstate' + k + '"]').val() == 'datetime' || $('input[name="mfieldstate' + k + '"]').val() == 'datetime' && $('input[name="cfieldstate' + k + '"]').val() == 'date') {
+                continue;
+            }
+            if ($('input[name="mfieldstate' + k + '"]').val() == 'nchar' && $('input[name="cfieldstate' + k + '"]').val() == 'varchar' || $('input[name="mfieldstate' + k + '"]').val() == 'varchar' && $('input[name="cfieldstate' + k + '"]').val() == 'nchar') {
+                continue;
+            }
+            if ($('input[name="mfieldstate' + k + '"]').val() == 'varchar' && $('input[name="cfieldstate' + k + '"]').val() == 'nvarchar' || $('input[name="mfieldstate' + k + '"]').val() == 'varchar' && $('input[name="cfieldstate' + k + '"]').val() == 'nvarchar') {
+                continue;
+            }
+            if ($('input[name="mfieldstate' + k + '"]').val() == 'int' && $('input[name="cfieldstate' + k + '"]').val() == 'decimal') {
+                continue;
+            }
+            if ($('input[name="mfieldstate' + k + '"]').val() == 'varchar' && $('input[name="cfieldstate' + k + '"]').val() == 'text') {
+                continue;
+            }
+            if ($('input[name="mfieldstate' + k + '"]').val() != $('input[name="cfieldstate' + k + '"]').val() && ($('select[name="relation' + k + '"]').find('option:selected').val() == '对应' || $('select[name="relation' + k + '"]').find('option:selected').val() == '主外键')) {
+                $('input[name="mfieldstate' + k + '"]').val();
+                $('select[name="relation' + k + '"]').find('option').eq(2).attr('selected', 'checked');
+                statefun(k);              
+    //            $('select[name="relation' + k + '"]').find('option').eq().attr("selected", "checked").val('NULL');
+                tipCss($('select[name="relation' + k + '"]'), '类型不匹配自动转型初始状态');
+                return;
+            }
+        }
+        console.log(i);
+        console.log(Ccount);
+
+        if (Ccount != 1) {
+            tipCss($('#mainlibrary'), '必须配置或只能配置一个主外键');
+            return;
+        }
+//        if (Acount == 0) {
+//            tipCss($('#mainlibrary'), '必须配置初始ID类型');
+//            return;
+//        }
+
+
+        var postData = GetWebControls("#form1");
+        AjaxJson("/CommonModule/CHART/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (data.Message) {
+                console.log('清除缓存');
+                storage.removeItem(KeyValue + 'Son');
+            }
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function SetSubFrom() {
+        if (!isNotNull(storage.getItem(KeyValue + 'Son'))) {
+            console.log('加载缓存');
+            var data = JSON.parse(storage.getItem(KeyValue+'Son'));
+            $.each(data, function (j) {
+                addcjf();
+                var mainlibraryfield = $("select[name='mainlibraryfield" + j + "']");
+                if (mainlibraryfield.attr('id')) {
+                    var value = $.trim(data[j].mainlibraryfield).replace("&nbsp;", "");
+                    if (value == 'NULL') {
+                        mainlibraryfield.attr('disabled', 'disabled');
+                        mainlibraryfield.css('background-color', '#F5F5F6');
+                    }
+                    mainlibraryfield.find('option:selected').text(value);
+                    mainlibraryfield.find('option:selected').val(value);
+                }
+                var mfieldstate = $("input[name='mfieldstate" + j + "']");
+                if (mfieldstate.attr('id')) {
+                    var value = $.trim(data[j].mfieldstate).replace("&nbsp;", "");
+                    mfieldstate.val(value);
+                }
+                var cfieldstate = $("input[name='cfieldstate" + j + "']");
+                if (cfieldstate.attr('id')) {
+                    var value = $.trim(data[j].cfieldstate).replace("&nbsp;", "");
+                    cfieldstate.val(value);
+                }
+
+                var childlibraryfield = $("select[name='childlibraryfield" + j + "']");
+                if (childlibraryfield.attr('id')) {
+                    var value = $.trim(data[j].childlibraryfield).replace("&nbsp;", "");
+                    childlibraryfield.find('option:selected').text(value);
+                    childlibraryfield.find('option:selected').val(value);
+                }
+                var initialize = $("input[name='initialize" + j + "']");
+                if (initialize.attr('id')) {
+                    var value = $.trim(data[j].initialize).replace("&nbsp;", "");
+                    initialize.val(value);
+                }
+                var relation = $("select[name='relation" + j + "']");
+                if (relation.attr('id')) {
+                    var value = $.trim(data[j].relation).replace("&nbsp;", "");
+                    relation.val(value);
+                }
+            });
+            return;
+        }
+
+
+        AjaxJson("/CommonModule/CHART/SetSubForm", { KeyValue: KeyValue }, function (data) {
+            if (isNotNull(storage.getItem(KeyValue + 'Son'))) {
+                console.log('存入缓存');
+                storage.setItem(KeyValue + 'Son',JSON.stringify(data));
+            }
+            $.each(data, function (j) {
+                addcjf();
+                var mainlibraryfield = $("select[name='mainlibraryfield" + j + "']");
+                if (mainlibraryfield.attr('id')) {
+                    var value = $.trim(data[j].mainlibraryfield).replace("&nbsp;", "");
+                    if (value == 'NULL') {
+                        mainlibraryfield.attr('disabled', 'disabled');
+                        mainlibraryfield.css('background-color', '#F5F5F6');
+                    }
+                    mainlibraryfield.find('option:selected').text(value);
+                    mainlibraryfield.find('option:selected').val(value);
+                }
+                var mfieldstate = $("input[name='mfieldstate" + j + "']");
+                if (mfieldstate.attr('id')) {
+                    var value = $.trim(data[j].mfieldstate).replace("&nbsp;", "");
+                    mfieldstate.val(value);
+                }
+                var cfieldstate = $("input[name='cfieldstate" + j + "']");
+                if (cfieldstate.attr('id')) {
+                    var value = $.trim(data[j].cfieldstate).replace("&nbsp;", "");
+                    cfieldstate.val(value);
+                }
+
+                var childlibraryfield = $("select[name='childlibraryfield" + j + "']");
+                if (childlibraryfield.attr('id')) {
+                    var value = $.trim(data[j].childlibraryfield).replace("&nbsp;", "");
+                    childlibraryfield.find('option:selected').text(value);
+                    childlibraryfield.find('option:selected').val(value);
+                }
+                var initialize = $("input[name='initialize" + j + "']");
+                if (initialize.attr('id')) {
+                    var value = $.trim(data[j].initialize).replace("&nbsp;", "");
+                    initialize.val(value);
+                }
+                var relation = $("select[name='relation" + j + "']");
+                if (relation.attr('id')) {
+                    var value = $.trim(data[j].relation).replace("&nbsp;", "");
+                    relation.val(value);
+                }
+            });
+        });
+    }
+
+    //下拉框值改变时触发
+    function statefun(k) {
+        
+        var relation=$('select[name="relation' + k + '"]').find('option:selected').text();
+        if (relation == '初始') {
+            $('input[name="initialize' + k + '"]')[0].removeAttribute('readonly');
+            $('select[name="mainlibraryfield' + k + '"]').find('option').eq(0).attr("selected", "checked").text('NULL');
+            $('select[name="mainlibraryfield' + k + '"]').find('option').eq(0).attr("selected", "checked").val('NULL');
+
+            $('select[name="mainlibraryfield' + k + '"]').attr('disabled', 'disabled');
+            $('select[name="mainlibraryfield' + k + '"]').css('background-color', '#F5F5F6');
+            $('input[name="initialize' + k + '"]').css('background-color', '');
+            $('input[name="mfieldstate' + k + '"]').val('');
+        } else if (relation == '父子级' || relation == '序列对应') {
+            $('input[name="initialize' + k + '"]').css('background-color', '');
+            $('input[name="initialize' + k + '"]')[0].removeAttribute('readonly');
+        }
+        else{
+            if ($('select[name="mainlibraryfield' + k + '"]').find('option').eq(0).text() == 'NULL') {
+                      $('select[name="mainlibraryfield' + k + '"]').find('option').eq(0).text('==请选择==');
+                      $('select[name="mainlibraryfield' + k + '"]').find('option').eq(0).val('==请选择==');
+            }
+            $('select[name="mainlibraryfield' + k + '"]')[0].removeAttribute('disabled');
+            $('select[name="mainlibraryfield' + k + '"]').css('background-color', '');
+            $('input[name="initialize' + k + '"]').attr('readonly', 'readonly');
+            $('input[name="initialize' + k + '"]').css('background-color', '#F5F5F6');
+            $('input[name="initialize' + k + '"]').val("");
+        }
+
+
+
+    }
+
+    function mfield(k) {
+        var library = $('#mainlibrarytable').find('option:selected').val();
+        var field = $('select[name="mainlibraryfield'+k+'"]').find('option:selected').text();
+        AjaxJson("/CommonModule/CHART/findfieldstate", { LibraryTable: library, Fild: field, State: 'm' }, function (data) {
+            for (var i in data.rows[0]) {
+                if (i == '字段类型') {
+                    $('input[name="mfieldstate' + k + '"]').val(data.rows[0][i]);
+                }
+            }
+        });
+    }
+
+    function cfield(k) {
+        var arrayField = $('select[name^="childlibraryfield"]');
+        for (var j = 0; j < arrayField.length ; j++) {
+            if ($('select[name="childlibraryfield' + k + '"]').val() == arrayField[j].value && $('select[name="childlibraryfield' + k + '"]').find('option:selected').text()!='==请选择==' && k!=j) {
+                tipCss($('select[name="childlibraryfield' + k + '"]'), '字段已经存在,不能重复添加!');
+                $('select[name="childlibraryfield' + k + '"]').find('option').eq(0).attr('selected', 'checked');
+                return;
+            }
+        }
+
+        var server = $('#server').find('option:selected').val();
+        var library = $('#childlibrarytable').find('option:selected').val();
+        var field = $('select[name="childlibraryfield' + k + '"]').find('option:selected').val();
+        AjaxJson("/CommonModule/CHART/findfieldstate", { Server: server, LibraryTable: library, Fild: field, State: 'c' }, function (data) {
+            for (var i in data.rows[0]) {
+                if (i == '字段类型') {
+                    $('input[name="cfieldstate' + k + '"]').val(data.rows[0][i]);
+                }
+            }
+        });
+    }
+
+    var count = 0;
+    function addcjf() {
+        if ($('#mainlibrarytable').find('option:selected').val() == '==请选择==') {
+            tipCss($('#mainlibrarytable'), '请选择主库表');
+            return;
+        }
+        if ($('#childlibrarytable').find('option:selected').val() == '==请选择==') {
+            tipCss($('#childlibrarytable'), '请选择子库表');
+            return;
+        }
+
+        
+        $("#tm").append('<tr id="tr' + i + '">' +
+                                       '<td class="formValue">' +
+                                        '  <select id="[' + i + '].mainlibraryfield" name ="mainlibraryfield' + i + '" class="txt" datacol="yes" err="主库表字段" checkexpession="NotNull" onchange="mfield('+i+')" onclick="mainfield('+i+')"></select>' +
+                                       '</td>' +
+                                       '<td class="formValue">' +
+                                        '  <input id="[' + i + '].mfieldstate" name ="mfieldstate' + i + '" class="txt" disabled="disabled" style="background-color:#F5F5F6"/>' +
+                                       '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <select id="[' + i + '].childlibraryfield" name ="childlibraryfield' + i + '" class="txt" datacol="yes" err="子库表字段" checkexpession="NotNull" onchange="cfield('+i+')" onclick="childfield(' + i + ')"></select>' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <input id="[' + i + '].cfieldstate" name ="cfieldstate' + i + '" class="txt" disabled="disabled" style="background-color:#F5F5F6"/>' +
+                                       '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <input id="[' + i + '].initialize" name ="initialize' + i + '" class="txt" readonly="readonly" style="background-color:#F5F5F6"/>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '  <select id="[' + i + '].relation" name ="relation' + i + '" class="txt" datacol="yes" err="关系" checkexpession="NotNull" onchange="statefun('+i+');"></select>' +
+                                        '</td>' +
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+
+        BindDropItem("select[name='relation" + i + "']", "关系", "==请选择==");
+
+        mainfield(i);
+        childfield(i);
+
+        i++;
+    }
+
+    function Deletecjf(id) {
+        if (id < i - 1) {
+            tipDialog("请先删除最下面的行！", 3, -1);
+            return false;
+        }
+        $("#tr" + id).remove();   //删除节点
+        arrobj = $("select[name^='mainlibraryfield']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].mainlibraryfield');
+            $(arrobj[j]).attr('name', 'mainlibraryfield' + j);
+        });
+        arrobj = $("select[name^='mfieldstate']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].mfieldstate');
+            $(arrobj[j]).attr('name', 'mfieldstate' + j);
+        });
+        arrobj = $("select[name^='cfieldstate']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].cfieldstate');
+            $(arrobj[j]).attr('name', 'cfieldstate' + j);
+        });
+        arrobj = $("select[name^='childlibraryfield']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].childlibraryfield');
+            $(arrobj[j]).attr('name', 'childlibraryfield' + j);
+        });
+        arrobj = $("input[name^='initialize']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].initialize');
+            $(arrobj[j]).attr('name', 'initialize' + j);
+        });
+        arrobj = $("select[name^='relation']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].relation');
+            $(arrobj[j]).attr('name', 'relation' + j);
+        });
+        i--;
+        if (i == 0) {
+            chlibrarytable();
+            $('#mainlibrarytable').removeAttr('disabled');
+            $('#mainlibrarytable').css('background-color', '');
+            $('#childlibrary').removeAttr('disabled');
+            $('#childlibrary').css('background-color', '');
+            $('#childlibrarytable').removeAttr('disabled');
+            $('#childlibrarytable').css('background-color', '');
+            $('#server').removeAttr('disabled');
+            $('#server').css('background-color', '');
+        }
+    }
+
+    //主库表查询
+    function libraryTables() {
+        var min=$('#mainlibrarytable').val();
+        if (i != 0) {
+            tipCss($('#mainlibrarytable'), '子项全部删除才能修改');
+            $('#mainlibrarytable').attr('disabled', 'disabled');
+            $('#mainlibrarytable').css('background-color', '#F5F5F6');
+            $('#mainlibrarytable').val(min);
+            return;
+        } else {
+            if ($('#mainlibrarytable').find('option').length > 1) {
+                return;
+            };
+            AjaxJson("/CommonModule/CHART/GridListJson", { KeyValue: 'LeaRunFramework_Base' }, function (data) {
+                for (var i = 0; i < data.rows.length; i++) {
+                    $('#mainlibrarytable').append('<option value="' + data.rows[i].name + '">' + data.rows[i].name + '</option>')
+                    $('#mainParentTable').append('<option value="' + data.rows[i].name + '">' + data.rows[i].name + '</option>')
+                }
+            })
+        }
+    }
+
+    var num;
+    //子库表查询
+    function chlibrarytable(e) {
+        if (!isNotNull(num)) {
+            //回调执行域
+            var vals = $('#childlibrarytable').find('option:selected').val();
+            var mvals = $('#mainlibrarytable').find('option:selected').val();
+            var libs = $('#childlibrary').val();
+            AjaxJson("/CommonModule/CHART/findchildlibrarytable", { Mvals: mvals, Lib: libs, KeyValue: vals }, function (data) {
+                if (data == 1 && vals != SetNum) {
+                     tipCss($('#childlibrarytable'), '此关系表已经成立!')
+                     $('#childlibrarytable').val(num);
+                     num = null;
+                     return '此关系表已经成立';
+                }
+            })
+            num = null;
+            return ;
+        }
+        if (arguments.length > 0) {
+            num = $('#childlibrarytable').val();
+        }
+        if (i != 0) {
+            tipCss($('#childlibrarytable'), '子项全部删除才能修改');
+            $('#childlibrarytable').attr('disabled', 'disabled');
+            $('#childlibrarytable').css('background-color', '#F5F5F6');
+            return;
+        }
+        if ($('#childlibrarytable').find('option').length > 1) {
+            return;
+        };
+        var child = $('#childlibrary option:selected').text();
+        var server = $('#server').val();
+        var sertext=$('#server').find('option:selected').text();
+
+        if (sertext == '==请选择==') {
+            tipCss($('#server'), '请选择子库');
+            return;
+        }
+
+        var localstorge=storage.getItem(server);
+        if (!isNotNull(localstorge)) {
+            console.log('读取缓存信息');           
+            $('#childlibrarytable').append(localstorge);
+            $('#childParentTable').append(localstorge);
+            return;
+        }
+
+        var sum = '';
+        AjaxJson("/CommonModule/CHART/getchildlibrarys", { server: server }, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                // $('#childlibrarytable').append('<option value="' + data.rows[i].name + '">' + data.rows[i].name + '</option>')
+                sum += '<option value="' + data.rows[i].name + '">' + data.rows[i].name + '</option>';
+            }
+            storage.setItem(server, sum);
+            console.log('存入缓存中');
+            $('#childlibrarytable').append(sum);
+            $('#childParentTable').append(sum);
+        })
+    }
+
+
+    
+    //主表字段查询
+    function mainfield(k) {
+        var maintabled = $('#mainlibrarytable option:selected').text();
+        var mainParentField = $('#mainParentField option:selected').text();
+
+        if (isNotNull(k)) {
+            AjaxJson("/CommonModule/CHART/getMainField", { KeyValue: maintabled }, function (data) {
+                $.each(data.rows, function (i) {
+                    $('#mainParentField').append($("<option></option>").val(data.rows[i].column_name).html(data.rows[i].column_name));
+                });
+                storage.setItem(maintabled, JSON.stringify(data));
+            })
+            return;
+        }
+
+        if ($("select[name='mainlibraryfield" + k + "']").find('option').length > 1) {
+            return;
+        };
+        if ($('#mainlibrarytable').find('option:selected').text() == '==请选择==') {
+            tipCss($('#mainlibrarytable'), '请选择主库表名');
+            return;
+        }
+
+        if (!isNotNull(storage.getItem(maintabled))) {
+            var data = JSON.parse(storage.getItem(maintabled));
+            var ControlId = "select[name='mainlibraryfield" + k + "']";
+
+            $.each(data.rows, function (i) {
+                $(ControlId).append($("<option></option>").val(data.rows[i].column_name).html(data.rows[i].column_name));
+            });
+            return;
+        }
+
+        AjaxJson("/CommonModule/CHART/getMainField", { KeyValue: maintabled }, function (data) {
+            var ControlId = "select[name='mainlibraryfield" + k + "']";
+            storage.setItem(maintabled, JSON.stringify(data));
+            $.each(data.rows, function (i) {
+                $(ControlId).append($("<option></option>").val(data.rows[i].column_name).html(data.rows[i].column_name));
+            });
+        })
+    }
+
+
+    //子表字段查询
+    function childfield(k) {
+        var childtabled = $('#childlibrarytable option:selected').text();
+        var childLibraryName = $('#server').val();
+        if (isNotNull(k)) {
+            AjaxJson("/CommonModule/CHART/getChildField", { Library: childLibraryName, TableName: childtabled }, function (data) {
+                storage.setItem(childLibraryName + ',' + childtabled, JSON.stringify(data));
+            })
+            return;
+        }
+
+        if ($("select[name='childlibraryfield" + k + "']").find('option').length > 1) {
+            return;
+        };
+        if ($('#childlibrarytable').find('option:selected').text() == '==请选择==') {
+            tipCss($('#mainlibrarytable'), '请选择子库表名');
+            return;
+        }
+        if (!isNotNull(storage.getItem(childLibraryName + ',' + childtabled))) {
+            var data=JSON.parse(storage.getItem(childLibraryName + ',' + childtabled));
+            var ControlId = "select[name='childlibraryfield" + k + "']";
+            $.each(data.rows, function (i) {
+                $(ControlId).append($("<option></option>").val(data.rows[i].column).html(data.rows[i].column));
+            });
+            return;
+        }
+
+
+        AjaxJson("/CommonModule/CHART/getChildField", { Library: childLibraryName, TableName: childtabled }, function (data) {
+            storage.setItem(childLibraryName + ',' + childtabled, JSON.stringify(data));
+            var ControlId = "select[name='childlibraryfield" + k + "']";
+            $.each(data.rows, function (i) {
+                $(ControlId).append($("<option></option>").val(data.rows[i].column).html(data.rows[i].column));
+            });
+            return;
+        })
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle ' colspan="1">主库名：</th>
+            <td class='formValue' >
+                <select id="mainlibrary" name="mainlibrary" class="txt" datacol="yes" err="主库名" checkexpession="NotNull">
+                    <option value="LeaRunFramework_Base">LeaRunFramework_Base</option>
+                </select>
+            </td>
+            <th class='formTitle ' colspan="1">服务器名：</th>
+            <td class='formValue' >
+                <select id="server" name="server" class="txt" datacol="yes" err="服务器名" checkexpession="NotNull">
+                    <option value="==请选择==">==请选择==</option>
+                </select>
+            </td> 
+            <th class='formTitle ' colspan="1">子库名：</th>
+            <td class='formValue' >
+                <input id="childlibrary" name="childlibrary" class="txt" disabled="disabled"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle' colspan="1">主库表名：</th>
+            <td class='formValue'>
+                <select id="mainlibrarytable" name="mainlibrarytable" class="txt" datacol="yes" err="主库表名" checkexpession="NotNull" onchange="" onclick="libraryTables()">
+                    <option value="==请选择==">==请选择==</option>
+                </select>
+            </td>
+            <th class='formTitle ' colspan="1">子库表名：</th>
+            <td class='formValue'>
+                <select id="childlibrarytable" name="childlibrarytable" class="txt" datacol="yes" err="子库表名" checkexpession="NotNull"  onclick="chlibrarytable($('#childlibrarytable'));" >
+                    <option value="==请选择==">==请选择==</option>
+                </select>
+            </td>
+            <th class='formTitle ' colspan="1" style="">
+                <label id="startUsingShow" class="txt" style="width: 100%;
+    height: 83%;
+    background-color: mediumvioletred;
+    color: black;
+    display: inline-block;
+    text-align: center;
+    letter-spacing: 12px;
+    border-radius: 8px;
+    position: relative;
+    top: 12%;
+    line-height: 20px;
+    vertical-align: middle;">启用</label>
+                <input id="startUsing" name="startUsing" style="display:none;" />
+            </th>            <td class='formValue'>
+                <input type="button" value="清理缓存" id="clearCache" name="clearCache" class="txt" style="border: 1px solid cornsilk;border-radius: 18px;background-color: lightgrey;"/>
+            </td>
+            @*<th class='formTitle ' colspan="2" style="background:#F5F5F6"></th>*@
+        </tr>
+        <tr>
+            <th class='formTitle' style="background-color: mediumseagreen;    color: darkred;">父子级主表关系配置：</th>
+            <td class='formValue'>
+                <select id="mainParentTable" name="mainParentTable" class="txt"  onchange="" onclick="libraryTables()" style="background-color: mediumseagreen;    color: darkred;">
+                    <option value="==请选择==">==请选择==</option>
+                </select>
+            </td>
+            <td class='formValue'>
+                <select style="background-color: mediumseagreen;    color: darkred;" id="mainParentField" name="mainParentField" class="txt" >
+                    <option value="==请选择==">==请选择==</option>
+                </select>
+            </td>
+            <th class='formTitle' style="background-color: mediumseagreen;color: darkred;">父子级表关系配置：</th>
+            <td class='formValue'>
+                <select style="background-color: mediumseagreen;    color: darkred;" id="childParentTable" name="childParentTable" class="txt"  >
+                    <option value="==请选择==">==请选择==</option>
+                </select>
+            </td>
+            <td class='formValue'>
+                <select id="childParentField" style="background-color: mediumseagreen;    color: darkred;" name="childParentField" class="txt"   >
+                    <option value="==请选择==">==请选择==</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    @*<th class='cls ' style="display:none;">主库表字段</th>*@
+                                    <th class='cls ' style="">主库表字段</th>
+                                    <th class='cls ' style="">主库字段类型</th>
+                                    <th class='cls ' style="">子库表字段</th>
+                                    <th class='cls ' style="">子库字段类型</th>
+                                    <th class='cls ' style="">初始值</th>
+                                    <th class='cls ' style="">关系</th>
+                                    <th class='cls ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Images/Icon16/add.png")" title="添加" /></a></th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,172 @@
+@{
+    ViewBag.Title = "EM_Equipment[消防巡检-设备表]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_Equipment/SetFormNew", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['productiondate'] = formatDate(data['productiondate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['buydate'] = formatDate(data['buydate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['maturitydate'] = formatDate(data['maturitydate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['maintenancedatewx'] = formatDate(data['maintenancedatewx'], 'yyyy-MM-dd  hh:mm:ss');
+                data['cylinderdate'] = formatDate(data['cylinderdate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['instaldate'] = formatDate(data['instaldate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['maintenancedateby'] = formatDate(data['maintenancedateby'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>设备名称：</th>
+            <td class='formValue' colspan="3">
+                <label id="equipmentname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>设备大类：</th>
+            <td class='formValue'>
+                <label id="sbdlname" />
+            </td>
+            <th class='formTitle required'>设备小类：</th>
+            <td class='formValue'>
+                <label id="sbxlname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>校区：</th>
+            <td class='formValue'>
+                <label id="schoolname" />
+            </td>
+
+            <th class='formTitle required'>建筑物：</th>
+            <td class='formValue'>
+                <label id="buildingname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>楼层：</th>
+            <td class='formValue'>
+                <label id="floorname" />
+            </td>
+
+            <th class='formTitle required'>设备类型：</th>
+            <td class='formValue'>
+                <label id="sblxname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>归属巡检点：</th>
+            <td class='formValue' colspan="3">
+                <label id="inspectionpoinname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备x坐标：</th>
+            <td class='formValue'>
+                <label id="equipmentx" />
+            </td>
+            <th class='formTitle '>设备y坐标：</th>
+            <td class='formValue'>
+                <label id="equipmenty" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备型号：</th>
+            <td class='formValue'>
+                <label id="equipmentmodel" />
+            </td>
+            <th class='formTitle '>设备规格：</th>
+            <td class='formValue'>
+                <label id="equipmentSpecifications" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备品牌：</th>
+            <td class='formValue'>
+                <label id="equipmentbrand" />
+            </td>
+            <th class='formTitle '>设备价格：</th>
+            <td class='formValue'>
+                <label id="equipmentmoney" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备厂商：</th>
+            <td class='formValue'>
+                <label id="equipmentmanufacturers" />
+            </td>
+            <th class='formTitle '>供货单位：</th>
+            <td class='formValue'>
+                <label id="supplyunit" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>出厂日期：</th>
+            <td class='formValue'>
+                <label id="productiondate" />
+            </td>
+            <th class='formTitle '>购买日期：</th>
+            <td class='formValue'>
+                <label id="buydate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>到期日期：</th>
+            <td class='formValue'>
+                <label id="maturitydate" />
+            </td>
+            <th class='formTitle required'>提前提醒(月)：</th>
+            <td class='formValue'>
+                <label id="earlywarning" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>放置地点：</th>
+            <td class='formValue'>
+                <label id="place" />
+            </td>
+            <th class='formTitle '>维修日期：</th>
+            <td class='formValue'>
+                <label id="maintenancedatewx" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>钢瓶日期：</th>
+            <td class='formValue'>
+                <label id="cylinderdate" />
+            </td>
+            <th class='formTitle '>安装日期：</th>
+            <td class='formValue'>
+                <label id="instaldate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>维修单位：</th>
+            <td class='formValue'>
+                <label id="maintenanceunitwx" />
+            </td>
+            <th class='formTitle '>内部编号：</th>
+            <td class='formValue'>
+                <label id="internalnumber" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>维修单位：</th>
+            <td class='formValue'>
+                <label id="maintenanceunitby" />
+            </td>
+            <th class='formTitle '>保养日期：</th>
+            <td class='formValue'>
+                <label id="maintenancedateby" />
+            </td>
+        </tr>
+    </table>
+</form>

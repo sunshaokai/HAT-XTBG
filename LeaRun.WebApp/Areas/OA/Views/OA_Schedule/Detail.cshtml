@@ -1,0 +1,67 @@
+@{
+    ViewBag.Title = "OA_Schedule[OA_Schedule]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/OA_Schedule/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>日程编号：</th>
+            <td class='formValue'>
+                <label id="Id" />
+            </td>
+            <th class='formTitle '>重复几周：</th>
+            <td class='formValue'>
+                <label id="Repeatedweeks" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>日程标题：</th>
+            <td class='formValue'>
+                <label id="Title" />
+            </td>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+                <label id="Evtstart" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <label id="Evtend" />
+            </td>
+            <th class='formTitle '>日程内容：</th>
+            <td class='formValue'>
+                <label id="Description" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>0是个人1是部门：</th>
+            <td class='formValue'>
+                <label id="IsDepart" />
+            </td>
+            <th class='formTitle '>创建人：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+    </table>
+</form>

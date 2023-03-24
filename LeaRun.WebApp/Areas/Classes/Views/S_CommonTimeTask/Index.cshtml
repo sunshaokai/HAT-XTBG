@@ -1,0 +1,130 @@
+﻿@{
+    ViewBag.Title = "天眼通用提醒";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/Classes/S_CommonTimeTask/GridPageJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '主键', name: 'ID', index: 'ID', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '邮件名称', name: 'EmailName', index: 'EmailName', width: 150, align: 'left', sortable: true },
+                    { label: '日期字段名', name: 'FieldDateName', index: 'FieldDateName', width: 80, align: 'left', sortable: true },
+                    { label: '预警天数', name: 'RemindDays', index: 'RemindDays', width: 80, align: 'left', sortable: true },
+                    //{ label: '方法名', name: 'MethodName', index: 'MethodName', width: 80, align: 'left', sortable: true },
+                    { label: '提醒人员', name: 'MessageUsersName', index: 'MessageUsersName', align: 'left', sortable: true },
+                    { label: '超送人员', name: 'MessageSendName', index: 'MessageSendName', align: 'left', sortable: true },
+                    //{ label: '密送人员', name: 'MessageBccSendName', index: 'MessageBccSendName', align: 'left', sortable: true },
+                    {
+                        label: '状态', name: 'State', index: 'State', align: 'left',width:30, sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == 0) {
+                                return "<font color='red'>关闭</font>";
+                            }
+                            if (cellvalue == 1) {
+                                return "<font color='blue'>开启</font>";
+                            }
+                        }
+                    },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        debugger;
+        var url = "/Classes/S_CommonTimeTask/Form";
+        FullDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        debugger;
+        var KeyValue = GetJqGridRowValue("#gridTable", "ID");
+        if (IsChecked(KeyValue)) {
+            var url = "/Classes/S_CommonTimeTask/Form?KeyValue=" + KeyValue;
+            FullDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        debugger;
+        var KeyValue = GetJqGridRowValue("#gridTable", "ID");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/Classes/S_CommonTimeTask/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        debugger;
+        var KeyValue = GetJqGridRowValue("#gridTable", "ID");
+        if (IsChecked(KeyValue)) {
+            var url = "/Classes/S_CommonTimeTask/Detail?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+                
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //搜索
+    function btn_Search() {
+    }
+
+</script>
+<!--工具栏-->
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

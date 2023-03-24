@@ -1,0 +1,63 @@
+﻿@{
+    ViewBag.Title = "DE_Drawing[DE_Drawing]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#Ordertype", "订单类型", "==请选择==");
+        //BindDropItem("#state", "是否", "==请选择==");
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/Saler/SetFormToo", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/Saler/MFGSubmitFormToo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+</script>
+
+@*<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>*@
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+      
+        <tr>
+            <th class='formTitle '>预计交期：</th>
+            <td class='formValue' colspan="3">
+                <input id="预计交期" maxlength=50 type="text" class="txt" datacol="yes" err="预计交期" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>上机日期：</th>
+            <td class='formValue' colspan="3">
+                <input id="上机日期" maxlength=50 type="text" class="txt" datacol="yes" err="上机日期" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" checkexpession="NotNull" />
+            </td>
+            @*<th class='formTitle '>备注：</th>
+        <td class='formValue' colspan="3">
+            <input id="备注" maxlength=50 type="text" class="txt" datacol="yes" err="备注" />
+        </td>*@
+        </tr>
+
+   
+   
+
+    </table>
+</form>

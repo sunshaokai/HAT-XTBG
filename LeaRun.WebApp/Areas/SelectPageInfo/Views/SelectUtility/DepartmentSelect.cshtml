@@ -1,0 +1,53 @@
+﻿@{
+    ViewBag.Title = "选择部门";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var SelectedId, SelectedName;
+    //初始化
+    $(function () {
+        GetScopeDepartmentTree();
+    });
+    //保存事件
+    function AcceptClick(w_index) {
+        if (SelectedId == null) {
+            tipDialog('请选择部门！', 2, 'warning');
+        }
+        else {
+            var phksid = GetQuery('phksid');
+            var phksname = GetQuery('phksname');
+            var wid = GetIframeIndex(w_index);
+            top.frames[wid].document.getElementById(phksid).value = SelectedId;
+            top.frames[wid].document.getElementById(phksname).value = SelectedName;
+            closeDialog();
+        }
+    }
+
+    /*加载部门树=====================================*/
+    function GetScopeDepartmentTree() {
+        var itemtree = {
+            onnodeclick: function (item) {
+                if (item.OrganizationalType == 2) {
+                    SelectedId = item.id;
+                    SelectedName = item.text;
+                } else {
+                    tipDialog('请选择部门！', 2, 'warning');
+                }
+            },
+            url: "@Url.Content("~/CommonModule/Department/AllTreeJson")"
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <td>
+                <div id="ConditionInstall">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,225 @@
+@{
+    ViewBag.Title = "合同变更表》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var ciid = GetQuery('ciid');//主键
+    $(function () {
+        InitControl();
+        uploadify();
+        $("#form1").attr("style", "margin:1px;");
+    })
+    var i = 0;
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            $("#ciname").attr("onclick", "123");
+            $("#tt").append('<table id="tp" class="form"><tr><td class=\'formValue\' style="width:400px;text-align:center;">科目名称</td><td class=\'formValue\' style="width:150px;text-align:center;">预算成本</td><td class=\'formValue\' style="width:150px;text-align:center;">发生金额</td></tr>');
+            AjaxJson("/PM/PM_htbg/SetContractForm", { KeyValue: KeyValue, ciid: ciid }, function (data) {
+                data['addtime'] = formatDate(data['addtime'], 'yyyy-MM-dd');
+                $.each(data['fujian'].rows, function (j) {
+                    $("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)<input type=\'hidden\' value=' + data['fujian'].rows[j].filename + ' name=\'subBoxedit\'/><a href=\"javascript:DeleteFileDataBase(\'' + data['fujian'].rows[j].networkfileid + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+                })
+                $.each(data['km'].rows, function (j) {
+                    $("#tp").append('<tr id="tr' + (j + 1) + '"><td class=\'formValue\'><input id="piid' + (j + 1) + '" type="hidden" value=' + data['km'].rows[j].piid + ' /><input id="piname' + (j + 1) + '" value=' + data['km'].rows[j].piname + ' type="text" class="txt" readonly="readonly" datacol="yes" err="科目名称" checkexpession="NotNull" /></td><td class=\'formValue\'><input id="pibudget' + (j + 1) + '" maxlength=23 type="text" class="txt" readonly="readonly" value=' + data['km'].rows[j].pibudget + ' /></td><td class=\'formValue\'><input id="actualamount' + (j + 1) + '" maxlength=23 datacol="yes" err="发生金额" checkexpession="NotNull"  type="text" class="txt" value=' + data['km'].rows[j].actualamount + ' /></td></tr>');
+                    i++;
+                })
+                SetWebControls(data);
+            });
+            $("#tt").append('</table>');
+        }
+    }
+    function DeleteFileDataBase(id) {
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(id)) {
+            delConfirm1('/ExampleModule/Document/DeleteFile', { NetworkFileId: id }, Prompt);
+        }
+    }
+    function delConfirm1(url, parm, msg) {
+        confirmDialog("提示", msg, function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+                window.setTimeout(function () {
+                    AjaxJson(url, parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            $("#" + parm.NetworkFileId).remove();
+                        }
+                    });
+                }, 200);
+            }
+        });
+    }
+
+    function selectContract() {
+        var url = "/PM/PM_htbg/SelectContract";
+        openDialog(url, "SelectContract", "合同选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //function leadkm() {
+    //    AjaxJson("/PM/PM_htbg/leadkm", { KeyValue: $("#ciid").val() }, function (data) {
+    //        $.each(data.rows, function (j) {
+    //            $("#tt").append('<tr id="tr' + (j + 1) + '"><td class=\'formValue\'><input id="piid' + (j + 1) + '" type="hidden" value=' + data.rows[j].piid + ' /><input id="piname' + (j + 1) + '" value=' + data.rows[j].piname + ' type="text" class="txt" readonly="readonly" datacol="yes" err="科目名称" checkexpession="NotNull" /></td><td class=\'formValue\'><input id="pibudget' + (j + 1) + '" maxlength=23 type="text" class="txt" readonly="readonly" value=' + data.rows[j].pibudget + ' /></td><td class=\'formValue\'><input id="actualamount' + (j + 1) + '" maxlength=23 type="text" class="txt" datacol="yes" err="变更金额" checkexpession="NotNull" /></td></tr>');
+    //            i++;
+    //        })
+    //    });
+    //}
+    function leadkm() {
+        i = 0;
+        $("#tp").remove();
+        $("#tt").append('<table id="tp" class="form"><tr><td class=\'formValue\' style="width:400px;text-align:center;">科目名称</td><td class=\'formValue\' style="width:150px;text-align:center;">预算成本</td><td class=\'formValue\' style="width:150px;text-align:center;">变更金额</td></tr>');
+        AjaxJson("/PM/PM_htbg/leadkm", { KeyValue: $("#ciid").val() }, function (data) {
+            $.each(data.rows, function (j) {
+                $("#tp").append('<tr id="tr' + (j + 1) + '"><td class=\'formValue\'><input id="piid' + (j + 1) + '" type="hidden" value=' + data.rows[j].piid + ' /><input id="piname' + (j + 1) + '" value=' + data.rows[j].piname + ' type="text" class="txt" readonly="readonly" datacol="yes" err="科目名称" checkexpession="NotNull" /></td><td class=\'formValue\'><input id="pibudget' + (j + 1) + '" maxlength=23 type="text" class="txt" readonly="readonly" value=' + data.rows[j].pibudget + ' /></td><td class=\'formValue\'><input id="actualamount' + (j + 1) + '" maxlength=23 type="text" class="txt" datacol="yes" err="变更金额" checkexpession="NotNull" /></td></tr>');
+                i++;
+            })
+        });
+        $("#tt").append('</table>');
+    }
+    function selectName() {
+        var url = "/PM/PM_gcjc/UserSelect";
+        openDialog(url, "UserSelect", "经办人选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //上传文件
+    var index_uploadify = 1;
+    var iMaxUpdateFileSize = 2048000;
+    function uploadify() {
+        $("#uploadify").uploadify({
+            uploader: '/ExampleModule/Document/SubmitUploadify?ptid=' + $("#ptid").val() + '&FolderId=36e105a6-6c69-4270-b784-c42f411f0e55',
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加附件",
+            height: 26,
+            width: 80,
+            queueSizeLimit: 5,
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @{
+                LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+    }
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                $("#FileUpList").append('<p id=' + DataJson.NetworkFile.NetworkFileId + ' style="padding-bottom: 5px;">' + DataJson.NetworkFile.FileName + ' (' + DataJson.NetworkFile.FileSize + 'K)<input type=\'hidden\' value=' + DataJson.NetworkFile.NetworkFileId + ' name=\'subBox\'/><a href=\"javascript:DeleteFile(\'' + DataJson.NetworkFile.NetworkFileId + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+            }
+        });
+    }
+    function DeleteFile(id) {
+        $("#" + id).remove();
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        var id_group = "";
+        $('input[name="subBox"]').each(function (i) {
+            id_group += "'" + $(this).val() + "'" + ","
+        });
+        postData["fujianid"] = id_group.substr(0, id_group.length - 1);
+        postData["num"] = i;
+        AjaxJson("/PM/PM_htbg/SubmitContractForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin:1px;display:none;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>合同名称：</th>
+            <td id="ppp" class='formValue'>
+                <input id="ciid" type="hidden" />
+                <input id="ciname" type="text" class="txt icontree" readonly="readonly" onclick="selectContract()" datacol="yes" err="合同名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle'>所属项目：</th>
+            <td class='formValue'>
+                <input id="ptid" type="hidden" />
+                <input id="projectname" maxlength=15 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>乙方：</th>
+            <td class='formValue'>
+                <input id="cjfname" maxlength=15 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle'>合同金额：</th>
+            <td class='formValue'>
+                <input id="amount" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>预估变更金额：</th>
+            <td class='formValue'>
+                <input id="ygbgje" maxlength=15 type="text" class="txt" datacol="yes" err="预估变更金额" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle'>确认金额：</th>
+            <td class='formValue'>
+                <input id="qrje" maxlength=15 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>经办人：</th>
+            <td class='formValue'>
+                <input id="operateid" type="hidden" />
+                <input id="operatename" type="text" class="txt icontree" readonly="readonly" onclick="selectName()" datacol="yes" err="经办人" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle'>填报日期：</th>
+            <td class='formValue'>
+                <input id="addtime" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>变更原因：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="reason" class="txtArea" rows="5" maxlength=500 datacol="yes" err="变更原因" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="remark" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>附件：</th>
+            <td class='formValue' colspan="3">
+                <input id="uploadify" name="uploadify" type="file" />
+                <div id="FileUpList" style="padding-left:5px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+    <div style="height:3px;"></div>
+    @*<table id="tt" class="form">
+            <tr>
+                <td class='formValue' style="width:400px;text-align:center;">
+                    科目名称
+                </td>
+                <td class='formValue' style="width:150px;text-align:center;">
+                    预算成本
+                </td>
+                <td class='formValue' style="width:150px;text-align:center;">
+                    变更金额
+                </td>
+            </tr>
+        </table>*@
+    <table border="0" cellpadding="0" cellspacing="0">
+        <tr>
+            <td id="tt"></td>
+        </tr>
+    </table>
+</form>

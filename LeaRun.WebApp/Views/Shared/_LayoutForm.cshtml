@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <!--框架必需start-->
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+    <script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+    <link href="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.css" rel="stylesheet" type="text/css" />
+    <script src="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--框架必需end-->
+    <!--树形组件start-->
+    <link href="~/Content/Scripts/tree/tree.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/tree/tree.js"></script>
+    <!--树形组件end-->
+    <!--日期组件start-->
+    <script src="~/Content/Scripts/datepicker/WdatePicker.js"></script>
+    <!--日期组件start-->
+    <!--表单验证组件end-->
+    <!--布局组件start-->
+    <script src="~/Content/Scripts/layout/splitter.js"></script>
+    <!--布局组件end-->
+    <script src="~/Content/Scripts/cookie/jquery.cookie.js"></script>
+    <!--上传文件组件start-->
+    <link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+    <script src="~/Content/Scripts/AccessoryUpload/accessoryUpload.js"></script>
+    <script src="~/Content/Scripts/AccessoryUpload/AutoAccessoryUpload.js"></script>
+    <!--表单验证组件start-->
+    <script src="~/Content/Scripts/validator/learunui-validator.js"></script>
+    <!--上传文件组件end-->
+    <link href="~/Content/Metronic/global/css/componentsNew.min.css" rel="stylesheet" />
+    <link href="~/Content/fontawesome/css/font-awesome.min.css" rel="stylesheet" />
+    <script type="text/javascript">
+        $(document).ready(function () {
+            Loadlayout();
+        });
+    </script>
+</head>
+<body>
+    <div>
+        @RenderBody()
+    </div>
+    <script src="~/Content/Scripts/DLScripts/jquery.watermark.js"></script>
+    <script type="text/javascript">
+        $('.todo-content').watermark({
+            texts: ['@Html.Raw(ViewBag.WaterMark)'], //水印文字
+            textColor: "#d2d2d2", //文字颜色
+            textFont: '20px 微软雅黑', //字体
+            width: 300, //水印文字的水平间距
+            height: 300,  //水印文字的高度间距（低于文字高度会被替代）
+            textRotate: -30 //-90到0， 负数值，不包含-90
+
+        })
+    </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+@{
+    ViewBag.Title = "OA_CollarRegistration[领用登记]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_CollarRegistration/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['CRDate'] = formatDate(data['CRDate'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_CollarRegistration/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_CollarRegistration/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                 + "&KeyValue=" + encodeURIComponent(KeyValue)
+                 + "&crdate=" + encodeURIComponent($("#CRDate").text())
+                 + "&oscode=" + encodeURIComponent($("#OSCode").text())
+                 + "&cramount=" + encodeURIComponent($("#CRAmount").text())
+                 + "&approvalpeople=" + encodeURIComponent($("#ApprovalPeople").text())
+                 + "&crpeople=" + encodeURIComponent($("#CRPeople").text())
+                 + "&remark=" + encodeURIComponent($("#Remark").text())
+                 + "&hetongUrl=" + encodeURIComponent("/OA/OA_CollarRegistration/Detail");
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+            
+        });
+    }
+    function selectListid() {
+        var url = "/OA/OA_CollarRegistration/OfficeListSelect";
+        openDialog(url, "OfficeListSelect", "办公用品选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+          
+            <th class='formTitle required'>领用日期：</th>
+            <td class='formValue'>
+                <input id="CRDate" type="text" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="申购时间" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>品名：</th>
+            <td class='formValue'>
+                <input id="OSCode" type="hidden" class="txt" />
+                <input id="OSName" maxlength=50 type="text" class="txt icontree" readonly="readonly" onclick="selectListid()" datacol="yes" err="品名" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>数量：</th>
+            <td class='formValue'>
+                <input id="CRAmount" maxlength=18 type="text" class="txt" datacol="yes" err="数量" checkexpession="NotNull"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>审批人：</th>
+            <td class='formValue'>
+                <input id="ApprovalPeople" maxlength=50 type="text" class="txt" datacol="yes" err="审批人" checkexpession="NotNull"  />
+            </td>
+            <th class='formTitle required'>领用人：</th>
+            <td class='formValue'>
+                <input id="CRPeople" maxlength=50 type="text" class="txt" datacol="yes" err="领用人" checkexpession="NotNull"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="Remark" style="height:90px;" class="txt" datacol="yes" err="备注"></textarea>
+            </td>
+
+        </tr>
+        
+    </table>
+</form>

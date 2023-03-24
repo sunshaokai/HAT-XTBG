@@ -1,0 +1,73 @@
+﻿@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/ISS/ISS_Skype/SetFormTo", { KeyValue: KeyValue }, function (data) {
+
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/ISS/ISS_Skype/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>设备名称：</th>
+            <td class='formValue'>
+                <input id="deivename" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+             <th class='formTitle '>设备编号：</th>
+            <td class='formValue'>
+                <input id="sbbh" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+           
+        </tr>
+        <tr>
+
+            <th class='formTitle '>是否正常：</th>
+            <td class='formValue'>
+                <select id="isok" maxlength=50 type="text" class="txt" >
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue'>
+                <input id="html" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr style="display:none">
+            <th class='formTitle '>新增时间：</th>
+            <td class='formValue'>
+                <input id="createtime" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>修改时间：</th>
+            <td class='formValue'>
+                <input id="updatetime" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+
+    </table>
+</form>

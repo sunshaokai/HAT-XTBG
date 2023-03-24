@@ -1,0 +1,71 @@
+﻿@{
+    ViewBag.Title = "生产看板";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+ 
+    $(function () {
+        LoadData();
+    })
+   
+    function LoadData() {
+        AjaxJson("/ISS/ISS_Softwarerenewal/BindSCPGD", {  }, function (data) {
+            $("#Sy").html('');
+            $("#Sy").append(data.Message);
+        });
+    }
+    setInterval('LoadData()', 5000);
+    </script>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>生产看板</title>
+    <style type="text/css">
+        #table thead th {
+            background-color: rgb(156, 186, 95);
+            color: #fff;
+            border-bottom-width: 0;
+        }
+
+        /* Column Style */
+        #table td {
+            color: #000;
+        }
+        /* Heading and Column Style */
+        #table tr, #table th {
+            border-width: 1px;
+            border-style: solid;
+            border-color: rgb(156, 186, 95);
+        }
+
+        /* Padding and font style */
+        #table td, #table th {
+            padding: 5px 10px;
+            font-size: 45px;
+            font-family: Verdana;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="content">
+        <table id="table" width="100%" height="100%" border="1" cellpadding="0" cellspacing="1" align="center" >
+            <thead>
+                <tr align="center" style="height:70px">
+                    <th style="font-size:30px;text-align:center;width:30%">设备</th>
+                    <th style="font-size:30px;text-align:center;width:10%">员工</th>
+                    <th style="font-size:30px;text-align:center;width:10%">排产</th>
+                    <th style="font-size:30px;text-align:center;width:15%">计划当前</th>
+                    <th style="font-size:30px;text-align:center;width:15%">当前完成</th>
+                    <th style="font-size:30px;text-align:center;width:10%">预计完成</th>
+                    <th style="font-size:30px;text-align:center;width:10%">预计盈亏</th>
+                </tr>
+            </thead>
+            <tfoot id="Sy">
+
+            </tfoot>
+        </table>
+    </div>
+</body>
+</html>
+

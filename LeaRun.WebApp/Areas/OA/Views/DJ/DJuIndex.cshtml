@@ -1,0 +1,147 @@
+﻿@{
+    ViewBag.Title = "DJuIndex";
+}
+
+<script type="text/javascript">
+        var Nams = "";
+        var avg = 0;
+        var dtt = 0;
+        //$(function () {
+        //    BindDropItem("#groups", "组别", "==请选择==");
+        //    BindDropItemstr("#task1", "==请选择==");
+        //    BindDropItem("#opit", "培训级别", "==请选择==");
+        //})
+        function groupsChange() {
+            BindDropItemstr("#task1", "==请选择==");
+        }
+        function BindDropItemstr(ControlId, Memo) {
+            debugger
+            $(ControlId).html("");
+            if (!IsNullOrEmpty(Memo)) {
+                $(ControlId).append("<option value=''>" + Memo + "</option>");
+            }
+            AjaxJson('/FileModule/FileModuleNew/BinDingItemsJsonTo', { Name: $("#groups").val() }, function (data) {
+                debugger
+                for (var i = 0; i < data.length; i++) {
+                    $(ControlId).append($("<option></option>").html(data[i].fullname));
+                }
+                Loading(false);
+            });
+        }
+        function btn_Search() {
+        
+            $(".qkb").remove();
+            $("#tbs").html("");
+            $("#sbmc").html("");
+
+            AjaxJson("/OA/Controllers/DJsearch", { num: $("#10000").val(), sbmc: $("#task1").val() }, function (row) {
+                debugger
+
+                if (row.Code <= 0) {
+                    $("#tbs").append("<td  height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>暂无数据！</strong></td>");
+                    return false;
+                }
+                for (var i = 0; i < row.length; i++) {
+                    
+                    $("#tbs").append(" <td height='20' class='x'    ");
+ 
+                    AjaxJson("/OA/Controllers/DJsearch", { num: $("#10000").val(), sbmc: $("#task1").val() }, function(){
+
+                    
+
+
+
+                }
+
+              
+                var sum = row.Code * 1+1;
+                var ts = row.Code * 1 - 1;
+                if ($("#groups").val() == "1") {
+                    Nams = "刀具详情";
+                    sum -= 1; 
+                }
+      
+                if ($("#task1").val() != "") {
+                    sum += 1;
+                }
+                $("#tbs").append("<td colspan='" + sum + "' height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>" + Nams + "</strong></td>");
+                $("#sbmc").append("<td colspan='1'  height='20' class='xl66' style='height:30.0pt'><div class='divclass'></div></td>" + row.Message);
+                AjaxJson("/FileModule/FileModule_ pxjh/SGZGCX", { num: $("#groups").val(), sbmc: $("#task1").val() }, function (two) {
+                    avg = row.Code;
+                    dtt = two.dts;
+                    $("#Sbcz").append(two.Message)
+                });
+
+            });
+        }
+
+   
+     
+</script>
+<style>
+    .divclass {
+        width: 0;
+        height: 0;
+        /*border-bottom: 40px solid #5eff2e;*/
+        border-top: 40px solid #fdaf92;
+        /*border-right: 40px solid #6fa5ff;*/
+        border-left: 120px solid #ffe676;
+    }
+
+    .xl66 {
+        background-color: #fdaf92;
+    }
+</style>
+<form action="#" id="form1" class="">
+
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+        <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+            <div class="portlet-body">
+                <div class="row">
+                    <div class="col-xs-6">
+                        <span style="color:red; font-size:16px">刀具详情</span>
+                    </div>
+// 仪表盘div
+                    <div style="width: 600px; height: 200px; margin: 0 auto">
+                        <div id="container-speed" style="width: 300px; height: 200px; float: left"></div>
+                        <div id="container-rpm" style="width: 300px; height: 200px; float: left"></div>
+                    </div>
+
+
+
+                    @*<div class="col-xs-2">
+                <select id="groups" typeof="text" onchange="groupsChange()" class="form-control"></select>
+            </div>*@
+                    @*<div class="col-xs-2">
+                <select id="task1" typeof="text" class="form-control"></select>
+            </div>
+            <div class="col-xs-2">
+                <div class="input-group">
+                    <span class="input-group-btn">
+                        <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </span>
+                </div>
+            </div>*@
+                </div>
+               <div id="sss"  style="position:absolute:"                  >
+
+
+
+
+               </div>
+                
+                
+                
+              
+                <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:60px; overflow:scroll;">
+                    <table align='center' border='1' cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse; table-layout:fixed; margin-left:5px; margin-top:10px' id="Sbcz">
+                        <tr height='15' width='400' id='tbs'></tr>
+                        <tr height='15' style='text-align:center' id='sbmc'> </tr>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>

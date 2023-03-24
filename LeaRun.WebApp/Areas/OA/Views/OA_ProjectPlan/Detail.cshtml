@@ -1,0 +1,147 @@
+@{
+    ViewBag.Title = "OA_ProjectPlan[OA_ProjectPlan]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery("KeyValue");
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_ProjectPlan/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data["Planstarttime"] = formatDate(data["Planstarttime"], 'yyyy-MM-dd');
+                data["Planendtime"] = formatDate(data["Planendtime"], 'yyyy-MM-dd');
+                SetWebLable(data);
+                SetWebControls(data);
+                SetSubFrom();
+            });
+        }
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_ProjectPlan/SetSubForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                addcjf();
+                var Actualstarttime = $("input[name='Actualstarttime" + j + "']");
+                if (Actualstarttime.attr('id')) {
+                    var value = $.trim(formatDate(data[j].Actualstarttime, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    Actualstarttime.val(value);
+                }
+                var Actualendtime = $("input[name='Actualendtime" + j + "']");
+                if (Actualendtime.attr('id')) {
+                    var value = $.trim(formatDate(data[j].Actualendtime, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    Actualendtime.val(value);
+                }
+                var Percentagecompleted = $("input[name='Percentagecompleted" + j + "']");
+                if (Percentagecompleted.attr('id')) {
+                    var value = $.trim(data[j].Percentagecompleted).replace("&nbsp;", "");
+                    Percentagecompleted.val(value);
+                }
+                var Edition = $("input[name='Edition" + j + "']");
+                if (Edition.attr('id')) {
+                    var value = $.trim(data[j].Edition).replace("&nbsp;", "");
+                    Edition.val(value);
+                }
+            });
+        });
+    }
+
+    var i = 0;
+
+    function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+             '<td class="formValue">' +
+                                        '  <input id="[' + i + '].Actualstarttime' + '" name ="Actualstarttime' + i + '" maxlength=50 type="text" class="txt" readonly="readonly"/>' +
+                                       '</td>' +
+                                         '<td class="formValue">' +
+                                        '  <input id="[' + i + '].Actualendtime' + '" name ="Actualendtime' + i + '"  maxlength=50 type="text" class="txt" readonly="readonly"/>' +
+                                       '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <input id="[' + i + '].Percentagecompleted' + '" name ="Percentagecompleted' + i + '" maxlength=50 type="text" class="txt" readonly="readonly"/>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Edition' + '" name ="Edition' + i + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                     '</tr>');
+        i++;
+    }
+</script>
+<style>
+    .backcolor {
+        background: #F5F5F6;
+    }
+
+    .cls {
+        background: #F5F5F6;
+        border-top: 1px solid #EBEBEB;
+        border-left: 1px solid #EBEBEB;
+        border-bottom: 1px solid #EBEBEB;
+        padding: 0px;
+        margin: 0px;
+        height: 24px;
+        white-space: nowrap;
+        font-weight: normal;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>计划编号：</th>
+            <td class='formValue'>
+                <label id="Plannumber" />
+            </td>
+
+            <th class='formTitle '>计划名称：</th>
+            <td class='formValue'>
+                <label id="Planname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>计划基线开始时间：</th>
+            <td class='formValue'>
+                <label id="Planstarttime" />
+            </td>
+
+            <th class='formTitle '>计划基线结束时间：</th>
+            <td class='formValue'>
+                <label id="Planendtime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue'colspan="3">
+                <label id="Remarks" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>负责人：</th>
+            <td class='formValue'>
+                <label id="Personcharge" />
+            </td>
+            <th class='formTitle '>前置任务：</th>
+            <td class='formValue'>
+                <label id="predecessors"  />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr style="text-align:center">
+                                    <th class='cls '>实际开始时间</th>
+                                    <th class='cls '>实际结束时间</th>
+                                    <th class='cls '>完成百分比</th>
+                                    <th class='cls '>版本</th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,365 @@
+﻿@{
+    ViewBag.Title = "Detail";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#GkWj", "发货单管理顾客文件", "==请选择==");
+        BindDropItem("#YunF", "发货单管理运费", "==请选择==");
+        BindDropItem("#FhWay", "发货单管理发货方式", "==请选择==");
+        BindDropItem("#HyCompany", "发货单管理货运公司", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/Saler/GetGridListValue", { salesid: KeyValue }, function (data) {
+                SetWebControls(data);
+                SetSubFrom();
+            });
+        }
+    }
+        //保存事件
+        function AcceptClick() {
+            if (i == 0) {
+                tipDialog("必须增加一条发货信息", 3, -1);
+                return false;
+            }
+            if (!CheckDataValid('#form1')) {
+                return false;
+            }
+            var postData = GetWebControls("#form1");
+            var tempKeyValue = '';
+            AjaxJson("/OA/Saler/SubmitxmslForm?KeyValue=" + tempKeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                closeDialog();
+                top.frames[tabiframeId()].windowload();
+            });
+        }
+       
+        function SetSubFrom() {
+            AjaxJson("/OA/Saler/SetXxslsubForm", { salesid: KeyValue }, function (data) {
+                $.each(data, function (j) {
+                    addcjf();
+                    var SalesOrd = $("input[name='SalesOrd" + j + "']");
+                    if (SalesOrd.attr('id')) {
+                        var value = $.trim(data[j].SalesOrd).replace("&nbsp;", "");
+                        SalesOrd.val(value);
+                    }
+                    var Line = $("input[name='Line" + j + "']");
+                    if (Line.attr('id')) {
+                        var value = $.trim(data[j].Line).replace("&nbsp;", "");
+                        Line.val(value);
+                    }
+                    var ItemNum = $("input[name='ItemNum" + j + "']");
+                    if (ItemNum.attr('id')) {
+                        var value = $.trim(data[j].ItemNum).replace("&nbsp;", "");
+                        ItemNum.val(value);
+                    }
+                    var REFNO = $("input[name='REFNO" + j + "']");
+                    if (REFNO.attr('id')) {
+                        var value = $.trim(data[j].REFNo).replace("&nbsp;", "");
+                        REFNO.val(value);
+                    }
+                    var REFPO = $("input[name='REFPO" + j + "']");
+                    if (REFPO.attr('id')) {
+                        var value = $.trim(data[j].REFPo).replace("&nbsp;", "");
+                        REFPO.val(value);
+                    }
+                    var Descr = $("input[name='Descr" + j + "']");
+                    if (Descr.attr('id')) {
+                        var value = $.trim(data[j].Descr).replace("&nbsp;", "");
+                        Descr.val(value);
+                    }
+                    var YfNum = $("input[name='YfNum" + j + "']");
+                    if (YfNum.attr('id')) {
+                        var value = $.trim(data[j].YfNum).replace("&nbsp;", "");
+                        YfNum.val(value);
+                    }
+                    var ExpEndDate = $("input[name='ExpEndDate" + j + "']");
+                    if (ExpEndDate.attr('id')) {
+                        var value = $.trim(data[j].ExpEndDate).replace("&nbsp;", "");
+                        ExpEndDate.val(value);
+                    }
+                    var Comments = $("input[name='Comments" + j + "']");
+                    if (Comments.attr('id')) {
+                        var value = $.trim(data[j].Comments).replace("&nbsp;", "");
+                        Comments.val(value);
+                    }
+                    var wfhid = $("input[name='wfhid" + j + "']");
+                    if (wfhid.attr('id')) {
+                        var value = $.trim(data[j].wfhid).replace("&nbsp;", "");
+                        wfhid.val(value);
+                    }
+                });
+            });
+        }
+
+
+        function sumFunction(k) {
+            $("input[name='sum" + k + "']").val(parseFloat($("input[name='price" + k + "']").val()) * parseFloat($("input[name='Number" + k + "']").val()));
+        }
+
+
+        var i = 0;
+        
+        function addcjf() {
+            debugger
+            $("#tm").append('<tr id="tr' + i + '">' +
+                 '<td class="formValue">' +
+                                            '  <input value="' + (i+1) + '" class="txt"  readonly="readonly"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].SalesOrd" err="销售订单号" name ="SalesOrd' + i + '" class="txt"  readonly="readonly"/>' +
+                                           '</td>' +
+                                            '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Line" err="行号" name ="Line' + i + '" class="txt"  />' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].ItemNum" name ="ItemNum' + i + '" class="txt"  readonly="readonly"/>' +
+                                           '</td>' +
+                                            '<td class="formValue">' +
+                                            '  <input id="[' + i + '].REFNO" name ="REFNO' + i + '" class="txt" />' +
+                                           '</td>' +
+                                            '<td class="formValue">' +
+                                            '  <input id="[' + i + '].REFPO" name ="REFPO' + i + '" class="txt" />' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Descr" name ="Descr' + i + '" class="txt"  readonly="readonly"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].YfNum" name ="YfNum' + i + '" class="txt"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].ExpEndDate" name ="ExpEndDate' + i + '" class="txt Wdate"  datacol="yes" onclick="WdatePicker()" />' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Comments" name ="Comments' + i + '" class="txt"/>' +
+                                                     '  <input id="[' + i + '].wfhid" name ="wfhid' + i + '" class="txt"  hidden="hidden"/>' +
+                                           '</td>' +
+                                            '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                         '</tr>');
+            i++;
+        }
+
+
+        function Deletecjf(id) {
+            if (i == 1) {
+                tipDialog("必须有一条发货信息", 3, -1);
+                return false;
+            }
+            if (id < i - 1) {
+                tipDialog("请先删除最下面的行！", 3, -1);
+                return false;
+            }
+            $("#tr" + id).remove();   //删除节点
+            arrobj = $("input[name^='SalesOrd']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].SalesOrd');
+                $(arrobj[j]).attr('name', 'SalesOrd' + j);
+            });
+            arrobj = $("input[name^='Line']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].Line');
+                $(arrobj[j]).attr('name', 'Line' + j);
+            });
+            arrobj = $("input[name^='ItemNum']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].ItemNum');
+                $(arrobj[j]).attr('name', 'ItemNum' + j);
+            });
+            arrobj = $("input[name^='REFNO']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].REFNO');
+                $(arrobj[j]).attr('name', 'REFNO' + j);
+            });
+            arrobj = $("input[name^='REFPO']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].REFPO');
+                $(arrobj[j]).attr('name', 'REFPO' + j);
+            });
+            arrobj = $("input[name^='Descr']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].Descr');
+                $(arrobj[j]).attr('name', 'Descr' + j);
+            });
+            arrobj = $("input[name^='YfNum']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].YfNum');
+                $(arrobj[j]).attr('name', 'YfNum' + j);
+            });
+            arrobj = $("input[name^='ExpEndDate']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].ExpEndDate');
+                $(arrobj[j]).attr('name', 'ExpEndDate' + j);
+            });
+            arrobj = $("input[name^='Comments']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].Comments');
+                $(arrobj[j]).attr('name', 'Comments' + j);
+            });
+            arrobj = $("input[name^='wfhid']");
+            arrobj.each(function (j) {
+                $(arrobj[j]).attr('id', '[' + j + '].wfhid');
+                $(arrobj[j]).attr('name', 'wfhid' + j);
+            });
+            i--;
+        }
+</script>
+<style>
+    .backcolor {
+        background: #F5F5F6;
+    }
+
+    .cls {
+        background: #F5F5F6;
+        border-top: 1px solid #EBEBEB;
+        border-left: 1px solid #EBEBEB;
+        border-bottom: 1px solid #EBEBEB;
+        padding: 0px;
+        margin: 0px;
+        height: 24px;
+        white-space: nowrap;
+        font-weight: normal;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>发货单号：</th>
+            <td class='formValue'>
+                <input id="FhDh" type="text" readonly="readonly" class="txt" datacol="yes" err="发货单号" >
+            </td>
+            <th class='formTitle required'>客户名称：</th>
+            <td class='formValue'>
+                <input id="CustomerShortName" maxlength=50 type="text" class="txt" value="" datacol="yes" err="客户名称" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>客户编码：</th>
+            <td class='formValue'>
+                <input id="ShipTo" maxlength=50 type="text" class="txt"  datacol="yes" err="客户编码" value="" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>供应方：</th>
+            <td class='formValue'>
+                <input id="CostCenter" maxlength=50 type="text"  class="txt" datacol="yes" err="供应方"  value="汉捷机械部件（常州）有限公司" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>地址：</th>
+            <td class='formValue'>
+                <input id="needSectionId" maxlength=36 type="hidden" class="txt" />
+                <input id="NeedSection" maxlength=50 type="text" class="txt" datacol="yes" err="地址"  value="江苏省常州市武进开发区菊香路16号" />
+            </td>
+            <th class='formTitle required'>联系人：</th>
+            <td class='formValue'>
+                <input id="CostCenter" maxlength=50 type="text"  class="txt" datacol="yes" err="联系人" value="Judy" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>联系方式：</th>
+            <td class='formValue' colspan="3">
+                <input id="needSectionId" maxlength=36 type="hidden" class="txt" />
+                <input id="NeedSection" maxlength=50 type="text" class="txt"  datacol="yes" err="联系方式" value="18932390020" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='cls' style="width:30px">编号</th>
+                                    <th class='cls ' style="">销售订单号</th>
+                                    <th class='cls ' style="">行号</th>
+                                    <th class='cls ' style="">HAT编码</th>
+                                    <th class='cls ' style="">客户件号</th>
+                                    <th class='cls ' style="">客户PO号</th>
+                                    <th class='cls' style="">产品</th>
+                                    <th class='cls ' style="">预计发货数量</th>
+                                    <th class='cls ' style="">预计发货日期</th>
+                                    <th class='cls ' style="">备注</th>
+                                    <th class='cls ' style="text-align:center;width:3%;padding:0"></th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+
+        <tr>
+            <th class='formTitle '>顾客文件随货发运：</th>
+            <td class='formValue'>
+                @*<select id="GkWj" class="txt">
+                    <option value="有">有</option>
+                    <option value="无">无</option>
+                </select>*@
+                <select id="GkWj" class="txt"></select>
+            </td>
+            <th class='formTitle '>运费：</th>
+            <td class="formValue">
+                @*<select id="YunF" class="txt">
+                    <option value="预付到门">预付到门</option>
+                    <option value="预付自提">预付自提</option>
+                    <option value="到付">到付</option>
+                </select>*@
+                <select id="YunF" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>发货方式：</th>
+            <td class='formValue'>
+                @*<select id="FhWay" class="txt">
+                    <option value="快递">快递</option>
+                    <option value="物流">物流</option>
+                </select>*@
+                <select id="FhWay" class="txt"></select>
+            </td>
+            <th class='formTitle '>货运公司：</th>
+            <td class="formValue">
+                @*<select id="HyCompany" class="txt">
+                    <option value="汉捷指定">汉捷指定</option>
+                    <option value="客户指定">客户指定</option>
+                </select>*@
+                <select id="HyCompany" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>收货人：</th>
+            <td class='formValue'>
+                <input id="ContactName" maxlength=50 type="text" class="txt" datacol="yes" err="收货人" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>收获公司：</th>
+            <td class='formValue'>
+                <input id="CustomerName" maxlength=50 type="text"  class="txt" datacol="yes" err="收获公司"  checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>收获地址：</th>
+            <td class='formValue'>
+                <input id="Address" maxlength=200 type="text" class="txt" datacol="yes" err="收获地址"  checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>邮政编码：</th>
+            <td class='formValue'>
+                <input id="Youb" maxlength=150 type="text" class="txt" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>联系方式：</th>
+            <td class='formValue'>
+                <input id="PhoneNo" maxlength=50 type="text" class="txt" datacol="yes" err="联系方式" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle'>运单号：</th>
+            <td class='formValue'>
+                <input id="TrackNum" maxlength=50 type="text" class="txt" datacol="yes" err="运单号" />
+            </td>
+        </tr>
+    </table>
+</form>

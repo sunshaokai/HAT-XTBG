@@ -1,0 +1,139 @@
+@{
+    ViewBag.Title = "FileModule_pxjl[FileModule_pxjl]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItemstr("#versionmark", "选择培训项目编号");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    function BindDropItemstr(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        AjaxJson('/FileModule/FileModule_pxjl/Getversionmark', {}, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").html(data[i].VersionMark));
+
+            }
+            Loading(false);
+        });
+    }
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/FileModule/FileModule_pxjl/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                {label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden:true},
+                { label: '部门', name: 'b_bm', index: 'b_bm', width: 0, align: 'left', sortable: true, },
+                { label: '姓名', name: 'b_sxry', index: 'b_sxry', width: 0, align: 'left', sortable: true, },
+                { label: '工号', name: 'code', index: 'code', width: 0, align: 'left', sortable: true },
+                 { label: '课程编号', name: 'p_pskc', index: 'p_pskc', width: 0, align: 'left', sortable: true },
+                   { label: '课程名称', name: 'p_pxkcmc', index: 'p_pxkcmc', width: 0, align: 'left', sortable: true },
+                     {
+                         label: 'ip等级', name: 'p_ipdj', index: 'p_ipdj', width: 0, align: 'left', sortable: true,
+                         formatter: function (cellvalue, options, rowObject) {
+                             if (cellvalue == "1") {
+                                 return "内部公开"
+                             } else if (cellvalue == "2") {
+                                 return "授权访问";
+                             } else if (cellvalue == "3") {
+                                 return "机密资料";
+                             } else {
+                                 return "";
+                             }
+                         }
+                     },
+                {
+                    label: '是否学习', name: 'b_state', index: 'b_state', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == "1") {
+                            return "<span style='color:blue'>已学习</span>"
+                        } else {
+                            return "<span style='color:red'>未学习</span>";
+                        }
+                      
+                    }
+                },
+                { label: '分数', name: 'c_fs', index: 'c_fs', width: 0, align: 'left', sortable: true },
+                {
+                    label: '开始时间', name: 'b_stattime', index: 'b_stattime', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    }
+                },
+                {
+                    label: '结束时间', name: 'b_endtime', index: 'b_endtime', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd  hh:mm:ss');
+                    }
+                }, 
+              
+
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+         sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+    });
+}
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+//搜索
+    function btn_Search() {
+        debugger
+        var keywords = $("#keywords").val();
+        var versionmark = $("#versionmark").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/FileModule/FileModule_pxjl/GridPageListJson")?keywords=" + keywords + "&versionmark=" +
+            versionmark, page: 1
+        }).trigger('reloadGrid');
+    }
+
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                   
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,95 @@
+@{
+    ViewBag.Title = "EM_InspectionPlanPoint[消防巡检-巡检计划巡检点]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight);
+        tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/CommonModule/EM_InspectionPlanPoint/GridPageJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true  },
+                { label: '巡检计划编码', name: 'inspectionplanid', index: 'inspectionplanid', width: 0, align: 'left',sortable: true  },
+                { label: '巡检点编码', name: 'inspectionpointid', index: 'inspectionpointid', width: 0, align: 'left',sortable: true  },
+                { label: '创建时间', name: 'createdate', index: 'createdate', width: 0, align: 'left',sortable: true  },
+                { label: '创建用户主键', name: 'createuserid', index: 'createuserid', width: 0, align: 'left',sortable: true  },
+                { label: '创建用户', name: 'createusername', index: 'createusername', width: 0, align: 'left',sortable: true  },
+                { label: '修改时间', name: 'modifydate', index: 'modifydate', width: 0, align: 'left',sortable: true  },
+                { label: '修改用户主键', name: 'modifyuserid', index: 'modifyuserid', width: 0, align: 'left',sortable: true  },
+                { label: '修改用户', name: 'modifyusername', index: 'modifyusername', width: 0, align: 'left',sortable: true  },
+        ],
+        pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: false,
+        gridview: true,
+    });
+}
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+        
+    }
+</script>
+@*<div class="leftline rightline QueryArea" style="margin: 1px; margin-top: 0; margin-bottom: 0;">
+    <table border="0" class="form-find" style="height: 45px;">
+        <tr>
+            <th>关键字：</th>
+            <td>
+                <input id="keywords" type="text" class="txt" style="width: 200px" />
+            </td>
+            <td>
+                <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+            </td>
+        </tr>
+    </table>
+</div>
+<div class="topline rightline" style="margin: 1px; margin-top: -1px;">
+    <table id="gridTable"></table>
+    <div id="gridPager"></div>
+</div>*@
+
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">巡检点</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

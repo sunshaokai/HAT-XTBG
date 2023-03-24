@@ -1,0 +1,142 @@
+﻿@{
+    ViewBag.Title = "文件中心管理";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script>
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+    });
+    var FolderId = "6e05dbee-6c28-45ba-a014-7c9e6d58aa90", FolderName = "", IsPublic = "0";
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/ExampleModule/Document/GridListJson")?FolderId=" + FolderId,
+            datatype: "json",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                { label: '主键', name: 'id', hidden: true },
+                { label: 'fullname', name: 'fullname', hidden: true },
+                { label: 'sort', name: 'sort', hidden: true },
+                { label: 'icon', name: 'icon', hidden: true },
+                { label: 'ispublic', name: 'ispublic', hidden: true },
+                { label: 'filepath', name: 'filepath', hidden: true },
+                {
+                    label: '文件名', name: 'filename', index: 'filename', width: 500, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (rowObject.icon == "-1") {
+                            return "<div style='cursor:pointer;padding-top:1px;'><img style='padding-bottom:3px;padding-right:2px;' src='../../Content/Scripts/tree/images/folder.gif' />" + cellvalue + "</div>";
+                        } else {
+                            if (rowObject.icon == "new") {
+                                return "<div style='padding-top:1px;'><img style='padding-bottom:3px;padding-right:2px;' src='../../Content/Images/Icon16/page_white.png' />" + cellvalue + "</div>";
+                            } else {
+                                return "<div style='padding-top:1px;'><img style='padding-bottom:3px;padding-right:2px;' src='../../Content/Images/Icon16/file_extension_" + rowObject.icon + ".png' />" + cellvalue + "</div>";
+                            }
+                        }
+                    }
+                },
+                {
+                    label: '创建时间', name: 'createdate', index: 'createdate', width: 120, align: 'left',
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    }
+                },
+                { label: '创建人', name: 'createusername', index: 'createusername', width: 120, align: 'left' }
+            ],
+            gridview: true,
+            pager: "#gridPager",
+            rowNum: 10000,
+            rownumbers: true,
+            shrinkToFit: true,
+            ondblClickRow: function (id) {
+                var rowData = $("#gridTable").getRowData(id);  //根据ID拿到一行的数据
+                if (rowData.icon == "-1") {
+                    GridFolderEvent(rowData.id, rowData.ispublic);
+                    var treeid = "ItemsTree_" + rowData.id.replace(/-/g, '_');
+                    $('#' + treeid + ' img').trigger("click");
+                }
+            }
+        });
+        columnModelData("#gridTable");
+    }
+    //计算文件大小函数(保留两位小数),Size为字节大小
+    function CountFileSize(Size) {
+        var m_strSize = "";
+        var FactSize = 0;
+        FactSize = Size;
+        if (FactSize < 1024.00)
+            m_strSize = FactSize + " 字节";
+        else if (FactSize >= 1024.00 && FactSize < 1048576)
+            m_strSize = (FactSize / 1024.00) + " KB";
+        else if (FactSize >= 1048576 && FactSize < 1073741824)
+            m_strSize = (FactSize / 1024.00 / 1024.00) + " MB";
+        else if (FactSize >= 1073741824)
+            m_strSize = (FactSize / 1024.00 / 1024.00 / 1024.00) + " GB";
+        return m_strSize;
+    }
+
+    //上传文件
+    function btn_upload() {
+        //var url = "/ExampleModule/Document/Uploadify?FolderId=" + FolderId;
+        var url = "/PM/task/Uploadify?FolderId=" + FolderId;
+        Dialog(url, "Uploadify", "上传文件到网络硬盘", 500, 350);
+    }
+
+    //下载
+    function btn_download() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var sort = GetJqGridRowValue("#gridTable", "sort");
+        if (IsChecked(KeyValue)) {
+            if (sort == "1") {
+                alertDialog("文件夹不支持下载！", 0);
+            } else {
+                var url = '/ExampleModule/Document/Download?KeyValue=' + KeyValue;
+                location.href = url;
+            }
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var sort = GetJqGridRowValue("#gridTable", "sort");
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(KeyValue)) {
+            if (sort == "1") {
+                delConfirm('/ExampleModule/Document/DeleteFolder', { FolderId: KeyValue }, Prompt);
+            } else {
+                delConfirm('/ExampleModule/Document/DeleteFile', { NetworkFileId: KeyValue }, Prompt);
+            }
+        }
+    }
+    //预览
+    function btn_detail() {
+        var filepath = GetJqGridRowValue("#gridTable", "filepath");
+        if (IsChecked(filepath)) {
+            var url = "/PM/task/ModelDetail?filepath=" + filepath;
+            Dialog(url, "Form", "模板预览", 700, 455);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+</script>
+<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

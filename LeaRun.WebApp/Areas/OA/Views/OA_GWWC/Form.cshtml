@@ -1,0 +1,237 @@
+@{
+    ViewBag.Title = "OA_GWWC[公务外出]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        BindDropItem("#wclx", "外出类型", "==请选择==");
+        BindDropItem("#xdgsdrwc", "需订午餐", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_GWWC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['tbrq'] = formatDate(data['tbrq'], 'yyyy-MM-dd');
+                data['wcksrq'] = formatDate(data['wcksrq'], 'yyyy-MM-dd hh:mm');
+                data['wcjssj'] = formatDate(data['wcjssj'], 'yyyy-MM-dd hh:mm');
+                SetWebControls(data);
+            });
+        } else {
+            $("#sqdh").val('GWWC' + formatDate(new Date(), 'yyyyMMddhhmmssS'));
+            $("#tbruserid").val('@LeaRun.Utilities.ManageProvider.Provider.Current().UserId');
+            $("#tbrq").val('@LeaRun.Utilities.DateTimeHelper.GetToday()');
+            $("#tbrbm").val('@LeaRun.Utilities.ManageProvider.Provider.Current().DepartmentName');
+            $("#tbrgh").val('@LeaRun.Utilities.ManageProvider.Provider.Current().Code');
+            $("#tbrxm").val('@LeaRun.Utilities.ManageProvider.Provider.Current().UserName');
+            $("#tbrzw").val('@LeaRun.Utilities.ManageProvider.Provider.Current().PostName');
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_GWWC/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_GWWC/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                     + "&KeyValue=" + encodeURIComponent(KeyValue)
+
+                   + "&hetongUrl=" + encodeURIComponent("/OA/OA_GWWC/Detail");
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+
+        });
+    }
+    function selectName(uid, uname, code, departmentid, departmentname, departmentcode, postname, mobile) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=" + uid + "&NameControl=" + uname + "&FrameName=Form&CodeControl=" + code + "&DepartmentIdControl=" + departmentid + "&DepartmentNameControl=" + departmentname + "&DepartmentCodeControl=" + departmentcode + "&PostNameControl=" + postname + "&MobileControl=" + mobile;
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function onblurcount() {
+        if ($("#wckssj").val() == "") {
+            tipDialog("外出开始时间不能为空", 3, -1);
+            return;
+        }
+        if ($("#wcjssj").val() == "") {
+            tipDialog("外出结束时间不能为空", 3, -1);
+            return;
+        }
+        var starttime = new Date($("#wcksrq").val());
+        var endtime = new Date($("#wcjssj").val());
+        var timpspan = endtime.getTime() - starttime.getTime(); //时间差的毫秒数
+        var days = (timpspan / (3600 * 1000)).toFixed(2);
+        $("#gj").val(days);
+    }
+    function selectMultiName(userid, username) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + username + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请单号：</th>
+            <td class='formValue' colspan="3">
+                <input id="sqdh" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>填表人部门：</th>
+            <td class='formValue'>
+                <input id="tbrq" maxlength=23 type="hidden" class="txt" readonly="readonly" />
+                <input id="tbrbm" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>填表人工号：</th>
+            <td class='formValue'>
+                <input id="tbrgh" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>填表人姓名：</th>
+            <td class='formValue'>
+                <input id="tbruserid" maxlength=50 type="hidden" class="txt" />
+                <input id="tbrxm" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>填表人职位：</th>
+            <td class='formValue'>
+                <input id="tbrzw" maxlength=50 type="text" class="txt"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>申请人姓名：</th>
+            <td class='formValue'>
+                <input id="sqruserid" maxlength=36 type="hidden" class="txt" />
+                <input id="sqrusername" maxlength=50 type="text" class="txt" datacol="yes" err="申请人姓名" checkexpession="NotNull" readonly="readonly" onclick="selectName('sqruserid', 'sqrusername', 'sqrcode','','','cbzx','sqrzw')"   />
+            </td>
+            <th class='formTitle required'>申请人工号：</th>
+            <td class='formValue'>
+                <input id="sqrcode" maxlength=50 type="text" class="txt" datacol="yes" err="申请人工号" checkexpession="NotNull"  readonly="readonly"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请人职位：</th>
+            <td class='formValue'>
+                <input id="sqrzw" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue'>
+                <input id="cbzx" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>外出城市：</th>
+            <td class='formValue'>
+                <input id="wccs" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle required'>随行人员：</th>
+            <td class='formValue'>
+                <input id="sxryid" maxlength=100 type="hidden" class="txt" />
+                <input id="sxry" maxlength=100 type="text" class="txt" onclick="selectMultiName('sxryid', 'sxry')"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>外出起始时间：</th>
+            <td class='formValue'>
+                <input id="wcksrq" maxlength=23 type="text" onchange="onblurcount()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle required'>外出截止时间：</th>
+            <td class='formValue'>
+                <input id="wcjssj" maxlength=23 type="text" onchange="onblurcount()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>共计（小时）：</th>
+            <td class='formValue' >
+                <input id="gj" maxlength=9 type="text" class="txt" readonly="readonly"  />
+            </td>
+           
+       
+            <th class='formTitle '>预使用的交通工具：</th>
+            <td class='formValue'>
+                <input id="ysydjtgj" maxlength=50 type="text" class="txt" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>拜访公司名称</br>和详细地址：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="bfgsmchxxdz" class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>外出类型：</th>
+            <td class='formValue'>
+                <select id="wclx" class="txt"></select>
+            </td>
+            <th class='formTitle '>预计来回里程(公里)：</th>
+            <td class='formValue'>
+                <input id="yjlhlc" maxlength=18 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>返回地点：</th>
+            <td class='formValue'>
+                <input id="fhdd" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>需订公司当日午餐：</th>
+            <td class='formValue'>
+                <select id="xdgsdrwc" class="txt"></select>
+            </td>
+        </tr>
+       
+        <tr>
+            <th class='formTitle '>外出事项说明：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="wcsxsm" class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>代理人姓名：</th>
+            <td class='formValue'>
+                <input id="dlruserid" maxlength=36 type="hidden" class="txt" />
+                <input id="dlrusername" maxlength=50 type="text" class="txt" readonly="readonly" datacol="yes" err="代理人姓名" checkexpession="NotNull" onclick="selectName('dlruserid', 'dlrusername', '', 'dlbmdeptid', 'dlbmdeptname')" />
+            </td>
+            <th class='formTitle required'>代理部门名称：</th>
+            <td class='formValue'>
+                <input id="dlbmdeptid" maxlength=36 type="hidden" class="txt" />
+                <input id="dlbmdeptname" maxlength=50 type="text" class="txt"  readonly="readonly"   />
+            </td>
+      
+           
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,325 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var approved = "";
+    var adminId = "";
+    var KeyValue = "";
+    $(function () {
+        $("#code").keydown(function (e) {
+            var curKey = e.which;
+            if (curKey == 13) {
+                InitControl(this);
+                return false;
+            }
+        });
+
+        BindCombobox();
+    })
+    //初始化绑定下拉框
+    function BindCombobox() {
+        BindDropItem("#classinfo", "班次", "==请选择==");
+    }
+    //得到一个对象实体
+    function InitControl(obj) {
+        AjaxJson("/HSE/HSE_Temperature/SetTemperatureForm", { KeyValue: obj.value, WorkDate: $("#workdate").val() }, function (data) {
+            GetMFGViewEChart("echarts_bar30");
+            KeyValue = data["id"];
+            $("#avatar").attr("src", data["zp"]);
+            $("#entname").text(data["RealName"]);
+            $("#username").val(data["RealName"]);
+            $("#uptemper").val(data["uptemper"]);
+            $("#classinfo").val(data["classinfo"]);
+            $("#uptemperdatetime").val(formatDate(data["uptemperdatetime"], 'yyyy-MM-dd hh:mm:ss'));
+            $("#downtemper").val(data["downtemper"]);
+            $("#downtemperdatetime").val(formatDate(data["downtemperdatetime"], 'yyyy-MM-dd hh:mm:ss'));
+            $("#approved").text(data["State"]);
+            $("#btnDep").text(data["DepartmentName"]);
+        });
+    }
+
+    function sbChange(id) {
+        $("#" + id).val(formatDate(new Date(), 'yyyy-MM-dd hh:mm:ss'));
+    }
+
+    //保存事件
+    function AcceptClick() {
+        debugger
+        var postData = GetWebControlsNew("#form1");
+
+        AjaxJson("/HSE/HSE_Temperature/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            //tipDialog(data.Message, 3, data.Code);
+            GetMFGViewEChart("echarts_bar30");
+        });
+    }
+
+</script>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="profile-sidebar">
+            <div class="portlet light profile-sidebar-portlet ">
+                <div class="profile-userpic">
+                    <img id="avatar" src="~/Content/Metronic/Custom/images/enterprise.png" class="img-responsive" style="border-radius:0!important;" alt="">
+                </div>
+                <div class="profile-usertitle">
+                    <div id="entname" class="profile-usertitle-name">用户姓名</div>
+                    <div id="approved" class="profile-usertitle-job">员工状态</div>
+                </div>
+                <div class="profile-userbuttons">
+                    <button id="btnDep" type="button" class="btn btn-circle green btn-sm" data-toggle="modal" data-target="#adminDetail">部门</button>
+                </div>
+            </div>
+        </div>
+        <div class="profile-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="portlet light">
+                        <div class="portlet-body form">
+                            <form class="form-horizontal" id="form1" role="form">
+                              
+                                <div class="row" >
+                                    <div class="col-xs-6" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                班次
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <select id="classinfo" type="text" class="form-control"></select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-xs-6" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                登记日期
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <input id="workdate" maxlength=23 type="text" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" class="form-control" readonly="readonly" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                   
+                                </div>
+                                <div class="row" style="margin-top:10px;">
+                                    <div class="col-xs-6" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                卡号
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="code" name="code" type="text" class="form-control" placeholder="请输入工号" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-6" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                员工姓名
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <input id="username" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="margin-top:10px;">
+                                    <div class="col-xs-6" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                上班体温
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="uptemper" name="uptemper" type="text" onchange="sbChange('uptemperdatetime')" class="form-control" placeholder="请输入上班体温" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-6" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                上班体温登记时间
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <input id="uptemperdatetime" maxlength=23 type="text"  class="form-control" readonly="readonly" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="margin-top:10px;">
+                                    <div class="col-xs-6" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                下班体温
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="downtemper" name="downtemper" type="text" onchange="sbChange('downtemperdatetime')"  class="form-control" placeholder="请输入下班体温" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-6" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                下班体温登记时间
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <input id="downtemperdatetime" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br>
+                                <div class="timeline1-item">
+                                    <div class="timeline-badge">
+                                        <div class="timeline-icon">
+                                        </div>
+                                    </div>
+                                    <div class="timeline1-body">
+                                       
+                                        <div>
+                                            <div class="row">
+                                                <button id="submitBtn" type="button" onclick="AcceptClick()" class="btn green" style="width:96px;margin-right:10px;">保存</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <h4 class="form-section">员工历史体温监测曲线</h4>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="portlet light " id="kpitb">
+                                        <div class="portlet-body" style="margin:0 auto;">
+                                            <div id="container" style="min-width:400px;height:400px"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/Content/Scripts/echarts.min.js"></script>
+<script src="~/Content/Scripts/echarts.js"></script>
+<script src="~/Content/Scripts/echart-framework.js"></script>
+<script src="~/Content/Scripts/highchart-framework.js"></script>
+<script src="~/Content/Scripts/Highcharts-6.1.2/code/highcharts.js"></script>
+<script>
+    $(document).ready(function () {
+        $.jgrid.defaults.styleUI = "Bootstrap";
+       
+    });
+    Array.prototype.contains = function(obj) {
+        var i = this.length;
+        while (i--) {
+            if (this[i] === obj) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function GetMFGViewEChart(controlId) {
+        debugger
+        $("#container").html('');
+        AjaxJson("/HSE/HSE_Temperature/GetTemperatureEChartData",
+                {
+                    code: $("#code").val()
+                },
+                function (data) {
+                    var categories = new Array();
+                    var sbtw = new Array();
+                    //var xbtw = new Array();
+
+                    for (var i = 0; i < data.datalist.length; i++) {
+                        if (!categories.contains(formatDate(data.datalist[i].name, "MM月dd"))) {
+                            categories.push(formatDate(data.datalist[i].name, "MM月dd"));
+                        }
+                        if (data.datalist[i].group == "体温监测") {
+                            sbtw.push(data.datalist[i].value);
+                        }
+                        //else {
+                        //    xbtw.push(data.datalist[i].value);
+                        //}
+                    }
+                    Highcharts.chart('container', {
+                        chart: {
+                            type: 'line'
+                        },
+                        title: {
+                            text: '体温监测数据'
+                        },
+                        xAxis: {
+                            categories,
+                            crosshair: true
+                        },
+                        yAxis: {
+                            min: 35,
+                            max: 38,
+                            title: {
+                                text: '体温 (℃)'
+                            },
+                            plotLines: [{   //一条延伸到整个绘图区的线，标志着轴中一个特定值。
+                                color: 'red',
+                                dashStyle: 'Dash', //Dash,Dot,Solid,默认Solid
+                                width: 1.5,
+                                value: 36.1,  //y轴显示位置
+                                zIndex: 5
+                            },
+                            {   //一条延伸到整个绘图区的线，标志着轴中一个特定值。
+                                color: 'red',
+                                dashStyle: 'Dash', //Dash,Dot,Solid,默认Solid
+                                width: 1.5,
+                                value: 37.2,  //y轴显示位置
+                                zIndex: 5
+                            }]
+                        },
+                        
+                        tooltip: {
+                            // head + 每个 point + footer 拼接成完整的 table
+                            headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+                            pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+                            '<td style="padding:0"><b>{point.y:.1f} ℃</b></td></tr>',
+                            footerFormat: '</table>',
+                            shared: true,
+                            useHTML: true
+                        },
+                        plotOptions: {
+                            column: {
+                                borderWidth: 0
+                            }
+                        },
+                        series: [{
+                            name: '体温',
+                            data: sbtw
+                        }
+                        //, {
+                        //    name: '下班体温',
+                        //    data: xbtw
+                        //}
+                        ]
+                    });
+
+                });
+    }
+
+  
+
+ 
+</script>

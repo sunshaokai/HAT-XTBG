@@ -1,0 +1,124 @@
+﻿@{
+    ViewBag.Title = "PR状态日报操作";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var subgrid_table_id;
+    var row_idStatic;
+    var subgrid_idStatic;
+    $(function () {
+
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+
+    //加载表格
+    function GetGrid() {
+        var jgdh = $("#jgdh").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PR/PR_Apply/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                  { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: 'PR NO.', name: 'prh', index: 'prh', width: 0, align: 'left', sortable: true },
+                     { label: '关联(工单)号', name: 'jgd', index: 'jgd', width: 0, align: 'left', sortable: true },
+                    { label: '简要内容', name: 'jylr', index: 'jylr', width: 550, align: 'left', sortable: true },
+                    { label: '申请人', name: 'sqr', index: 'sqr', width: 0, align: 'left', sortable: true },
+                    { label: '数量', name: 'sl', index: 'sl', width: 50, align: 'left', sortable: true },
+                    { label: '单位', name: 'dw', index: 'dw', width: 50, align: 'left', sortable: true },
+                    { label: '批准', name: 'pzrq', index: 'pzrq', width: 250, align: 'left', sortable: true },
+                    { label: '要求完成', name: 'yqwcrq', index: 'yqwcrq', width: 0, align: 'left', sortable: true },
+                    { label: 'PO', name: 'tpo', index: 'tpo', width: 0, align: 'left', sortable: true },
+                    { label: 'WO', name: 'workorder', index: 'workorder', width: 200, align: 'left', sortable: true },
+                    { label: '预计日期', name: 'yjwcrq', index: 'yjwcrq', width: 0, align: 'left', sortable: true },
+                               { label: '等/完/停/废', name: 'mqzt', index: 'mqzt', width: 0, align: 'left', sortable: true },
+                                 { label: '到货日期', name: 'sjwcrq', index: 'sjwcrq', width: 0, align: 'left', sortable: true },
+                                   { label: '未到货数量', name: 'sysl', index: 'sysl', width: 0, align: 'left', sortable: true },
+                                   { label: '合格数量', name: 'zsl', index: 'zsl', width: 0, align: 'left', sortable: true },
+                                    { label: '不合格数量', name: 'bhgsl', index: 'bhgsl', width: 0, align: 'left', sortable: true },
+                                     { label: '是否确认', name: 'statea', index: 'statea', width: 0, align: 'left', sortable: true },
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            sortname: 'yqwcrq',
+            sortorder: 'asc',
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            }
+
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/PR/PR_Apply/MSForm?KeyValue=" + KeyValue;
+            openDialog(url, "MSForm", "新增", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //编辑
+    function btn_editjq() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/PR/PR_Apply/MSFormJQ?KeyValue=" + KeyValue;
+            openDialog(url, "MSForm", "新增", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PR/PR_Apply/GridPageListJson")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+
+
+
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

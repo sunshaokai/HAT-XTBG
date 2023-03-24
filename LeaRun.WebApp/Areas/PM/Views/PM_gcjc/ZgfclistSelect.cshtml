@@ -1,0 +1,102 @@
+@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var ppid = GetQuery('KeyValue');//主键
+    var taskid = GetQuery('id');//任务id
+    $(function () {
+        GetGrid();
+    })
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_gcjc/GridPageListJson?zgtz=6")",
+            datatype: "json",
+            height: 400,
+            autowidth: true,
+            colModel: [
+                    { label: '检查ID', name: 'pcid', index: 'pcid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '检查单号', name: 'checklistid', index: 'checklistid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '整改单号', name: 'zglistid', index: 'zglistid', width: 0, align: 'left', sortable: true },
+                    { label: '回执单号', name: 'hzlistid', index: 'hzlistid', width: 0, align: 'left', sortable: true },
+                    { label: '项目名称', name: 'projectname', index: 'projectname', width: 0, align: 'left', sortable: true },
+                    { label: '受检单位', name: 'customername', index: 'customername', width: 0, align: 'left', sortable: true },
+                    { label: '检查类别', name: 'pctype', index: 'pctype', width: 0, align: 'left', sortable: true },
+                    { label: '检查结果', name: 'result', index: 'result', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '检查人', name: 'realname', index: 'realname', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '检查日期', name: 'pctime', index: 'pctime', width: 0, align: 'left', sortable: true, hidden: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+        //alert('11');
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var pcid = GetJqGridRowValue("#gridTable", "pcid");
+        var checklistid = GetJqGridRowValue("#gridTable", "checklistid");
+        var pctype = GetJqGridRowValue("#gridTable", "pctype");
+        var pctime = GetJqGridRowValue("#gridTable", "pctime");
+        var realname = GetJqGridRowValue("#gridTable", "realname");
+        var result = GetJqGridRowValue("#gridTable", "result");
+        var projectname = GetJqGridRowValue("#gridTable", "projectname");
+        var customername = GetJqGridRowValue("#gridTable", "customername");
+        var zglistid = GetJqGridRowValue("#gridTable", "zglistid");
+        if (IsChecked(pcid)) {
+            //top.frames["Form"].document.getElementById("pcid").value = pcid;
+            ////top.frames["Form"].document.getElementById("checklistid").value = checklistid;
+            ////top.frames["Form"].document.getElementById("pctype").value = pctype;
+            ////top.frames["Form"].document.getElementById("pctime").value = pctime;
+            ////top.frames["Form"].document.getElementById("operatename").value = realname;
+            ////top.frames["Form"].document.getElementById("result").value = result;
+            //top.frames["Form"].document.getElementById("projectname").value = projectname;
+            ////top.frames["Form"].document.getElementById("cjfname").value = customername;
+            //top.frames["Form"].document.getElementById("zglistid").value = zglistid;
+
+            //var body = top.layer.getChildFrame('body', w_index);
+            //body.find('#pcid').val(pcid);
+            //body.find('#projectname').val(projectname);
+            //body.find('#zglistid').val(zglistid);
+            var wid = GetIframeIndex(w_index);
+            top.frames[wid].document.getElementById("pcid").value = pcid;
+            top.frames[wid].document.getElementById("projectname").value = projectname;
+            top.frames[wid].document.getElementById("zglistid").value = zglistid;
+
+            AjaxJson("/PM/PM_gcjc/SetgcjcForm", { KeyValue: pcid }, function (data) {
+                //var html = top.frames["Form"].document.getElementById("FileUpList").innerHTML;
+
+                //var html = body.find('#FileUpList').html();
+                var html = top.frames[wid].document.getElementById("FileUpList").innerHTML;
+                $.each(data['fujian'].rows, function (j) {
+                    html += '<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)' + ' 【文字说明： ' + data['fujian'].rows[j].filedetail + ' 】 <input type=\'hidden\' value=' + data['fujian'].rows[j].filename + ' name=\'subBoxedit\'/><a href=\"javascript:DeleteFileDataBase(\'' + data['fujian'].rows[j].networkfileid + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>';
+                });
+                //top.frames["Form"].document.getElementById("FileUpList").innerHTML = html;
+
+                //body.find('#FileUpList').html(html);
+                top.frames[wid].document.getElementById("FileUpList").innerHTML = html;
+            });
+
+            closeDialog();
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style=" width:700px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

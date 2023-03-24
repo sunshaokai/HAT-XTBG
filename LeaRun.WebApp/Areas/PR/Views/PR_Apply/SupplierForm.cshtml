@@ -1,0 +1,82 @@
+﻿@{
+    ViewBag.Title = "SupplierForm";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script>
+    var selectedSupplier = '';
+    var selectedSuppCode = ''
+    $(function () {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_FinancePayment/GetFinancePaymentData")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '供应商代码', name: 'suppliercode', index: 'suppliercode', width: 0, align: 'left', sortable: true },
+                { label: '供应商名称', name: 'suppliername', index: 'suppliername', width: 200, align: 'left', sortable: true },
+                { label: '类型', name: 'type', index: 'type', align: 'left', width: 0, sortable: true },
+                { label: '等级', name: 'rank', index: 'rank', align: 'left', width: 0, sortable: true },
+                { label: '开户行', name: 'khh', index: 'khh', align: 'left', width: 0, sortable: true },
+                { label: '银行账号', name: 'yhzh', index: 'yhzh', align: 'left', width: 0, sortable: true },
+                { label: '全称', name: 'qc', index: 'qc', align: 'left', width: 0, sortable: true },
+                { label: '供应商邮箱', name: 'supplieremail', index: 'supplieremail', align: 'left', width: 0, sortable: true },
+            ],
+            pager: "#gridPager",
+            sortname: 'suppliercode',
+            sortorder: 'desc',
+            rownumbers: true,
+            //shrinkToFit: false,
+            gridview: true,
+            onSelectRow: function () {
+                selectedSupplier = GetJqGridRowValue("#gridTable", "suppliername");
+                selectedSuppCode = GetJqGridRowValue("#gridTable", "suppliercode");
+                debugger;
+            }
+        });
+    })
+    
+
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_FinancePayment/GetFinancePaymentData")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    
+    function AcceptClick() {
+        closeDialog();
+    }
+
+</script>
+
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                </div>
+                <div class="col-xs-4">
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="grid_List" style="position:absolute;top:40px;left:20px;bottom:0;right:20px;margin-top:20px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+

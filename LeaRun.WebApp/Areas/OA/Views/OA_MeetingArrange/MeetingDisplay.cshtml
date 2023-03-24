@@ -1,0 +1,219 @@
+﻿@{
+    ViewBag.Title = "MeetingDisplay";
+}
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+    <!--框架必需start-->
+    <script src="~/Content/Scripts/jquery/jquery-1.8.3.min.js"></script>
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--框架必需end-->
+    <!--日期组件start-->
+    <script src="~/Content/Scripts/datepicker/WdatePicker.js"></script>
+    <!--日期组件start-->
+    <!--表单验证组件start-->
+    <script src="~/Content/Scripts/validator/learunui-validator.js"></script>
+    <!--表单验证组件end-->
+
+    <script src="~/Content/Scripts/cookie/jquery.cookie.js"></script>
+    <script src="~/Content/Scripts/highcharts/highcharts-more.js"></script>
+
+    <script src="~/Content/Scripts/highcharts/highcharts.js"></script>
+    <script src="~/Content/Scripts/highcharts/highcharts-more.js"></script>
+    <script src="~/Content/Scripts/highcharts/themes/sskTheme.js"></script>
+    <script>
+
+        $(function () {
+            var myDate = new Date();
+            $("#ApplicationStartDate").val(formatDate(myDate, 0));
+
+            btn_Search();
+            //QueryDate();
+        });
+
+        function formatDate(now, day) {
+            var year = now.getFullYear();
+            var month = now.getMonth() + 1;
+            var date = now.getDate() + day;
+
+            return year + "-" + month + "-" + date;
+        }
+        function upDay() {
+            var dt = $('#ApplicationStartDate').val();
+            var a = new Date(dt.replace(/-/g, '/'));
+            var b = a.valueOf();
+            b = b - 1 * 24 * 60 * 60 * 1000;
+            var myDate = new Date(b);
+            var nowDate = new Date("yyyy-MM-dd");
+            if (myDate <= nowDate) {
+                alert('选择日期不允许小于当前日期!');
+            }
+            else {
+                $('#ApplicationStartDate').val(myDate.getFullYear() + "-" + (myDate.getMonth() + 1) + "-" + myDate.getDate());
+                btn_Search();
+            }
+        }
+
+        function downDay() {
+            var dt = $('#ApplicationStartDate').val();
+            var a = new Date(dt.replace(/-/g, '/'));
+            var b = a.valueOf();
+            b = b + 1 * 24 * 60 * 60 * 1000;
+            var myDate = new Date(b);
+
+            $('#ApplicationStartDate').val(myDate.getFullYear() + "-" + (myDate.getMonth() + 1) + "-" + myDate.getDate());
+            btn_Search();
+
+        }
+        function QueryDate(meet, ser) {
+
+            $('#container').highcharts({
+                chart: {
+                    type: 'column',
+                    inverted: true//控制xy反转
+                },
+               
+                title: {
+                    text: '会议室使用情况'
+                },
+                xAxis: {
+                    
+                    categories: meet
+                },
+                yAxis: {
+                    gridLineWidth: 1,
+                    min: 0,
+                    max: 24,
+                    tickInterval: 2, //自定义刻度
+                    title: {
+                        text: '会议室使用情况实时展示'
+                    },
+                    stackLabels: {
+                        enabled: true,
+                        style: {
+                            fontWeight: 'bold',
+                            color: (Highcharts.theme && Highcharts.theme.textColor) || 'gray'
+                        }
+                    }
+                },
+                legend: {
+                    enabled: false,
+
+                    align: 'right',
+                    x: -70,
+                    verticalAlign: 'top',
+                    y: 20,
+                    floating: true,
+                    backgroundColor: (Highcharts.theme && Highcharts.theme.legendBackgroundColorSolid) || 'white',
+                    borderColor: '#CCC',
+                    borderWidth: 1,
+                    shadow: false
+                },
+                tooltip: {
+                    formatter: function () {
+                        return '<b>' + this.x + '</b><br/>' +
+                            this.series.name + ': ' + this.y + '小时<br/>';
+                    }
+                },
+
+                plotOptions: {
+                    column: {
+                        pointWidth: 20, //柱子宽度
+                        stacking: 'normal',
+                        dataLabels: {
+                            enabled: true,
+                            color: (Highcharts.theme && Highcharts.theme.dataLabelsColor) || 'white'
+                        }
+                    }
+                },
+                series:
+                    ser
+                    //[{
+                    //    name: '空闲',
+                    //    data: [8.5, 24],
+                    //    color: 'white'
+                    //}, {
+                    //    name: '占用',
+                    //    data: [1.5, 0],
+                    //    color: 'red'
+                    //}, {
+                    //    name: '空闲',
+                    //    data: [14, 0],
+                    //    color: 'white'
+                    //}]
+               
+            });
+        }
+
+        function btn_Search() {
+            var meet = [];
+            var ser = [];
+            var min = 0;
+            var max = 0;
+
+            AjaxJson("/OA/OA_MeetingArrange/GetHighChartMeetingData", { startdate: $("#ApplicationStartDate").val() }, function (data) {
+                min = data.minvalue;
+                max = data.maxvalue;
+                for (var i = 0; i < data.meetData.length; i++) {
+                    meet.push(data.meetData[i].fullname);
+
+                   
+                }
+                AjaxJson("/OA/OA_MeetingArrange/GetHighChartMeetingListData", { startdate: $("#ApplicationStartDate").val(), codeList: meet+"" }, function (value) {
+                    for (var i = 0; i < value.meetData.length; i++) {
+                        var a = [];
+                        var str = value.meetData[i].xs;
+                        var strArray= new Array();
+                        strArray = str.split(",");
+                        for (j = 0; j < strArray.length ; j++) {
+                            
+                            a.push(parseFloat(strArray[j]));
+                        }
+                      
+                        var op = {
+                            name: value.meetData[i].state.substring(0, 2),
+                            data: a,
+                            color: value.meetData[i].code
+                            // tip: value.meetData.state.substring(2, value.meetData.state.length)  技术难点
+                        }
+                        ser.push(op);
+                    }
+
+                });
+            });
+            QueryDate(meet, ser);
+        }
+    </script>
+</head>
+<body>
+    <div class="leftline rightline QueryArea" style="margin: 1px; margin-top: 0; margin-bottom: 0;">
+        <div class="tools_bar" style="border-top: none; margin-bottom: 0px; margin: 0 auto;">
+            <table border="0" class="form-find" style="height: 45px;">
+                <tr>
+                    <td>
+                        <input id="btnUpDay" type="button" class="btnSearch" value="上一日" onclick="upDay()" />
+                    </td>
+                    <td>
+                        <input id="ApplicationStartDate" type="text" readonly="readonly"  class="txt Wdate" style="width:95%" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd', isShowClear: false, onpicked: function () { btn_Search(); } })" datacol="yes" err="开始日期" />
+                    </td>
+                    @*<th>结束日期：</th>
+                        <td>
+                            <input id="ApplicationEndDate" type="text" readonly="readonly" class="txt Wdate" style="width:95%" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="结束日期" />
+                        </td>*@
+                    <td>
+                        <input id="btnSearch" type="button" class="btnSearch" value="下一日" onclick="downDay()" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <div class="topline rightline" style="margin: 1px; margin-top: -1px;">
+        <div id="container" style="min-width: 100%; height: 100%"></div>
+        <div id="reporting"></div>
+    </div>
+</body>
+</html>

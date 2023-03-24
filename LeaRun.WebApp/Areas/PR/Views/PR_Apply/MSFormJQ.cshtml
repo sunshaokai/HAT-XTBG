@@ -1,0 +1,137 @@
+﻿@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PR/PR_Apply/SetFormTo", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PR/PR_Apply/SubmitFormToQA?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>PR号：</th>
+            <td class='formValue'>
+                <input id="prh" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>简要内容：</th>
+            <td class='formValue'>
+                <input id="jylr" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请部门：</th>
+            <td class='formValue'>
+                <input id="sqbm" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>数量：</th>
+            <td class='formValue'>
+                <input id="sl" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>单位：</th>
+            <td class='formValue'>
+                <input id="dw" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>批准日期：</th>
+            <td class='formValue'>
+                <input id="pzrq" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>要求完成日期：</th>
+            <td class='formValue'>
+                <input id="yqwcrq" maxlength=50 type="text" class="txt" readonly="readonly"  />
+            </td>
+            <th class='formTitle '>预计完成日期：</th>
+            <td class='formValue'>
+                <input id="yjwcrq" maxlength=50 type="text" class="txt"  readonly="readonly"/>
+            </td>
+        </tr>
+        <tr style="display:none">
+            <th class='formTitle '>目前状态：</th>
+            <td class='formValue' >
+                <select id="mqzt" class="txt"  readonly="readonly">
+                    <option>==请选择==</option>
+                    <option>等</option>
+                    <option>完</option>
+                    <option>停</option>
+                    <option>废</option>
+                </select>
+            </td>
+            <th class='formTitle '>实际完成日期：</th>
+            <td class='formValue'>
+                <input id="sjwcrq" maxlength=50 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt"  readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>是否合格：</th>
+            <td class='formValue'>
+                <select id="zrt" class="txt"  >
+                    <option>==请选择==</option>
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>合格数量：</th>
+            <td class='formValue'>
+                <input id="zsl" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+          <tr>
+
+            <th class='formTitle '>不合格数量</th>
+            <td class='formValue'>
+                <input id="bhgsl" maxlength=50 type="text" class="txt" />
+            </td>
+             <th class='formTitle '>未到货数量</th>
+            <td class='formValue'>
+                <input id="sysl" maxlength=50 type="text" class="txt"  />
+            </td>
+        </tr>
+        <tr style="display:none">
+            <th class='formTitle '>是否关闭PR</th>
+            <td class='formValue'>
+                <select id="prcon" class="txt"  readonly="readonly">
+                    <option>==请选择==</option>
+                    <option>是</option>
+                    <option>否</option>
+                </select>
+            </td>
+            <th class='formTitle '>workorder</th>
+            <td class='formValue'>
+                <input id="workorder" maxlength=500 type="text" class="txt"  readonly="readonly"/>
+            </td>
+        </tr>
+        <tr style="display:none">
+
+            <th class='formTitle '>销售单号</th>
+            <td class='formValue'>
+                <input id="pos" maxlength=50 type="text" class="txt"  readonly="readonly"/>
+            </td>
+        </tr>
+    </table>
+</form>

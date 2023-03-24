@@ -1,0 +1,101 @@
+@{
+    ViewBag.Title = "供应商表》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#AccountsMethod", "accountmethod", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/Base_Supplies/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    //function AcceptClick() {
+    //    if (!CheckDataValid('#form1')) {
+    //        return false;
+    //    }
+    //    var postData = GetWebControls("#form1");
+    //    AjaxJson("/CommonModule/Base_Supplies/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+    //        tipDialog(data.Message, 3, data.Code);
+    //        top.frames[tabiframeId()].windowload();
+    //        closeDialog();
+    //    });
+    //}
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            postData["BuildFormJson"] = JSON.stringify(GetWebControls("#CustomAttribute"));
+            AjaxJson("/CommonModule/Base_Supplies/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>供应商编码：</th>
+            <td class='formValue'>
+                <input id="Code" maxlength=50 type="text" class="txt" datacol="yes" err="供应商编码" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle'>供应商名称：</th>
+            <td class='formValue'>
+                <input id="FullName" maxlength=50 type="text" class="txt" datacol="yes" err="供应商名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>电话：</th>
+            <td class='formValue'>
+                <input id="Telephone" maxlength=50 type="text" class="txt" datacol="yes" err="电话" checkexpession="Phone" />
+            </td>
+            <th class='formTitle'>传真：</th>
+            <td class='formValue'>
+                <input id="Fax" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>结算方式：</th>
+            <td class='formValue'>
+                @*<select id="AccountsMethod" class="txtselect"></select>*@
+                <select id="AccountsMethod" class="txtselect required" datacol="yes" err="结算方式" checkexpession="NotNull"></select>
+                @*<select id="AccountsMethod" class="txt">
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                    </select>*@
+            </td>
+            <th class='formTitle'>联系人：</th>
+            <td class='formValue'>
+                <input id="LinkMan" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>负责人：</th>
+            <td class='formValue'>
+                <input id="LeadingOfficialId" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>地址：</th>
+            <td class='formValue'>
+                <input id="Address" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr></tr>
+    </table>
+</form>

@@ -1,0 +1,805 @@
+﻿@{
+    ViewBag.Title = "WIPInOrOut";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    var subgrid_table_id;
+    var row_idStatic;
+    var subgrid_idStatic;
+    $(function () {
+        BindDropItemNew("#cpxh", "请选择");
+        BindDropItemNew2("#jgdh", "请选择");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    });
+
+    function GetGrid() {
+        var jgdh = $("#jgdh").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutGet")?jgdh=" + escape(jgdh),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '生产计划id', name: '生产计划id', index: '生产计划id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '产品类型', name: '产品类型', index: '产品类型', width: 80, align: 'left', sortable: true },
+                    { label: '产品型号', name: '产品型号', index: '产品型号', width: 200, align: 'left', sortable: true },
+                    { label: '工单号', name: '工单号', index: '工单号', width: 0, align: 'left', sortable: true },
+                    { label: '工序', name: '工序', index: '工序', width: 0, align: 'left', sortable: true },
+                    { label: '每盘数量', name: '每盘数量', index: '每盘数量', width: 0, align: 'left', sortable: true },
+                    { label: '工单总量', name: '工单总量', index: '工单总量', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '计划日期', name: '计划日期', index: '计划日期', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '出库汇总', name: '出库汇总', index: '出库汇总', width: 0, align: 'left', sortable: true },
+                    { label: '入库汇总', name: '入库汇总', index: '入库汇总', width: 0, align: 'left', sortable: true },
+                    { label: '总结存', name: '结存', index: '结存', width: 0, align: 'left', sortable: true },
+                    { label: 'WIP库位A结存', name: 'wip库位a结存', index: 'wip库位a结存', width: 0, align: 'left', sortable: true },
+                    { label: 'WIP库位B结存', name: 'wip库位b结存', index: 'wip库位b结存', width: 0, align: 'left', sortable: true },
+                    { label: '生产库位结存', name: '生产库位结存', index: '生产库位结存', width: 0, align: 'left', sortable: true },
+                    { label: 'pch', name: 'pch', index: 'pch', width: 0, align: 'left', sortable: true, hidden: true },
+            {
+                label: '在制造数量', name: '在制数量', index: '在制数量', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    if (cellvalue == null) {
+                        cellvalue = 0;
+                    }
+
+                    if (parseInt(cellvalue) < 0) {
+                        return "<span style='color:red'>" + cellvalue + "</span>";
+                    } else {
+                        return "<span style='color:blue'>" + cellvalue + "</span>";
+                    }
+
+                }
+            },
+            {
+                label: '调试件汇总', name: '调试件汇总', index: '调试件汇总', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    if (cellvalue == null) {
+                        cellvalue = 0;
+                    }
+                    if (parseInt(cellvalue) > 0) {
+                        return "<span style='color:red'>" + cellvalue + "</span>";
+                    } else {
+                        return "";
+                    }
+                }
+            },
+                    {
+                        label: '可疑件汇总', name: '可疑件汇总', index: '可疑件汇总', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == null) {
+                                cellvalue = 0;
+                            }
+                            if (parseInt(cellvalue) > 0) {
+                                return "<span style='color:red'>" + cellvalue + "</span>";
+                            } else {
+                                return "";
+                            }
+                        }
+                    },
+                    {
+                        label: '不合格件汇总', name: '不合格件汇总', index: '不合格件汇总', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == null) {
+                                cellvalue = 0;
+                            }
+                            if (parseInt(cellvalue) > 0) {
+                                return "<span style='color:red'>" + cellvalue + "</span>";
+                            } else {
+                                return "";
+                            }
+                        }
+                    },
+                      { label: 'WIP旧库存', name: '旧库存', index: '旧库存', width: 0, align: 'left', sortable: true },
+                       {
+                           label: '是否排除报警', name: 'pcbj', index: 'pcbj', width: 0, align: 'left', sortable: true,
+                           formatter: function (cellvalue, options, rowObject) {
+                               if (cellvalue == "1") {
+                                   return "<span style='color:blue'>是</span>";
+                               } else {
+                                   return "<span style='color:red'>否</span>";
+                               }
+                           }
+                       },
+             //{ label: '是否关闭', name: '是否关闭', index: '是否关闭', width: 0, align: 'left', sortable: true },
+             //{ label: '关闭备注', name: '关闭备注', index: '关闭备注', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            sortname: '产品型号,工单号,工序',
+            sortorder: 'asc',
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            },
+
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id)
+                row_idStatic = row_id;
+                subgrid_idStatic = subgrid_id;
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                debugger
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutChildrenGet")?keywords=" + escape(GetJqGridRowValue("#gridTable", "生产计划id")),
+                    datatype: "json",
+                    colModel: [
+                         { label: '登记记录ID', name: '登记记录ID', index: '登记记录ID', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '班次', name: '班次', index: '班次', width: 50, align: 'left', sortable: false },
+                        { label: '登记时间', name: '登记时间', index: '登记时间', width: 0, align: 'left', sortable: false },
+                        { label: '登记类型', name: '登记类型', index: '登记类型', width: 0, align: 'left', sortable: false, },
+                        {
+                            label: '进出数量', name: '进出数量', index: '进出数量', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                if (rowObject.登记类型 == "入" || rowObject.登记类型 == "交班") {
+                                    return "<span style='color:blue'>" + cellvalue + "</span>";
+                                } else {
+                                    return "<span style='color:red'>(" + cellvalue + ")</span>";
+
+                                }
+                            }
+                        },
+                        { label: '经手人', name: '经手人', index: '经手人', width: 0, align: 'left', sortable: false },
+                        { label: '开始', name: '开始', index: '开始', width: 0, align: 'left', sortable: false },
+                        { label: '暂停', name: '暂停', index: '暂停', width: 0, align: 'left', sortable: false },
+                        //{ label: '物料类型', name: '物料类型', index: '物料类型', width: 0, align: 'left', sortable: false },
+                        { label: '库位类型', name: '库位类型', index: '库位类型', width: 0, align: 'left', sortable: false },
+                        { label: 'WIP流水号', name: 'WIP流水号', index: 'WIP流水号', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '使用设备', name: 'devicedesc', index: 'devicedesc', width: 0, align: 'left', sortable: false },
+                        { label: '料盘号', name: '料盘号', index: '料盘号', width: 300, align: 'left', sortable: false },
+                           { label: 'ys', name: 'ys', index: 'ys', width: 300, align: 'left', sortable: false, hidden: true },
+                        {
+                            label: '尾盘', name: '尾盘', index: '尾盘', width: 0, align: 'left', sortable: false,
+
+                            formatter: function (cellvalue, options, rowObject) {
+                                if (rowObject.尾盘 == "1") {
+                                    return "<span style='color:red'>是</span>";
+                                } else {
+                                    return " ";
+                                }
+                            }
+                        },
+                        { label: '修改日期', name: 'modifydate', index: 'modifydate', width: 0, align: 'left', sortable: false },
+                              { label: '批次号', name: '批次号', index: '批次号', width: 0, align: 'left', sortable: false },
+
+                              {
+                                  label: '颜色', name: '颜色', index: '颜色', width: 0, align: 'left', cellattr: addCellAttr, sortable: false,
+                                  formatter: function (cellvalue, options, rowObject) {
+                                      return "";
+                                  }
+                              },
+                           { label: '修改人', name: 'modifyusername', index: 'modifyusername', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '备注', name: '备注', index: '备注', width: 0, align: 'left', sortable: false, hidden: true },
+                        {
+                            label: '是否已生成工序流转卡', name: '是否已生成工序流转卡', index: '是否已生成工序流转卡', width: 0, align: 'left', sortable: false,
+                            formatter: function (cellvalue, options, rowObject) {
+                                if (rowObject.登记类型 == "出") {
+                                    if (cellvalue == "True") {
+                                        return "是";
+                                    } else {
+                                        return "否";
+                                    }
+                                } else {
+                                    return "";
+                                }
+                            }, hidden: true
+                        }
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    rownumbers: true,
+                    multiselect: true,
+                    pager: "",
+                    height: 500,
+                    rowNum: 1000,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true
+                });
+            }
+        });
+    }
+    function addCellAttr(rowId, val, rawObject, cm, rdata) {
+        debugger
+        if (rdata.颜色 == "红") {
+            return "style='background-color:red'";
+        }
+        if (rdata.颜色 == "黄") {
+            return "style='background-color:yellow'";
+        }
+        if (rdata.颜色 == "蓝") {
+            return "style='background-color:blue'";
+        }
+        if (rdata.颜色 == "绿") {
+            return "style='background-color:green'";
+        }
+        if (rdata.颜色 == "紫") {
+            return "style='background-color:purple'";
+        }
+
+        return "";
+
+    }
+
+
+
+    //刷新
+    function windowloadSubgrid() {
+        debugger
+        $("#gridTable").setSelection(row_idStatic)
+        var parentID = row_idStatic;
+        subgrid_table_id = subgrid_idStatic + "_t";
+        $("#" + subgrid_idStatic).html("<table id='" + subgrid_table_id + "'></table>");
+        $("#" + subgrid_table_id).jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutChildrenGet")?keywords=" + escape(GetJqGridRowValue("#gridTable", "生产计划id")),
+            datatype: "json",
+            colModel: [
+                 { label: '登记记录ID', name: '登记记录ID', index: '登记记录ID', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '班次', name: '班次', index: '班次', width: 50, align: 'left', sortable: false },
+                { label: '登记时间', name: '登记时间', index: '登记时间', width: 0, align: 'left', sortable: false },
+                { label: '登记类型', name: '登记类型', index: '登记类型', width: 0, align: 'left', sortable: false, },
+                {
+                    label: '进出数量', name: '进出数量', index: '进出数量', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                        if (rowObject.登记类型 == "入" || rowObject.登记类型 == "交班") {
+                            return "<span style='color:blue'>" + cellvalue + "</span>";
+                        } else {
+                            return "<span style='color:red'>(" + cellvalue + ")</span>";
+
+                        }
+                    }
+                },
+                { label: '经手人', name: '经手人', index: '经手人', width: 0, align: 'left', sortable: false },
+                      { label: '开始', name: '开始', index: '开始', width: 0, align: 'left', sortable: false },
+                        { label: '暂停', name: '暂停', index: '暂停', width: 0, align: 'left', sortable: false },
+                //{ label: '物料类型', name: '物料类型', index: '物料类型', width: 0, align: 'left', sortable: false },
+                { label: '库位类型', name: '库位类型', index: '库位类型', width: 0, align: 'left', sortable: false },
+                { label: 'WIP流水号', name: 'WIP流水号', index: 'WIP流水号', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '使用设备', name: 'devicedesc', index: 'devicedesc', width: 0, align: 'left', sortable: false },
+                { label: '料盘号', name: '料盘号', index: '料盘号', width: 300, align: 'left', sortable: false },
+                   { label: 'ys', name: 'ys', index: 'ys', width: 300, align: 'left', sortable: false, hidden: true },
+                 { label: '批次号', name: '批次号', index: '批次号', width: 0, align: 'left', sortable: false },
+              {
+                  label: '颜色', name: '颜色', index: '颜色', width: 0, align: 'left', cellattr: addCellAttr, sortable: false,
+                  formatter: function (cellvalue, options, rowObject) {
+                      return "";
+                  }
+              },
+                {
+                    label: '尾盘', name: '尾盘', index: '尾盘', width: 0, align: 'left', sortable: false,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (rowObject.尾盘 == "1") {
+                            return "<span style='color:red'>是</span>";
+                        } else {
+                            return " ";
+                        }
+                    }
+                },
+                 { label: '修改日期', name: 'modifydate', index: 'modifydate', width: 0, align: 'left', sortable: false },
+                   { label: '修改人', name: 'modifyusername', index: 'modifyusername', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '备注', name: '备注', index: '备注', width: 0, align: 'left', sortable: false, hidden: true },
+                {
+                    label: '是否已生成工序流转卡', name: '是否已生成工序流转卡', index: '是否已生成工序流转卡', width: 0, align: 'left', sortable: false,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (rowObject.登记类型 == "出") {
+                            if (cellvalue == "True") {
+                                return "是";
+                            } else {
+                                return "否";
+                            }
+                        } else {
+                            return "";
+                        }
+                    }, hidden: true
+                },
+
+
+            ],
+            onSelectRow: function (id) {
+                $("#gridTable").setSelection(row_idStatic);
+            },
+            width: $("#gridTable").width() - 75,
+            rowNum: "all",
+            loadonce: true,
+            viewrecords: true,
+            rownumbers: true,
+            multiselect: true,
+            pager: "",
+            height: 500,
+            rowNum: 1000,
+            rowList: [100, 150, 200, 250, 1000],
+            gridview: true
+        });
+    }
+    function btn_moveStorage() {
+        debugger
+        var mm生产计划ID = GetJqGridRowValue("#gridTable", "生产计划id");
+        if (IsChecked(mm生产计划ID)) {
+            var gxs = GetJqGridRowValue("#gridTable", "工序");
+            if (gxs == "4") {
+                alertDialog("OP04不允许进行移库操作!只能在WIP库位B", -1);
+                return false;
+            }
+            var url = "/OA/OA_PMCSCPG/MoveStorage?KeyValue=" + mm生产计划ID;
+            openDialog(url, "Form", "移库", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    function OnChagne_CPXH() {
+        var cpxh = $("#cpxh").val();
+        $("#jgdh").empty();
+        AjaxJson("/OA/OA_PMCSCPG/Ljhsr", { KeyValue: cpxh }, function (data) {
+            debugger
+            for (var i = 0; i < data.workOrd.length; i++) {
+                $("#jgdh").append("<option>" + data.workOrd[i].workord + "</option>");
+            }
+        });
+
+        @*$("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutGet")?cpxh=" + escape(cpxh), page: 1
+        }).trigger('reloadGrid');*@
+    }
+
+    function OnChagne_JGDH() {
+        var jgdh = $("#jgdh").val();
+        @*$("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutGet")?jgdh=" + escape(jgdh), page: 1
+        }).trigger('reloadGrid');*@
+    }
+
+    //搜索
+    function btn_Search() {
+        var cpxh = $("#cpxh").val();
+        var jgdh = $("#jgdh").val();
+        var keywords = $("#KeyWords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutGet")?cpxh=" + escape(cpxh) + "&jgdh=" + escape(jgdh) + "&keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+
+
+
+    function btn_affairin() {
+        debugger
+        var pch = GetJqGridRowValue("#gridTable", "pch");
+        var mm生产计划ID = GetJqGridRowValue("#gridTable", "生产计划id");
+        var gxs = GetJqGridRowValue("#gridTable", "工序");
+        var cplx = GetJqGridRowValue("#gridTable", "产品类型");
+
+        if (IsChecked(mm生产计划ID)) {
+            if (cplx == "CW" || cplx == "ZJCW") {
+                if (gxs == "50") {
+                    gxs = "";
+                }
+            } else if (cplx == "SWA") {
+                if (gxs == "80") {
+                    gxs = "";
+                }
+            }
+            var url = "/OA/OA_PMCSCPG/ShowWIPAffairIn?sKeyValue=" + mm生产计划ID + "&State=" + escape("入") + "&gxs=" + gxs + "&pch=" + pch;
+            openDialog(url, "Form", "入库", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    function btn_affairout() {
+        debugger
+        var gxs = GetJqGridRowValue("#gridTable", "工序");
+        var cplx = GetJqGridRowValue("#gridTable", "产品类型");
+        if (cplx == "CW") {
+            if (gxs == "4") {
+                gxs = "5";
+            } else if (gxs == "5") {
+                gxs = "20";
+            } else if (gxs == "20") {
+                gxs = "30";
+            } else if (gxs == "30") {
+                gxs = "40";
+            } else if (gxs == "40") {
+                gxs = "";
+            } else if (gxs == "50") {
+                gxs = "";
+            }
+        } else if (cplx == "SWA")
+        {
+            if (gxs == "4") {
+                gxs = "5";
+            } else if (gxs == "5") {
+                gxs = "20";
+            } else if (gxs == "20") {
+                gxs = "30";
+            } else if (gxs == "30") {
+                gxs = "40";
+            } else if (gxs == "40") {
+                gxs = "50";
+            } else if (gxs == "50") {
+                gxs = "60";
+            } else if (gxs == "60") {
+                gxs = "70";
+            } else if (gxs == "70") {
+                gxs = "80";
+            } else if (gxs == "80") {
+                gxs = "";
+            }
+        } else if (cplx == "ZJCW") {
+            if (gxs == "4") {
+                gxs = "5";
+            } else if (gxs == "5") {
+                gxs = "20";
+            } else if (gxs == "20") {
+                gxs = "40";
+            } else if (gxs == "40") {
+                gxs = "";
+            } else if (gxs == "50") {
+                gxs = "";
+            }
+        }
+        
+        var mm生产计划ID = GetJqGridRowValue("#gridTable", "生产计划id");
+        var pch = GetJqGridRowValue("#gridTable", "pch");
+        if (IsChecked(mm生产计划ID)) {
+            var url = "/OA/OA_PMCSCPG/ShowWIPAffairIn?sKeyValue=" + mm生产计划ID + "&State=" + escape("出") + "&gxs=" + gxs + "&pch=" + pch;
+            openDialog(url, "Form", "出库", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //关闭
+    function btn_close() {
+
+        var mm生产计划ID = GetJqGridRowValue("#gridTable", "工单号");
+        debugger
+        if (IsChecked(mm生产计划ID)) {
+            var url = "/OA/OA_PMCSCPG/Form1?KeyValue=" + mm生产计划ID;
+            openDialog(url, "Form", "关闭", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+
+
+    //编辑
+    function btn_edit() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "登记记录ID");
+        var pch = GetJqGridRowValue("#gridTable", "pch");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/ShowWIPAffairIn?KeyValue=" + KeyValue + "&pch=" + pch;
+            openDialog(url, "Form", "关闭", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "登记记录ID");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_PMCSCPG/DeleteWIP', delparm, KeyValue.split(",").length);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+    //同步
+    function btn_async() {
+        AjaxJson("/OA/OA_PMCSCPG/WIPAsync", null, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            windowload();
+        });
+    }
+    //班次设定
+    function btn_BCSet(bc) {
+        if (bc == "1") {
+            AjaxJson("/OA/OA_PMCSCPG/WIPBCSet", { KeyValue: KeyValue, bc: bc }, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                windowload();
+            });
+        } else {
+            var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "登记记录ID");
+            if (IsDelData(KeyValue)) {
+                AjaxJson("/OA/OA_PMCSCPG/WIPBCSet", { KeyValue: KeyValue, bc: bc }, function (data) {
+                    tipDialog(data.Message, 3, data.Code);
+                    windowload();
+                });
+            }
+        }
+    }
+    //新增主表
+    function btn_MainAdd() {
+        debugger
+        var url = "/OA/OA_PMCSCPG/WIPAdd";
+        openDialog(url, "Form", "新增", 750, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    function btn_AllAdd() {
+        var url = "/OA/OA_PMCSCPG/WIPForm";
+        openDialog(url, "Form", "批量新增", 750, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    function btn_MainUpdate() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#gridTable", "生产计划id");
+        if (IsDelData(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/WIPAdd?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "修改", 750, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    function btn_pcbj() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "产品型号");
+        var gx = GetJqGridRowValue("#gridTable", "工序");
+        AjaxJson("/OA/OA_PMCSCPG/PCBJ", { KeyValue: KeyValue, gx: gx }, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            windowload();
+        });
+
+    }
+    function btn_MainDelete() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#gridTable", "生产计划id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_PMCSCPG/DeleteMainWIP', delparm, KeyValue.split(",").length);
+        }
+    }
+    function btn_cpzs() {
+        var keywords = GetJqGridRowValue("#gridTable", "生产计划id");
+        var cpxh = GetJqGridRowValue("#gridTable", "产品型号");
+        var gdh = GetJqGridRowValue("#gridTable", "工单号");
+        if (keywords == "" || keywords == undefined) {
+            alertDialog("请选中一条数据", -1);
+            return;
+        }
+        window.location.href = "/OA/OA_PMCSCPG/ExportExcel_cpzs?keywords=" + keywords + "&cpxh=" + cpxh + "&gdh=" + gdh;
+    }
+
+    function btn_report() {
+        debugger
+        var mm生产计划ID = GetJqGridRowValue("#gridTable", "生产计划id");
+        if (IsChecked(mm生产计划ID)) {
+            var url = "/OA/OA_PMCSCPG/WIPReportForm?MainId=" + mm生产计划ID;
+            FullopenDialog(url, "Form", "查询报表", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //生成工序流转卡
+    function btn_workcard() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "登记记录ID");
+        if (IsDelData(KeyValue)) {
+
+            var mm登记类型 = GetJqGridRowValue("#" + subgrid_table_id, "登记类型");
+            if (mm登记类型 != "出") {
+                tipDialog("只有出库需要生成工序流转卡", 3, 0);
+                return;
+            }
+
+            var url = '/OA/OA_PMCSCPG/CheckWorkCardIsCreate?KeyValue=' + KeyValue;
+            location.href = url
+            windowload();
+        }
+    }
+
+    //生成流转卡标签
+    function btn_wordcard() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "登记记录ID");
+        if (IsDelData(KeyValue)) {
+
+            var mm登记类型 = GetJqGridRowValue("#" + subgrid_table_id, "登记类型");
+            if (mm登记类型 != "出") {
+                tipDialog("只有出库需要生成流转卡标签", 3, 0);
+                return;
+            }
+
+            var url = '/OA/OA_PMCSCPG/CreateWordCard?KeyValue=' + KeyValue;
+            location.href = url
+            windowload();
+        }
+    }
+    //在线绑定IC卡
+    function btn_editIC() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "登记记录ID");
+        var ys = GetJqGridRowValue("#" + subgrid_table_id, "ys");
+        var type = GetJqGridRowValue("#" + subgrid_table_id, "登记类型");
+        if (IsChecked(KeyValue)) {
+            if (type != "入") {
+                tipDialog("请选择登记类型为入库类型", 3, 0);
+                return;
+            }
+            var url = "/OA/OA_PMCSCPG/WIPInOrOutWriteIC?KeyValue=" + KeyValue + "&ys=" + escape(ys);
+            FullopenDialog(url, "FormIC", "绑定IC卡", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //在线绑定临时
+    function btn_editlCTo() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "生产计划id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/WIPInOrOutWriteICTo?KeyValue=" + KeyValue;
+            FullopenDialog(url, "FormIC", "绑定IC卡", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+    //在线绑定IC卡04工序
+    function btn_editIC04() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "生产计划id");
+        var gx = GetJqGridRowValue("#gridTable", "工序");
+        if (IsChecked(KeyValue)) {
+            if (gx == "4") {
+                var url = "/OA/OA_PMCSCPG/WIPInOrOutWriteIC04?KeyValue=" + KeyValue;
+                FullopenDialog(url, "FormIC", "绑定IC卡", 770, 400, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            } else {
+                tipDialog("请选择工序数据为04的", 3, "-1");
+            }
+
+        }
+    }
+    function btn_lptj() {
+        debugger
+        var cpxh = GetJqGridRowValue("#gridTable", "产品型号");
+        var gdh = GetJqGridRowValue("#gridTable", "工单号");
+        if (IsChecked(cpxh)) {
+            var url = "/OA/OA_PMCSCPG/ShowFrom?cpxh=" + cpxh + "&gdh=" + gdh;
+            openDialog(url, "Form", "关闭", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    function btn_ck() {
+        var url = "/OA/OA_PMCSCPG/WIPIndex";
+        Dialog(url, "WIP库位页面", "WIP库位页面", 900, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function BindDropItemNew(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        getAjax('/OA/OA_PMCSCPG/BinDingItemsJsonTo', {}, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $.each(itemjson, function (i) {
+                $(ControlId).append($("<option></option>").val(itemjson[i].code).html(itemjson[i].fullname));
+            });
+            Loading(false);
+        });
+    }
+    function BindDropItemNew2(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        getAjax('/OA/OA_PMCSCPG/BinDingItemsJsonTo2', {}, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $.each(itemjson, function (i) {
+                $(ControlId).append($("<option></option>").val(itemjson[i].code).html(itemjson[i].fullname));
+            });
+            Loading(false);
+        });
+    }
+
+    //function btn_edit() {
+    //    var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "登记记录ID");
+    //    if (IsChecked(KeyValue)) {
+    //        var url = "/OA/OA_PMCSCPG/ShowWIPAffairIn?KeyValue=" + KeyValue;
+    //        openDialog(url, "Form", "关闭", 770, 400, function (iframe) {
+    //            iframe.AcceptClick();
+    //        });
+    //    }
+    //}
+
+    //导出出入库表
+    function btn_derive() {
+        var keywords = GetJqGridRowValue("#gridTable", "生产计划id");
+        if (keywords == "") {
+            alertDialog("请选择数据", -1);
+            return;
+        }
+        window.location.href = "/OA/OA_PMCSCPG/ExportExcel_inout?keywords=" + keywords;
+    }
+
+
+    //导出量产订单核数表
+    function DownloadApproveCountOrder() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "工单号");
+        if (IsDelData(KeyValue)) {
+            window.location.href = "/OA/OA_PMCSCPG/DownloadProductionOrderNumberExcel?number=" + KeyValue;
+        }
+    }
+    function btn_wh() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "工单号");
+        if (IsDelData(KeyValue)) {
+            AjaxJson("/OA/OA_PMCSCPG/WHDJ", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                windowload();
+            });
+        }
+    }
+    var gdh = '';
+    var kdg = '';
+    function btn_ec() {
+
+        var url = "/OA/OA_PMCSCPG/ECKDFrom";
+        openDialog(url, "ECKDFrom", "二次开单", 570, 200, function (iframe) {
+            iframe.AcceptClick();
+        });
+
+
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-8">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <select id="cpxh" class="form-control" onchange="OnChagne_CPXH()"></select>
+                    </div>
+                </div>
+                <div class="col-xs-1">
+                    <div class="input-icon right">
+                        <select id="jgdh" class="form-control" onchange="OnChagne_JGDH()"></select>
+                    </div>
+                </div>
+                <div class="col-xs-1">
+                    <div class="input-group">
+                        <input id="KeyWords" type="text" class="form-control" placeholder="加工单">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

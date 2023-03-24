@@ -1,0 +1,75 @@
+@{
+    ViewBag.Title = "PM_zbjh》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_zbjh/SetContractForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['zb_time'] = formatDate(data['zb_time'], 'yyyy-MM-dd');
+                data['jc_time'] = formatDate(data['jc_time'], 'yyyy-MM-dd');
+                $.each(data['fujian'].rows, function (j) {
+                    $("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px"><a href=\"javascript:btn_download(\'' + data['fujian'].rows[j].networkfileid + '\');\">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)<input type=\'hidden\' value=' + data['fujian'].rows[j].filename + ' name=\'subBoxedit\'/><a/></p>');
+                })
+                SetWebLable(data);
+            });
+        }
+    }
+    function btn_download(KeyValue) {
+        if (IsChecked(KeyValue)) {
+            var url = '/ExampleModule/Document/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>项目名称：</th>
+            <td id="ppp" class='formValue'>
+                <label id="projectname" />
+            </td>
+            <th class='formTitle'>招标科目：</th>
+            <td class='formValue'>
+                <label id="piname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>预算金额：</th>
+            <td class='formValue'>
+                <label id="pibudget" />
+            </td>
+            <th class='formTitle'>经办人：</th>
+            <td class='formValue'>
+                <label id="operatename" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>计划招标时间：</th>
+            <td class='formValue'>
+                <label id="zb_time" />
+            </td>
+            <th class='formTitle'>计划进场时间：</th>
+            <td class='formValue'>
+                <label id="jc_time" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="remark" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>附件：</th>
+            <td class='formValue' colspan="3">
+                <div id="FileUpList" style="padding-left:5px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

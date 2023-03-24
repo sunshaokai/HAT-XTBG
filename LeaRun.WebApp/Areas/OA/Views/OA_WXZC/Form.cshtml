@@ -1,0 +1,99 @@
+@{
+    ViewBag.Title = "OA_WXZC[OA_WXZC]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#cryptographic", "有无", "==请选择==");
+        BindDropItem("#license", "有无", "==请选择==");
+        BindDropItem("#number", "有无", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_WXZC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data["tobuytime"] = formatDate(data['tobuytime'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_WXZC/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>软件名称：</th>
+            <td class='formValue'>
+                <input id="softname" type="text" class="txt"  datacol="yes" err="软件名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>软件描述：</th>
+            <td class='formValue'>
+                <input id="softcomment"  type="text" class="txt"  datacol="yes" err="软件描述" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>数量：</th>
+            <td class='formValue'>
+                <input id="softnumber" type="text" class="txt"  datacol="yes" err="数量" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>单位：</th>
+            <td class='formValue'>
+                <input id="unit"  type="text" class="txt" datacol="yes" err="单位" checkexpession="NotNull"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>购入时间：</th>
+            <td class='formValue'>
+                <input id="tobuytime" type="text" readonly="readonly" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="购入年月" checkexpession="NotNull">
+            </td>
+            <th class='formTitle '>使用人员：</th>
+            <td class='formValue'>
+                <input id="keeper" type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>是否有加密狗：</th>
+            <td class='formValue'>
+                <select id="cryptographic" type="text" class="txt" datacol="yes" err="是否有加密狗" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>是否有许可证文件：</th>
+            <td class='formValue'>
+                <select id="license" type="text" class="txt" datacol="yes" err="是否有许可证文件" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>是否有序列号：</th>
+            <td class='formValue'>
+                <select id="number" type="text" class="txt" datacol="yes" err="是否有序列号" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>其他文件：</th>
+            <td class='formValue'>
+                <input id="Other" type="text" class="txt"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>使用部门：</th>
+            <td class='formValue'>
+                <input id="Trialdepartment" type="text" class="txt" datacol="yes" err="使用部门" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>软件价格：</th>
+            <td class='formValue'>
+                <input id="Softwareprice" type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

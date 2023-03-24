@@ -1,0 +1,78 @@
+﻿@{
+    ViewBag.Title = "AffairControlNumer_Form";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');
+
+    $(function () {
+        InitControl();
+    });
+    
+    function InitControl() {
+        //得到一个对象实体
+        if (!!GetQuery('KeyValue')) {
+           
+            AjaxJson("/OA/Saler/SetAffairControlNumer", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/OA/Saler/SaveAffairControlNumer?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+
+<form id="form1" style="margin: 1px">
+    <div id="message"></div>
+    <table class="form">
+        <tr id="tr_控制单号">
+            <th class='formTitle'>控制单号：</th>
+            <td class='formValue'>
+                <input id="控制单号" maxlength=50 type="text" class="txt" datacol="yes" err="控制单号" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>发货单号：</th>
+            <td class='formValue'>
+                <input id="发货单号" maxlength=50 type="text" class="txt" datacol="yes" err="发货单号" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>形式发票号：</th>
+            <td class='formValue'>
+                <input id="形式发票号" maxlength=50 type="text" class="txt" datacol="yes" err="形式发票号" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>箱单号：</th>
+            <td class='formValue'>
+                <input id="箱单号" maxlength=50 type="text" class="txt" datacol="yes" err="箱单号" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>物流号：</th>
+            <td class='formValue'>
+                <input id="物流号" maxlength=50 type="text" class="txt" datacol="yes" err="物流号" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>WIP流水号：</th>
+            <td class='formValue'>
+                <input id="WIP流水号" maxlength=50 type="text" class="txt" datacol="yes" err="WIP流水号" />
+            </td>
+        </tr>
+    </table>
+</form>

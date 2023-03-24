@@ -1,0 +1,103 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script src="~/Content/Scripts/grid/CreateControl.js"></script>
+<script>
+        $(function () {
+            BindDropItem("#yearSelect", "年度", "==请选择==");
+            var reportname = '';
+            btn_Search();
+            //BindDropItem("#hdjd", "核定季度", "==选择核定季度==");
+        })
+
+        //function BindCombobox() {
+        //    $("#hdjd").change(function () {
+        //        AjaxJson("/JXJ/JXJ_YTZSHD/GetAllTZData", { xmid: $("#xmxx").val(), jd: $("#hdjd").val(), hdnf: $("#hdnf").val() }, function (data) {
+        //            $("#qyxztzje").val(data);
+        //        });
+        //    });
+        //}
+        //搜索
+        function btn_Search() {
+            reportname = 'MFG_QXY' + (new Date().getFullYear()) + '' + (parseInt(new Date().getMonth()) + 1) + '' + (new Date().getSeconds()) + '' + (new Date().getMilliseconds()) + '' + parseInt(Math.random(100));
+            ReportViewer.Stop();
+            //var year = $("#yearSelect").val();
+
+            Loading(true, "正在提交数据...");
+            window.setTimeout(function () {
+                AjaxJson("/OA/MFG_QXY/GetSBReportData", { reportname: reportname, indistinct: $('#keywords').val() }, function (data) {
+                    if (data != "") {
+                        var DataURL = encodeURI("/Content/Report/RLBB/" + reportname + ".xml");
+                        //ReportViewer.Report.ParameterByName("ny").AsString = hdnf + "年" + hdjd;
+                        ReportViewer.Stop();
+                        console.log(DataURL);
+                        ReportViewer.DataURL = DataURL;
+                        ReportViewer.Start();
+                    }
+                });
+            }, 200);
+        }
+        function btn_download() {
+            var KeyValue = $('#keywords').val();
+            if (KeyValue != "") {
+                AjaxJson("/OA/MFG_QXY/download", { KeyValue: KeyValue }, function (data) {
+                    window.open(data.rows);
+                })
+            }
+            else {
+                tipDialog("请输入零件号", 1, 1);
+            }
+        }
+        ////新增
+        //function btn_add() {
+        //    var url = "/OA/MFG_QXY/FormNew";
+        //    openDialog(url, "Form", "新增", 770, 495, function (iframe) {
+        //        iframe.AcceptClick();
+        //    });
+        //}
+
+        //邮箱
+        function btn_email() {
+                AjaxJson("/OA/MFG_QXY/Email", function (data) {
+                    if (data.strJson != 1) {
+                        tipDialog("已通知需求发起人！", 3, 1);
+                        windowload();
+                    } else {
+                        tipDialog("通知失败！", 3, -1);
+                    }
+                });
+        }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+
+        @*<div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-3">
+                    <select id="yearSelect" class="form-control"></select>
+                </div>*@
+        <div class="col-xs-3">
+            <div class="input-group">
+                <input id="keywords" type="text" class="form-control" placeholder="零件号">
+                <span class="input-group-btn">
+                    <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                        <i class="fa fa-search"></i>
+                    </button>
+                    <button id="download" onclick="btn_download()" class="btn blue tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="下载">下载</button>
+                    <button id="Emain" onclick="btn_email()" class="btn blue tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="邮件通知">邮件通知</button>
+                </span>
+            </div>
+
+        </div>
+    </div>
+    <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:50px;z-index:0">
+        <table id="gridTable"></table>
+        <script type="text/javascript">
+                    CreateDisplayViewerEx("100%", "100%", "/Content/Report/MFG/工艺工装.grf", "", true, "<param name=ny value=1>");
+        </script>
+    </div>
+    <div style="width:100%;height:20px;position:absolute;top:0;bottom:0"></div>
+</div>
+    </div>
+</div>

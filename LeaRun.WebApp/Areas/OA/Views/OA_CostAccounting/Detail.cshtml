@@ -1,0 +1,75 @@
+﻿@{
+    ViewBag.Title = "OA_CostAccounting明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_CostAccounting/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>费用类别：</th>
+            <td class='formValue'>
+                <label id="Category" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>实际/预算：</th>
+            <td class='formValue'>
+                <label id="AorB" />
+            </td>
+            <th class='formTitle '>一级科目代码：</th>
+            <td class='formValue'>
+                <label id="CodeLevelA" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>二级科目代码：</th>
+            <td class='formValue'>
+                <label id="CodeLevelB" />
+            </td>
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue'>
+                <label id="CostCenter" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>一级科目描述：</th>
+            <td class='formValue'>
+                <label id="DescLevelA" />
+            </td>
+            <th class='formTitle '>二级科目描述：</th>
+            <td class='formValue'>
+                <label id="DescLevelB" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建年份：</th>
+            <td class='formValue'>
+                <label id="YearMake" />
+            </td>
+            <th class='formTitle '>创建月份：</th>
+            <td class='formValue'>
+                <label id="MouthMake" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle '>金额：</th>
+            <td class='formValue'>
+                <label id="Amount" />
+            </td>
+        </tr>
+    </table>
+</form>

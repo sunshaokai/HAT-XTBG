@@ -1,0 +1,88 @@
+@{
+    ViewBag.Title = "OA_CostManager[费用管理]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#CostName", "CostNameList", "==费用名称==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var FlowID = '@ViewBag.FlowID';
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_CostManager/GridTotalData")?FlowID=" + FlowID + "&SelType=1&number=" + Math.random()+"&StartTime=" + StartTime + "&EndTime=" + EndTime,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'amaid', index: 'amaid', width: 0, align: '', sortable: true, hidden: true },
+                    { label: '车牌号', name: 'licenseplatenum', index: 'licenseplatenum', width: 0, align: '', sortable: true },
+                    { label: '车辆品牌', name: 'vehiclebrand', index: 'vehiclebrand', width: 0, align: '', sortable: true },
+                    { label: '车辆颜色', name: 'vehiclecolor', index: 'vehiclecolor', width: 0, align: '', sortable: true },
+                    { label: '车辆型号', name: 'vehiclemodel', index: 'vehiclemodel', width: 0, align: '', sortable: true },
+                    { label: '总费用（元）', name: 'fy', index: 'fy', width: 0, align: '', sortable: true },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+  
+   
+    //搜索
+    function btn_Search() {
+        var StartTime = $("#StartTime").val();
+        var FlowID = '@ViewBag.FlowID';
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_CostManager/GridTotalData")?FlowID=" + FlowID + "&StartTime=" + StartTime + "&EndTime=" + EndTime, page: 1
+    }).trigger('reloadGrid');
+    }
+ 
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">事务交办</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDate(-7)" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

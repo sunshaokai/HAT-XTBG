@@ -1,0 +1,74 @@
+@{
+    ViewBag.Title = "HR_YGDD[员工调动]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_YGDD/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['ddsj'] = formatDate(data['ddsj'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle ' >调动编号：</th>
+            <td class='formValue' colspan="3">
+                <label id="ddbh" />
+            </td>
+            <th class='formTitle ' >调动时间：</th>
+            <td class='formValue' colspan="3">
+                <label id="ddsj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>职工姓名：</th>
+            <td class='formValue'>
+                <label id="username" />
+            </td>
+            <th class='formTitle '>原公司：</th>
+            <td class='formValue'>
+                <label id="ycompanyname" />
+            </td>
+            <th class='formTitle '>原部门：</th>
+            <td class='formValue'>
+                <label id="ybmname" />
+            </td>
+            <th class='formTitle '>原岗位：</th>
+            <td class='formValue'>
+                <label id="ygwname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>现公司：</th>
+            <td class='formValue'>
+                <label id="xcompanyname" />
+            </td>
+            <th class='formTitle '>现部门：</th>
+            <td class='formValue'>
+                <label id="xbmname" />
+            </td>
+            <th class='formTitle '>现岗位：</th>
+            <td class='formValue'>
+                <label id="xgwname" />
+            </td>
+            <th class='formTitle '>调动原因：</th>
+            <td class='formValue'>
+                <label id="ddyy" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="7">
+                <textarea id="remark" class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

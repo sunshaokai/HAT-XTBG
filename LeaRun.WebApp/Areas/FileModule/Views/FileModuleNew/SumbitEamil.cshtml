@@ -1,0 +1,221 @@
+﻿@{
+    ViewBag.Title = "处理页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var num = GetQuery('num');//主键
+    var fileextensions = GetQuery('fileextensions');
+    var filepath = GetQuery('filepath');
+    var ccid = GetQuery('ccid');
+    $(function () {
+        var loadMessage = "@ViewData["loadMessage"]";
+        if (loadMessage != "") {
+            alert(loadMessage);
+            window.top.opener = null;
+            window.top.open('', '_self');
+            window.top.close();
+        }
+    })
+    function InoState() {
+        if ($("#Seatr").val() == "0") {
+            alert("请选择处理结果");
+            return false;
+        }
+        AjaxJson("/FileModule/FileModuleNew/UpdateZG", {
+            KeyValue: KeyValue,
+            ZGbhyy: $("#ZGbhyy").val(),
+            Seatr: $("#Seatr").val(),
+            num: num
+        }, function (data) {
+            alert(data.Message);
+            window.top.opener = null;
+            window.top.open('', '_self');
+            window.top.close();
+        });
+    }
+    //查看
+    function btn_detail() {
+        debugger
+        Loading(true, "正在打开文件...");
+        if (IsChecked(KeyValue)) {
+            debugger
+            window.setTimeout(function () {//确保Loading已经显示
+                var html = SelectFileDetail(fileextensions, ccid, filepath);
+                if (html == "") {
+                    Loading(false);
+                    tipDialog("不支持的文件格式", 2, 'warning');
+                    return;
+                }
+                if (html == "视频") {
+                    Loading(false);
+                    return;
+                }
+                lcDialog(html, "Detail", "查看文件", 900, 600, function (data) {
+                    Loading(false);
+                });
+            })
+        }
+    }
+    //文件类型数组
+    var feArr = [".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".txt"];//".pdf",
+    var feArrImg = [".dwg", ".dxf", ".png", ".gif", ".jpg", ".jpeg", ".bmp", ".tiff", ".JPG"];
+    var feArrVdo = [".mp4", ".avi", ".mov", ".mpeg", ".mpg", ".qt", ".ram", ".flash", ".mid", ".3GP"];
+    //选择打开程序
+    function SelectFileDetail(fe, KeyValue, filepath) {
+        var html = "";
+        if (feArr.indexOf(fe) > -1) {
+            AjaxJson("/FileModule/FileModuleNew/OfficeConvertToHtml", { KeyValue: KeyValue }, function (data) {
+                var filename = data.FileInfo.FileName;
+                var fileextension = data.FileInfo.FileExtensions;
+                var filepath = "@Url.Content("~/Resource/DocumentCache/")" + filename.replace(fileextension, '.html');
+                //html = '<div style="overflow:hidden;"><iframe id="iframeFile" frameborder="0" scrolling="yes" height="100%" width="100%" src="' + filepath + '"/></div>';
+                html = filepath;
+            });
+        } else if (fe == ".pdf") {//为了兼容移动端，pdf转化为html而非swf。使用pdf.js转化
+            AjaxJson("/FileModule/FileModuleNew/OfficeConvertToHtml", { KeyValue: KeyValue }, function (data) {
+                var filename = data.FileInfo.FileName;
+                var filepath = "@Url.Content("~/Resource/DocumentCache/")" + filename;
+                //html = '<div style="overflow:hidden;"><iframe id="iframeFile" frameborder="0" scrolling="yes" height="100%" width="100%" src="/PDFJS/web/viewer.html?file=' + filepath + '"/></div>';
+                html = "/PDFJS/web/viewer.html?file=" + filepath;
+            });
+        } else if (feArrImg.indexOf(fe) > -1) {
+            //html = '<div style="overflow:hidden;"><iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/FileModule/FileModule/IMGViewer?KeyValue=' + KeyValue + '"/></div>';
+            html = "/FileModule/FileModuleNew/IMGViewer?KeyValue=" + KeyValue;
+        }
+        if (fe == ".mp4") {
+            filepath = filepath.replace('~', '');
+            var url = "/FileModule/FileModuleNew/VideoInterface?filepath=" + filepath;
+            FullDialog(url, "VideoPlayDetail", "播放视频", 900, 600);
+            return "视频";
+        } else {
+            return html;
+        }
+    }
+
+</script>
+<style>
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1000px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    table.gridtable {
+        width: 40%;
+        height: 100px;
+        font-family: verdana,arial,sans-serif;
+        font-size: 11px;
+        color: #333333;
+        border-width: 1px;
+        border-color: #666666;
+        border-collapse: collapse;
+    }
+
+        table.gridtable th {
+            border-width: 1px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #dedede;
+        }
+
+        table.gridtable td {
+            border-width: 1px;
+            padding: 8px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #ffffff;
+        }
+
+    .form-onswitch {
+        border-color: #5FB878;
+        background-color: #5FB878 !important;
+    }
+
+        .form-onswitch i {
+            left: 100% !important;
+            margin-left: -30px;
+            background-color: #fff !important;
+        }
+</style>
+<form action="#" id="formc" class="">
+    <!--加载进度条-->
+    <div id="loading_background" class="loading_background" style="display: none;"></div>
+    <div id="loading" onclick="Loading(false);" style="position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; z-index: 15000; overflow: hidden;display: none;">
+        <div class="sk-spinner sk-spinner-rotating-plane" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+        </div>
+
+    </div>
+    <table class="gridtable" align="center">
+        <tr>
+            <th>审核结果</th>
+            <th>备注意见</th>
+        </tr>
+        <tr>
+            <td>
+                <select id="Seatr">
+                    <option value="0">==请选择==</option>
+                    <option value="1">同意</option>
+                    <option value="2">不同意</option>
+                </select>
+            </td>
+            <td>
+                <textarea id="ZGbhyy" class="form-control"></textarea>
+            </td>
+        </tr>
+
+
+    </table><br>
+    <div style="text-align:center">
+        <input type="button" style="width:70px;height:30px;" value="提 交" onclick="InoState()" />
+        <input type="button" style="width:70px;height:30px;" value="查 看" onclick="btn_detail()" />
+    </div>
+</form>
+
+
+
+
+
+
+
+
+
+
+
+
+

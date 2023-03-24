@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "OA_SQDKF[OA_SQDKF]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+   
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/GridPageListShow")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '开灯顺序', name: 'kdsx', index: 'kdsx', width: 100, align: 'left', sortable: true },
+                    { label: '事项顺序', name: 'sxsx', index: 'sxsx', width: 100, align: 'left', sortable: true },
+                    { label: '前置顺序', name: 'qzsx', index: 'qzsx', width: 70, align: 'left', sortable: true },
+                    { label: '绿灯名称', name: 'nr', index: 'nr', width: 80, align: 'left', sortable: true },
+                    { label: '责任部门', name: 'zrbm', index: 'zrbm', width: 100, align: 'left', sortable: true },
+                     { label:'责任部门人员', name: 'zrr', index: 'zrr', width: 100, align: 'left', sortable: true },
+                    { label: '批准部门', name: 'pzbm', index: 'pzbm', width: 200, align: 'left', sortable: true },
+                     { label: '批准部门人员', name: 'pzr', index: 'pzr', width: 200, align: 'left', sortable: true },
+                     { label: '绿灯', name: 'proname', index: 'proname', width: 200, align: 'left', sortable: true },
+                    { label: '定时时间', name: 'dsyj', index: 'dsyj', width: 200, align: 'left', sortable: true },
+                   
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'sxsx',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PMC/PMC_ProductionGreenLight/SJForm";
+        openDialog(url, "Form", "新增", 1000, 400, function (iframe) {
+            iframe.AcceptClick();
+        });
+
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/PMC/PMC_ProductionGreenLight/SJForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 1000, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/DeleteTo?KeyValue=" + KeyValue, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+            });
+        }
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#Apn").val();
+        var AWtlx = $("#AWtlx").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/GridPageListShow")?keywords=" + escape(keywords) + "&AWtlx=" + AWtlx, page: 1
+    }).trigger('reloadGrid');
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="Apn" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

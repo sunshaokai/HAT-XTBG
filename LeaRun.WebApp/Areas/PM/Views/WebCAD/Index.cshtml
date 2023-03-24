@@ -1,0 +1,82 @@
+﻿@{
+    ViewBag.Title = "WebCAD";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Scripts/webcad/Site.css" rel="stylesheet" />
+<link href="~/Content/Scripts/webcad/buttons.css" rel="stylesheet" />
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+
+<script type="text/javascript">
+    $(function () {
+        uploadify();
+        $("#div1").attr("style", "");
+    });
+
+    //上传文件
+    var iMaxUpdateFileSize = 102400;//2048000
+    var iFileTypeExts = '*.jpg;*.jpeg;*.gif;*.png;*.dwg;*.dxf;*.lsp;*.hpgl;*.plt;*.cgm;*.emf;*.step;*.stp;*.iges;*.brep;*.sat;';
+    function uploadify() {
+        $("#uploadify").uploadify({
+            uploader: '/PM/WebCAD/PartialCADControl',
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "查看本地文件",
+            height: 26,
+            width: 90,
+            queueSizeLimit: 5,
+            //fileTypeExts: '*.jpg;*.jpeg;*.gif;*.png;',//限制上传文件格式
+            fileTypeExts: iFileTypeExts,//限制上传文件格式
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @{
+                LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+            }
+            onUploadSuccess: function (file, data, response) {
+                $("#maindiv").html(data);
+
+                //未找到把&#65279;空白行去掉的方法。  发布后此bug就没有了
+                //var a = top.frames["iframeFile"].document.getElementById("maindiv").innerHTML;
+                //top.frames["iframeFile"].document.getElementById("maindiv").innerHTML = a.replace(/\ufeff/g, '');//'&#65279;'
+            }
+        });
+    }
+</script>
+
+<style type="text/css">
+    @@media screen {
+        .nonPrintableArea {
+            display: block;
+        }
+
+        .printableArea {
+            display: none;
+        }
+    }
+
+    @@media print {
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        .nonPrintableArea {
+            display: none;
+        }
+
+        .printableArea {
+            display: block;
+        }
+    }
+</style>
+
+<div id="div1" style="display:none;">
+    <input id="uploadify" name="uploadify" type="file" />
+    <div id="maindiv">
+        @Html.Partial("PartialCADControl")
+    </div>
+</div>
+
+

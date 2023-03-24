@@ -1,0 +1,351 @@
+﻿@{
+    ViewBag.Title = "SB_Index";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+    <meta charset="utf-8">
+    <link rel="icon" href="https://jscdn.com.cn/highcharts/images/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://code.highcharts.com.cn/highcharts/highcharts.js"></script>
+    <script src="https://code.highcharts.com.cn/highcharts/highcharts-more.js"></script>
+    <script src="https://code.highcharts.com.cn/highcharts/modules/solid-gauge.js"></script>
+    <script src="https://img.hcharts.cn/highcharts-plugins/highcharts-zh_CN.js"></script>
+    <script src="https://code.jquery.com/jquery-3.1.1.min.js"></script>
+    <link href="~/Content/Styles/Padding/paging.css" rel="stylesheet" />
+    <script src="~/Content/Styles/Padding/paging.js"></script>
+
+
+
+    <script>
+        var pageSize = 20;//每页大小
+        var pageIndex = 1;//初始化页数
+        var pageCurrent = pageIndex;//当前页数
+        var pageCount = 1;//初始化页数
+        var totalCount = 1;//初始化页数
+        $(function () {
+            bindList();
+            bindPage(pageIndex, pageSize, pageCount, totalCount);
+        });
+
+        function bindPage(pageIndex, pageSize, pageCount, totalCount) {
+            debugger;
+           
+            var setTotalCount = pageCount;
+            $('#box').paging({
+                initPageNo: pageIndex, // 初始页码
+                totalPages: pageCount, //总页数
+                totalCount: '合计' + totalCount + '条数据', // 条目总数
+                slideSpeed: 600, // 缓动速度。单位毫秒
+                jump: true, //是否支持跳转
+                callback: function (page) { // 回调函数
+                    debugger;
+                    pageCurrent = page;
+                    bindList();
+                }
+            })
+        }
+
+
+        function bindList() {
+            var keyWords = $("#keyWords").val();
+            $.ajax({
+               
+                type: "POST",
+                async: false,
+                dataType: "json",
+                url: "/OA/PictureTable/GetTimerList",
+                data: { keyWords: keyWords, pageIndex: pageCurrent, pageSize: pageSize, rnd: new Date().getTime() },
+                success: function (response) {
+                    if (response.length > 0) {
+                       debugger
+                        var html = "<table cellspacing=\"0\" cellpadding=\"2\" border=\"0\" width=\"100%\"     style=\"border-collapse:separate; border-spacing:0px 10px\"      >   ";
+                        var count = response.length / 5;
+                        for (var k = 0; k < count; k++) {
+                            html += "<tr>";
+                            var countTemp = 1;
+                            for (var i = k*5; i < response.length; i++) {
+                                var mm工具ID = response[i].工具ID;
+                                html += "<td>";
+                                html += "<div id=\"container-" + mm工具ID + "\" style=\"width: 310px; height: 200px; float: left\"></div>";
+                                html += "</td>";
+                                countTemp++;
+                                if (countTemp == 6) {
+                                    break;
+                                }
+                            }
+                            html += "</tr>";
+                        }
+                       
+                        html += "</table>";
+
+                        $("#content").html(html);
+                    }
+                },
+                error: function (error) {
+
+                },
+                complete: function (dataJson) {
+                    for (var i = 0; i < dataJson.responseJSON.length; i++) {
+                        var mm工具ID = dataJson.responseJSON[i].工具ID;
+                        var mm总耗时 = dataJson.responseJSON[i].总耗时;
+                        var mm刀具编号 = dataJson.responseJSON[i].刀具编号;
+                        var mm总数 = dataJson.responseJSON[i].总数;
+                        bindValue( mm总耗时, mm刀具编号, mm总数,mm工具ID);
+                    }
+                    pageCount = dataJson.responseJSON[0].PAGECOUNT;
+                    totalCount = dataJson.responseJSON[0].ROWS;
+                }
+            });
+        }
+        //
+       
+        function bindValue( pp总耗时, mm刀具编号,pp总数,pp工具ID) {
+            //    debugger;
+
+            // 公共配置
+            Highcharts.setOptions({
+                chart: {
+                    type: 'solidgauge'
+                },
+                title: null,
+                pane: {
+                   
+                    step:3,
+                    center: ['50%','90%'],
+                    size: '150%',
+                    startAngle: -90,
+                    endAngle: 90,
+                    background: {
+                        backgroundColor: (Highcharts.theme && Highcharts.theme.background2) || '#EEE',
+                        innerRadius: '60%',
+                        outerRadius: '100%',
+                        shape: 'arc'
+                    }
+                },
+                tooltip: {
+                    enabled: false
+                },
+                yAxis: {
+                    stops: [
+                        [0.1, '#55BF3B'], // green
+                        [0.5, '#DDDF0D'], // yellow
+                        [0.9, '#DF5353'] // red
+                    ],
+                    lineWidth: 0,
+
+                    tickPixelInterval: 6,//像素间隔
+                    minorTickInterval: null,
+                    tickPixelInterval: 100,
+                    tickWidth: 0,
+                    title: {
+                        y: -50
+                    },
+                    labels: {
+                        y: 16
+                    }
+                },
+                plotOptions: {
+                    solidgauge: {
+                        dataLabels: {
+                            y: 5,
+                            borderWidth: 0,
+                            useHTML: true
+                        }
+                    }
+                }
+            });
+            // 速度仪表
+            var chart1 = Highcharts.chart('container-' + pp工具ID, {
+                yAxis: {
+                    min: 0,
+                    max: pp总数,
+                    title: {
+                        
+                      
+                        text: '总件数'
+                    }
+                },
+                credits: {
+                    enabled: false
+                },
+                series: [{
+                    name: '总耗时',
+                    data: [parseFloat(pp总耗时)],
+                    dataLabels: {
+                        format: '<div style="text-align:center"><span style="font-size:10px;color:' +
+                        ((Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black') + '">{y}</span><br/>' +
+                        '<span style="font-size:12px;color:silver">件</span></br>' + mm刀具编号 + '</div>'
+                    },
+
+                    tooltip: {
+                        valueSuffix: '件'
+                    }
+                }]
+            });
+        }
+
+
+
+        //function btn_Search() {
+        //    var keywords = $("#keywords").val();
+        //    //var mmEndDate = $("#ppEndDate").val();
+        //    debugger
+        //    $.ajax({
+        //        type: "POST",
+        //        dataType: "text",
+        //        // url: "/OA/PictureTable/GetTimerList?keywords=" + keywords,mm工具ID,
+        //        url: "/OA/PictureTable/GetTimerList?keywords=" + keywords,
+        //        success: function (response) {
+
+        //            $("#content").html('');
+        //            var dataJson = JSON.parse(response);
+        //            for (var i = 0; i < dataJson.length; i++) {
+        //              var mm工具ID = dataJson[i].工具ID;
+        //                var mm总耗时 = dataJson[i].总耗时;
+        //                var mm刀具编号 = dataJson[i].刀具编号;
+        //                var mm总数 = dataJson[i].总数;
+        //                bindValue(mm总耗时, mm刀具编号, mm总数, mm工具ID);
+        //            }
+        //        }
+        //    });
+        //}
+
+
+
+        function btn_Search() {
+            var keywords = $("#keywords").val();
+            //var mmEndDate = $("#ppEndDate").val();
+            debugger
+            $.ajax({
+                type: "POST",
+                dataType: "text",
+                // url: "/OA/PictureTable/GetTimerList?keywords=" + keywords,mm工具ID,
+                url: "/OA/PictureTable/GetTimerList?keywords=" + keywords,
+                success: function (response) {
+                    $("#content").html('');
+
+                    var dataJson = JSON.parse(response);
+                    var html = "<table cellspacing=\"0\" cellpadding=\"2\" border=\"0\" width=\"100%\"     style=\"border-collapse:separate; border-spacing:0px 10px\"      >   ";
+                    //var count = response.length / 5;
+                    //for (var k = 0; k < count; k++) {
+                        html += "<tr>";
+                        //var countTemp = 1;
+                        for (var i = 0; i < dataJson.length; i++) {
+                            var mm工具ID = dataJson[i].工具ID;
+                            html += "<td>";
+                            html += "<div id=\"container-" + mm工具ID + "\" style=\"width: 310px; height: 200px; float: left\"></div>";
+                            html += "</td>";
+                            //countTemp++;
+                            //if (countTemp == 6) {
+                            //    break;
+                            //}
+                        }
+                        html += "</tr>";
+                    //}
+                    html += html+"</table>";
+                    $("#content").html(html);
+                    debugger
+                  for (var i = 0; i < dataJson.length; i++) {
+                        debugger
+                        var mm工具ID = dataJson[i].工具ID;
+                        var mm总耗时 = dataJson[i].总耗时;
+                        var mm刀具编号 = dataJson[i].刀具编号;
+                        var mm总数 = dataJson[i].总数;
+                        bindValue(mm总耗时, mm刀具编号, mm总数, mm工具ID);      
+                    }
+                    pageCount = 1;
+                    totalCount = 1;
+
+
+                },
+
+                error: function (error) {
+                },
+                complete: function (response) {
+                  
+                }
+
+            });
+        }
+        function btn_excel()
+        {
+            var keywords = $("#keywords").val();
+            if (keywords == "") {
+                alertDialog("请输入刀具后在导出!", -1);
+               // tipDialog("请输入刀具后在导出！", 3, 1);
+                return false;
+            }
+            window.location.href = "/OA/PictureTable/HJDownloadProduction?number=" + keywords;
+        }
+        function btn_excelTo() {
+            var keywords = $("#keywords").val();
+            if (keywords == "") {
+                alertDialog("请输入工单后在导出!", -1);
+                // tipDialog("请输入刀具后在导出！", 3, 1);
+                return false;
+            }
+            window.location.href = "/OA/PictureTable/HJDownloadProductionTo?number=" + keywords;
+        }
+        function btn_excelToo() {
+            var keywords = $("#keywords").val();
+            if (keywords == "") {
+                alertDialog("请输入件码后在导出!", -1);
+                // tipDialog("请输入刀具后在导出！", 3, 1);
+                return false;
+            }
+            window.location.href = "/OA/PictureTable/HJDownloadProductionToo?number=" + keywords;
+        }
+    </script>
+
+
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+        <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+            <div class="portlet-body">
+                <div class="row">
+                    <div class="col-xs-2">
+                        <div class="input-group">
+                            <input id="keywords" type="text" class="form-control" placeholder="请输入刀具或加工单">
+                            <span class="input-group-btn" ">
+                                <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-xs-2">
+                        <div class="input-group">
+                            <button  class="form-control" onclick="btn_excel()" style="background-color:blue;color:aliceblue;left: -30px;">刀具导出</button>
+                            <span class="input-group-btn">
+                              
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-xs-2">
+                        <div class="input-group">
+                            <button class="form-control" onclick="btn_excelTo()" style="background-color:blue;color:aliceblue;left: -230px;">工单导出</button>
+                            <span class="input-group-btn">
+
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-xs-2">
+                        <div class="input-group">
+                            <button class="form-control" onclick="btn_excelToo()" style="background-color:blue;color:aliceblue;left: -430px;">件码导出</button>
+                            <span class="input-group-btn">
+
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="box" id="box" style="width:60%;top:30px; margin-left: 170px;"></div>
+                <div id="content" style="margin: 0 auto; margin-top:60px">
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+
+

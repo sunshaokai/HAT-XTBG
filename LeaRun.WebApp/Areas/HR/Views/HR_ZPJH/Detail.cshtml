@@ -1,0 +1,65 @@
+@{
+    ViewBag.Title = "HR_ZPJH[招聘计划]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_ZPJH/SetFormNew", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['jhdgsj'] = formatDate(data['jhdgsj'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+       
+        <tr>
+            <th class='formTitle '>职位名称：</th>
+            <td class='formValue'>
+                <label id="zwmc" />
+            </td>
+            <th class='formTitle '>职位等级：</th>
+            <td class='formValue'>
+                <label id="zwdj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>公司名称：</th>
+            <td class='formValue'>
+                <label id="companyname" />
+            </td>
+            <th class='formTitle '>部门名称：</th>
+            <td class='formValue'>
+                <label id="departmentname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>年度：</th>
+            <td class='formValue'>
+                <label id="nd" />
+            </td>
+            <th class='formTitle '>计划招聘人数：</th>
+            <td class='formValue'>
+                <label id="jhzprs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>计划到岗时间：</th>
+            <td class='formValue' colspan="3">
+                <label id="jhdgsj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="bz" class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

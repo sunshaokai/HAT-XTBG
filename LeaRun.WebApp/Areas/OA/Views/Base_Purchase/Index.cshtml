@@ -1,0 +1,149 @@
+﻿@{
+    ViewBag.Title = "OA_ZCFL[资产分类]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var arryObj = [];
+    $(function () {
+        var k = 0;
+        BindDropItem("#yearSelect", "年度", "==请选择==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    function getData(k) {
+        var ids = $('#gridTable').jqGrid('getGridParam', 'selarrrow');
+        if (IsDelData(ids)) {
+            for (var i in ids) {
+                var rowData = $('#gridTable').jqGrid('getRowData', ids[i]);
+                rowData.type = k
+                Data = rowData;
+                AjaxJson("/OA/Saler/SetRowData", Data, function (data) {
+                    tipDialog("类型设置成功！", 3, 1);
+                    windowload();
+                });
+            }
+        }
+    }
+
+    //加载表格
+    function GetGrid() {
+        var year = $("#yearSelect").val();
+        if (year == "==请选择==") {
+            var date = new Date;
+            year = date.getFullYear();
+        }
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/Base_Purchase/FindPurchaseData")?year=" + escape(year),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '姓名', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                    { label: 'pr号', name: 'prcode', index: 'prcode', width: 0, align: 'left', sortable: true },
+                    { label: '项目', name: 'xm', index: 'xm', width: 0, align: 'left', sortable: true },
+                    { label: '供应商', name: 'gys', index: 'gys', width: 0, align: 'left', sortable: true },
+                    { label: '数量', name: 'sl', index: 'sl', width: 0, align: 'left', sortable: true },
+                    { label: '单位', name: 'dw', index: 'dw', width: 0, align: 'left', sortable: true },
+                    { label: '货物描述', name: 'hwms', index: 'hwms', width: 100, align: 'left', sortable: true },
+                    {
+                        label: '要求分期', name: 'yqfq', index: 'yqfq', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '科目号', name: 'kmh1', index: 'kmh1', width: 0, align: 'left', sortable: true },
+                    //{ label: '科目号2', name: 'kmh2', index: 'kmh2', width: 0, align: 'left', sortable: true },
+                    { label: '成本中心', name: 'cbzx', index: 'cbzx', width: 80, align: 'left', sortable: true },
+                    { label: '项目号', name: 'xmh', index: 'xmh', width: 80, align: 'left', sortable: true },
+                    { label: '单价', name: 'dj', index: 'dj', width: 0, align: 'left', sortable: true },
+                    { label: '金额', name: 'je', index: 'je', width: 0, align: 'left', sortable: true }
+            ],
+            pager: "#gridPager",
+            sortname: 'xm',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            multiselect: true,
+            gridview: true,
+            rowNum: 20, //每页显示记录数
+            viewrecords: true, //是否显示行数
+            rowList: [20, 50, 100, 200], //可调整每页显示的记录数
+        });
+    }
+
+    function synchronizeExcelData() {
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            AjaxJson('/OA/Base_Purchase/TbExcelData', {}, function (data) {
+                tipDialog(data.Message, 1000, data.Code)
+                windowload();
+            })
+        }, 200);
+    }
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+        //搜索
+    function btn_Search() {
+        var year = $("#yearSelect").val();
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+            var keywords = $("#keywords").val();
+            $("#gridTable").jqGrid('setGridParam', {
+                url: "@Url.Content("~/OA/Base_Purchase/FindPurchaseData")?keywords=" + escape(keywords) + "&year=" + year + "&StartTime=" + StartTime + "&EndTime=" + EndTime, page: 1
+        }).trigger('reloadGrid');
+        }
+
+</script>
+<style>
+    #opacity:hover {
+        opacity: 1 !important;
+    }
+</style>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-2">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                   <select id="yearSelect"  class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDate(-7)" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

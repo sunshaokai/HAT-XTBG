@@ -1,0 +1,172 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        debugger
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/MFG/CribCell/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '库位编码', name: 'cellcode', index: 'cellcode', width: 0, align: 'left', sortable: true },
+                    { label: '库位名称', name: 'celldescription', index: 'celldescription', width: 0, align: 'left', sortable: true },
+                    { label: '描述', name: 'cellname', index: 'cellname', width: 0, align: 'left', sortable: true },
+                    { label: '料号', name: 'cellformat', index: 'cellformat', width: 0, align: 'left', sortable: true },
+                    { label: '料号规格', name: 'formatspecification', index: 'formatspecification', width: 0, align: 'left', sortable: true },
+                    { label: '库存', name: 'totalcount', index: 'totalcount', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '计量单位', name: 'unit', index: 'unit', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == "1") {
+                                return "副";
+                            } else if (cellvalue="2") {
+                                return "块";
+                            } else if (cellvalue=="3") {
+                                return "只";
+                            } else if (cellvalue=="4") {
+                                return "支";
+                            } else if (cellvalue=="5") {
+                                return "个";
+                            } else if (cellvalue=="6") {
+                                return "片";
+                            } else if (cellvalue=="7") {
+                                return "箱";
+                            } else if (cellvalue=="8") {
+                                return "台";
+                            }
+                        }
+                    },
+                    {
+                        label: '启用状态', name: 'usedstate', index: 'usedstate', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == "2") {
+                                return "<span style='color:red'>未启用</span>";
+                            } else if (cellvalue == "1") {
+                                return "<span style='color:blue'>已启用</span>";
+
+                            }
+                        }
+                    },
+                    { label: '备注', name: 'comments', index: 'comments', width: 0, align: 'left', sortable: true }
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            },
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id)
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/MFG/CribCell/GridPageJsonNewTo")?keywords=" + escape(GetJqGridRowValue("#gridTable", "id")),
+                    datatype: "json",
+                    colModel: [
+                        { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '刀具编码', name: 'toolcode', index: 'toolcode', width: 0, align: 'left', sortable: false },
+                        { label: 'PR号', name: 'prnumber', index: 'prnumber', width: 0, align: 'left', sortable: false },
+                        { label: '供应商名称', name: 'suppname', index: 'suppname', width: 0, align: 'left', sortable: false },
+                        { label: '理论寿命', name: 'theorytime', index: 'theorytime', width: 0, align: 'left', sortable: false },
+                        {
+                            label: '标准状态', name: 'standardstate', index: 'standardstate', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                if (cellvalue=="1") {
+                                    return "借出";
+                                } else if (cellvalue=="2") {
+                                    return "已归还";
+                                }
+                            }
+                        },
+                        { label: '单价', name: 'price', index: 'price', width: 0, align: 'left', sortable: false },
+                        {
+                            label: '货币类型', name: 'currencytype', index: 'currencytype', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                if (cellvalue == "1") {
+                                    return "人民币";
+                                } else if (cellvalue == "2") {
+                                    return "美元";
+                                } else if (cellvalue == "3") {
+                                    return "日元";
+                                } else if (cellvalue == "4") {
+                                    return "欧元";
+                                }
+                            }
+                        },
+                        { label: '采购原因', name: 'purchasereason', index: 'purchasereason', width: 0, align: 'left', sortable: false },
+                        { label: '备注', name: 'comments', index: 'comments', width: 0, align: 'left', sortable: false },
+                        { label: '使用总件数', name: 'sysm', index: 'sysm', width: 0, align: 'left', sortable: false }
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    rownumbers: true,
+                    pager: "",
+                    height: 500,
+                    rowNum: 100,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true
+                });
+            }
+        });
+    }
+
+    //导出
+    function btn_export() {
+        window.location.href = '/MFG/CribCell/ExportExcel';
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/MFG/CribCell/GridPageJsonNew")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,62 @@
+﻿@{
+    ViewBag.Title = "周期选择页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script>
+    var selectedCode = '';
+    var selectedDesc = '';
+    $(function () {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/FIN/Fin_DepartmentalExpenditureBudget/GridPageSubject")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                 { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '周期名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                { label: '开始年', name: 'startyear', index: 'startyear', width: 0, align: 'left', sortable: true },
+                { label: '开始月', name: 'startmonth', index: 'startmonth', width: 0, align: 'left', sortable: true },
+                { label: '结束年', name: 'endyear', index: 'endyear', width: 0, align: 'left', sortable: true },
+                { label: '结束月', name: 'endmonth', index: 'endmonth', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            onSelectRow: function () {
+                selectedCode = GetJqGridRowValue("#gridTable", "secondsubjectcode");
+                selectedDesc = GetJqGridRowValue("#gridTable", "secondsubjectdesc");
+                debugger;
+            }
+        });
+    });
+
+    function AcceptClick() {
+       
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            window.location.href = "/FIN/Fin_DepartmentalExpenditureBudget/Exportdata?year=" + KeyValue;
+        }
+
+    }
+
+
+
+</script>
+<style>
+    .ui-jqgrid tr.jqgrow td {
+        white-space: normal !important;
+        height: auto;
+    }
+</style>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:20px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

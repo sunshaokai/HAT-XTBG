@@ -1,0 +1,238 @@
+﻿@{
+    ViewBag.Title = "审批页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var type = GetQuery('type');
+    $(function () {
+
+        if (type == "1") {
+
+            $("#show").append("  <th class='formTitle' style='text-align:center;width:20%'>ME备注</th><th class='formTitle' style='text-align:center;width:5%'>ME状态</th>");
+            $("#traq0").append(" <td class='formValue'><textarea id='[0].mebz' name='mebz0' style='height:60px;' maxlength=50 type='text' class='txt'></textarea></td><td class='formValue'><select id='[0].mepz' name='mepz0' maxlength=50 type='text' class='txt'><option>同意</option><option>不同意</option></select></td>");
+        }
+        if (type == "2") {
+            $("#show").append("<th class='formTitle' style='text-align:center;width:20%'>ME备注</th><th class='formTitle' style='text-align:center;width:5%'>ME状态</th>  <th class='formTitle' style='text-align:center;width:20%'>QA备注</th> <th class='formTitle' style='text-align:center;width:5%'>QA状态</th>");
+            $("#traq0").append(" <td class='formValue'><textarea id='[0].mebz'style='height:60px;' name='mebz0'readonly = 'readonly'  maxlength=50 type='text' class='txt'></textarea></td><td class='formValue'>  <input id='[0].mepz' name='mepz0' maxlength=50 type='text' class='txt' readonly='readonly' /></td> <td class='formValue'> <textarea id='[0].qabz' style='height:60px;' name='qabz0' maxlength=50 type='text' class='txt'></textarea></td> <td class='formValue'><select id='[0].qapz' name='qapz0' maxlength=50 type='text' class='txt'>  <option>同意</option> <option>不同意</option> </select> </td>");
+        }
+        if (type == "3") {
+            $("#show").append("   <th class='formTitle' style='text-align:center;width:20%'>ME备注</th><th class='formTitle' style='text-align:center;width:5%'>ME状态</th>  <th class='formTitle' style='text-align:center;width:20%'>QA备注</th> <th class='formTitle' style='text-align:center;width:5%'>QA状态</th><th class='formTitle' style='text-align:center;width:20%'>CEO备注</th> <th class='formTitle' style='text-align:center;width:5%'>CEO状态</th>");
+            $("#traq0").append(" <td class='formValue'><textarea id='[0].mebz' style='height:60px;'readonly = 'readonly' name='mebz0' maxlength=50 type='text' class='txt'></textarea></td><td class='formValue'>  <input id='[0].mepz' name='mepz0' maxlength=50 type='text' class='txt' readonly='readonly' /></td> <td class='formValue'> <textarea id='[0].qabz' style='height:60px;' name='qabz0' maxlength=50 readonly = 'readonly' type='text' class='txt'></textarea></td> <td class='formValue'>  <input id='[0].qapz' name='qapz0' maxlength=50 type='text' class='txt' readonly='readonly' /> </td> <td class='formValue'><textarea id='[0].ceobz' name='ceobz0' maxlength=50 style='height:60px;' type='text' class='txt'></textarea></td><td class='formValue'> <select id='[0].ceopz' name='ceopz0' maxlength=50 type='text' class='txt'><option>同意</option><option>不同意</option> </select> </td>");
+
+        }
+        InitControl();
+    });
+    var i = 1;
+    function addcjf() {
+        $("#cnqk").append('<tr id="tr' + i + '">' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].name' + '" name ="name' + i + '"  readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].departname' + '" name ="departname' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].code' + '" name ="code' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                           '<td class="formValue">' +
+                                        '    <input id="[' + i + '].czsb' + '" name ="czsb' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].yxq' + '" name ="yxq' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].zsbh' + '" name ="zsbh' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+
+                                     '</tr>');
+
+        if (type == "1") {
+            $("#tr" + i + "").append('<td class="formValue"> <textarea id="[' + i + '].mebz" style="height:60px;" name="mebz' + i + '" maxlength=50 type="text" class="txt"></textarea> </td>' +
+                           ' <td class="formValue"><select id="[' + i + '].mepz" name="mepz' + i + '" maxlength=50 type="text" class="txt"><option>同意</option><option>不同意</option> </select>  </td>');
+        }
+        if (type == "2") {
+            $("#tr" + i + "").append('<td class="formValue"> <textarea id="[' + i + '].mebz"  style="height:60px;"  readonly ="readonly" name="mebz' + i + '" maxlength=50 type="text" class="txt"></textarea> </td>' +
+                          ' <td class="formValue"> <input id="[' + i + '].mepz' + '" name ="mepz' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  /> </td>' +
+                          '<td class="formValue"> <textarea id="[' + i + '].qabz"  style="height:60px;"  name="qabz' + i + '" maxlength=50 type="text" class="txt"></textarea> </td>' +
+                          ' <td class="formValue"><select id="[' + i + '].qapz" name="qapz' + i + '" maxlength=50 type="text" class="txt"><option>同意</option><option>不同意</option> </select>  </td>');
+        }
+        if (type == "3") {
+            $("#tr" + i + "").append('<td class="formValue"> <textarea id="[' + i + '].mebz"readonly ="readonly"  style="height:60px;"  name="mebz' + i + '" maxlength=50 type="text" class="txt"></textarea> </td>' +
+                          ' <td class="formValue"> <input id="[' + i + '].mepz' + '" name ="mepz' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  /> </td>' +
+                          '<td class="formValue"> <textarea id="[' + i + '].qabz" readonly ="readonly"  style="height:60px;"  name="qabz' + i + '" maxlength=50 type="text" class="txt"></textarea> </td>' +
+                         ' <td class="formValue"> <input id="[' + i + '].qapz' + '" name ="qapz' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  /> </td>' +
+                          '<td class="formValue"> <textarea id="[' + i + '].ceobz" name="ceobz' + i + '"  style="height:60px;"  maxlength=50 type="text" class="txt"></textarea> </td>' +
+                          ' <td class="formValue"><select id="[' + i + '].ceopz" name="ceopz' + i + '" maxlength=50 type="text" class="txt"><option>同意</option><option>不同意</option> </select>  </td>');
+        }
+        i++;
+    }
+
+    function setScqk() {
+        AjaxJson("/FileModule/FileModule_Exce/SetSgqk", { KeyValue: KeyValue, type: type }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjf();
+                }
+                debugger
+                var name = $("input[name = 'name" + j + "']");
+                if (name.attr('id')) {
+                    var value = $.trim(data[j].Name).replace("&nbsp;", "");
+                    name.val(value);
+                }
+
+                var departname = $("input[name = 'departname" + j + "']");
+                if (departname.attr('id')) {
+                    var value = $.trim(data[j].DepartName).replace("&nbsp;", "");
+                    departname.val(value);
+                }
+                var code = $("input[name = 'code" + j + "']");
+                if (code.attr('id')) {
+                    var value = $.trim(data[j].Code).replace("&nbsp;", "");
+                    code.val(value);
+                }
+                var czsb = $("input[name = 'czsb" + j + "']");
+                if (czsb.attr('id')) {
+                    var value = $.trim(data[j].CZSB).replace("&nbsp;", "");
+                    czsb.val(value);
+                }
+                var yxq = $("input[name = 'yxq" + j + "']");
+                if (yxq.attr('id')) {
+                    var value = $.trim(data[j].YXQ).replace("&nbsp;", "");
+                    yxq.val(value);
+                }
+                var mebz = $("textarea[name = 'mebz" + j + "']");
+                if (mebz.attr('id')) {
+                    var value = $.trim(data[j].MEBZ).replace("&nbsp;", "");
+                    mebz.val(value);
+                }
+                var mepz = $("input[name = 'mepz" + j + "']");
+                if (mepz.attr('id')) {
+                    var value = $.trim(data[j].MEPZ).replace("&nbsp;", "");
+                    mepz.val(value);
+                }
+                var qabz = $("textarea[name = 'qabz" + j + "']");
+                if (qabz.attr('id')) {
+                    var value = $.trim(data[j].QABZ).replace("&nbsp;", "");
+                    qabz.val(value);
+                }
+                var qapz = $("input[name = 'qapz" + j + "']");
+                if (qapz.attr('id')) {
+                    var value = $.trim(data[j].QAPZ).replace("&nbsp;", "");
+                    qapz.val(value);
+                }
+                var ceobz = $("textarea[name = 'ceobz" + j + "']");
+                if (ceobz.attr('id')) {
+                    var value = $.trim(data[j].CEOBZ).replace("&nbsp;", "");
+                    ceobz.val(value);
+                }
+                var ceopz = $("input[name = 'ceopz" + j + "']");
+                if (ceopz.attr('id')) {
+                    var value = $.trim(data[j].CEOPZ).replace("&nbsp;", "");
+                    ceopz.val(value);
+                }
+                var zsbh = $("input[name = 'zsbh" + j + "']");
+                if (zsbh.attr('id')) {
+                    var value = $.trim(data[j].ZSBH).replace("&nbsp;", "");
+                    zsbh.val(value);
+                }
+            });
+        });
+    }
+
+    //得到一个对象实体
+    function InitControl() {
+        setScqk();
+
+    }
+
+
+    function InoState() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/FileModule/FileModule_Exce/SubmitFormResult?KeyValue=" + KeyValue + "&SonKeyValue=" + type, postData, function (data) {
+            alert(data.Message);
+            window.top.opener = null;
+            window.top.open('', '_self');
+            window.top.close();
+        });
+    }
+</script>
+<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <!--基本信息-->
+    <div id="basic" class="tabPanel">
+        <table class="form">
+            <tr>
+                <th class='formTitle '>发证人员：</th>
+                <td class='formValue' colspan="3" style="padding:0;margin:0">
+                    <table class="form" id="cnqk" style="border:hidden">
+                        <tr id="show">
+                            <th class='formTitle ' style="text-align:center;width:5%">姓名</th>
+                            <th class='formTitle ' style="text-align:center;width:5%">部门</th>
+                            <th class='formTitle ' style="text-align:center;width:5%">工号</th>
+                            <th class='formTitle ' style="text-align:center;width:70%">操作设备</th>
+                            <th class='formTitle ' style="text-align:center;width:5%">有效期</th>
+                            <th class='formTitle ' style="text-align:center;width:5%">证书编号</th>
+
+                        </tr>
+                        <tr id="traq0">
+                            <td class="formValue">
+                                <input id="[0].name" name="name0" maxlength=50 type="text" class="txt" readonly="readonly" datacol="yes" checkexpession="NotNull" />
+
+                            </td>
+
+                            <td class="formValue">
+                                <input id="[0].departname" name="departname0" maxlength=50 type="text" class="txt" datacol="yes" readonly="readonly" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].code" name="code0" maxlength=50 type="text" class="txt" datacol="yes" readonly="readonly" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].czsb" name="czsb0" maxlength=500 type="text" class="txt" readonly="readonly" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].yxq" name="yxq0" maxlength=50 type="text" class="txt" readonly="readonly" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].zsbh" name="zsbh0" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        
+                            </td>
+
+
+
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <br>
+        <div style="text-align:center">
+            <input type="button" style="width:70px;height:30px;" value="提 交" onclick="InoState()" />
+        </div>
+    </div>
+</form>
+
+
+
+
+
+
+
+

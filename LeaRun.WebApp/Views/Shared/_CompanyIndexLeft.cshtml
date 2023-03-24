@@ -1,0 +1,83 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_CompanyIndex.cshtml";
+}
+<div class="f_l left">
+    <div class="left_meun">
+        <script type="text/javascript">
+     
+           
+            function BindDropItem(ControlId, Code) {
+                $(ControlId).html("");
+                var html = "";
+             
+                getAjax('/CommonModule/DataDictionary/BinDingItemsJson', { Code: Code }, function (data) {
+                    var itemjson = eval("(" + data + ")");
+                    $.each(itemjson, function (i) {
+                        html += "<li><a href=\"Company?id=" + (i+1) + "\">" + itemjson[i].FullName + "</a></li>";
+                    });
+                  
+                });
+              
+                $(ControlId).append(html);
+            }
+
+            var category = GetQuery("id");
+            $(function () {
+                switch (category) {
+                    case "1":
+                        category = "公司简介";
+                        break;
+                    case "2":
+                        category = "组织架构";
+                        break;
+                    case "3":
+                        category = "经营范围";
+                        break;
+                    case "4":
+                        category = "发展历程";
+                        break;
+                    case "5":
+                        category = "营销网络";
+                        break;
+                    case "6":
+                        category = "联系方式";
+                        break;
+                    default:
+                        break;
+                }
+                $("#companytitleid").text(category);
+                AjaxJson("/OA/OA_InformationPublish/GetCategoryInformation", { Category: category, count: "1" }, function (data) {
+                    $("#Content").html(data.rows[0].content);
+                });
+            });
+        </script>
+        <div class="left_meun_t"><h2>企业介绍</h2></div>
+        <div class="left_meun_m">
+          <ui id="LeftMenuId">
+
+          </ui>
+            <script type="text/javascript">
+                BindDropItem("#LeftMenuId", "公司简介");
+            </script>
+        </div>
+    </div><!--left_meun end-->
+
+    <div class="blank10"></div>
+
+    <div class="contact"><img src="~/Content/Company/images/1244610641.jpg" /></div>
+
+    <div class="blank10"></div>
+
+    <div class="a_q">
+        <a href="faceback.html"><img src="~/Content/Company/images/1244610705.jpg" /></a>
+    </div><!--a_q end-->
+</div><!--left end-->
+<div class="f_r right">
+    <div class="con_mian">
+        <div class="con_mian_t"><h2 id="companytitleid">公司简介</h2></div>
+        <div class="con_mian_m">
+            @RenderBody()
+        </div>
+    </div>
+</div><!--con_mian end-->

@@ -1,0 +1,74 @@
+@{
+    ViewBag.Title = "OA_OfficeSupplySQ[办公用品申购]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_OfficeSupplySQ/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['OSDate'] = formatDate(data['OSDate'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申购日期：</th>
+            <td class='formValue'>
+                <label id="OSDate" />
+            </td>
+            @*<th class='formTitle '>货号：</th>
+            <td class='formValue'>
+                <label id="OSHh" />
+            </td>*@
+        </tr>
+        <tr>
+            <th class='formTitle '>自编码：</th>
+            <td class='formValue'>
+                <label id="OSCode" />
+            </td>
+            <th class='formTitle '>商品名称：</th>
+            <td class='formValue'>
+                <label id="Commodity" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>单位：</th>
+            <td class='formValue'>
+                <label id="Unit" />
+            </td>
+            <th class='formTitle '>数量：</th>
+            <td class='formValue'>
+                <label id="Amount" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>单价：</th>
+            <td class='formValue'>
+                <label id="UnitPrice" />
+            </td>
+            <th class='formTitle '>金额：</th>
+            <td class='formValue'>
+                <label id="Money" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <label id="Remark" />
+            </td>
+           
+        </tr>
+      
+    </table>
+</form>

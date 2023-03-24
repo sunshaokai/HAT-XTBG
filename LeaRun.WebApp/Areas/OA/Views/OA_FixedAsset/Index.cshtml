@@ -1,0 +1,281 @@
+@{
+    ViewBag.Title = "OA_FixedAsset[OA_FixedAsset]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var FlowID = '@ViewBag.FlowID';
+      
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_FixedAsset/GridPageJsonNew")?FlowID=" + FlowID ,
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true,hidden:true  },
+                { label: '申请部门', name: 'faconfirmdepartname', index: 'faconfirmdepartname', width: 0, align: 'left', sortable: true },
+                { label: '申请人', name: 'realname', index: 'realname', width: 0, align: 'left', sortable: true },
+             
+                {
+                    label: '申请时间', name: 'faconfirmdate', index: 'faconfirmdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                   { label: '总金额', name: 'allmoney', index: 'allmoney', width: 0, align: 'left', sortable: true },
+                    { label: 'ActionType', name: 'actiontype', index: 'actiontype', width: 100, align: '', sortable: true, hidden: true },
+                  { label: '是否退回', name: 'wfstate', index: 'wfstate', width: 0, align: '', sortable: true, hidden: true },
+                    { label: '当前节点', name: 'flowendnode', index: 'flowendnode', width: 0, align: '', sortable: true, hidden: true },
+                    { label: '工作ID', name: 'oid', index: 'oid', width: 0, align: '', sortable: true, hidden: true },
+                     { label: 'title', name: 'title', index: 'title', width: 100, align: '', sortable: true, hidden: true },
+                     { label: 'FK_Flow', name: 'fk_flow', index: 'fk_flow', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'FK_Node', name: 'fk_node', index: 'fk_node', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'WorkID', name: 'workid', index: 'workid', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'FID', name: 'fid', index: 'fid', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'isread', name: 'isread', index: 'isread', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'atpara', name: 'atpara', index: 'atpara', width: 100, align: '', sortable: true, hidden: true },
+                {
+                         label: '状态', name: 'wfsta', index: 'wfsta', width: 120, align: '', sortable: true,
+                         formatter: function (cellvalue, options, rowObject) {
+                             if (cellvalue == "0")
+                                 return "审批中";
+                             else if (cellvalue == "1")
+                                 return "已审批";
+                             else {
+                                 return "未提交";
+
+                             }
+                         }
+                     },
+            ],
+            pager: "#gridPager",
+            sortname: 'wfsta asc, faconfirmdate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    //新增
+    function btn_add() {
+        var flowid = '@ViewBag.FlowID';
+        var url = "/OA/OA_FixedAsset/Form?FlowID=" + flowid;
+        openDialogStartFlow(url, "Form", "新增", 770, 500, function (iframe) {
+            iframe.AcceptAndStartFlowClick();
+        }, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var flowid = '@ViewBag.FlowID';
+        var wfsta = GetJqGridRowValue("#gridTable", "wfsta");
+        var wfstate = GetJqGridRowValue("#gridTable", "wfstate");
+        var flowendnode = GetJqGridRowValue("#gridTable", "flowendnode");
+        var wf_FK_Title = GetJqGridRowValue("#gridTable", "title");
+        var wf_FK_Flow = GetJqGridRowValue("#gridTable", "fk_flow");
+        var wf_FK_Node = GetJqGridRowValue("#gridTable", "fk_node");
+        var wf_FK_WorkID = GetJqGridRowValue("#gridTable", "workid");
+        var wf_FID = GetJqGridRowValue("#gridTable", "fid");
+        var wf_isRead = GetJqGridRowValue("#gridTable", "isread");
+        var strUrl = "";
+        var strIs = "0";
+        if (wf_isRead === "未读") {
+            wf_isRead = '0';
+        } else {
+            wf_isRead = '1';
+        }
+        var wf_AtPara = GetJqGridRowValue("#gridTable", "atpara");
+        var time = formatDate(new Date(), "MMddhhmmss");
+        var actiontype = GetJqGridRowValue("#gridTable", "actiontype");if (wfstate != '5' && flowendnode != (flowid + '01') && actiontype != '5') {
+            if (wfsta === '已审批' || wfsta === '审批中') {
+                tipDialog("已审批或者审批中的数据无法进行编辑和删除操作！", 3, -1);
+                return false;
+            }
+        } else {
+            strIs = "1";
+            strUrl = "&FK_Node=" + wf_FK_Node + "&WorkID=" + wf_FK_WorkID + "&FID=" + wf_FID + "&IsRead=" + wf_isRead + "&Paras=" + wf_AtPara + "&T=" + time;
+        }
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_FixedAsset/Form?KeyValue=" + KeyValue + "&FlowID=" + flowid;
+            openDialogStartFlow(url, "Form", "编辑", 770, 500, function (iframe) {
+                iframe.AcceptAndStartFlowClick(strUrl, strIs);
+            }, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var wfsta = GetJqGridRowValue("#gridTable", "wfsta");
+        if (wfsta === '已审批' || wfsta === '审批中') {
+            tipDialog("已审批或者审批中的数据无法进行编辑和删除操作！", 3, -1);
+            return false;
+        }
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_FixedAsset/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_FixedAsset/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 500);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var StartTime = $("#StartTime").val();
+        var FlowID = '@ViewBag.FlowID';
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_FixedAsset/GridPageJsonNew")?keywords=" + keywords + "&FlowID=" + FlowID + "&StartTime=" + StartTime + "&EndTime=" + EndTime, page: 1
+        }).trigger('reloadGrid');
+    }
+    function btn_Todo() {
+        var wf_FK_Title = GetJqGridRowValue("#gridTable", "title");
+        var wf_FK_Flow = GetJqGridRowValue("#gridTable", "fk_flow");
+        var wf_FK_Node = GetJqGridRowValue("#gridTable", "fk_node");
+        var wf_FK_WorkID = GetJqGridRowValue("#gridTable", "workid");
+        var wf_FID = GetJqGridRowValue("#gridTable", "fid");
+        var wf_isRead = GetJqGridRowValue("#gridTable", "isread");
+        if (wf_isRead === "未读") {
+            wf_isRead = '0';
+        } else {
+            wf_isRead = '1';
+        }
+        var wf_AtPara = GetJqGridRowValue("#gridTable", "atpara");
+        var time = formatDate(new Date(), "MMddhhmmss");
+
+        var KeyValue = GetJqGridRowValue("#gridTable", "hyid");
+        var sqbm = GetJqGridRowValue("#gridTable", "faconfirmdepartname");
+        var sqrq = GetJqGridRowValue("#gridTable", "faconfirmdate");
+        var zje = GetJqGridRowValue("#gridTable", "allmoney");
+        var FlowID = '@ViewBag.FlowID';
+        if (IsChecked(wf_FK_Flow)) {
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + wf_FK_Flow + "&FK_Node=" + wf_FK_Node + "&WorkID=" + wf_FK_WorkID + "&FID=" + wf_FID + "&IsRead=" + wf_isRead + "&Paras=" + wf_AtPara + "&T=" + time
+                    + "&KeyValue=" + encodeURIComponent(KeyValue)
+                     + "&sqbm=" + encodeURIComponent(sqbm)
+                        + "&sqrq=" + encodeURIComponent(sqrq)
+            + "&zje=" + encodeURIComponent(zje);
+            lcDialog(url, "StartWFForm", "审批流程", 900, 500, function () {
+                windowload();
+            });
+        }
+    }
+    //提交审批
+    function btn_LCSubmit() {
+        var wfstate = GetJqGridRowValue("#gridTable", "wfstate");
+        var flowendnode = GetJqGridRowValue("#gridTable", "flowendnode");
+
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var sqbm = GetJqGridRowValue("#gridTable", "faconfirmdepartname");
+        var sqrq = GetJqGridRowValue("#gridTable", "faconfirmdate");
+        var zje = GetJqGridRowValue("#gridTable", "allmoney");
+
+        var wfsta = GetJqGridRowValue("#gridTable", "wfsta");
+        var FlowID = '@ViewBag.FlowID';
+        if (wfstate == '5' && flowendnode == (FlowID + '01')) {
+            btn_Todo();
+        } else {
+            if (IsChecked(KeyValue) && !IsNullOrEmpty(FlowID)) {
+                if (wfsta === '未提交') {
+
+                    var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                        + "&KeyValue=" + encodeURIComponent(KeyValue)
+                        + "&sqbm=" + encodeURIComponent(sqbm)
+                        + "&sqrq=" + encodeURIComponent(sqrq)
+                         + "&zje=" + encodeURIComponent(zje)
+                        + "&hetongUrl=" + encodeURIComponent("/OA/OA_FixedAsset/Detail");
+
+                    lcDialog(url, "WorkflowForm", "审批流程", 900, 500, function () {
+                        windowload();
+                    });
+
+                } else if (wfsta === '已审批') {
+                    tipDialog('该申请已审批！', 4, 'warning');
+                    return;
+                } else if (wfsta === '审批中') {
+                    tipDialog('该申请正在审批中！', 4, 'warning');
+                    return;
+                }
+            }
+        }
+    }
+
+    //跟踪
+    function btn_LCTrack(FlowID) {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var workid = GetJqGridRowValue("#gridTable", "oid");
+        if (IsChecked(KeyValue)) {
+            if (!IsNullOrEmpty(workid) && !IsNullOrEmpty(FlowID)) {
+                var url = "/WF/WorkOpt/OneWork/Track.aspx?FK_Flow=" + FlowID + "&WorkID=" + workid;
+                lcDialog(url, "StartWFForm", "审批流程", 900, 500, function () {
+                    windowload();
+                });
+            }
+        }
+
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDate(-7)" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:170px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,374 @@
+﻿@{
+    ViewBag.Title = "T_Index";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HSE/Task/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '项目名称', name: 'x_name', index: 'x_name', width: 400, align: 'left', sortable: true },
+                    { label: '开始时间', name: 'x_time', index: 'x_time', width: 0, align: 'left', sortable: true },
+                    { label: '计划完成时间', name: 'x_date', index: 'x_date', width: 0, align: 'left', sortable: true },
+                    { label: '项目负责人', name: 'x_xmfzr', index: 'x_xmfzr', width: 0, align: 'left', sortable: true },
+                    { label: '项目创建人', name: 'createusername', index: 'createusername', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '负责人审核状态', name: 'x_fzrsh', index: 'x_fzrsh', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == "同意") {
+                                return "<span style='Color:blue'>" + cellvalue + "</span>"
+                            }
+                            if (cellvalue == "不同意") {
+                                return "<span style='Color:red'>" + cellvalue + "</span>"
+                            }
+                            if (cellvalue == "待审核") {
+                                return "<span style='Color:green'>" + cellvalue + "</span>"
+                            }
+                        }
+                    },
+                    {
+                        label: 'CEO审核状态', name: 'x_ceosh', index: 'x_ceosh', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue=="同意") {
+                                return "<span style='Color:blue'>" + cellvalue + "</span>"
+                            }
+                            if (cellvalue=="不同意") {
+                                return "<span style='Color:red'>" + cellvalue + "</span>"
+                            }
+                            if (cellvalue == "待审核") {
+                                return "<span style='Color:green'>" + cellvalue + "</span>"
+                            }
+                        }
+                    }
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'x_time',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            },
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id);
+                var parentID = row_id;
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/HSE/Task/GridPageJsonMasterItem")?parentID=" + escape(parentID),
+                    datatype: "json",
+                    colModel: [
+                        { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: 'mianid', name: 'mianid', index: 'mianid', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '任务分类', name: 's_rwfl', index: 's_rwfl', width: 200, align: 'left', sortable: false },
+                        { label: '任务内容', name: 's_rwnr', index: 's_rwnr', width: 400, align: 'left', sortable: false },
+                        { label: '工期', name: 's_gq', index: 's_gq', width: 0, align: 'left', sortable: false },
+                        {
+                            label: '开始日期', name: 's_time', index: 's_time', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                return formatDate(cellvalue, 'yyyy-MM-dd');
+                            }
+                        },
+                        { label: '计划完成日期', name: 's_wcrq', index: 's_wcrq', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                        },
+                        { label: '负责人', name: 's_fzr', index: 's_fzr', width: 0, align: 'left', sortable: false,},
+                        { label: '协助人', name: 's_xzr', index: 's_xzr', width: 0, align: 'left', sortable: false },
+                        { label: '客户', name: 's_kh', index: 's_kh', width: 0, align: 'left', sortable: false },
+                        {
+                            label: '状态', name: 's_state', index: 's_state', width: 0, align: 'left', sortable: false,
+                            formatter: function (cellvalue, options, rowObject) {
+                                if (cellvalue == "已完成") {
+                                    return "<span style='Color:blue'>" + cellvalue + "</span>"
+                                }
+                                if (cellvalue == "已逾期") {
+                                    return "<span style='Color:red'>" + cellvalue + "</span>"
+                                }
+                                if (cellvalue == "等待中") {
+                                    return "<span style='Color:green'>" + cellvalue + "</span>"
+                                }
+                                if (cellvalue=="已开始") {
+                                    return "<span style='Color:orange'>" + cellvalue + "</span>"
+                                }
+                                else {
+                                    return cellvalue
+                                }
+                            }
+                        },
+
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 50,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    rownumbers: true,
+                    pager: "",
+                    height: 500,
+                    rowNum: 100,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true,
+                    subGrid: true,
+                    subGridRowExpanded: function (subgrid_id, row_id) {
+                        debugger;
+                        var Salesid = row_id;
+                        var subgrid_table_id = subgrid_id + "_t";
+                        $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                        var datas = $("#" + subgrid_table_id).jqGrid("getRowData");
+                        $("#" + subgrid_table_id).jqGrid({
+                            url: "@Url.Content("~/HSE/Task/GridPageJsonMaster")?Salesid=" + escape(Salesid),
+                        datatype: "json",
+                        colModel: [
+                    { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                    { label: '状态', name: 's_isok', index: 's_isok', width: 0, align: 'left', sortable: false, hidden: true },
+                    { label: 'mianid', name: 'mianid', index: 'mianid', width: 0, align: 'left', sortable: false, hidden: true },
+                    { label: '任务分类', name: 's_rwfl', index: 's_rwfl', width: 0, align: 'left', sortable: false },
+                    { label: '任务内容', name: 's_rwnr', index: 's_rwnr', width: 0, align: 'left', sortable: false },
+                    { label: '工期', name: 's_gq', index: 's_gq', width: 0, align: 'left', sortable: false },
+                    {
+                        label: '开始日期', name: 's_time', index: 's_time', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    {
+                        label: '计划完成日期', name: 's_wcrq', index: 's_wcrq', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '负责人', name: 's_fzr', index: 's_fzr', width: 0, align: 'left', sortable: false },
+                    { label: '协助人', name: 's_xzr', index: 's_xzr', width: 0, align: 'left', sortable: false },
+                    { label: '客户', name: 's_kh', index: 's_kh', width: 0, align: 'left', sortable: false },
+                    { label: '状态', name: 's_state', index: 's_state', width: 0, align: 'left', sortable: false },
+                        ],
+                        width: "1000",
+                        rowNum: "all",
+                        gridComplete: function () {
+                            debugger
+                            var datas = $("#" + subgrid_table_id).jqGrid("getRowData");
+                            for (var i = 0; i < datas.length; i++) {
+                                if (datas[i].s_isok == "3") {
+                                    $("#" + datas[i].id).css("background-color", "gray");
+                                }
+                            }
+
+                        },
+                        });
+            }
+                });
+            }
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //新增
+    function btn_add() {
+        var url = "/HSE/Task/T_From";
+        FullopenDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    function selectSubject(t) {
+        debugger
+        alert(t);
+        //debugger;
+        //console.log(t);
+        //openDialog("/PR/PR_Apply/SubjectForm", "", "选择科目", 800, 600, function (iframe) {
+        //    $(t).val($.trim(iframe.selectedDesc));
+        //    $(t).parent().next().find('input').val($.trim(iframe.selectedCode));
+        //    iframe.AcceptClick();
+        //    //;
+        //})
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/HSE/Task/OffDelete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HSE/Task/T_From?KeyValue=" + KeyValue;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //部门人签名
+    function btn_fzrqm() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        AjaxJson("/HSE/Task/BMQM", { KeyValue: KeyValue }, function (data) {
+            tipDialog(data.Message, 3, 1);
+        });
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //导入Excel
+    function btn_DRExcel() {
+        openDialog("/HSE/Task/DRExcel", "DRExcel", "导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+            closeDialog();
+            windowload();
+        });
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HSE/Task/T_Deist?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HSE/Task/GridPageJsonNew")?keywords=" + keywords + "&Year=" + dateWork + "&playear=" + playear, page: 1
+        }).trigger('reloadGrid');
+    }
+    //邮箱
+    function btn_FZR() {
+
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            confirmDialog("提示", "注：您确定要发送吗？", function (r) {
+                if (r) {
+                    AjaxJson("/HSE/Task/FZREmail", { KeyValue: KeyValue }, function (data) {
+                        if (data.strJson != 1) {
+                            tipDialog(data.Message, 3, 1);
+                        } else {
+                            tipDialog("通知失败！", 3, -1);
+                        }
+                    });
+                }
+            });
+        }
+
+    }
+    //发送预警邮件
+    function btn_FZRJ() {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsDelData(KeyValue)) {
+            confirmDialog("提示", "注：您确定要发送吗？", function (r) {
+                if (r) {
+                    AjaxJson("/HSE/Task/NewEmail", { KeyValue: KeyValue }, function (data) {
+                        if (data.strJson != 1) {
+                            tipDialog(data.Message, 3, 1);
+                        } else {
+                            tipDialog("通知失败！", 3, -1);
+                        }
+                    });
+                }
+            });
+        }
+
+    }
+    //子项完成
+    function btn_Zxwc() {
+        var userName = '@LeaRun.Utilities.ManageProvider.Provider.Current().UserName'+',';
+        var s_fzr = GetJqGridRowValue("#" + subgrid_table_id, "s_fzr");
+        var x_xmfzr = GetJqGridRowValue("#gridTable", "x_xmfzr");
+        if (userName != x_xmfzr && userName != s_fzr) {
+            tipDialog("您当前不是此任务的负责人，无法操作！", 3, -1);
+            return;
+        }
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/HSE/Task/UpdateWCNew", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, 3, 1);
+            });
+        }
+    }
+   
+    //子项修改
+    function btn_T_Splay() {
+        var userName = '@LeaRun.Utilities.ManageProvider.Provider.Current().UserName' + ',';
+        var s_fzr = GetJqGridRowValue("#" + subgrid_table_id, "s_fzr");
+        var x_xmfzr = GetJqGridRowValue("#gridTable", "x_xmfzr");
+        if (userName != x_xmfzr && userName != s_fzr) {
+            tipDialog("您当前不是此任务的负责人，无法操作！", 3, -1);
+            return;
+        }
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HSE/Task/T_Splay?KeyValue=" + KeyValue;
+            FullopenDialog(url, "T_Splay", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+
+        }
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsss">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="useyear" type="text" class="form-control" placeholder="开始时间" value="" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+                        
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="playear" type="text" class="form-control" placeholder="结束时间" value="" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="请输入部门名称">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

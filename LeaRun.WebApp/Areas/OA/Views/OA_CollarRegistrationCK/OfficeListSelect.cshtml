@@ -1,0 +1,67 @@
+﻿@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var ppid = GetQuery('KeyValue');//主键
+    $(function () {
+        GetGrid();
+    })
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+           url: "@Url.Content("~/OA/OA_CollarRegistrationCK/GridPageListJson")?keywords=&number="+Math.random(),
+        datatype: "json",
+        height: 500,
+        autowidth: true,
+        colModel: [
+                  { label: '办公用品编号', name: '编号', index: '编号', width: 0, align: 'center', sortable: true, hidden:true },
+                { label: '品名', name: '商品名称', index: '商品名称', width: 0, align: 'center', sortable: true },
+                { label: '入库数量', name: '入库数量', index: '入库数量', width: 0, align: 'left', sortable: true },
+                { label: '出库数量', name: '出库数量', index: '出库数量', width: 0, align: 'left', sortable: true },
+                { label: '剩余数量', name: '剩余数量', index: '剩余数量', width: 0, align: 'left', sortable: true },
+        ],
+        pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        });
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var amaid = GetJqGridRowValue("#gridTable", "编号");
+        var licenseplatenum = GetJqGridRowValue("#gridTable", "商品名称");
+        var sysl = GetJqGridRowValue("#gridTable", "剩余数量");
+        if (parseFloat(sysl) <= 0) {
+            tipDialog("该物品当前没有库存，请联系管理员解决！", 3, -1);
+            return false;
+        }
+        var licenseplatenum = GetJqGridRowValue("#gridTable", "商品名称");
+        var ctrlid = GetQuery("CtrlId");
+        var ctrlname = GetQuery("CtrlName");
+        var ctrlsl = GetQuery("CtrlSl");
+
+        if (IsChecked(amaid)) {
+            var wid = GetIframeIndex(w_index);
+            top.frames[wid].document.getElementById(ctrlsl).value = sysl;
+            top.frames[wid].document.getElementById(ctrlid).value = amaid;
+            top.frames[wid].document.getElementById(ctrlname).value = licenseplatenum;
+
+            closeDialog();
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style=" width:700px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

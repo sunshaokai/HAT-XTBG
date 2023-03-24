@@ -1,0 +1,116 @@
+@model LeaRun.WebApp.Areas.OA.Models.CommonModelTemp
+@{
+    ViewBag.Title = "OA_GYSCPXX[OA_GYSCPXX]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_GYSCPXX/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['LeadTime'] = formatDate(data['LeadTime'], 'yyyy-MM-dd');
+                GetFileFormK(data, 'zp');
+                SetWebLable(data);
+                AjaxJson("/OA/OA_GYSCPXX/SetFormDetail", { KeyValue: data.id }, function (data) {
+                    var dt = eval('(' + data + ')');
+                    SetWebControls(dt);
+                });
+            });
+        }
+    }
+    function GetFileFormK(data, objId) {
+        if (data[objId] != null) {
+            $("#zpImage").attr("src", data['zp']);
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle ' id="classification" colspan="6" style="text-align:center;"></th>
+        </tr>
+        <tr>
+            <th class='formTitle '>供应商名称：</th>
+            <td class='formValue'colspan="2">
+                <label id="SupplierName" />
+            </td>
+            <th class='formTitle '>供应商代码：</th>
+            <td class='formValue'colspan="2">
+                <label id="SupplierCode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>产品名称：</th>
+            <td class='formValue'colspan="2">
+                <label id="ItemName" />
+            </td>
+            <th class='formTitle '>供应商件号：</th>
+            <td class='formValue'colspan="2">
+                <label id="Suppliernumber" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>涡轮增压器P/N：</th>
+            <td class='formValue'colspan="2">
+                <label id="TurboPart" />
+            </td>
+            <th class='formTitle '>涡轮增压器平台号：</th>
+            <td class='formValue'colspan="2">
+                <label id="TurboModel" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>特点描述：</th>
+            <td class='formValue' colspan="5">
+                <label id="Description" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>最小起订量：</th>
+            <td class='formValue' colspan="2">
+                <label id="MOQ" />
+            </td>
+
+            <th class='formTitle '>交期：</th>
+            <td class='formValue' colspan="2">
+                <label id="LeadTime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>其他重要参数：</th>
+            <td class='formValue' colspan="2">
+                <label id="Parameters" />
+            </td>
+
+            <th class='formTitle '>适用车型：</th>
+            <td class='formValue' colspan="2">
+                <label id="CarModel" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>材质：</th>
+            <td class='formValue' colspan="2">
+                <label id="Meterial" />
+            </td>
+            <th class='formTitle '>预算价格：</th>
+            <td class='formValue' colspan="2">
+                <label id="ChraNo" />
+            </td>
+        </tr>
+            @Html.Raw(@LeaRun.WebApp.BaseCommon.CreateBuildDetail(2, Model.classIfiation))
+    </table>
+    <table>
+        <tr style="width:100%">
+            <td style="border-bottom-color:transparent;background:#F7F7F7;text-align:center;">
+                <div style="position: absolute;top: 73%;left: 45%;margin: -150px 0 0 -200px;">
+                    <img src="~/Content/Images/fileType/gif_72.png" width="500" height="300" id="zpImage" />
+                </div>
+            </td>
+        </tr>
+    </table>
+
+</form>

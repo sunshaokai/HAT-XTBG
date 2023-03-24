@@ -1,0 +1,59 @@
+@{
+    ViewBag.Title = "HR_Tax[税前后增减项]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_Tax/SetTaxForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>年：</th>
+            <td class='formValue'>
+                <label id="Year" />
+            </td>
+            <th class='formTitle required'>月：</th>
+            <td class='formValue'>
+                <label id="Month" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>姓名：</th>
+            <td class='formValue'>
+                <label id="RealName" />
+            </td>
+            <th class='formTitle '>工号：</th>
+            <td class='formValue'>
+                <label id="Code" />
+            </td>
+        </tr>
+        <tr> 
+            <th class='formTitle required'>金额：</th>
+            <td class='formValue'>
+                <label id="Date" />
+            </td>
+            <th class='formTitle '>数据类型：</th>
+            <td class='formValue'>
+                <label id="DataType" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>说明：</th>
+            <td class='formValue'>
+                <label id="Explain" />
+            </td>
+        </tr>
+        <tr></tr>
+    </table>
+</form>
+

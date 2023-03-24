@@ -1,0 +1,57 @@
+@{
+    ViewBag.Title = "OA_CollarRegistration[领用登记]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_CollarRegistration/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['CRDate'] = formatDate(data['CRDate'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+          
+            <th class='formTitle '>领用日期：</th>
+            <td class='formValue'>
+                <label id="CRDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>品名：</th>
+            <td class='formValue'>
+                <label id="OSCode" />
+            </td>
+            <th class='formTitle '>数量：</th>
+            <td class='formValue'>
+                <label id="CRAmount" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>审批人：</th>
+            <td class='formValue'>
+                <label id="ApprovalPeople" />
+            </td>
+            <th class='formTitle '>领用人：</th>
+            <td class='formValue'>
+                <label id="CRPeople" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <label id="Remark" />
+            </td>
+           
+        </tr>
+      
+    </table>
+</form>

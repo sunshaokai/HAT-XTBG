@@ -1,0 +1,213 @@
+﻿@{
+    ViewBag.Title = "QuestionGoodsIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    var subgrid_table_id;
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    });
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/QuestionGoodsJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '生产计划id', name: '生产计划id', index: '生产计划id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '产品类型', name: '产品类型', index: '产品类型', width: 0, align: 'left', sortable: true },
+                    { label: '产品型号', name: '产品型号', index: '产品型号', width: 0, align: 'left', sortable: true },
+                    { label: '工单号', name: '工单号', index: '工单号', width: 0, align: 'left', sortable: true },
+                    { label: '工序', name: '工序', index: '工序', width: 0, align: 'left', sortable: true },
+                    { label: '工单总量', name: '工单总量', index: '工单总量', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '计划日期', name: '计划日期', index: '计划日期', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '调试件汇总', name: '调试件汇总', index: '调试件汇总', width: 0, align: 'left', sortable: true },
+                    { label: '可疑件汇总', name: '可疑件汇总', index: '可疑件汇总', width: 0, align: 'left', sortable: true },
+                    { label: '不合格件汇总', name: '不合格件汇总', index: '不合格件汇总', width: 0, align: 'left', sortable: true }
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            sortname: '',
+            sortorder: 'asc',
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            },
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id)
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/OA/OA_PMCSCPG/QuestionGoodsDetialsJson")?keywords=" + escape(GetJqGridRowValue("#gridTable", "生产计划id")),
+                    datatype: "json",
+                    colModel: [
+                        { label: '登记记录id', name: '登记记录id', index: '登记记录id', width: 0, align: 'left', sortable: false, hidden: true },
+                        {
+                            label: '登记时间', name: '登记时间', index: '登记时间', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                            }
+                        },
+                        { label: '登记类型', name: '登记类型', index: '登记类型', width: 0, align: 'left', sortable: false, },
+                        {
+                            label: '登记数量', name: '登记数量', index: '登记数量', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                if (rowObject.登记类型 == "调试") {
+                                    return "<span style='color:red'>(" + cellvalue + ")</span>";
+                                } else if (rowObject.登记类型 == "可疑") {
+                                    return "<span style='color:blue'>" + cellvalue + "</span>";
+                                } else if (rowObject.登记类型 == "不合格") {
+                                    return "<span style='color:green'>" + cellvalue + "</span>";
+                                }
+                            }
+                        },
+                        { label: '经手人', name: '经手人', index: '经手人', width: 0, align: 'left', sortable: false },
+                        { label: '问题处理', name: '问题处理', index: '问题处理', width: 0, align: 'left', sortable: false },
+                        { label: '备注', name: '备注', index: '备注', width: 0, align: 'left', sortable: false },
+                        { label: '设备编号', name: '设备名称', index: '设备名称', width: 0, align: 'left', sortable: false }
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    rownumbers: true,
+                    pager: "",
+                    height: 500,
+                    rowNum: 100,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true
+                });
+            }
+        });
+    }
+
+
+
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "登记记录id");
+        var gx = GetJqGridRowValue("#gridTable", "工序");
+        var cpxh = GetJqGridRowValue("#gridTable", "产品型号");
+        var gdh = GetJqGridRowValue("#gridTable", "工单号");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/QuestionGoodsForm?KeyValue=" + KeyValue + "&gx=" + gx + "&cpxh=" + cpxh + "&gdh="+gdh;
+            openDialog(url, "Form", "编辑", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+    function OnChagne_CPXH() {
+        var cpxh = $("#cpxh").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/QuestionGoodsJson")?cpxh=" + escape(cpxh), page: 1
+    }).trigger('reloadGrid');
+    }
+
+    function OnChagne_JGDH() {
+        var jgdh = $("#jgdh").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/QuestionGoodsJson")?jgdh=" + escape(jgdh), page: 1
+    }).trigger('reloadGrid');
+    }
+
+    //搜索
+    function btn_Search() {
+        var cpxh = $("#cpxh").val();
+        var jgdh = $("#jgdh").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/QuestionGoodsJson")?cpxh=" + escape(cpxh) + "&jgdh=" + escape(jgdh), page: 1
+    }).trigger('reloadGrid');
+    }
+
+
+
+
+
+    //新增
+    function btn_add() {
+        debugger;
+        var sKeyValue = GetJqGridRowValue("#gridTable", "生产计划id");
+        var sKeyValue = GetJqGridRowValue("#gridTable", "生产计划id");
+        var gx = GetJqGridRowValue("#gridTable", "工序");
+        var gdh = GetJqGridRowValue("#gridTable", "工单号");
+        var cpxh = GetJqGridRowValue("#gridTable", "产品型号");
+        if (IsChecked(sKeyValue)) {
+            var url = "/OA/OA_PMCSCPG/QuestionGoodsForm?sKeyValue=" + sKeyValue + "&gx=" + gx + "&cpxh=" + cpxh + "&gdh=" + gdh;
+            openDialog(url, "Form", "新增", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "登记记录id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_PMCSCPG/QuestionGoodsDelete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+
+
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <input id="cpxh" class="form-control" placeholder="产品型号">
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <input id="jgdh" class="form-control" placeholder="工单号">
+                    </div>
+                </div>
+            
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="isbf" class="form-control" placeholder="关键字" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

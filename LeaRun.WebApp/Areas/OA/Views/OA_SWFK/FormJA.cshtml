@@ -1,0 +1,138 @@
+@{
+    ViewBag.Title = "OA_YJZHB[OA_YJZHB]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('swjbid');//主键
+    $(function () {
+        InitControl();
+        BindDropItem("#JaReason", "结案", "==请选择==");
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_SWJB/SetForm", { KeyValue: KeyValue }, function (data) {
+                $("#Content").html(data["jbnr"]);
+                //data['jbsj'] = formatDate(data['jbsj'], 'yyyy-MM-dd  hh:mm:ss');
+                data['jssj'] = formatDate(data['jssj'], 'yyyy-MM-dd  hh:mm:ss');
+                $("#Content table").attr("style", "border:1px");
+                SetWebLable(data);
+                swfknr(KeyValue);
+                GetFile(KeyValue);
+            });
+        }
+    }
+    function swfknr(swfkid) {
+        AjaxJson("/OA/OA_SWJB/SetSWFKNR", { swjbid: swfkid }, function (data) {
+            var strTr = "";
+            for (var x in data.rows) {
+                strTr += "<tr><th class='formTitle '>" + formatDate(data.rows[x].swfksj, 'yyyy-MM-dd  hh:mm:ss') + "</th><td class='formValue' colspan='3'>" + data.rows[x].swfknr + "</td></tr>";
+            }
+            $("#tableid").append(strTr);
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        @*postData["fkusername"] = '@ViewBag.username';
+        postData["fkuserid"] = '@ViewBag.userid';
+        postData["swid"] = swjbid;
+        postData["state"] = "已反馈";*@
+        AjaxJson("/OA/OA_SWJB/SubmitFormJA?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<style>
+    .form .formTitle {
+        width: 115px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form" id="tableid">
+        <tr>
+            <th class='formTitle required'>交办人姓名：</th>
+            <td class='formValue' colspan="3">
+                <label id="username" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>需求发起人：</th>
+            <td class='formValue' colspan="3">
+                <label id="xqrname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>事务标题：</th>
+            <td class='formValue' colspan="3">
+                <label id="title" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>预期时间（Minutes）：</th>
+            <td class='formValue'>
+                <label id="yqsj" />
+            </td>
+            <th class='formTitle required'>交期：</th>
+            <td class='formValue'>
+                <label id="jssj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>紧急程度：</th>
+            <td class='formValue' colspan="2">
+                <label id="jjcd" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>事务状态：</th>
+            <td class='formValue' colspan="3">
+                <label id="state" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <th class='formTitle '>附件：</th>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>任务内容：</th>
+            <td class='formValue' colspan="3">
+                <div id="Content" style="padding: 5px;margin: 5px">
+                    1.内容
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>结案原因：</th>
+            <td class='formValue'>
+                <select id="JaReason" class="txt" datacol="yes" err="结案原因" checkexpession="NotNull"></select>
+            </td>
+            
+        </tr>
+        <tr>
+            <th class='formTitle required'>结案详细原因：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="XiYan" maxlength=200 style="height:100px;" class="txt" datacol="yes" err="结案详细原因" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr><td colspan="4" style="color:white;padding-left:10px; background-color:burlywood">处理人信息反馈</td></tr>
+        
+    </table>
+
+</form>

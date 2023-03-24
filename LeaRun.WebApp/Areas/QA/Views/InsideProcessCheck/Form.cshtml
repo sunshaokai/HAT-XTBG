@@ -1,0 +1,174 @@
+﻿@{
+    ViewBag.Title = "Form";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#缺陷类型", "质检_缺陷类型", "==请选择==");
+        BindDropItem("#处置结果", "质检_处置结果", "==请选择==");
+        BindDropItem("#工序名称", "质检_工序名称", "==请选择==");
+        BindDropItem("#零件名称", "质检_零件名称", "==请选择==");
+        InitControl();
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        debugger
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/QA/InsideProcessCheck/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        debugger;
+        AjaxJson("/QA/InsideProcessCheck/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog("成功保存", 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectName(NameControl) {
+        debugger
+        var url = "/SelectPageInfo/SelectUtility/QASelectUsers?KeyValue=" + KeyValue + "&NameControl=" + NameControl;
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>检验日期：</th>
+            <td class='formValue'>
+
+
+
+                <input id="检验日期" type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="检验日期" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>工单号：</th>
+            <td class='formValue'>
+                <input id="工单号" type="text" class="txt" datacol="yes" err="工单号" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>订单数量：</th>
+            <td class='formValue'>
+                <input id="订单数量" type="text" class="txt" datacol="yes" err="订单数量" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>工序名称：</th>
+            <td class='formValue'>
+                <select id="工序名称" class="txtselect" datacol="yes" err="工序名称" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>零件号：</th>
+            <td class='formValue'>
+                <input id="零件号" type="text" class="txt" datacol="yes" err="零件号" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>零件名称：</th>
+            <td class='formValue'>
+                <select id="零件名称" class="txtselect" datacol="yes" err="零件名称" checkexpession="NotNull"></select>
+            </td>
+           
+        </tr>
+        <tr>
+            <th class='formTitle required'>责任人：</th>
+            <td class='formValue'>
+                <input id="责任人" type="text" class="txt" datacol="yes" err="责任人" onclick="selectName(escape('责任人'))" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>检验员：</th>
+            <td class='formValue'>
+                <input id="检验员" type="text" class="txt" datacol="yes" err="检验员" onclick="selectName(escape('检验员'))"  checkexpession="NotNull" />
+            </td>
+            
+        </tr>
+        <tr>
+            <th class='formTitle required'>首检送检时间：</th>
+            <td class='formValue'>
+                <input id="首检送检时间" type="text" class="txt" onclick="WdatePicker({ dateFmt: 'HH:mm' })" datacol="yes" err="首检送检时间" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>首检结束时间：</th>
+            <td class='formValue'>
+                <input id="首检结束时间" type="text" class="txt" onclick="WdatePicker({ dateFmt: 'HH:mm' })" datacol="yes" err="首检结束时间" checkexpession="NotNull" />
+            </td>
+           
+        </tr>
+        <tr>
+            <th class='formTitle required'>成品数：</th>
+            <td class='formValue'>
+                <input id="成品数" type="text" class="txt" datacol="yes" err="成品数" checkexpession="NotNull" />
+            </td>
+            
+            <th class='formTitle required'>入库数：</th>
+            <td class='formValue'>
+                <input id="入库数" type="text" class="txt" datacol="yes" err="入库数" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>报废数：</th>
+            <td class='formValue'>
+                <input id="报废数" type="text" class="txt" datacol="yes" err="报废数" checkexpession="NotNull" />
+            </td>
+            
+            <th class='formTitle required'>缺陷类型：</th>
+            <td class='formValue'>
+
+                <select id="缺陷类型" class="txtselect" datacol="yes" err="缺陷类型" checkexpession="NotNull">
+                 
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>不合格问题描述：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="不合格问题描述" name="不合格问题描述" style="height:80px;" class="txt" rows="4"></textarea>
+            </td>
+            
+        </tr>
+        <tr>
+            <th class='formTitle required'>检验结论：</th>
+            <td class='formValue' colspan="3">
+                <select id="检验结论" class="txtselect" datacol="yes" err="检验结论" checkexpession="NotNull">
+                    <option value="">==请选择==</option>
+                    <option value="不合格">不合格</option>
+                    <option value="合格">合格</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>处置结果：</th>
+            <td class='formValue'>
+                <select id="处置结果" class="txtselect" datacol="yes" err="处置结果" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>是否有评审单：</th>
+            <td class='formValue'>
+                <select id="是否有评审单" class="txtselect">
+                    <option value="">==请选择==</option>
+                    <option value="0">否</option>
+                    <option value="1">是</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="备注" name="备注" class="txt" style="height:80px;" rows="4"></textarea>
+            </td>
+
+        </tr>
+
+    </table>
+</form>

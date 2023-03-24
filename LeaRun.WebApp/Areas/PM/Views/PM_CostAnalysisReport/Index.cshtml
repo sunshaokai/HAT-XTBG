@@ -1,0 +1,554 @@
+@{
+    ViewBag.Title = "成本分析报表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+
+}
+<style>
+    .cblinked a:hover {
+        color: #0000ff;
+        text-decoration: underline;
+    }
+</style>
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetGrid();
+        BindProject();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 110);
+        });
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+
+        //下拉框绑定项目计划
+        function BindProject() {
+            $("#projectid").html("");
+            $("#projectid").append("<option value=''>==请选择==</option>");
+            AjaxJson("/PM/PM_CostItem/ProjectListJson", { ptid: $("#projectid").val() }, function (DataJson) {
+                $.each(DataJson, function (i) {
+                    $("#projectid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+                });
+                $("#projectid").change(function () {
+                    var ptid = $("#projectid").val();
+
+                    $("#gridTable").jqGrid('setGridParam', {
+                        url: "@Url.Content("~/PM/PM_CostAnalysisReport/TreeGridListJson")?id=" + ptid,
+                    }).trigger('reloadGrid');
+
+
+                });
+            });
+        };
+    });
+
+    //加载表格
+    function GetGrid() {
+        var ptid = $("#projectid").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_CostAnalysisReport/TreeGridListJson")?id=" + ptid,
+            datatype: "json",
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "orderid",
+            height: $(window).height() - 110,
+            autowidth: true,
+            colModel: [
+                    { label: '科目ID', name: 'piid', index: 'piid', width: 0, align: 'left', hidden: true, key: true },
+                    { label: '项目ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', hidden: true },
+                    { label: '科目编码', name: 'picode', index: 'picode', width: 50, align: 'left' },
+                    { label: '科目名称', name: 'piname', index: 'piname', width: 100, align: 'left' },
+                    { label: '排序', name: 'orderid', index: 'orderid', width: 0, align: 'left', hidden: true },
+                    { label: '预算投资成本（1）', name: 'pibudget', index: 'pibudget', width: 50, align: 'right', formatter: "number" },
+                    {
+                        label: '合同成本（2）', name: 'ht', index: 'ht', width: 50, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+                            htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                            if (rowObject.picode == "合计") {
+                                htnumber = "<a href=\"javascript:HTDJ();\" class=\"cblinked\">" + htnumber + "</a>";
+                            }
+                            if (htnumber==0) {
+                                htnumber = "";
+                            }
+                            if (rowObject.isLeaf == true) {
+                                htnumber = "<a href=\"javascript:HTList('" + rowObject.piid + "');\" class=\"cblinked\">" + htnumber + "</a>";
+                            }
+                            //console.log(rowObject);
+                            return htnumber;
+
+                        },
+
+                    },
+                    {
+                        label: '变更成本（3）', name: 'bg', index: 'bg', width: 50, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+
+                            htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                            if (rowObject.picode == "合计") {
+                                htnumber = "<a href=\"javascript:HTBG();\" class=\"cblinked\">" + htnumber + "</a>";
+                            }
+                            if (htnumber == 0) {
+                                htnumber = "";
+                            }
+                            if (rowObject.isLeaf == true) {
+                                htnumber = "<a href=\"javascript:HTBGList('" + rowObject.piid + "');\" class=\"cblinked\">" + htnumber + "</a>";
+                            }
+                            //console.log(rowObject);
+                            return htnumber;
+
+                        },
+                    },
+                    {
+                        label: '合同变更后成本（4）', name: 'ht_bg', index: 'ht_bg', width: 50, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+
+                            htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                            if (htnumber == 0) {
+                                htnumber = "";
+                            }
+                            return htnumber;
+
+                        },
+                    },
+                    {
+                        label: '成本超预算（5=4-1）', name: 'ht_bg_pibudget', index: 'ht_bg_pibudget', width: 50, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+
+                            htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                            if (htnumber == 0) {
+                                htnumber = "";
+                            }
+                            return htnumber;
+
+                        },
+                    },
+                    {
+                        label: '实际结算成本（6）', name: 'js', index: 'js', width: 50, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+
+                            htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                            if (rowObject.picode == "合计") {
+                                htnumber = "<a href=\"javascript:HTJS();\" class=\"cblinked\">" + htnumber + "</a>";
+                            }
+                            if (htnumber == 0) {
+                                htnumber = "";
+                            }
+                            return htnumber;
+
+                        },
+                    },
+                    { label: '结算超预算（7=6-1）', name: 'js_pibudget', index: 'js_pibudget', width: 80, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+
+                        htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                        if (htnumber == 0) {
+                            htnumber = "";
+                        }
+                        return htnumber;
+
+                    }, hidden: true},
+                    //{ label: '罚款金额', name: 'fk', index: 'fk', width: 50, align: 'right', formatter: "number" },
+                    {
+                        label: '审计金额', name: 'sj', index: 'sj', width: 50, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+
+                            htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                            if (rowObject.picode == "合计") {
+                                htnumber = "<a href=\"javascript:HTSJ();\" class=\"cblinked\">" + htnumber + "</a>";
+                            }
+                            if (htnumber == 0) {
+                                htnumber = "";
+                            }
+                            return htnumber;
+
+                        },
+                    },
+                    {
+                        label: '支付金额', name: 'zf', index: 'zf', width: 50, align: 'right', formatter: function (cellValue, options, rowObject, action) {
+
+                            htnumber = $.fn.fmatter.call(this, "number", cellValue, options, rowObject, action);
+                            if (rowObject.picode == "合计") {
+                                htnumber = "<a href=\"javascript:HTZF();\" class=\"cblinked\">" + htnumber + "</a>";
+                            }
+                            if (htnumber == 0) {
+                                htnumber = "";
+                            }
+                            return htnumber;
+
+                        },
+                    },
+
+            ],
+            pager: "false",
+            rownumbers: true,
+            shrinkToFit: true,
+            //gridview: true,
+            rowNum: 100000,
+            treeReader: {
+                parent_id_field: "parentid",
+                level_field: "level",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            },
+            footerrow: true,
+            gridComplete: function () {
+                var rowNum = parseInt($(this).getGridParam("records"), 10);
+                if (rowNum > 0) {
+                    $(".ui-jqgrid-sdiv").show();
+                    //var pibudget = jQuery(this).getCol("pibudget", true, "sum");
+                    var pibudget = 0, ht = 0, bg = 0, ht_bg = 0, ht_bg_pibudget = 0, js = 0, js_pibudget = 0, sj = 0, zf = 0;
+                    var obj = $("#gridTable").jqGrid("getRowData");
+                    //console.log(obj);
+                    //alert(obj.length);
+                    $.each(obj, function (n, value) {
+                        var realobj = $("#gridTable").jqGrid('getLocalRow', value.piid)
+                        var parentnode = $("#gridTable").getNodeParent(realobj);
+                        //console.log(parentnode);
+                        if (parentnode === null) {
+                            //console.log(realobj.ht);
+                            pibudget += parseFloat(realobj.pibudget);
+                            ht += parseFloat(realobj.ht);
+                            bg += parseFloat(realobj.bg);
+                            ht_bg += parseFloat(realobj.ht_bg);
+                            ht_bg_pibudget += parseFloat(realobj.ht_bg_pibudget);
+                            js += parseFloat(realobj.js);
+                            js_pibudget += parseFloat(realobj.js_pibudget);
+                            sj += parseFloat(realobj.sj);
+                            zf += parseFloat(realobj.zf);
+                        }
+                    });
+                    $(this).footerData("set", {
+                        picode: "合计", pibudget: pibudget, ht: ht, bg: bg, ht_bg: ht_bg, ht_bg_pibudget: ht_bg_pibudget, js: js, js_pibudget: js_pibudget, sj: sj, zf: zf
+                    });
+                }
+                else {
+                    $(".ui-jqgrid-sdiv").hide();
+                }
+            }, //底部
+
+        });
+    }
+
+    //引入
+    function btn_import() {
+        var ptid = $("#projectid").val();
+
+        //alert(ptid);
+        if (ptid == null || ptid == undefined || ptid == '') {
+            tipDialog('请选择一个项目！', 4, 'warning');
+            return;
+        }
+
+        confirmDialog("提示", "引入科目将删除现有科目，是否继续？", function (r) {
+            if (!r) return;
+            var url = "/PM/PM_CostItem/ImportSelect?KeyValue=" + ptid;
+            openDialog(url, "CostItemImportSelect", "选择成本科目模板", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            }, this);
+
+        });
+
+
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "piid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_CostItem/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑项目成本科目设置", 770, 100, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "piid");
+        if (!IsDelData(KeyValue)) {
+            return;
+        }
+        var grid = $("#gridTable");
+        var sel_id = grid.getGridParam('selrow');
+        var index = grid.jqGrid('getInd', sel_id);
+
+
+        if (grid.getNodeChildren(grid.jqGrid('getLocalRow', KeyValue)).length > 0) {
+            tipDialog('该节点下有子节点无法删除！', 4, 'warning');
+            return;
+        }
+        var delparm = 'KeyValue=' + KeyValue;
+        delConfirm('/PM/PM_CostItem/Delete', delparm, "确实要删除么？");
+    }
+
+
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //重算父节点科目成本
+    function SetParentBudge(rowid) {
+
+        //console.log(rowid);
+        var grid = $("#gridTable");
+        currentrow = grid.jqGrid('getLocalRow', rowid)
+        var parentnode = grid.getNodeParent(currentrow);
+        if (parentnode === null) {
+            return;
+        }
+
+        allchild = grid.getNodeChildren(parentnode);
+        //tcscore = grid.getCol("pibudget", true);
+        //console.log(tcscore);
+        var sumje = 0;
+        $.each(allchild, function (n, value) {
+            //console.log(value);
+            var onerow = getActualRowData(value.piid);
+            //console.log(onerow[6]);
+            sumje += parseFloat(onerow[6]);
+        });
+        grid.setCell(parentnode.piid, "pibudget", sumje);
+        //console.log(sumje.toString());
+        SetParentBudge(parentnode.piid);
+        //console.log(parentnode);
+    }
+
+    //合同列表
+    function HTList(piid) {
+
+        if (IsChecked(piid)) {
+
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTList")?KeyValue=" + piid;
+
+            //top.$.dialog({
+            //    id: "HTForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同列表",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTForm", "合同列表", 900, 500);
+        }
+    }
+    //合同变更列表
+    function HTBGList(piid) {
+
+        if (IsChecked(piid)) {
+
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTBGList")?KeyValue=" + piid;
+
+            //top.$.dialog({
+            //    id: "HTBGForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同列表",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTBGForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTBGForm", "合同列表", 900, 500);
+        }
+    }
+
+    //项目 - 合同登记
+    function HTDJ() {
+        var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTDJ")?KeyValue=" + ptid;
+            //top.$.dialog({
+            //    id: "HTDJForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同登记",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTDJForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTDJForm", "合同登记", 900, 500);
+        }
+    }
+
+    //项目 - 合同变更
+    function HTBG() {
+        var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTBG")?KeyValue=" + ptid;
+            //top.$.dialog({
+            //    id: "HTBGForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同变更",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTBGForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTBGForm", "合同变更", 900, 500);
+        }
+    }
+
+    //项目 - 合同结算
+    function HTJS() {
+        var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTJS")?KeyValue=" + ptid;
+            //top.$.dialog({
+            //    id: "HTJSForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同结算",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTJSForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTJSForm", "合同结算", 900, 500);
+        }
+    }
+
+    //项目 - 合同审计
+    function HTSJ() {
+        var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTSJ")?KeyValue=" + ptid;
+            //top.$.dialog({
+            //    id: "HTSJForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同审计",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTSJForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTSJForm", "合同审计", 900, 500);
+        }
+    }
+
+    //项目 - 合同支付
+    function HTZF() {
+        var ptid = $("#projectid").val();
+        if (IsChecked(ptid)) {
+            var url = "@Url.Content("~/PM/PM_CostAnalysisReport/HTZF")?KeyValue=" + ptid;
+            //top.$.dialog({
+            //    id: "HTZFForm",
+            //    width: 900,
+            //    height: 500,
+            //    max: true,
+            //    min: false,
+            //    lock: true,
+            //    title: "合同支付",
+            //    resize: false,
+            //    extendDrag: true,
+            //    content: 'url:' + RootPath() + url,
+            //    ok: false,
+            //    cancelVal: "关闭",
+            //    cancel: function () {
+            //        //windowload();
+            //        top.frames["HTZFForm"].frameElement.api.close();
+            //        return false;
+            //    }
+            //});
+            Dialog(url, "HTZFForm", "合同支付", 900, 500);
+        }
+    }
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>
+                    项目：
+                </th>
+                <td class="formValue">
+                    <select id="projectid" class="txtselect" datacol="yes" style="width:200px; height:25px;"></select>
+                    <span>
+                        展开层级：
+                        <button id="button1" class="btnSearch1">1</button>
+                        <button id="button2" class="btnSearch1">2</button>
+                        <button id="button3" class="btnSearch1">3</button>
+                        <button id="button4" class="btnSearch1">4</button>
+                        <button id="button5" class="btnSearch1">5</button>
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+    </div>
+</div>

@@ -1,0 +1,237 @@
+@{
+    ViewBag.Title = "OA_XZSG[行政确认到货]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_XZSG/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd');
+                data['AOGDate'] = formatDate(data['AOGDate'], 'yyyy-MM-dd');
+                if (parseInt(data['lead']) == 3) {
+                    $("#leadName") .val( "审核通过");
+                }
+
+                SetWebControls(data);
+                SetSubFrom();
+            });
+        }
+    }
+
+
+
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/OA/OA_XZSGConfirm/SubmitxmslFormNew?KeyValue=" + KeyValue,postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+
+
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_XZSGConfirm/SetSubForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                addcjf();
+                var ItemName = $("input[name='ItemName" + j + "']");
+                if (ItemName.attr('id')) {
+                    var value = $.trim(data[j].ItemName).replace("&nbsp;", "");
+                    ItemName.val(value);
+                }
+                var ItemId = $("input[name='ItemId" + j + "']");
+                if (ItemId.attr('id')) {
+                    var value = $.trim(data[j].ItemId).replace("&nbsp;", "");
+                    ItemId.val(value);
+                }
+                var price = $("input[name='price" + j + "']");
+                if (price.attr('id')) {
+                    var value = $.trim(data[j].price).replace("&nbsp;", "");
+                    price.val(value);
+                }
+                var Unit = $("input[name='Unit" + j + "']");
+                if (Unit.attr('id')) {
+                    var value = $.trim(data[j].Unit).replace("&nbsp;", "");
+                    Unit.val(value);
+                }
+                var spell = $("input[name='spell" + j + "']");
+                if (spell.attr('id')) {
+                    var value = $.trim(data[j].spell).replace("&nbsp;", "");
+                    spell.val(value);
+                }
+                var Description = $("input[name = 'Description" + j + "']");
+                if (Description.attr('id')) {
+                    var value = $.trim(data[j].Description).replace("&nbsp;", "");
+                    Description.val(value);
+                }
+                var BudgetTypes = $("input[name='BudgetTypes" + j + "']");
+                if (BudgetTypes.attr('id')) {
+                    var value = $.trim(data[j].BudgetTypes).replace("&nbsp;", "");
+                    BudgetTypes.val(value);
+                }
+                var cs = $("input[name = 'cs" + j + "']");
+                if (cs.attr('id')) {
+                    var value = $.trim(data[j].cs).replace("&nbsp;", "");
+                    cs.val(value);
+                }
+                var Number = $("input[name = 'Number" + j + "']");
+                if (Number.attr('id')) {
+                    var value = $.trim(data[j].Number).replace("&nbsp;", "");
+                    Number.val(value);
+                }
+                var sum = $("input[name = 'sum" + j + "']");
+                if (sum.attr('id')) {
+                    var value = $.trim(data[j].sum).replace("&nbsp;", "");
+                    sum.val(value);
+                }
+                var instorage = $("input[name = 'instorage" + j + "']");
+                if (instorage.attr('id')) {
+                    var value = $.trim(data[j].instorage).replace("&nbsp;", "");
+                    if (value == "1") {
+                        instorage.attr("checked", 'checked');
+                    }
+                }
+            });
+        });
+    }
+
+    var i = 0;
+
+    function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+             '<td class="formValue">' +
+                                        '<input id="[' + i + '].ItemName" name ="ItemName' + i + '" style="background-color:#F5F5F6" class="txt" disabled="disabled" />' +
+                                        '<input id="[' + i + '].Unit" name ="Unit' + i + '" style="background-color:#F5F5F6" class="txt" disabled="disabled" hidden="hidden"/>' +
+                                        '<input id="[' + i + '].ItemId" name ="ItemId' + i + '" style="background-color:#F5F5F6" class="txt" disabled="disabled" hidden="hidden"/>' +
+                                        '<input id="[' + i + '].price" name ="price' + i + '" style="background-color:#F5F5F6" class="txt" disabled="disabled" hidden="hidden"/>' +
+                                        '</td>' +
+                                        '<td>' +
+                                            '<input id="[' + i + '].spell" name ="spell' + i + '" class="txt" disabled="disabled" style="background-color:#F5F5F6"/>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '<input id="[' + i + '].Description" name ="Description' + i + '"  class="txt" style="background-color:#F5F5F6" disabled="disabled" readonly="readonly" />' +
+                                        '</td>'+
+                                        '<td class="formValue">' +
+                                        '  <input id="[' + i + '].BudgetTypes" name ="BudgetTypes' + i + '" class="txt" style="background-color:#F5F5F6"  readonly="readonly" disabled="disabled" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].cs' + '" name ="cs' + i + '" type="text" class="txt" readonly="readonly" style="background-color:#F5F5F6"/>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Number' + '" name ="Number' + i + '" type="text" class="txt" style="background-color:#F5F5F6" readonly="readonly" disabled="disabled"/>' +
+                                        '</td>' +
+                                        '<td>' +
+                                         '<input id="[' + i + '].sum" name ="sum' + i + '"  type="text" class="txt" readonly="readonly" style="background-color:#F5F5F6"/>' +
+                                       '</td>' +
+                                       '<td style="background-color:#F5F5F6">' +
+                                            '<span class="item" >' +
+                                                '<input type="checkbox" name="instorage' + i + '"  id="[' + i + '].instorage" />' +
+                                                '<label for="instorage' + i + '" ></label>' +
+                                            '</span>' +
+                                       '</td>' +
+                                     '</tr>');
+        i++;
+    }
+
+</script>
+
+<style>
+    .backcolor {
+        background: #F5F5F6;
+    }
+
+    .cls {
+        background: #F5F5F6;
+        border-top: 1px solid #EBEBEB;
+        border-left: 1px solid #EBEBEB;
+        border-bottom: 1px solid #EBEBEB;
+        padding: 0px;
+        margin: 0px;
+        height: 24px;
+        white-space: nowrap;
+        font-weight: normal;
+    }
+</style>
+
+
+<!-- odd   sum   lead   createdate   AOGDate comment  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"-->
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>订单:</th>
+            <td class='formValue'>
+                <input id="odd" type="text" readonly="readonly" class="txt"  >
+            </td>
+            <th class='formTitle'>总价:</th>
+            <td class='formValue'>
+                <input id="sum" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle'>审核状态:</th>
+            <td class='formValue'>
+                <input id="lead" maxlength=50 type="hidden" class="txt"/>
+                
+                <input id="leadName" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle Wdate'>申请日期:</th>
+            <td class='formValue'>
+                <input id="CreateDate" maxlength=150 type="text" class="txt Wdate"  readonly="readonly" />
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='cls ' style="">物品名称</th>
+                                    <th class='cls ' style="">拼音简称</th>
+                                    <th class='cls ' style="">规格型号</th>
+                                    <th class='cls ' style="">物品分类</th>
+                                    <th class='cls ' style="">厂商</th>
+                                    <th class='cls ' style="">数量</th>
+                                    <th class='cls ' style="">总价</th>
+                                    <th class='cls ' style="">是否入库</th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+
+        <tr>
+            <th class='formTitle required'>收货日期:</th>
+            <td class='formValue'>
+                <input id="AOGDate" maxlength=150 type="text" class="txt Wdate" datacol="yes" err="收货日期" checkexpession="NotNull" readonly="readonly"  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"/>
+            </td>
+
+            <th class="formTitle">备注:</th>
+            <td class="formValue">
+                    <input id="comment" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

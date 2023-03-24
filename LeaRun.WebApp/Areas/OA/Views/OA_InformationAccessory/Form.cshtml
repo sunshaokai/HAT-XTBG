@@ -1,0 +1,71 @@
+@{
+    ViewBag.Title = "OA_InformationAccessory[OA_InformationAccessory]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/OA_InformationAccessory/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/CommonModule/OA_InformationAccessory/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>AccessoryId：</th>
+            <td class='formValue'>
+                <input id="AccessoryId" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>InformationID：</th>
+            <td class='formValue'>
+                <input id="InformationID" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>FileName：</th>
+            <td class='formValue'>
+                <input id="FileName" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>FilePath：</th>
+            <td class='formValue'>
+                <input id="FilePath" maxlength=200 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>FileSize：</th>
+            <td class='formValue'>
+                <input id="FileSize" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>FileType：</th>
+            <td class='formValue'>
+                <input id="FileType" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>CreateDate：</th>
+            <td class='formValue'>
+                <input id="CreateDate" maxlength=23 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

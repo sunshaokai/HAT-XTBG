@@ -1,0 +1,211 @@
+@{
+    ViewBag.Title = "OA_SWJB[事务交办]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#state", "事务状态", "==事务状态==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+        
+    })
+
+    function GetState(val) {
+        switch (val) {
+            case "0":
+                return "事务结束";
+            case "1":
+                return "事务交办中";
+            case "2":
+                return "已逾期";
+            case "3":
+                return "任务未开始";
+            default:
+
+        }
+    }
+
+    //加载表格
+    function GetGrid() {
+        var state = GetQuery("state");
+        
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_SWJB/GridPageListJson")?state=" + GetState(state),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: '', sortable: true, hidden: true },
+                      { label: '任务发起人', name: 'jbrname', index: 'jbrname', width: 80, align: '', sortable: true },
+                    { label: '需求发起人', name: 'xqrname', index: 'xqrname', width: 100, align: '', sortable: true },
+                    { label: '任务标题', name: 'title', index: 'title', width: 300, align: '', sortable: true },
+                    { label: '交办内容', name: 'jbnr', index: 'jbnr', width: 0, align: '', sortable: true, hidden: true },
+                    { label: '交办人id', name: 'userid', index: 'userid', width: 0, align: '', sortable: true, hidden: true },
+                    { label: '交办人姓名', name: 'username', index: 'username', width: 80, align: '', sortable: true },
+                    { label: '预期(Minutes)', name: 'yqsj', index: 'yqsj', width: 80, align: '', sortable: true },
+
+                     {
+                         label: '交期', name: 'jssj', index: 'jssj', width: 100, align: '', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                             return formatDate(cellvalue, 'yyyy-MM-dd hh:mm');
+                         }
+                     },
+                    //{ label: '完成质量', name: 'wczl', index: 'wczl', width: 300, align: '', sortable: true },
+                    { label: '事务发起人id', name: 'jbrid', index: 'jbrid', width: 0, align: '', sortable: true, hidden: true },
+                  { label: '需求发起人id', name: 'xqruserid', index: 'xqruserid', width: 0, align: '', sortable: true, hidden: true },
+                     { label: '任务状态', name: 'state', index: 'state', width: 60, align: '', sortable: true, hidden: true },
+                     { label: '任务状态', name: 'isyq', index: 'isyq', width: 60, align: '', sortable: true },
+                     {
+                         label: '邮箱通知', name: 'isemail', index: 'isemail', width: 60, align: '', sortable: true,
+                         formatter: function (cellvalue, options, rowObject) {
+                             if (cellvalue == 0)
+                                 return "<font color='red'>未通知</font>";
+                             else
+                                 return "<font color='blue'>已通知</font>";
+                         }
+                     },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'jssj',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_SWJB/FormNew";
+        openDialog(url, "Form", "新增", 770, 495, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_SWJB/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 495, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_SWJB/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_SWJB/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 495);
+        }
+    }
+    //邮箱
+    function btn_email() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var xqruserid = GetJqGridRowValue("#gridTable", "xqruserid");
+
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/OA/OA_SWJB/Email", { KeyValue: KeyValue, xqruserid: xqruserid }, function (data) {
+                if (data.strJson != 1) {
+                    tipDialog("已通知需求发起人！", 3, 1);
+                    windowload();
+                } else {
+                    tipDialog("通知失败！", 3, -1);
+                }
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //反馈
+    function btn_dt() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var state = GetJqGridRowValue("#gridTable", "state");
+            var url = "/OA/OA_SWJB/FormFK?swjbid=" + KeyValue;
+
+            if (state == "事务结束") {
+                tipDialog("事务已结束！", 3, -1);
+                return;
+            }
+            openDialog(url, "Form", "反馈信息", 770, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        var state = $("#state").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_SWJB/GridPageListJson")?title=" + escape(keywords) + "&startTime=" + StartTime + "&endTime=" + EndTime + "&state=" + state, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title hidden">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDate(-7)" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <select id="state" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="标题">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:65px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

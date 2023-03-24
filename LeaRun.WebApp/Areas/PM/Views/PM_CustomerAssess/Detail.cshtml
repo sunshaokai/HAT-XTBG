@@ -1,0 +1,58 @@
+@{
+    ViewBag.Title = "参建方考评》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_CustomerAssess/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['catime'] = formatDate(data['catime'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>参建方名称：</th>
+            <td class='formValue'>
+                <label id="cid" />
+            </td>
+            <th class='formTitle'>考评年度：</th>
+            <td class='formValue'>
+                <label id="cayear" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>考评模板：</th>
+            <td class='formValue'>
+                <label id="atid" />
+            </td>
+            <th class='formTitle'>合计得分：</th>
+            <td class='formValue'>
+                <label id="cascore" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>评价和意见：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="casuggestion" class="txtArea" rows="10" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>评价结论：</th>
+            <td class='formValue'>
+                <label id="caconclusion" />
+            </td>
+            <th class='formTitle'>评价日期：</th>
+            <td class='formValue'>
+                <label id="catime" />
+            </td>
+        </tr>
+    </table>
+</form>

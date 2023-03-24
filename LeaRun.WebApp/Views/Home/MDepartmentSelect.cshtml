@@ -1,0 +1,102 @@
+﻿@{
+    ViewBag.Title = "数据范围";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var ObjectId = GetQuery('ObjectId');                  //对象主键
+    var Category = GetQuery('Category');                  //分类
+    var SelectedId, SelectedType,SelectedName;
+    var setest = 0;
+    var sh;
+
+    //初始化
+    $(function () {
+        GetScopeDepartmentTree();
+        GetNowDepartment();
+    });
+
+    function GetNowDepartment()
+    {
+        $.get("/Home/DepartmentSelectName/2", function (data) {
+            if (data != "" && data != null) {
+                $("#message").html("当前部门为：" + data);
+            }
+        });
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (SelectedId == null) {
+            alert("请选择部门！");
+        }
+        else {
+            var jsonstr = '@Html.Raw(LeaRun.Utilities.DESEncrypt.Decrypt(LeaRun.Utilities.CookieHelper.GetCookie("LoginUserKey")))';
+            var dataset = $.parseJSON(jsonstr);
+            jQuery.cookie("SelectedId", SelectedId, { path: "/" });
+            jQuery.cookie("SelectedName", SelectedName, { path: "/" });
+            jQuery.cookie("SelectedType", SelectedType, { path: "/" });
+            jQuery.cookie("SelectedUserId", dataset["UserId"], { path: "/" });
+            alert("您选择部门为：" + SelectedName);
+            $("#message").avl("您选择部门为：" + SelectedName);
+            //closeDialog();
+          //  top.location.href = "@Url.Content("~/Home/AccordionIndex")";//切换部门刷新页面
+        }
+    }
+
+    /*加载部门树=====================================*/
+    function GetScopeDepartmentTree() {
+        var itemtree = {
+            onnodeclick: function (item) {
+                //if (item.hasChildren == false) {
+                    SelectedId = item.id;            //ID
+                    SelectedName = item.text;
+                    SelectedType = item.Type
+                //} else {
+                //    DepartmentId = null;
+                //}
+                    AcceptClick();
+                    //单击
+                    if (setest > 300) {
+                        clearInterval(sh);
+                        setest = 0;
+                        return;
+                    } else if (setest === 0) {
+                        sh = setInterval(sadd, 100);
+                        return;
+                    } else if (setest < 300 && setest> 0) {
+                        clearInterval(sh);
+                        setest = 0;
+
+                     //   AcceptClick();
+                    }
+                   
+            },
+            url: "@Url.Content("~/CommonModule/Permission/ScopeDepartmentList")?ObjectId=" + ObjectId + '&Category=' + Category
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+
+    function sadd() {
+        console.log(setest);
+        setest += 100;
+        if (setest>1000) {
+            clearInterval(sh);
+        }
+
+    }
+
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="text-align:center;border:1px solid #11c1f3"></div>
+    <table class="form"   >
+         
+        <tr>
+            <td>
+                <div id="ConditionInstall">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,650 @@
+@{
+    ViewBag.Title = "HR_MAchievements[HR_MAchievements]》明细页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_MAchievements/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['EntryTime'] = formatDate(data['EntryTime'], 'yyyy-MM-dd');
+                data['Starttime'] = formatDate(data['Starttime'], 'yyyy-MM-dd');
+                data['Endtime'] = formatDate(data['Endtime'], 'yyyy-MM-dd');
+                data['Onemonth'] = formatDate(data['Onemonth'], 'yyyy-MM-dd');
+                data['Twomonth'] = formatDate(data['Twomonth'], 'yyyy-MM-dd');
+                data['Threemonth'] = formatDate(data['Threemonth'], 'yyyy-MM-dd');
+                data['ZGSignTime'] = formatDate(data['ZGSignTime'], 'yyyy-MM-dd');
+                data['RLSignTime'] = formatDate(data['ZGSignTime'], 'yyyy-MM-dd');
+                data['CZSignTime'] = formatDate(data['ZGSignTime'], 'yyyy-MM-dd');
+                SetWebControlsNew(data);
+                SetSubFrom('comment_One', 'SetSubForm', 'projectOne');
+                SetSubFrom('comment_Two', 'SetSubForm1', 'projectTwo');
+                SetSubFrom('comment_Three', 'SetSubForm2', 'projectThree');
+                AjaxJson("/HR/HR_MAchievements/zgname", {}, function (data) {
+                    $("#ygSign").val(data);
+                    var mydate = new Date();
+                    var str = "" + mydate.getFullYear() + "-";
+                    str += (mydate.getMonth() + 1) + "-";
+                    str += mydate.getDate();
+                    $("#ygSignTime").val(str);
+                });
+            });
+        }
+    }
+
+    i = 0;
+    //添加html
+    function addHtml(id,text) {
+        //console.log(e);
+        var html = '';
+        html += '<div class="row mt-repeater-row">'
+        html += '<div class="col-xs-10" style="padding-right:10px;margin-top:10px">';
+        html += '<input id="a' + i + '" type="text"   class="form-control" value="' + text + '" readonly="readonly"/>';
+        html += '</div>';
+        //html += '<div class="col-xs-1"><a onclick="deleteHtml(' + e.currentTarget.id + '_' + i + ')" data-repeater-delete="" class="btn btn-danger mt-repeater-delete" style="margin-top:23px;"><i class="fa fa-close"></i></a></div>';
+        html += '</div>';
+        //console.log(id);
+        $("#" + id).append(html);
+    }
+
+
+    function SetSubFrom( id ,action,name) {
+        AjaxJson("/HR/HR_MAchievements/"+action, { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                addHtml(id, data[j][name]);
+                //$("#a" + i).attr("value", text);
+            });
+        });
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_MAchievements/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+
+
+
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #67809F;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">试用期月绩效设定</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+
+            <!-- 时间线开始 -->
+            <div class="timeline">
+                <!-- 基本信息 -->
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">基础信息</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row" style="margin-top:0px; height:0px"></div>
+                            <div class="row" style="margin-top:10px;">
+                                <!-- 姓名 -->
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            姓名
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Name" name="Name" class="form-control" readonly="readonly"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 岗位 -->
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            岗位
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Position" name="Position" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <!-- 工号 -->
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            工号
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Code" name="Code" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 入职日期 -->
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            入职日期
+                                        </label>
+                                        <input id="EntryTime" name="EntryTime" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <!-- 部门 -->
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            部门
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="DepartmentName" name="DepartmentName" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 直属主管 -->
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            直属主管
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="LeaderName" name="LeaderName" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <!--考核期限 -->
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            考核周期
+                                        </label>
+                                        <input id="Starttime" name="Starttime" maxlength=50 type="text"  class="form-control"  readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            至
+                                        </label>
+                                        <input id="Endtime" name="Endtime" maxlength=50 type="text"  class="form-control"  readonly="readonly" />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第一阶段评估鉴定意见（态度/行为/能力） -->
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">第一阶段评估鉴定意见（态度/行为/能力）</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            评估时间点
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Onemonth" class="form-control" name="Onemonth" type="text" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-10" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            入职第一个月考核项目（0 - 30天）
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div id="comment_One" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-1">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <a id="btn_comment_One" href="javascript:;" data-repeater-create class="btn btn-info mt-repeater-add">
+                                            <i class="fa fa-plus"></i> 添加更多
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            第一阶段评估鉴定意见（态度/行为/能力）
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <textarea id="AssessmentOne" name="AssessmentOne" type="text" style="height:100px" class="form-control" readonly="readonly"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二阶段评估鉴定意见（态度/行为/能力） -->
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">第二阶段评估鉴定意见（态度/行为/能力）</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            评估时间点
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Twomonth" class="form-control" name="Twomonth" type="text" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-10" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            入职第二个月考核项目（30 - 60天）
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div id="comment_Two" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-1">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <a id="btn_comment_Two" href="javascript:;" data-repeater-create class="btn btn-info mt-repeater-add">
+                                            <i class="fa fa-plus"></i> 添加更多
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            第二阶段评估鉴定意见（态度/行为/能力）
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <textarea id="AssessmentTwo" name="AssessmentTwo" type="text" style="height:100px" class="form-control" readonly="readonly"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第三阶段评估鉴定意见（态度/行为/能力） -->
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">第三阶段评估鉴定意见（态度/行为/能力）</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            评估时间点
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Threemonth" class="form-control" name="Threemonth" type="text"  readonly="readonly"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-10" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            入职第三个月考核项目（30 - 60天）
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div id="comment_Three" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-1">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <a id="btn_comment_Three" href="javascript:;" data-repeater-create class="btn btn-info mt-repeater-add">
+                                            <i class="fa fa-plus"></i> 添加更多
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            第三阶段评估鉴定意见（态度/行为/能力）
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <textarea id="AssessmentThree" name="AssessmentThree" type="text" style="height:100px" class="form-control" readonly="readonly"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 确认 -->
+                <div class="timeline-item">
+                    <div class="timeline-badge">
+                        <div class="timeline-icon">
+                            <i class="icon-tag font-blue"></i>
+                        </div>
+                    </div>
+                    <div class="timeline-body">
+                        <div class="timeline-body-arrow"> </div>
+                        <div class="timeline-body-head">
+                            <div class="timeline-body-head-caption">
+                                <span class="timeline-body-alerttitle font-blue-madison">确认</span>
+                                <span class="timeline-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline-body-content">
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <input id="t1" maxlength=50 type="text" class="form-control" value="我已和新员工进行详细沟通告知他在入职3个月之内的考核项目，会极力辅助员工通过考核目标。" style="text-align: center;height:60px" readonly="readonly" /><br>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <input id="t1" maxlength=50 type="text" class="form-control" value="本人已知悉入职3个月内的考核项目，并努力实现考核目标。" style="text-align: center;height:60px" readonly="readonly" /><br>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            主管签字
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGSign" name="ZGSign" type="text" class="form-control" readonly="readonly"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            主管签字日期
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ZGSignTime" name="ZGSignTime" type="text"  class="form-control" readonly="readonly"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            员工签字
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ygSign" name="ygSign" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            员工签字日期
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ygSignTime" name="ygSignTime" type="text"  class="form-control"readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            人力资源部意见
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <textarea id="Ministryopinion" name="Ministryopinion" class="form-control" style="height:100px;" readonly="readonly"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            人力资源部门签字
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RLSign" name="RLSign" class="form-control" maxlength="200" type="text"readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            人力资源部门签字日期
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="RLSignTime" name="Darebirth" maxlength=23 type="text"  class="form-control" readonly="readonly"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            工厂厂长意见
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <textarea id="manageropinion" name="manageropinion" class="form-control" style="height:100px;" readonly="readonly"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            厂长签字
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CZSign" name="CZSign" class="form-control" maxlength="200" type="text" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            厂长签字日期
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="CZSignTime" name="CZSignTime" maxlength=23 type="text" class="form-control" readonly="readonly"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            CEO意见
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <textarea id="CEOopinion" name="CEOopinion" class="form-control" style="height:100px;" readonly="readonly"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+

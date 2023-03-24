@@ -1,0 +1,208 @@
+@{
+    ViewBag.Title = "Base_SXZD[Base_SXZD]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var type = '@ViewBag.type';
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight);
+        tabiframeName();
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+    })
+    //加载表格
+    function GetGrid() {
+        jQuery("#gridTable").jqGrid({
+            treeGrid: true,
+            treeGridModel: 'adjacency', //treeGrid模式，跟json元数据有关 ,adjacency/nested
+            ExpandColumn: 'name',
+            height: jqGridHp(),
+            scroll: "true",
+            url: "@Url.Content("~/CommonModule/Base_SXZD/TreeGridListJson")?type=" + type,
+        datatype: "json",
+        autowidth:true,
+        colModel: [
+             { label: 'id', name: 'id', index: 'id', width: 0, align: 'center', sortable: true, hidden: true },
+              { label: '名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true, formatter: alarmFormatter },
+                { label: '编码', name: 'code', index: 'code', width: 0, align: 'center', sortable: true },
+               
+                { label: '排序', name: 'sort', index: 'sort', width: 0, align: 'center', sortable: true },
+                { label: '父级编码', name: 'parentid', index: 'parentid', width: 0, align: 'center', sortable: true, hidden: true },
+        ],
+        pager: "false",
+        sortname: 'id',
+        sortorder: "desc",
+        treeReader: {
+            level_field: "level",
+            parent_id_field: "parentid",
+            leaf_field: "isLeaf",
+            expanded_field: "expanded"
+        },
+        mtype: "POST",
+
+        rowNum: "-1",     // 显示全部记录
+        shrinkToFit: true,  // 控制水平滚动条
+        ondblClickRow: function (rowid, iRow, iCol, e) {
+            btn_detail();
+        }
+    }).trigger('reloadGrid');
+}
+    //自定义报警列格式
+    function alarmFormatter(cellvalue, options, rowdata) {
+        switch (rowdata.level) {
+            case 0:
+                return "<b style=\"color:green\">" + cellvalue + "</b>";
+                break
+            case 1:
+                return "<b style=\"color:red\">" + cellvalue + "</b>";
+                break;
+            case 2:
+                return "<b style=\"color:gray\">" + cellvalue + "</b>";
+                break;
+            case 3:
+                return "<b style=\"color:black\">" + cellvalue + "</b>";
+                break;
+            default:
+                return "";
+        }
+    }
+
+    function btn_add() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var level = "";
+        level = GetJqGridRowValue("#gridTable", "level");
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/Base_SXZD/Form?Parentid=" + KeyValue + "&type=" + type + "&level=" + (parseInt(level) + 1);
+            openDialog(url, "Form", "新增", 680, 100, function (iframe) {
+                iframe.AcceptClick()
+            });
+        } else {
+            tipDialog('请选中一行数据，再点击添加！', 4, 'warning');
+        }
+
+    }
+
+
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var level = "";
+        level = GetJqGridRowValue("#gridTable", "level");
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/Base_SXZD/Form?KeyValue=" + KeyValue + "&type=" + type + "&level=" + level;
+            openDialog(url, "Form", "编辑", 680, 100, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/CommonModule/Base_SXZD/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 680, 100, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var isLeaf = GetJqGridRowValue("#gridTable", "isLeaf");
+        if (IsDelData(KeyValue)) {
+            if (isLeaf == "true") {
+                var delparm = 'KeyValue=' + KeyValue;
+                delConfig('/CommonModule/Base_SXZD/Delete', delparm, KeyValue.split(",").length);
+            } else {
+                tipDialog('存在子节点，无法删除数据！', 4, 'warning');
+            }
+        }
+    }
+</script>
+@*<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                
+                <td class="formValue">
+                   
+                    <span>
+                        展开层级：
+                        <button id="button1" class="btnSearch1">1</button>
+                        <button id="button2" class="btnSearch1">2</button>
+                        <button id="button3" class="btnSearch1">3</button>
+                        <button id="button4" class="btnSearch1">4</button>
+                        <button id="button5" class="btnSearch1">5</button>
+                    </span>
+                </td>
+            </tr>
+        </table>
+
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>*@
+
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">巡检点类目</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                    
+                </div>
+                <div class="col-xs-3">
+                    <div class="btn-group btn-group-solid">
+                        <button type="button" id="button1" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级1">1</button>
+                        <button type="button" id="button2" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级2">2</button>
+                        <button type="button" id="button3" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级3">3</button>
+                        <button type="button" id="button4" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级4">4</button>
+                        <button type="button" id="button5" class="btn blue btn-outline tooltips" data-container="body" data-placement="top" data-original-title="展开层级5">5</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,149 @@
+@{
+    ViewBag.Title = "DOC_NetworkFolderQX[DOC_NetworkFolderQX]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetTree();
+        GetGrid();
+        $(window).resize(jqGridHeight);
+    });
+    //加载左边树
+    //注意 FolderId 默认等于1 是我的硬盘主键ID 这样就可以加载我的硬盘下面子节点文件夹
+    var FolderId = "1", FolderName = "", IsPublic = "0";
+    function GetTree() {
+        var itemtree = {
+            onnodeclick: function (item) {
+                FolderId = item.id;         //文件夹Id
+                FolderName = item.text;     //文件夹名称
+                IsPublic = item.IsPublic;   //是否公共 1-公共、0-我的
+                GridFolderEvent(FolderId, IsPublic);
+            },
+            url: "@Url.Content("~/DOC/Document/TreeJson")"
+    };
+    $("#ItemsTree").treeview(itemtree);
+    }
+    //表格文件夹点击事件
+    function GridFolderEvent(id, IsPublic) {
+        FolderId = id;
+        IsPublic = IsPublic;
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/DOC/Document/GridListJsonDepartment")?FolderId=" + FolderId + "&IsPublic=" + IsPublic, page: 1
+    }).trigger('reloadGrid');
+    }
+    //查询事件
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/DOC/Document/GridListJsonDepartment")?FolderId=" + FolderId + "&IsPublic=" + IsPublic + '&keywords=' + escape(keywords), page: 1
+    }).trigger('reloadGrid');
+    window.setTimeout(function () {
+        if ($('.switch-btns .selected').attr('id') == 'li-switch-view') {
+            $('#' + $('.switch-btns .selected').attr('id')).trigger("click");
+        }
+    }, 200);
+    }
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/DOC/DOC_NetworkFolderQX/GridPageJson")?FolderId=" + FolderId,
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true,hidden:true  },
+                { label: '文件夹主键', name: 'FolderId', index: 'FolderId', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: 'userid', name: 'userid', index: 'userid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '用户姓名', name: 'username', index: 'username', width: 0, align: 'left',sortable: true  },
+                { label: '权限', name: 'qx', index: 'qx', width: 0, align: 'left',sortable: true  },
+                { label: '创建时间', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '创建用户主键', name: 'createuserid', index: 'createuserid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '创建用户', name: 'createusername', index: 'createusername', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '修改时间', name: 'modifydate', index: 'modifydate', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '修改用户主键', name: 'modifyuserid', index: 'modifyuserid', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '修改用户', name: 'modifyusername', index: 'modifyusername', width: 0, align: 'left', sortable: true, hidden: true },
+        ],
+        pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+    });
+    }
+    //新建文件夹
+    function btn_NewFolder() {
+        if (!!FolderId) {
+            var url = "/DOC/Document/Form?FolderId=" + FolderId + '&IsPublic=' + IsPublic;
+            openDialog(url, "Form", "新增文件夹", 400, 200, function (iframe) {
+                iframe.AcceptClick();
+            });
+        } else {
+            tipDialog('请选择左边文件夹目录。', 4, 'warning');
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var sort = GetJqGridRowValue("#gridTable", "sort");
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(KeyValue)) {
+            if (sort == "1") {
+                delConfirm('/DOC/Document/DeleteFolder', { FolderId: KeyValue }, Prompt);
+            } else {
+                delConfirm('/DOC/Document/DeleteFile', { NetworkFileId: KeyValue }, Prompt);
+            }
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+        
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:1200px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;width:250px;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption" data-toggle="collapse" data-target="">
+                <span class="caption-subject font-green-sharp bold uppercase">档案目录</span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="ScrollBar" id="ItemsTree" style="position:absolute;top:75px;left:20px;bottom:10px;right:20px;"></div>
+        </div>
+    </div>
+    <div class="portlet light" style="position:absolute;top:0;left:260px;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">权限用户</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:-40px;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+

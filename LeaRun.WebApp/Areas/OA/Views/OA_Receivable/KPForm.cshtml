@@ -1,0 +1,129 @@
+@{
+    ViewBag.Title = "OA_ProjectReport[OA_ProjectReport]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var Salesid = GetQuery('Salesid');
+
+    $(function () {
+        BindDropItem("#currency", "币别", "==请选择==");
+        AjaxJson("/OA/OA_Receivable/GridPagexz", {}, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#KName").append("<option>" + data.rows[i].customershortname + "</option>");
+            }
+            if (Salesid != '') {
+                $("#KName").val(Salesid);
+            }
+        });
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_Receivable/GridPageJsonNew", { KeyValue: KeyValue,Salesid:Salesid }, function (data) {
+                data["ticketDate"] = formatDate(data["ticketDate"], "yyyy-MM-dd");
+                data["ExpEndDate"] = formatDate(data["ExpEndDate"], "yyyy-MM-dd");
+                $("#KName").val(data.rows[0]["kname"]);
+                $("#Invoicenumberone").val(data.rows[0]["invoicenumberone"]);
+                $("#currency").val(data.rows[0]["currency"]);
+                $("#amount").val(data.rows[0]["amount"]);
+                $("#Invoicenumber").val(data.rows[0]["invoicenumber"]);
+                $("#ticketDate").val(formatDate(data.rows[0]["ticketdate"], "yyyy-MM-dd"));
+                $("#FHdate").val(formatDate(data.rows[0]["fhdate"], "yyyy-MM-dd"));
+                $("#Arrearsq").val(data.rows[0]["arrearsq"]);
+                $("#ZKdate").val(data.rows[0]["zkdate"]); 
+                $("#Arrears").val(data.rows[0]["arrears"]);
+                $("#bgdh").val(data.rows[0]["bgdh"]);
+                $("#Cjfs").val(data.rows[0]["cjfs"]);
+                $("#ydh").val(data.rows[0]["ydh"]);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var KeyValue = GetQuery('KeyValue');
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_Receivable/SubmitxmslFormKP?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>客户名称：</th>
+            <td class='formValue'>
+                <select id="KName" maxlength=50 type="text" class="txt"  ></select>
+            </td>
+            <th class='formTitle required'>发货单号：</th>
+            <td class='formValue'>
+                <input id="Invoicenumberone" maxlength=50 type="text" class="txt" datacol="yes" err="发货单号" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>币别：</th>
+            <td class='formValue'>
+                <select id="currency" maxlength=50 type="text" class="txt" datacol="yes" err="币别" checkexpession="NotNull"></select>
+            </td>
+
+            <th class='formTitle required'>贷款总额：</th>
+            <td class='formValue'>
+                <input id="amount" maxlength=23 type="text" class="txt" datacol="yes" err="贷款总额" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>发票号：</th>
+            <td class='formValue'>
+                <input id="Invoicenumber" maxlength=50 type="text" class="txt"  datacol="yes" err="发票号" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>开票日期：</th>
+            <td class='formValue'>
+                <input id="ticketDate" maxlength=50 type="text" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"datacol="yes" err="发货日期" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>发货日期：</th>
+            <td class='formValue'>
+                <input id="FHdate" maxlength=23 type="text" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="发货日期" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>账款到期日：</th>
+            <td class='formValue'>
+                <input id="ZKdate" maxlength=50 type="text" class="txt" datacol="yes" err="账款到期日" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>收款：</th>
+            <td class='formValue'>
+                <input id="Arrearsq" maxlength=50 type="text" class="txt"  />
+            </td>
+            <th class='formTitle '>欠款：</th>
+            <td class='formValue'>
+                <input id="Arrears" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>成交方式：</th>
+            <td class='formValue'>
+                <input id="Cjfs" maxlength=50 type="text" class="txt" datacol="yes" err="成交方式" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle '>运单号：</th>
+            <td class='formValue'>
+                <input id="ydh" maxlength=50 type="text" class="txt" datacol="yes" err="运单号" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>报关单号：</th>
+            <td class='formValue'>
+                <input id="bgdh" maxlength=50 type="text" class="txt" datacol="yes" err="报关单号" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr></tr>
+    </table>
+</form>

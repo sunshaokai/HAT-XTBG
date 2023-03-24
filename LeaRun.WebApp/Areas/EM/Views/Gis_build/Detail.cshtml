@@ -1,0 +1,72 @@
+@{
+    ViewBag.Title = "Gis_build[Gis地图]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var buildtype = GetQuery('buildtype');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            if (unescape(buildtype) != "<b style=\"color:black\">设备</b>") {
+                $("#issb").attr("style", "display:none")
+            }
+            AjaxJson("/EM/Gis_build/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+                GetFile(KeyValue);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>编码：</th>
+            <td class='formValue'>
+                <label id="buildcode" />
+            </td>
+
+            <th class='formTitle '>名称：</th>
+            <td class='formValue'>
+                <label id="buildname" />
+            </td>
+        </tr>
+       
+        <tr id="issb" >
+            <th class='formTitle '>设备类别：</th>
+            <td class='formValue' colspan="3">
+                <label id="equipmenttype" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="buildremark" class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>排序：</th>
+            <td class='formValue' colspan="3">
+                <label id="buildsort"></label>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <td style="width: 60px;">
+                                <label>附　件 ：</label>
+                            </td>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

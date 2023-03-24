@@ -1,0 +1,129 @@
+﻿@{
+    ViewBag.Title = "selectAffairControlNumber";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight);
+        tabiframeName();
+    })
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/Saler/GetAffairControlNumer")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '控制单号ID', name: '控制单号ID', index: '控制单号ID', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '控制单号', name: '控制单号', index: '控制单号', width: 0, align: 'left', sortable: true },
+                    { label: '发货单号', name: '发货单号', index: '发货单号', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '形式发票号', name: '形式发票号', index: '形式发票号', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '箱单号', name: '箱单号', index: '箱单号', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '物流号', name: '物流号', index: '物流号', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: 'WIP流水号', name: 'WIP流水号', index: 'WIP流水号', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '创建时间', name: '创建时间', index: '创建时间', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    }
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            },
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id)
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/OA/Saler/GetAffairControlNumer_Children")?KeyValue=" + escape(GetJqGridRowValue("#gridTable", "控制单号")),
+                    datatype: "json",
+                    colModel: [
+                        { label: '业务单号', name: '业务单号', index: '业务单号', width: 0, align: 'left', sortable: false },
+                        { label: '业务类型', name: '业务类型', index: '业务类型', width: 0, align: 'left', sortable: false, },
+                         {
+                             label: '操作日期', name: '开始日期', index: '开始日期', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                 return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                             }
+                         }
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    rownumbers: true,
+                    pager: "",
+                    height: 500,
+                    rowNum: 100,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true
+                });
+            }
+        });
+
+    }
+
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+
+    function btn_Search() {
+        debugger
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/Saler/GetAffairControlNumer")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+        debugger
+        var KeyValue = GetJqGridRowValue("#gridTable", "控制单号");
+        if (!IsChecked(KeyValue)) {
+            return false;
+        }
+        var elementId = GetQuery('elementId');
+        var wid = GetIframeIndex(w_index);
+        if (elementId != "") {
+            top.frames[wid].document.getElementById(elementId).value = KeyValue;
+        }
+        closeDialog();
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="控制单号查询">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

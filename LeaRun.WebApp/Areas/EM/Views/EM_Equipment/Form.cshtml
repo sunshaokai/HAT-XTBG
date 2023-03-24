@@ -1,0 +1,254 @@
+@{
+    ViewBag.Title = "EM_Equipment[消防巡检-设备表]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var sqlwhere = "";
+    var array = new Array({ isjl: "1", jlid: "schoolid", jlbuildtype: "0", jlparentidval: "0", index: "1" }, { isjl: "1", jlid: "buildingid", jlbuildtype: "1", jlparentidval: "", index: "2" }, { isjl: "0", jlid: "floorid", jlbuildtype: "2", jlparentidval: "", index: "3" });
+    $(function () {
+        BindCombobox();
+        InitControl();
+    })
+    function BindCombobox() {
+        
+        BindSelectGis(array[0], array);
+
+        BindCommon('equipmentcategories', "3", "1", "1", "equipmentcategory","3","2");//设备大类、设备小类
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_Equipment/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['productiondate'] = formatDate(data['productiondate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['buydate'] = formatDate(data['buydate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['maturitydate'] = formatDate(data['maturitydate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['maintenancedatewx'] = formatDate(data['maintenancedatewx'], 'yyyy-MM-dd  hh:mm:ss');
+                data['cylinderdate'] = formatDate(data['cylinderdate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['instaldate'] = formatDate(data['instaldate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['maintenancedateby'] = formatDate(data['maintenancedateby'], 'yyyy-MM-dd  hh:mm:ss');
+               
+                //给级联下拉框赋值，每一级有先后顺序。第一级无序赋值
+                $('#schoolid').val(data["schoolid"]);
+                BindSelectInit($('#schoolid').val(), array[1], array);
+                $('#buildingid').val(data["buildingid"]);
+                BindSelectInit($('#buildingid').val(), array[2], array);
+
+                $('#equipmentcategories').val(data["equipmentcategories"]);
+                BindCommon('equipmentcategory', "3", "2", "0");//设备大类、设备小类
+                BindDropSelfData();
+                SetWebControls(data);
+            });
+        }
+    }
+
+    function BindSelectGis(sonArray, array) {
+        $("#" + sonArray.jlid).html("");
+        $("#" + sonArray.jlid).append("<option value='0'>==请选择==</option>");
+        AjaxJson("/EM/Gis_build/MapDropDownListJson2", { parentid: sonArray.jlparentidval, buildtype: sonArray.jlbuildtype }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#" + sonArray.jlid).append($("<option></option>").val(DataJson[i].id).html(DataJson[i].buildname));
+            });
+
+            $("#" + sonArray.jlid).change(function () {
+                var idval = $("#" + sonArray.jlid).val();
+                if (sonArray.isjl == "1") {
+                    array[sonArray.index].jlparentidval = idval;
+                    BindSelectGis(array[sonArray.index], array);
+                }
+                sqlwhere = sonArray.jlid + "=" + idval;
+                BindDropSelfData();
+            });
+        });
+    }
+   
+    function BindSelectInit(pid, sonArray, array) {
+        $("#" + sonArray.jlid).html("");
+        $("#" + sonArray.jlid).append("<option value='0'>==请选择==</option>");
+        AjaxJson("/EM/Gis_build/MapDropDownListJson2", { parentid: pid, buildtype: sonArray.jlbuildtype }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#" + sonArray.jlid).append($("<option></option>").val(DataJson[i].id).html(DataJson[i].buildname));
+            });
+
+            $("#" + sonArray.jlid).change(function () {
+                var idval = $("#" + sonArray.jlid).val();
+                if (sonArray.isjl == "1") {
+                    array[sonArray.index].jlparentidval = idval;
+                    BindSelectGis(array[sonArray.index], array);
+                }
+                sqlwhere = sonArray.jlid + "=" + idval;
+                BindDropSelfData();
+            });
+        });
+    }
+
+    //id:控件id， stype 数据分类， slevel数据层级， isjl 是否级联， jlid级联控件id， jlstype级联数据分类， jlslevel级联层级， jlparentidval父级value
+    function BindCommon(id, stype, slevel, isjl, jlid, jlstype, jlslevel, jlparentidval) {
+        $("#" + id).html("");
+        $("#" + id).append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Base_SXZD/GetSelectData", { stype: stype,slevel:slevel, id: jlparentidval }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#" + id).append($("<option></option>").val(DataJson[i].id).html(DataJson[i].name));
+            });
+            if (isjl == "1") {
+                $("#" + id).change(function () {
+                    var idval = $("#" + id).val();
+                    BindCommon(jlid,jlstype,jlslevel,"0","","","", idval);
+                });
+            }
+        })
+    }
+   
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/EM/EM_Equipment/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+  
+    function BindDropSelfData() {
+        $("#inspectionpointid").html("");
+        $("#inspectionpointid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/EM/EM_InspectionPoint/GetInspectionPointSelect?" + sqlwhere, {}, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#inspectionpointid").append($("<option></option>").val(DataJson[i].id).html(DataJson[i].inspectionpointname));
+            });
+        })
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>设备名称：</th>
+            <td class='formValue' colspan="3">
+                <input id="id" maxlength=36 type="text" class="txt" hidden="hidden" />
+                <input id="equipmentname" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        @*<tr>
+            <th class='formTitle required'>设备大类：</th>
+            <td class='formValue'>
+                <select id="equipmentcategories" class="txtselect" datacol="yes" err="设备大类" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>设备小类：</th>
+            <td class='formValue'>
+                <select id="equipmentcategory" class="txtselect" datacol="yes" err="设备小类" checkexpession="NotNull"></select>
+            </td>
+        </tr>*@
+        <tr>
+            <th class='formTitle required'>公司：</th>
+            <td class='formValue'>
+                <select id="schoolid" class="txtselect" datacol="yes" err="校区" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>建筑物：</th>
+            <td class='formValue'>
+                <select id="buildingid" class="txtselect" datacol="yes" err="建筑物" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>楼层：</th>
+            <td class='formValue'>
+                <select id="floorid" class="txtselect" datacol="yes" err="楼层" checkexpession="NotNull"></select>
+            </td>
+       
+            <th class='formTitle '>巡检点：</th>
+            <td class='formValue' >
+                <select id="inspectionpointid" class="txtselect" ></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备型号：</th>
+            <td class='formValue'>
+                <input id="equipmentmodel" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>设备规格：</th>
+            <td class='formValue'>
+                <input id="equipmentSpecifications" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备编号：</th>
+            <td class='formValue'>
+                <input id="equipmentbrand" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>设备价格：</th>
+            <td class='formValue'>
+                <input id="equipmentmoney" maxlength=18 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备厂商：</th>
+            <td class='formValue'>
+                <input id="equipmentmanufacturers" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>供货单位：</th>
+            <td class='formValue'>
+                <input id="supplyunit" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>出厂日期：</th>
+            <td class='formValue'>
+                <input id="productiondate" maxlength=23 type="text" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle required'>购买日期：</th>
+            <td class='formValue'>
+                <input id="buydate" maxlength=23 type="text" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>到期日期：</th>
+            <td class='formValue'>
+                <input id="maturitydate" maxlength=23 type="text" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle required'>提前提醒(月)：</th>
+            <td class='formValue'>
+                <input id="earlywarning" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>放置地点：</th>
+            <td class='formValue'>
+                <input id="place" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>维修日期：</th>
+            <td class='formValue'>
+                <input id="maintenancedatewx" maxlength=23 type="text" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>安装日期：</th>
+            <td class='formValue'>
+                <input id="instaldate" maxlength=23 type="text" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>维修单位：</th>
+            <td class='formValue'>
+                <input id="maintenanceunitwx" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>内部编号：</th>
+            <td class='formValue'>
+                <input id="internalnumber" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>保养单位：</th>
+            <td class='formValue'>
+                <input id="maintenanceunitby" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>保养日期：</th>
+            <td class='formValue'>
+                <input id="maintenancedateby" maxlength=23 type="text" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" />
+            </td>
+        </tr>
+      
+    </table>
+</form>

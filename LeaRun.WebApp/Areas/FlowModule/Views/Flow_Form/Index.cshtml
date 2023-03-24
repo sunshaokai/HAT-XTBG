@@ -1,0 +1,146 @@
+@{
+    ViewBag.Title = "Flow_Form[Flow_Form]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/FlowModule/Flow_Form/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: 'Id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                { label: '备注', name: 'remark', index: 'remark', width: 0, align: 'left', sortable: true },
+                { label: '使用部门', name: 'usingdep', index: 'usingdep', width: 0, align: 'left', sortable: true },
+                { label: '外部来源', name: 'isexternal', index: 'isexternal', width: 60, align: 'left', sortable: true, formatter: function (value) { return CustomFormatter(value, "是", "否") } },
+                { label: '来源地址', name: 'externalurl', index: 'externalurl', width: 500, align: 'left', sortable: true },
+                { label: '所属', name: 'typeid', index: 'typeid', width: 60, align: 'left', sortable: true },
+                { label: '可用程度', name: 'attra', index: 'attra', width: 60, align: 'left', sortable: true, formatter: function (value, row) { if (value != null || row.IsExternal == true) return EnableFormatterMes(true, "已完成"); else return EnableFormatterMes(false, "不完整") } },
+                { label: '是否启用', name: 'state', index: 'state', width: 60, align: 'left', sortable: true, formatter: function (value) { return EnableFormatter(value) } },
+                {
+                    label: '创建时间', name: 'createtime', index: 'createtime', width: 150, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    }
+                },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'CreateTime',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    function CustomFormatter(value, success, error) {
+        if (value) {
+            return "<span class='label label-success'>" + success + "</span>";
+        } else {
+            return "<span class='label label-danger'>" + error + "</span>";
+        }
+    }
+    function EnableFormatterMes(value, mes) {
+        if (value) {
+            return "<span class='label label-success'>" + mes + "</span>";
+        } else {
+            return "<span class='label label-danger'>" + mes + "</span>";
+        }
+    }
+    //圆点状态设置，只有蓝和绿色
+    function EnableFormatter(value) {
+        if (value) {
+            return "<span class='label label-success'>启用</span>";
+        } else {
+            return "<span class='label label-danger'>禁用</span>";
+        }
+    }
+    //1、设计步骤
+    function btn_addStep() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AddTabMenu(KeyValue, '@Url.Content("~/FlowModule/Flow_Step/Index")?KeyValue=' + KeyValue, '1、设计步骤', "house.png", 'false');
+        }
+}
+    //新增
+    function btn_add() {
+        var url = "/FlowModule/Flow_Form/Form";
+        FullopenDialog(url, "Form", "新增Flow_Form[Flow_Form]", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/FlowModule/Flow_Form/Form?KeyValue=" + KeyValue;
+            FullopenDialog(url, "Form", "编辑Flow_Form[Flow_Form]", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/FlowModule/Flow_Form/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/FlowModule/Flow_Form/Detail?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "Flow_Form[Flow_Form]明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+     //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/Flow/Flow_Form/GridPageListJson")?keywords=" + keywords, page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-10">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+            <table id="gridTable"></table>
+            <div id="gridPager"></div>
+        </div>
+    </div>
+</div>

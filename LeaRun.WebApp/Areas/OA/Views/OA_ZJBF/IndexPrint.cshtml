@@ -1,0 +1,228 @@
+@{
+    ViewBag.Title = "OA_ZJBF[OA_ZJBF]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#lclb", "流程类别", "==请选择==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var FlowID = '@ViewBag.FlowID';
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_ZJBF/GridPageListJsonPrint")?FlowID=" + escape(FlowID),
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                {
+                    label: '流程类别', name: 'lclb', index: 'lclb', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        var lclb = "";
+                        switch (cellvalue) {
+                            case "0":
+                                lclb = "管委会";
+                                break;
+                            case "1":
+                                lclb = "国有公司";
+                                break;
+                            case "2":
+                                lclb = "明大绿和";
+                                break;
+                            case "100":
+                                lclb = "合计";
+                                break;
+                            default:
+                                break;
+                        }
+                        return lclb;
+                    }
+                },
+                {
+                    label: '日期', name: 'rq', index: 'rq', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '编号', name: 'bh', index: 'bh', width: 0, align: 'left',sortable: true  },
+                { label: '拨付主体', name: 'bfzt', index: 'bfzt', width: 0, align: 'left',sortable: true  },
+                { label: '收款主体', name: 'skzt', index: 'skzt', width: 0, align: 'left',sortable: true  },
+                { label: '合同编号', name: 'htbh', index: 'htbh', width: 0, align: 'left',sortable: true  },
+                { label: '合同金额', name: 'htje', index: 'htje', width: 0, align: 'left',sortable: true  },
+                { label: '合同履行进度', name: 'htlxjd', index: 'htlxjd', width: 0, align: 'left',sortable: true  },
+                { label: '审计确认合同金额', name: 'sjqrhtje', index: 'sjqrhtje', width: 0, align: 'left', sortable: true },
+                { label: '累计已支付金额', name: 'ljyzfje', index: 'ljyzfje', width: 0, align: 'left', sortable: true },
+                { label: '本次申请支付金额', name: 'bcsqzfje', index: 'bcsqzfje', width: 0, align: 'left', sortable: true },
+
+         ],
+            pager: "",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            rowNum: 15, //每页显示记录数
+            viewrecords: true, //是否显示行数
+            rowList: [15, 30, 45, 60], //可调整每页显示的记录数
+            footerrow: true,
+            gridComplete: function () {
+                //合计
+                $(this).footerData("set", {
+                    "lclb": "100",
+                    "htje": $(this).getCol("htje", false, "sum"),
+                    "sjqrhtje": $(this).getCol("sjqrhtje", false, "sum"),
+                    "ljyzfje": $(this).getCol("ljyzfje", false, "sum"),
+                    "bcsqzfje": $(this).getCol("bcsqzfje", false, "sum")
+                   
+                });
+            }
+
+        });
+        //表头合并
+        $("#gridTable").jqGrid('setGroupHeaders', {
+            useColSpanStyle: false,
+            groupHeaders: [
+              { startColumnName: 'lclb', numberOfColumns: 11, titleText: '资金拨付统计报表' }
+            ]
+        });
+}
+  
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_ZJBF/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 800, 450, function (iframe) {
+                top.frames[iframe].AcceptClick();
+            });
+        }
+    }
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //搜索
+    function btn_Search() {
+         var starttime = $("#StartTime").val();
+        var endtime = $("#EndTime").val() + " 23:59:59";
+        var keyword = $("#keyword").val();
+        var lclb = $("#lclb").val();
+        var bfzt = $("#bfzt").val();
+        var skzt = $("#skzt").val();
+        var htbh = $("#htbh").val();
+        var sjqk = $("#sjqk").val();
+        var FlowID = '@ViewBag.FlowID';
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_ZJBF/GridPageListJsonPrint")?lclb=" + lclb + "&bfzt=" + bfzt + "&skzt=" + skzt + "&htbh=" + htbh + "&sjqk=" + sjqk + "&starttime=" + starttime + "&endtime=" + endtime + "&keyword=" + keyword + '&FlowID=' + escape(FlowID), page: 1
+    }).trigger('reloadGrid');
+    }
+
+    //要打印数据源，子页面调用的函数
+    function PrintDataSource() {
+        var titleModel = "<td style=\"text-align:center;font-weight:bold;font-size:20px\" colspan='11'>资金拨付统计报表</td></tr><tr>";
+        var columnModel = $("#gridTable").jqGrid('getGridParam', 'colModel');
+        var dataModel = $("#gridTable").jqGrid("getRowData");
+        var footerData = $("#gridTable").jqGrid("footerData");
+        var JsonData = {
+            titleModel: titleModel,
+            columnModel: columnModel,
+            dataModel: dataModel,
+            footerData: footerData
+        }
+        return JsonData;
+    }
+    //点击打印
+    function btn_Print() {
+        PrintDialog("/Utility/PrintPage", "PrintPage", "打印当前页", 1200, 500, function (iframe) {
+            iframe.SubmitPrint();
+        });
+    }
+    //导出Excel
+    function btn_derive() {
+        SetDeriveExcel("#gridTable", "资金拨付报表");
+        openDialog("/CommonModule/ExcelImport/DeriveDialog", "DeriveDialog", "资金拨付报表导出", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">事务交办</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <select id="lclb"  type="text" class="form-control" ></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <input id="bfzt" type="text" class="form-control" placeholder="拨付主体">
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <input id="skzt" type="text" class="form-control" placeholder="收款主体">
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <input id="htbh" type="text" class="form-control" placeholder="合同编号">
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <input id="sjqk" type="text" class="form-control" placeholder="审计情况">
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDate(-7)" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                    </div>
+                </div>
+
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keyword" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:30px;right:20px;margin-top:170px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

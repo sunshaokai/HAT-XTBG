@@ -1,0 +1,97 @@
+@{
+    ViewBag.Title = "房间管理";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var floorid = GetQuery('floorid');//主键
+    var roomid = GetQuery('roomid');//主键
+    $(function () {
+        SpecialControl();
+        BindDropItem("#catalog", "房间类型", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!roomid) {
+            AjaxJson("/dorm/building_area/SetFormNew", { roomid: roomid }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["floor_id"] = floorid;
+        AjaxJson("/dorm/building_area/SubmitFormRoom?roomid=" + roomid, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].Replace();
+            closeDialog();
+        });
+    }
+    //特殊控件
+    function SpecialControl() {
+        //鞋码
+        $("input[name='capacity']").TouchSpin({
+            max: 10,
+            min: 0,
+            step: 1,
+            postfix: '人'
+        });
+
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;margin:10px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <form id="form1" style="margin: 1px">
+            <div id="message" style="display: none"></div>
+            <div class="row" style="margin-top:20px;">
+                <div class="col-xs-6" style="padding-right:0;">
+                    <div class="form-group">
+                        <label class="control-label">
+                            房间名称
+                            <span class="required" aria-required="true"> * </span>
+                        </label>
+                        <div class="input-icon right">
+                            <i class="fa"></i>
+                            <input id="name" name="name" type="text" class="form-control" placeholder="请输入房间名称" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6" style="padding-right:0;">
+                    <div class="form-group">
+                        <label class="control-label">
+                            房间类型
+                            <span class="required" aria-required="true"> * </span>
+                        </label>
+                        <div class="input-icon right">
+                            <select id="catalog" name="catalog" type="text" class="form-control" placeholder="请输入房间名称"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:20px;">
+                <div class="col-xs-12" style="padding-right:0;">
+                    <label class="control-label">
+                        房间人数
+                        <span class="required" aria-required="true"> * </span>
+                    </label>
+                    <div class="form-group">
+                        <div class="input-icon right">
+                            <i class="fa"></i>
+                            <input id="capacity" name="capacity" type="text" class="form-control" value="0" />
+                        </div>
+                    </div>
+                </div>
+               
+            </div>
+
+
+            
+        </form>
+    </div>
+</div>

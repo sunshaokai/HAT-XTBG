@@ -1,0 +1,49 @@
+﻿@{
+        ViewBag.Title = "";
+        Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+    }
+    <script src="~/Content/Scripts/grid/CreateControl.js"></script>
+    <script>
+        var MainId = GetQuery('MainId');
+        $(function () {
+            btn_Search();
+        })
+
+        //搜索
+        function btn_Search() {
+            //ReportViewer.Stop();
+
+            //ReportViewer.Report.ParameterByName("mainid").AsString = MainId;
+            //ReportViewer.Start();
+    
+            ReportViewer.Report.OnTextBoxGetDisplayText = TextBoxGetDisplayText;
+
+            ReportViewer.Start();
+        }
+
+
+        function TextBoxGetDisplayText(Sender) {
+            //实现事件响应脚本代码
+            var Report = ReportViewer.Report;
+
+            if (Sender.Name == "MainId") {
+                var MainId = Report.ParameterByName("MainId").AsString;
+                Sender.DisplayText = MainId;
+
+            }
+        }
+    </script>
+
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:10px;z-index:0">
+                <script type="text/javascript">
+                    CreateDisplayViewerEx("100%", "100%", "/Content/Report/PMC/WIPReport.grf", "", true, "<param name=ny value=1>");
+                </script>
+            </div>
+            <div style="width:100%;height:20px;position:absolute;top:0;bottom:0"></div>
+        </div>
+    </div>
+</div>
+

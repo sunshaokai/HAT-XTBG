@@ -1,0 +1,263 @@
+﻿@{
+    ViewBag.Title = "生产看板";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var count = 1;
+    var Start = 0;
+    var End = 1;
+    var InitEnd = 1;
+    var allCount = 0;
+    $(function () {
+        LoadData1();
+    })
+   
+    @*function LoadData() {
+        AjaxJson("/ISS/ISS_Softwarerenewal/BindSCPGDLB", { Start: Start, End: InitEnd * count }, function (data) {
+            if (data.Message == "") {
+                count = 1;
+                Start = 0;
+                End = InitEnd;
+            } else {
+                $("#Sy").html('');
+                $("#Sy").append(data.Message);
+                End = InitEnd * count;
+                Start = End;
+                count++;
+            }
+            allCount = '@ViewBag.Count';
+        });
+    }*@
+
+    function LoadData1() {
+        AjaxJsonNotAlert("/ISS/ISS_Softwarerenewal/BindSCPGDLB", { Start: Start, End: InitEnd * count }, function (data) {
+            if (data.rows.length == "") {
+                count = 1;
+                Start = 0;
+                End = InitEnd;
+            } else {
+                $("#sb").text('');
+                $("#entname").text('');
+                $("#yg").text('');
+                $("#pc").text('');
+                $("#jhdq").text('');
+                $("#dqwc").text('');
+                $("#yjwc").text('');
+                $("#yjyk").text('');
+
+                $("#avatar").attr("src", data.rows[0].zp);
+                $("#sb").append(data.rows[0].devicename);
+                $("#entname").text(data.rows[0].name);
+                $("#yg").text(data.rows[0].name);
+                $("#pc").text(data.rows[0].pcsl);
+                $("#jhdq").text(data.rows[0].llz);
+                $("#dqwc").text(data.rows[0].sssl);
+                $("#yjwc").text(data.rows[0].azmqxlkwcl);
+                $("#yjyk").text(data.rows[0].yk);
+                if (parseInt(data.rows[0].sssl == "" ? "0" : data.rows[0].sssl) >= parseInt(data.rows[0].llz == "" ? "0" : data.rows[0].llz))
+                {
+                    $('.form-body').attr("style", "background-color:white;color:black;");
+                } else {
+                    $('.form-body').attr("style", "background-color:red;color:white;");
+                }
+                
+                End = InitEnd * count;
+                Start = End;
+                count++;
+            }
+            allCount = '@ViewBag.Count';
+        });
+    }
+    setInterval('LoadData1()', 3000);
+    </script>
+<style>
+    .control-label {
+    margin-top: 1px;
+    font-weight: normal;
+    font-size: 40px;
+}
+    .form-horizontal .form-group .form-control-static {
+    font-weight: 600;
+    font-size: 60px;
+}
+    /*.portlet.light .portlet-form .form-body, .portlet.light .form .form-body {
+    padding-left: 0;
+    background-color: red;
+    color: white;
+    padding-right: 0;
+}*/
+</style>
+<div class="row">
+    <div class="col-md-12">
+        <div class="profile-sidebar">
+            <div class="portlet light profile-sidebar-portlet ">
+                <div class="profile-userpic">
+                    <img id="avatar" src="~/Content/Metronic/Custom/images/enterprise.png" class="img-responsive" style="border-radius:0!important;width:200%;height:200%" alt="">
+                </div>
+                <div class="profile-usertitle">
+                    <div id="entname" class="profile-usertitle-name">用户姓名</div>
+                </div>
+            </div>
+        </div>
+        <div class="profile-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="portlet light">
+                        <div class="portlet-title">
+                            <div class="caption">
+                                <i class="fa fa-building-o font-blue-madison"></i>
+                                <span class="caption-subject font-blue-madison bold uppercase">工单信息</span>
+                                <span class="caption-helper hide"></span>
+                            </div>
+                        </div>
+                        <div class="portlet-body form">
+                            <form class="form-horizontal" role="form" style="font-size:40px">
+                                <div class="form-body">
+                                    <div class="row">
+                                        <div class="col-xs-12">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-5">操作</br>设备</label>
+                                                <div class="col-xs-7">
+                                                    <p id="sb" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-5">操作</br>员工</label>
+                                                <div class="col-xs-7">
+                                                    <p id="yg" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-5">当班</br>排产</label>
+                                                <div class="col-xs-7">
+                                                    <p id="pc" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-5">计划</br>当前</label>
+                                                <div class="col-xs-7">
+                                                    <p id="jhdq" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-5">当前</br>完成</label>
+                                                <div class="col-xs-7">
+                                                    <p id="dqwc" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-5">预计</br>完成</label>
+                                                <div class="col-xs-7">
+                                                    <p id="yjwc" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-6">
+                                            <div class="form-group">
+                                                <label class="control-label col-xs-5">预计</br>盈亏</label>
+                                                <div class="col-xs-7">
+                                                    <p id="yjyk" class="form-control-static"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*<html>
+<head>
+    <meta charset="utf-8">
+    <title>生产看板</title>
+    <style type="text/css">
+        #table thead th {
+            background-color: rgb(156, 186, 95);
+            color: black;
+            border-bottom-width: 0;
+        }
+
+        /* Column Style */
+        #table td {
+            color: #000;
+        }
+        /* Heading and Column Style */
+        #table tr, #table th {
+            border-width: 1px;
+            border-style: solid;
+            border-color: rgb(156, 186, 95);
+        }
+
+        /* Padding and font style */
+        #table td, #table th {
+            padding: 5px 10px;
+            font-size: 45px;
+            font-family: Verdana;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="content">
+        <table id="table" width="100%" height="100%" border="1" cellpadding="0" cellspacing="1" align="center" >
+            <thead>
+                <tr align="center" style="height:70px">
+                    <th style="font-size:30px;text-align:center;width:20%">设备</th>
+                    <th style="font-size:30px;text-align:center;width:20%">员工</th>
+                    <th style="font-size:30px;text-align:center;width:10%">排产</th>
+                    <th style="font-size:30px;text-align:center;width:15%">计划当前</th>
+                    <th style="font-size:30px;text-align:center;width:15%">当前完成</th>
+                    <th style="font-size:30px;text-align:center;width:10%">预计完成</th>
+                    <th style="font-size:30px;text-align:center;width:10%">预计盈亏</th>
+                </tr>
+            </thead>
+            <tfoot id="Sy">
+
+            </tfoot>
+        </table>
+        <table id="table2" width="100%" height="100%" border="1" cellpadding="0" cellspacing="1" align="center">
+            <thead>
+                <tr align="center" style="height:70px">
+                    <th style="font-size:30px;text-align:center;width:20%">设备</th>
+                    <th style="font-size:30px;text-align:center;width:20%">员工</th>
+                    <th style="font-size:30px;text-align:center;width:10%">排产</th>
+                    <th style="font-size:30px;text-align:center;width:15%">计划当前</th>
+                    <th style="font-size:30px;text-align:center;width:15%">当前完成</th>
+                    <th style="font-size:30px;text-align:center;width:10%">预计完成</th>
+                    <th style="font-size:30px;text-align:center;width:10%">预计盈亏</th>
+                </tr>
+            </thead>
+            <tfoot id="Sy1">
+
+            </tfoot>
+        </table>
+    </div>
+</body>
+</html>*@
+
+
+
+
+

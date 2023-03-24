@@ -1,0 +1,231 @@
+﻿
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=7" />
+    <meta name="description" content="我的导航，个性网址导航" />
+    <title>汉捷实时链接大全</title>
+
+    <link href="~/Scripts/Excelcss/style.css" rel="stylesheet" />
+    <link href="~/Scripts/Excelcss/ws.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    @*<script src="~/Scripts/script.js"></script>*@
+    <base target="_blank" />
+    <script>
+        var BaiduTn = { pid: "sogou-site-220c77af02f8ad85", ie: "utf-8" };
+        var wdwd = window.document.width || document.documentElement.clientWidth;
+
+        (function () {
+
+
+
+            if (wdwd > 1280) {
+                var link = document.createElement('link');
+                link.href = 'css/ws.css?v2013';
+                //link.rel = "stylesheet";
+                var h = document.getElementsByTagName('base')[0];
+                h.parentNode.insertBefore(link, h);
+            };
+
+
+
+        })();
+        function killErrors() {
+            return true;
+        }
+        window.onerror = killErrors;
+    </script>
+    <style type="text/css">
+        #cz {
+            left: 200px;
+        }
+    </style>
+
+</head>
+
+
+
+<body>
+    <div id="top">
+        <div class="wrapper">
+            <h1 style="text-align:center">快速连接大全</h1>
+        </div>
+    </div>
+    <div class="wrapper">
+
+        <div class="search fl" id="cz" style="">
+            <div class="serCam">
+                <b id="meth">关键字</b><i></i>
+
+            </div>
+
+            <input type="text" name="query" id="searchWord" autocomplete="off" />
+            <button type="submit" id="searchSubmit">搜 索</button>
+            <div id="parms">
+                <input type="hidden" value="" name="pid" />
+                <input type="hidden" value="utf-8" name="ie" />
+            </div>
+            <br />
+            <br />
+            <br />
+            <br />
+        </div>
+
+        <div id="fid" class="content clearfix">
+
+
+        </div>
+
+
+    </div>
+
+
+    <script src="~/Scripts/jquery-3.3.1.js"></script>
+
+</body>
+</html>
+<script type="text/javascript">
+    (function () {
+        AjaxJson("/ISS/ISS_Skype/SsljShow", {}, function (data) {
+            $("#fid").append(data.Message);
+        })
+        function  fuzzyQuery(list, keyWord) {
+            var arr = [];
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].split(keyWord).length > 1) {
+                    arr.push(list[i]);
+                }
+            }
+            return arr;
+        }
+        $("#searchSubmit").click(function (data) {
+            $('#休假数据').css('color', 'black');
+            $('#欠班数据').css('color', 'black');
+            $('#招聘状态日报').css('color', 'black');
+            $('#PR状态日报').css('color', 'black');
+            $('#报价申请日报').css('color', 'black');
+            $('#CW产线工件核计').css('color', 'black');
+            $('#SWA产线工件核计').css('color', 'black');
+            $('#库存欠货总表').css('color', 'black');
+            $('#开灯下工单').css('color', 'black');
+            $('#8D实时页面').css('color', 'black');
+            $('#销售项目进度表').css('color', 'black');
+            $('#生产例会').css('color', 'black');
+            $('#最大班产').css('color', 'black');
+            $('#核准工单通知').css('color', 'black');
+            $('#叶轮涂油状态实时数据').css('color', 'black');
+            $('#锻件寄存统计表').css('color', 'black');
+            $('#实时页面').css('color', 'black');
+            $('#国内订单汇总').css('color', 'black');
+            $('#国内订单汇总历史').css('color', 'black');
+            $('#国内报价要求').css('color', 'black');
+            $('#国内报价要求历史').css('color', 'black');
+            $('#销售报价流程节点').css('color', 'black');
+            $('#QA巡检报告推送').css('color', 'black');
+            $('#协同办公').css('color', 'black');
+            $('#EFlow系统').css('color', 'black');
+            $('#OA办公').css('color', 'black');
+            $('#Windchill系统').css('color', 'black');
+            $('#销售项目历史数据系统').css('color', 'black');
+            $('#供应商准时到货率').css('color', 'black');
+            $('#排产计划').css('color', 'black');
+            $('#未来三周设备使用率').css('color', 'black');
+            
+            debugger
+            var keyval = $("#searchWord").val();
+            if ("协同办公".indexOf(keyval) >= 0) {
+                $('#协同办公').css('color', 'red');
+            }
+            if ("EFlow系统".indexOf(keyval) >= 0) {
+                $('#EFlow系统').css('color', 'red');
+            }
+            if ("OA办公".indexOf(keyval) >= 0) {
+                $('#OA办公').css('color', 'red');
+            }
+            if ("Windchill系统".indexOf(keyval) >= 0) {
+                $('#Windchill系统').css('color', 'red');
+            }
+            if ("休假数据".indexOf(keyval) >= 0) {
+                $('#休假数据').css('color', 'red');
+            }
+            if ("欠班数据".indexOf(keyval)>=0) {
+                $('#欠班数据').css('color', 'red');
+            }
+            if ("招聘状态日报".indexOf(keyval) >= 0) {
+                $('#招聘状态日报').css('color', 'red');
+            }
+            if ("PR状态日报".indexOf(keyval) >= 0) {
+                $('#PR状态日报').css('color', 'red');
+            }
+            if ("报价申请日报".indexOf(keyval) >= 0) {
+                $('#报价申请日报').css('color', 'red');
+            }
+            if ("CW产线工件核计".indexOf(keyval) >= 0) {
+                $('#CW产线工件核计').css('color', 'red');
+            }
+            if ("SWA产线工件核计".indexOf(keyval) >= 0) {
+                $('#SWA产线工件核计').css('color', 'red');
+            }
+            if ("库存欠货总表".indexOf(keyval) >= 0) {
+                $('#库存欠货总表').css('color', 'red');
+            }
+            if ("开灯下工单".indexOf(keyval) >= 0) {
+                $('#开灯下工单').css('color', 'red');
+            }
+            if ("销售项目进度表".indexOf(keyval) >= 0) {
+                $('#销售项目进度表').css('color', 'red');
+            }
+            if ("生产例会".indexOf(keyval) >= 0) {
+                $('#生产例会').css('color', 'red');
+            }
+            if ("最大班产".indexOf(keyval) >= 0) {
+                $('#最大班产').css('color', 'red');
+            }
+            if ("核准工单通知".indexOf(keyval) >= 0) {
+                $('#核准工单通知').css('color', 'red');
+            }
+            if ("叶轮涂油状态实时数据".indexOf(keyval) >= 0) {
+                $('#叶轮涂油状态实时数据').css('color', 'red');
+            }
+            if ("锻件寄存统计表".indexOf(keyval) >= 0) {
+                $('#锻件寄存统计表').css('color', 'red');
+            }
+            if ("8D实时页面".indexOf(keyval) >= 0) {
+                $('#8D实时页面').css('color', 'red');
+            }
+            if ("国内订单汇总".indexOf(keyval) >= 0) {
+                $('#国内订单汇总').css('color', 'red');
+            }
+            if ("国内订单汇总历史".indexOf(keyval) >= 0) {
+                $('#国内订单汇总历史').css('color', 'red');
+            }
+            if ("国内报价要求".indexOf(keyval) >= 0) {
+                $('#国内报价要求').css('color', 'red');
+            }
+            if ("国内报价要求历史".indexOf(keyval) >= 0) {
+                $('#国内报价要求历史').css('color', 'red');
+            }
+            if ("销售报价流程节点".indexOf(keyval) >= 0) {
+                $('#销售报价流程节点').css('color', 'red');
+            }
+            if ("QA巡检报告推送".indexOf(keyval) >= 0) {
+                $('#QA巡检报告推送').css('color', 'red');
+            }
+            if ("销售项目历史数据".indexOf(keyval) >= 0) {
+                $('#销售项目历史数据').css('color', 'red');
+            }
+            if ("供应商准时到货率".indexOf(keyval) >= 0) {
+                $('#供应商准时到货率').css('color', 'red');
+            }
+            if ("排产计划".indexOf(keyval) >= 0) {
+                $('#排产计划').css('color', 'red');
+            }
+            if ("未来三周设备使用率".indexOf(keyval) >= 0) {
+                $('#未来三周设备使用率').css('color', 'red');
+            }
+            
+        })
+    })();
+</script>

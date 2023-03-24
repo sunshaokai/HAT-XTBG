@@ -1,0 +1,207 @@
+@{
+    ViewBag.Title = "HR_YGXZ[HR_YGXZ]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#year", "年度", "==请选择==");
+        BindDropItem("#month", "月度", "==请选择==");
+        $("#year").val((new Date).getFullYear());
+        $("#month").val((new Date).getMonth() + 1);
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_YGXZ/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var jbgz = parseFloat($("#jbgz").val());
+        var khgz = parseFloat($("#khgz").val());
+        var bt = parseFloat($("#bt").val());
+        var grsbze = parseFloat($("#gryl").val()) + parseFloat($("#grylbx").val()) + parseFloat($("#grsybx").val());
+        var grgjjze = parseFloat($("#grgjj").val());
+        var gs = parseFloat($("#gs").val());
+        var qt = parseFloat($("#other").val());
+        $("#sfgz").val(jbgz + khgz + bt - grsbze - grgjjze - gs - qt);//实发工资
+        var postData = GetWebControls("#form1");
+       
+        AjaxJson("/HR/HR_YGXZ/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var year = $("#year").val();
+        var month = $("#month").val();
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=userid&NameControl=username&FrameName=Form";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+
+            AjaxJson("/HR/HR_YGXZ/GetUserInfoByUserID?userid=" + $("#userid").val()+"&year="+year+"&month="+month, {}, function (data) {
+                if (data.userinfo != null) {
+                    var khgz = 0;
+                    if (data.ygjx != null) {
+                        khgz = (parseFloat(data.ygjx.addf == null ? "0" : data.ygjx.addf) - parseFloat(data.ygjx.offf == null ? "0" : data.ygjx.offf)) * 10;
+                    }
+                    $("#khgz").val(khgz);//考核工资
+
+                    $("#jbgz").val(data.userinfo.xrzxz);//基本工资
+                    $("#sbjfjs").val(data.userinfo.grsbh);//个人社保缴费基数
+                   
+                    $("#dwyl").val(parseFloat(data.userinfo.grsbh) * 0.19);//单位养老保险
+                    $("#gryl").val(parseFloat(data.userinfo.grsbh) * 0.08);//个人养老保险
+                    $("#dwylbx").val(parseFloat(data.userinfo.grsbh) * 0.08);//单位医疗保险
+                    $("#grylbx").val(parseFloat(data.userinfo.grsbh) * 0.02 + 5);//个人医疗保险
+                    $("#dwsybx").val(parseFloat(data.userinfo.grsbh) * 0.01);//单位失业金
+                    $("#grsybx").val(parseFloat(data.userinfo.grsbh) * 0.005);//个人失业金
+                    $("#dwgsbx").val(parseFloat(data.userinfo.grsbh) * 0.015);//单位工伤保险
+                    $("#swbx").val(parseFloat(data.userinfo.grsbh) * 0.005);//单位生育保险
+                  
+                    //个人社保总额
+                    var grsbze = parseFloat(data.userinfo.grsbh) * 0.08+parseFloat(data.userinfo.grsbh) * 0.02 + 5+parseFloat(data.userinfo.grsbh) * 0.005;
+
+                    $("#gjjjs").val(data.userinfo.gjjzh);//公积金缴费基数
+                    $("#dwgjj").val(parseFloat(data.userinfo.gjjzh) * 0.12);//单位公积金
+                    var grgjjze = parseFloat(data.userinfo.gjjzh) * 0.12;
+                    $("#grgjj").val(grgjjze);//个人公积金
+
+                    $("#gs").val(data.gs);
+                    $("#sfgz").val(parseFloat(data.userinfo.xrzxz) + khgz + parseFloat($("#bt").val()) - grsbze - grgjjze - parseFloat($("#gs").val()) - parseFloat($("#other").val()));//实发工资
+                }
+            });
+
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>年份：</th>
+            <td class='formValue'>
+                <select id="year" class="txt"  datacol="yes" err="年份" checkexpession="NotNull" ></select>
+            </td>
+            <th class='formTitle required'>月份：</th>
+            <td class='formValue'>
+                <select id="month" class="txt"  datacol="yes" err="月份" checkexpession="NotNull" ></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>选择员工：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="username" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly"   datacol="yes" err="员工" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>基本工资：</th>
+            <td class='formValue'>
+                <input id="jbgz" maxlength=18 type="text" class="txt" readonly="readonly"  datacol="yes" err="基本工资" checkexpession="isZs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>考核工资：</th>
+            <td class='formValue'>
+                <input id="khgz" maxlength=18 type="text" class="txt"  />
+            </td>
+            <th class='formTitle '>补贴：</th>
+            <td class='formValue'>
+                <input id="bt" maxlength=18 type="text" class="txt"  value="0"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>社保缴费基数：</th>
+            <td class='formValue'>
+                <input id="sbjfjs" maxlength=18 type="text" class="txt" readonly="readonly"  datacol="yes" err="社保缴费基数" checkexpession="isZs"/>
+            </td>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>单位养老保险：</th>
+            <td class='formValue'>
+                <input id="dwyl" maxlength=18 type="text" class="txt"   datacol="yes" err="单位养老保险" checkexpession="isZs" />
+            </td>
+            <th class='formTitle required'>个人养老保险：</th>
+            <td class='formValue'>
+                <input id="gryl" maxlength=18 type="text" class="txt"  datacol="yes" err="个人养老保险" checkexpession="isZs"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>单位医疗保险：</th>
+            <td class='formValue'>
+                <input id="dwylbx" maxlength=18 type="text" class="txt"  datacol="yes" err="单位医疗保险" checkexpession="isZs"  />
+            </td>
+            <th class='formTitle required'>个人医疗保险：</th>
+            <td class='formValue'>
+                <input id="grylbx" maxlength=18 type="text" class="txt"  datacol="yes" err="个人医疗保险" checkexpession="isZs"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>单位失业保险：</th>
+            <td class='formValue'>
+                <input id="dwsybx" maxlength=18 type="text" class="txt"  datacol="yes" err="单位失业保险" checkexpession="isZs"  />
+            </td>
+            <th class='formTitle required'>个人失业保险：</th>
+            <td class='formValue'>
+                <input id="grsybx" maxlength=18 type="text" class="txt"  datacol="yes" err="个人失业保险" checkexpession="isZs"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>单位工商保险：</th>
+            <td class='formValue'>
+                <input id="dwgsbx" maxlength=18 type="text" class="txt"  datacol="yes" err="单位工商保险" checkexpession="isZs"  />
+            </td>
+            <th class='formTitle required'>单位生育保险：</th>
+            <td class='formValue'>
+                <input id="swbx" maxlength=18 type="text" class="txt"  datacol="yes" err="单位生育保险" checkexpession="isZs"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>公积金基数：</th>
+            <td class='formValue'>
+                <input id="gjjjs" maxlength=18 type="text" class="txt" readonly="readonly"  datacol="yes" err="公积金基数" checkexpession="isZs"/>
+            </td>
+            <th class='formTitle '></th>
+            <td class='formValue'></td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>单位公积金：</th>
+            <td class='formValue'>
+                <input id="dwgjj" maxlength=18 type="text" class="txt"  datacol="yes" err="单位公积金" checkexpession="isZs"/>
+            </td>
+            <th class='formTitle required'>个人公积金：</th>
+            <td class='formValue'>
+                <input id="grgjj" maxlength=18 type="text" class="txt"  datacol="yes" err="个人公积金" checkexpession="isZs"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>个税：</th>
+            <td class='formValue'>
+                <input id="gs" maxlength=18 type="text" class="txt" value="0"  datacol="yes" err="个税" checkexpession="isZs"/>
+            </td>
+            <th class='formTitle '>其他：</th>
+            <td class='formValue'>
+                <input id="other" maxlength=18 type="text" class="txt"  value="0"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>实发工资：</th>
+            <td class='formValue'>
+                <input id="sfgz" maxlength=18 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '></th>
+            <td class='formValue'></td>
+        </tr>
+    </table>
+</form>

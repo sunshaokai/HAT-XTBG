@@ -1,0 +1,67 @@
+﻿@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var gdh = GetQuery('gdh');//主键
+    $(function () {
+      InitControl();
+    })
+    ////得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetFormTo", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_PMCSCPG/SubmitFormTo?KeyValue=" + KeyValue+"&gdh="+gdh, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowloadSubgrid();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>原材料规格：</th>
+            <td class='formValue'>
+                <input id="yclgg" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>原材料供应商：</th>
+            <td class='formValue'>
+                <input id="yclgys" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>入库批次号：</th>
+            <td class='formValue'>
+                <input id="rkpch" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>炉批号：</th>
+            <td class='formValue'>
+                <input id="lph" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>原材料状态：</th>
+            <td class='formValue'>
+                <input id="yclzt" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>重量/个数：</th>
+            <td class='formValue'>
+                <input id="zl" maxlength=50 type="text" class="txt" />
+
+            </td>
+        </tr>
+    </table>
+</form>

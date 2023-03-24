@@ -1,0 +1,52 @@
+﻿@{
+    ViewBag.Title = "奖金》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {      
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_XinZhiPlay/SetBoFormNew", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['Date'] = formatDate(data['Date'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<div style="margin: 1px; margin-bottom: 0px;">
+    <table class="form">
+        <tr>
+            <th class="formTitle">姓名：</th>
+            <td class="formValue">
+                <label id="RealName"></label>
+            </td>
+            <th class="formTitle">工号：</th>
+            <td class="formValue">
+                <label id="Code"></label>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">奖金：
+            </th>
+            <td class="formValue" colspan="5">
+                <label id="Bonus"></label>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">时间：</th>
+            <td class="formValue">
+                <label id="Date"></label>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">奖金项目：
+            </th>
+            <td class="formValue" colspan="5">
+                <label id="BonusProject"></label>
+            </td>
+        </tr>
+    </table>
+</div>

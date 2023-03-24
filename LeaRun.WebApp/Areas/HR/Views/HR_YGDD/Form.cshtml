@@ -1,0 +1,165 @@
+﻿@{
+    ViewBag.Title = "HR_YGDD[员工调动]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#ddyy", "调动原因", "==调动原因==");
+        BindCombobox();
+        InitControl();
+        $('#xbmid').change(function () {
+            $('#xbmname').val($('#xbmid option:selected').text());//选中的文本
+            BindPost();
+        })
+        $('#xgwid').change(function () {
+            $("#xgwname").val($('#xgwid option:selected').text());
+        })
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_YGDD/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['ddsj'] = formatDate(data['ddsj'], 'yyyy-MM-dd  hh:mm:ss');
+                BindDepartment();
+                SetWebControls(data);
+                BindPost();
+                $("#xgwid").val(data['xgwid']);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_YGDD/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#xcompanyname").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#xcompanyid").val(item.id);
+                    $('#xcompanyname').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+        };
+        $("#comboBoxTree" + objId).treeview(itemtree);
+    })
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#xbmid").html("");
+        $("#xbmid").append("<option value=''>==部门==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#xcompanyid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#xbmid").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+
+    //岗位下拉框
+    function BindPost() {
+        $("#xgwid").html("");
+        $("#xgwid").append("<option value=''>==岗位==</option>");
+        AjaxJson("/CommonModule/Post/ListJson", { DepartmentId: $("#xbmid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#xgwid").append($("<option></option>").val(DataJson[i].postid).html(DataJson[i].fullname));
+            });
+        })
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=userid&NameControl=username&FrameName=Form";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+
+            AjaxJson("/HR/HR_YGDD/GetUserInfoByUserID", { userId: $("#userid").val() }, function (DataJson) {
+                $("#ycompanyid").val(DataJson.companyid);
+                $("#ycompanyname").val(DataJson.companyname);
+                $("#ybmid").val(DataJson.departid);
+                $("#ybmname").val(DataJson.departname);
+                $("#ygwid").val(DataJson.gwid);
+                $("#ygwname").val(DataJson.gwname);
+            })
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>调动编号：</th>
+            <td class='formValue' colspan="3">
+                <input id="ddbh" maxlength=100 type="text" class="txt"  datacol="yes" err="调动编号" checkexpession="NotNull"   />
+            </td>
+            <th class='formTitle required'>调动时间：</th>
+            <td class='formValue' colspan="3">
+                <input id="ddsj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" datacol="yes" err="调动时间" checkexpession="NotNull" />
+            </td> 
+        </tr>
+        <tr>
+            <th class='formTitle required'>职工姓名：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="username" maxlength=50 type="text" class="txt" datacol="yes" err="职工姓名" onclick="selectName()" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>原公司名称：</th>
+            <td class='formValue'>
+                <input id="ycompanyid" type="hidden" class="txt" hidden="hidden" />
+                <input id="ycompanyname" type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>原部门名称：</th>
+            <td class='formValue'>
+                <input id="ybmid" maxlength=36 type="text" class="txt" hidden="hidden" />
+                <input id="ybmname" type="text" class="txt" readonly="readonly"/>
+            </td>
+
+            <th class='formTitle '>原岗位名称：</th>
+            <td class='formValue'>
+                <input id="ygwid" maxlength=36 type="text" class="txt" hidden="hidden" />
+                <input id="ygwname" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>现公司名称：</th>
+            <td class='formValue' colspan="3">
+                <input id="xcompanyid" type="hidden" class="txt" />
+                <input id="xcompanyname" type="text" class="txt icontree" datacol="yes" err="现公司名称" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>现部门名称：</th>
+            <td class='formValue'>
+                <input id="xbmname" maxlength=50 type="text" class="txt"  hidden="hidden"/>
+                <select id="xbmid" class="txt" datacol="yes" err="现部门名称" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>现岗位名称：</th>
+            <td class='formValue'>
+                <select id="xgwid" class="txt" datacol="yes" err="现岗位名称" checkexpession="NotNull"></select>
+                <input id="xgwname" maxlength=50 type="text" class="txt" hidden="hidden"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>调动原因：</th>
+            <td class='formValue' colspan="7">
+                <select id="ddyy" class="txt" datacol="yes" err="调动原因" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="7">
+                <textarea id="remark" class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

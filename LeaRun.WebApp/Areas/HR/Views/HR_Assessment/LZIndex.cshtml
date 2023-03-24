@@ -1,0 +1,109 @@
+﻿@{
+    ViewBag.Title = "HR_Assessment[HR_Assessment]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_Assessment/GridPageJsonNewLZ")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '邮件标题', name: '邮件标题', index: '邮件标题', width: 0, align: 'left', sortable: true },
+                    { label: '邮件内容', name: '文件内容', index: '文件内容', width: 300, align: 'left', sortable: true },
+                    { label: '日期', name: '日期', index: '日期', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '主管审批', name: '主管审批', index: '主管审批', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == "") {
+                                return "<span style='color:red'>待审批</span>";
+                            }
+                            return "<span style='color:blue'>" + cellvalue + "</span>";
+
+                        }
+                    },
+                    {
+                        label: '人事审批', name: '人事审批', index: '人事审批', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == "") {
+                                return "<span style='color:red'>待审批</span>";
+                            }
+                            return "<span style='color:blue'>" + cellvalue + "</span>";
+
+                        }
+                    },
+                    {
+                        label: 'CEO审批', name: 'ceo审批', index: 'ceo审批', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == "") {
+                                return "<span style='color:red'>待审批</span>";
+                            }
+                            return "<span style='color:blue'>" + cellvalue + "</span>";
+
+                        }
+                    },
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_Assessment/GridPageJsonNew")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

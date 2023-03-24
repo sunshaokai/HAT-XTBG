@@ -1,0 +1,137 @@
+@{
+    ViewBag.Title = "HR_Tax[税前后增减项]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#yearSelect", "年度", "==请选择==");
+        BindDropItem("#monthSelect", "月度", "==请选择==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/HR/HR_Tax/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '年', name: 'year', index: 'year', width: 0, align: 'left',sortable: true  },
+                { label: '月', name: 'month', index: 'month', width: 0, align: 'left',sortable: true  },
+                { label: '姓名', name: 'realname', index: 'realname', width: 0, align: 'left',sortable: true  },
+                { label: '工号', name: 'code', index: 'code', width: 0, align: 'left',sortable: true  },
+                { label: '金额', name: 'date', index: 'date', width: 0, align: 'left',sortable: true  },
+                { label: '数据类型', name: 'datatype', index: 'datatype', width: 0, align: 'left',sortable: true  },
+                { label: '说明', name: 'explain', index: 'explain', width: 0, align: 'left',sortable: true  },
+                
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+        sortname: 'Year DESC, Month ',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+    });
+}
+    //新增
+    function btn_add() {
+        debugger
+        var url = "/HR/HR_Tax/TaxForm";
+        openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_Tax/TaxForm?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/HR/HR_Tax/TaxDelete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_Tax/TaxDetail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 300);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+        
+    }
+
+    //搜索
+    function btn_Search() {
+        var year = $("#yearSelect").val();
+        var month = $("#monthSelect").val();
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_Tax/GridPageListJson")?year=" + year + "&month=" + month + "&keywords=" + keywords, page: 1
+    }).trigger('reloadGrid');
+    }
+    //导出Excel
+    function btn_excel() {
+        var year = $("#year").val();
+        var month = $("#month").val();
+        var keywords = $("#keywords").val();
+        window.location.href = "/HR/HR_Tax/ExportExcel?keywords=" + keywords + "&year=" + year + "&month=" + month;
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsss">
+                    <div class="input-icon right">
+                        <select id="monthSelect" class="form-control"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <select id="yearSelect" class="form-control"></select>
+
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键词">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var ptid = GetQuery('KeyValue');//主键
+    $(function () {
+        GetGrid();
+    })
+    //var ptid = 'e2620659-330e-4428-87aa-92a77614c686';
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_CostItem/TreeGridListJson")?id=" + ptid,
+            datatype: "json",
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "orderid",
+            height: 370,
+            autowidth: true,
+            colModel: [
+                    { label: '科目ID', name: 'piid', index: 'piid', width: 0, align: 'left', hidden: true, key: true },
+                    { label: '项目ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', hidden: true },
+                    { label: '科目编码', name: 'picode', index: 'picode', width: 100, align: 'left' },
+                    { label: '科目名称', name: 'kmname', index: 'kmname', width: 300, align: 'left', hidden: true },
+                    { label: '预算', name: 'pibudget', index: 'pibudget', width: 300, align: 'left', hidden: true },
+                    { label: '科目名称', name: 'piname', index: 'piname', width: 300, align: 'left' },
+                    { label: '排序', name: 'orderid', index: 'orderid', width: 0, align: 'left', hidden: true },
+            ],
+            pager: "false",
+            rownumbers: true,
+            shrinkToFit: true,
+            //gridview: true,
+            rowNum: 100000,
+            treeReader: {
+                parent_id_field: "parentid",
+                level_field: "level",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            },
+        });
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var isLeaf = GetJqGridRowValue("#gridTable", "isLeaf");
+        if (isLeaf == "true") {
+            var piid = GetJqGridRowValue("#gridTable", "piid");
+            var piname = GetJqGridRowValue("#gridTable", "kmname");
+            var pibudget = GetJqGridRowValue("#gridTable", "pibudget");
+            if (IsChecked(piid)) {
+                //top.frames["Form"].document.getElementById("piid").value = piid;
+                //top.frames["Form"].document.getElementById("piname").value = piname;
+                //top.frames["Form"].document.getElementById("pibudget").value = pibudget;
+                var wid = GetIframeIndex(w_index);
+                top.frames[wid].document.getElementById("piid").value = piid;
+                top.frames[wid].document.getElementById("piname").value = piname;
+                top.frames[wid].document.getElementById("pibudget").value = pibudget;
+                closeDialog();
+            }
+        } else {
+            tipDialog('科目根节点无法引入！', 4, 'warning');
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style=" width:700px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

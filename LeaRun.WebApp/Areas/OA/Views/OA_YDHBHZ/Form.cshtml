@@ -1,0 +1,87 @@
+@{
+    ViewBag.Title = "OA_YDHBHZ[OA_YDHBHZ]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    var userid = GetQuery('userid');
+    var username = GetQuery('username');
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_YDHBHZ/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["userid"] = userid;
+        postData["username"] = username;
+        AjaxJson("/OA/OA_YDHBHZ/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                + "&KeyValue=" + encodeURIComponent(KeyValue)
+
+                + "&hetongUrl=" + encodeURIComponent("/OA/OA_YDHBHZ/Detail?KeyValue=" + KeyValue);
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["userid"] = userid;
+        postData["username"] = username;
+        AjaxJson("/OA/OA_YDHBHZ/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+  
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>汇总月份：</th>
+            <td class='formValue' >
+                <input id="hbyf" type="text" class="txt" datacol="yes" err="汇总月份" checkexpession="NotNull" value="@LeaRun.Utilities.DateTimeHelper.GetToday("yyyy-MM")" onclick="WdatePicker({ dateFmt: 'yyyy-MM' })" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>标题：</th>
+            <td class='formValue' colspan="3">
+                <input id="title" maxlength=50 type="text" class="txt"  datacol="yes" err="标题" checkexpession="NotNull"  />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>汇报内容：</th>
+            <td class='formValue' colspan="3">
+                <input id="hbnr" maxlength=50 type="text" class="txt"  datacol="yes" err="汇报内容" checkexpession="NotNull" />
+            </td>
+        </tr>
+    </table>
+</form>

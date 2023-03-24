@@ -1,0 +1,334 @@
+@{
+    ViewBag.Title = "询单绿灯";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    @*//加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '销售单号', name: 'salesord', index: 'salesord', width: 0, align: 'left', sortable: true },
+                { label: '件码', name: 'itemnum', index: 'itemnum', width: 200, align: 'left', sortable: true },
+                { label: '工序', name: 'process', index: 'process', width: 0, align: 'left', sortable: true },
+                { label: '工序描述', name: 'processdesc', index: 'processdesc', width: 200, align: 'left', sortable: true },
+                { label: '加工号', name: 'salenum', index: 'salenum', width: 200, align: 'left', sortable: true },
+                { label: '人员', name: 'staff', index: 'staff', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: '人员', name: 'staffremark', index: 'staffremark', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '材料', name: 'materials', index: 'materials', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: '材料', name: 'materialsremark', index: 'materialsremark', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '设备', name: 'equipment', index: 'equipment', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: '设备', name: 'equipmentremark', index: 'equipmentremark', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '刀具', name: 'tooling', index: 'tooling', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: '刀具', name: 'toolingremark', index: 'toolingremark', width: 0, align: 'left', sortable: false, hidden: true },
+                { label: '工装夹具', name: 'fixture', index: 'fixture', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: '工装夹具', name: 'fixtureremark', index: 'fixtureremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+                { label: 'SOP', name: 'sop', index: 'sop', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: 'SOP', name: 'sopremark', index: 'sopremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+                { label: 'PFMEA', name: 'pfmea', index: 'pfmea', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: 'PFMEA', name: 'pfmearemark', index: 'pfmearemark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+                { label: 'GNG检具', name: 'gng', index: 'gng', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: 'GNG检具', name: 'gngremark', index: 'gngremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+                { label: '环境', name: 'environment', index: 'environment', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: '环境', name: 'environmentremark', index: 'environmentremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+                { label: '安全', name: 'safety', index: 'safety', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: '安全', name: 'safetyremark', index: 'safetyremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+                { label: '图纸', name: 'drawing', index: 'drawing', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: '图纸', name: 'drawingremark', index: 'drawingremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+                { label: '程序', name: 'procedures', index: 'procedures', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+                { label: '程序', name: 'proceduresremark', index: 'proceduresremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+                { label: '是否可以排产', name: 'ispc', index: 'ispc', width: 0, align: 'left', sortable: false, formatter: alarmFormatterAll },
+
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+        sortname: 'salesord',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        onSelectRow: function () {
+             SelectRowIndx = GetJqGridRowIndx("#" + this.id);
+            }
+        });
+        columnModelData("#gridTable");
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }*@
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/PMC/PMC_NewProductionGreenLight/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+              { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+              { label: '销售单号', name: 'salesord', index: 'salesord', width: 0, align: 'left', sortable: true },
+              { label: '件码', name: 'itemnum', index: 'itemnum', width: 200, align: 'left', sortable: true },
+              { label: '工序', name: 'process', index: 'process', width: 0, align: 'left', sortable: true },
+              { label: '工序描述', name: 'processdesc', index: 'processdesc', width: 200, align: 'left', sortable: true },
+              { label: '加工号', name: 'salenum', index: 'salenum', width: 200, align: 'left', sortable: true },
+              { label: '人员', name: 'staff', index: 'staff', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: '人员', name: 'staffremark', index: 'staffremark', width: 0, align: 'left', sortable: false, hidden: true },
+              { label: '材料', name: 'materials', index: 'materials', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: '材料', name: 'materialsremark', index: 'materialsremark', width: 0, align: 'left', sortable: false, hidden: true },
+              { label: '设备', name: 'equipment', index: 'equipment', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: '设备', name: 'equipmentremark', index: 'equipmentremark', width: 0, align: 'left', sortable: false, hidden: true },
+              { label: '刀具', name: 'tooling', index: 'tooling', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: '刀具', name: 'toolingremark', index: 'toolingremark', width: 0, align: 'left', sortable: false, hidden: true },
+              { label: '工装夹具', name: 'fixture', index: 'fixture', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: '工装夹具', name: 'fixtureremark', index: 'fixtureremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+              { label: 'SOP', name: 'sop', index: 'sop', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: 'SOP', name: 'sopremark', index: 'sopremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+              { label: 'PFMEA', name: 'pfmea', index: 'pfmea', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: 'PFMEA', name: 'pfmearemark', index: 'pfmearemark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+              { label: 'GNG检具', name: 'gng', index: 'gng', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: 'GNG检具', name: 'gngremark', index: 'gngremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+              { label: '环境', name: 'environment', index: 'environment', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: '环境', name: 'environmentremark', index: 'environmentremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+              { label: '安全', name: 'safety', index: 'safety', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: '安全', name: 'safetyremark', index: 'safetyremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+              { label: '图纸', name: 'drawing', index: 'drawing', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: '图纸', name: 'drawingremark', index: 'drawingremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+              { label: '程序', name: 'procedures', index: 'procedures', width: 0, align: 'left', sortable: false, formatter: alarmFormatter },
+              { label: '程序', name: 'proceduresremark', index: 'proceduresremark', width: 0, align: 'left', sortable: false, formatter: alarmFormatter, hidden: true },
+              { label: '是否可以排产', name: 'ispc', index: 'ispc', width: 0, align: 'left', sortable: false, formatter: alarmFormatterAll },
+
+        ],
+        viewrecords: true,
+        rowNum: 100,
+        multiselect: true,
+        rowList: [100, 150, 200, 250, 1000],
+        pager: "#gridPager",
+        //sortname: 'CompanyId,DepartmentId,sortcode',
+        sortname: 'code',
+        sortorder: 'asc',
+        //rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        onSelectRow: function () {
+            SelectRowIndx = GetJqGridRowIndx("#" + this.id);
+        }
+
+    });
+    columnModelData("#gridTable");
+    $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    function alarmFormatter(cellvalue, options, rowdata) {
+        if (cellvalue == 1) {
+            return ' <img src="/Content/Images/validatebox_success.png"/>';
+        } else {
+            var message = "";
+            switch (options.pos) {
+                case 6:
+                    message = rowdata.staffremark;
+                    break;
+                case 8:
+                    message = rowdata.materialsremark;
+                    break;
+                case 10:
+                    message = rowdata.equipmentremark;
+                    break;
+                case 12:
+                    message = rowdata.toolingremark;
+                    break;
+                case 14:
+                    message = rowdata.fixtureremark;
+                    break;
+                case 16:
+                    message = rowdata.sopremark;
+                    break;
+                case 18:
+                    message = rowdata.pfmearemark;
+                    break;
+                case 20:
+                    message = rowdata.gngremark;
+                    break;
+                case 22:
+                    message = rowdata.environmentremark;
+                    break;
+                case 24:
+                    message = rowdata.safetyremark;
+                    break;
+                case 26:
+                    message = rowdata.drawingremark;
+                    break;
+                case 28:
+                    message = rowdata.proceduresremark;
+                    break;
+                default:
+
+            }
+
+            return ' <img src="/Content/Images/validatebox_warning.png"  id="' + rowdata.id + options.pos + '" onmouseover="alertTip(\'' + message + '\',\'' + rowdata.id + options.pos + '\')"/>';
+
+        }
+
+    }
+    function alertTip(message,id)
+    {
+        //tips层-下
+        if (message.trim() == "" || message == null || message == undefined|| message=="null") {
+            message = "未填写";
+        }
+        layer.tips(message, '#' + id, {
+            tips: 3,
+            time: 40000
+        });
+    }
+    function alarmFormatterAll(cellvalue, options, rowdata) {
+        if (cellvalue == 1) {
+            return ' <img src="/Content/Images/validatebox_success.png"/>';
+        } else {
+            return ' <img src="/Content/Images/validatebox_warning.png"  />';
+        }
+    }
+    //新增
+    function btn_add() {
+        var url = "/PMC/PMC_NewProductionGreenLight/Form";
+        openDialog(url, "Form", "新增", 770, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/PMC/PMC_NewProductionGreenLight/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //编辑MFG
+    //function btn_editMFG() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "id");
+    //    if (IsChecked(KeyValue)) {
+    //        var url = "/PMC/PMC_ProductionGreenLight/FormMFG?KeyValue=" + KeyValue;
+    //        openDialog(url, "Form", "编辑", 770, 500, function (iframe) {
+    //            iframe.AcceptClick();
+    //        });
+    //    }
+    //}
+    //编辑ME
+    //function btn_editME() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "id");
+    //    if (IsChecked(KeyValue)) {
+    //        var url = "/PMC/PMC_ProductionGreenLight/FormME?KeyValue=" + KeyValue;
+    //        openDialog(url, "Form", "编辑", 770, 500, function (iframe) {
+    //            iframe.AcceptClick();
+    //        });
+    //    }
+    //}
+    //编辑QA
+    //function btn_editQA() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "id");
+    //    if (IsChecked(KeyValue)) {
+    //        var url = "/PMC/PMC_ProductionGreenLight/FormQA?KeyValue=" + KeyValue;
+    //        openDialog(url, "Form", "编辑", 770, 500, function (iframe) {
+    //            iframe.AcceptClick();
+    //        });
+    //    }
+    //}
+    //编辑DE
+    //function btn_editDE() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "id");
+    //    if (IsChecked(KeyValue)) {
+    //        var url = "/PMC/PMC_ProductionGreenLight/FormDE?KeyValue=" + KeyValue;
+    //        openDialog(url, "Form", "编辑", 770, 500, function (iframe) {
+    //            iframe.AcceptClick();
+    //        });
+    //    }
+    //}
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PMC/PMC_ProductionGreenLight/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //批量删除
+    function btn_SuDelete() {
+        var id = GetJqGridRowValue("#gridTable", "id");
+        if (id != null && id != "") {
+            AjaxJson("/PMC/PMC_NewProductionGreenLight/Deletesu", { list: id }, function (data) {
+                tipDialog("删除成功！", 3, 1);
+                windowload()
+            });
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/PMC/PMC_NewProductionGreenLight/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 820, 200, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/GridPageListJson")?keywords=" + escape(keywords), page: 1
+    }).trigger('reloadGrid');
+    }
+    ////同步
+    //function btn_Search1() {
+    //    var keywords = $("#iskey").val();
+    //    AjaxJson("/PMC/PMC_ProductionGreenLight/DataBind", { keywords: keywords }, function (data) {
+    //        if (data.strJson != 1) {
+    //            tipDialog(data.Message, 3, 1);
+    //            windowload();
+    //        } else {
+    //            tipDialog("同步失败！", 3, -1);
+    //        }
+    //    });
+    //}
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-7">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

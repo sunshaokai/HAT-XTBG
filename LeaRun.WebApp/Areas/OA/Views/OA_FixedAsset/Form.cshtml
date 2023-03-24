@@ -1,0 +1,304 @@
+@{
+    ViewBag.Title = "OA_FixedAsset[OA_FixedAsset]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        BindCombobox();
+        InitControl();
+        $("#Button_Add").click(addcjf);
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_FixedAsset/SetFixedAssetForm", { KeyValue: KeyValue }, function (data) {
+                data['FAConfirmDate'] = formatDate(data['FAConfirmDate'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                SetSubFrom();
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (i == 0) {
+            tipDialog("必须增加一条物资信息", 3, -1);
+            return false;
+        }
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_FixedAsset/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+           
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (i == 0) {
+            tipDialog("必须增加一条物资信息",3,-1);
+            return false;
+        }
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_FixedAsset/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                + "&KeyValue=" + encodeURIComponent(KeyValue)
+                + "&FAConfirmDepartName=" + encodeURIComponent($('#FAConfirmDepartName').val())
+                + "&FAConfirmDate=" + encodeURIComponent($('#FAConfirmDate').val())
+                + "&zje=" + encodeURIComponent($('#AllMoney').val())
+
+                + "&hetongUrl=" + encodeURIComponent("/OA/OA_FixedAsset/Detail?KeyValue=" + KeyValue);
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        });
+    }
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载部门
+        $("#FAConfirmDepartName").focus(function () {
+            var objId = this.id;
+
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    if (item.OrganizationalType == 2) {
+                        $("#FAConfirmDepartId").val(item.id);
+                        $('#FAConfirmDepartName').val(item.text);
+                    } else {
+                        alert("请选择部门！");
+                    }
+
+                },
+                url: "@Url.Content("~/CommonModule/Department/AllTreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        });
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_FixedAsset/SetXxslsubForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                addcjf();
+                var Category = $("select[name = 'Category" + j + "']");
+                if (Category.attr('id')) {
+                    var value = $.trim(data[j].Category).replace("&nbsp;", "");
+                    Category.val(value);
+                }
+                var MaterialName = $("select[name = 'MaterialName" + j + "']");
+                if (MaterialName.attr('id')) {
+                    var value = $.trim(data[j].MaterialName).replace("&nbsp;", "");
+                    MaterialName.val(value);
+                }
+                var MaterialCount = $("input[name='MaterialCount" + j + "']");
+                if (MaterialCount.attr('id')) {
+                    var value = $.trim(data[j].MaterialCount).replace("&nbsp;", "");
+                    MaterialCount.val(value);
+                }
+                var SpecificationRequirements = $("input[name = 'SpecificationRequirements" + j + "']");
+                if (SpecificationRequirements.attr('id')) {
+                    var value = $.trim(data[j].SpecificationRequirements).replace("&nbsp;", "");
+                    SpecificationRequirements.val(value);
+                }
+                var UnitPrice = $("input[name = 'UnitPrice" + j + "']");
+                if (UnitPrice.attr('id')) {
+                    var value = $.trim(data[j].UnitPrice).replace("&nbsp;", "");
+                    UnitPrice.val(value);
+                }
+                var Money = $("input[name = 'Money" + j + "']");
+                if (Money.attr('id')) {
+                    var value = $.trim(data[j].Money).replace("&nbsp;", "");
+                    Money.val(value);
+                }
+                var Purpose = $("input[name = 'Purpose" + j + "']");
+                if (Purpose.attr('id')) {
+                    var value = $.trim(data[j].Purpose).replace("&nbsp;", "");
+                    Purpose.val(value);
+                }
+               
+            });
+        });
+    }
+    var allmoney = new Array();
+    var i = 0;
+    function Deletecjf(id) {
+        if (i == 1)
+        {
+            tipDialog("必须有一条物资信息", 3, -1);
+            return false;
+        }
+        $("#tr" + id).remove();   //删除节点
+        arrobj = $("select[name^='Category']");    
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Category');
+            $(arrobj[j]).attr('name', 'Category' + j);
+        });
+        arrobj = $("select[name^='MaterialName']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].MaterialName');
+            $(arrobj[j]).attr('name', 'MaterialName' + j);
+        });
+        arrobj = $("input[name^='MaterialCount']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].MaterialCount');
+            $(arrobj[j]).attr('name', 'MaterialCount' + j);
+        });
+        arrobj = $("input[name^='SpecificationRequirements']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].SpecificationRequirements');
+            $(arrobj[j]).attr('name', 'SpecificationRequirements' + j);
+        });
+        arrobj = $("input[name^='UnitPrice']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].UnitPrice');
+            $(arrobj[j]).attr('name', 'UnitPrice' + j);
+        });
+        arrobj = $("input[name^='Money']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Money');
+            $(arrobj[j]).attr('name', 'Money' + j);
+        });
+        arrobj = $("input[name^='Purpose']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Purpose');
+            $(arrobj[j]).attr('name', 'Purpose' + j);
+        });
+     
+        i--;
+    }
+    function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+             '<td class="formValue">' +
+                                        '  <select id="[' + i + '].Category" datacol="yes" err="资产类别" checkexpession="NotNull" name ="Category' + i + '" class="txtselect"></select>' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <select id="[' + i + '].MaterialName" datacol="yes" err="物资名称" checkexpession="NotNull" name ="MaterialName' + i + '" class="txtselect"></select>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].MaterialCount' + '" datacol="yes" err="物资数量" onblur="SetMoney(\'MaterialCount' + i + '\',\'UnitPrice' + i + '\',\'Money' + i + '\','+i+')" checkexpession="isIntegerMoreZzs" name ="MaterialCount' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].SpecificationRequirements' + '" datacol="yes" err="规格要求" checkexpession="NotNull" name ="SpecificationRequirements' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].UnitPrice' + '" datacol="yes" err="物资单价" onblur="SetMoney(\'MaterialCount' + i + '\',\'UnitPrice' + i + '\',\'Money' + i + '\',' + i + ')" checkexpession="isZs" name ="UnitPrice' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Money' + '" name ="Money' + i + '" maxlength=50 type="text" class="txt"  readonly="readonly" datacol="yes" err="金额" checkexpession="isZs" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Purpose' + '" name ="Purpose' + i + '" datacol="yes" err="用途" checkexpession="NotNull" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                      
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        AjaxJson("/OA/OA_FixedAssetConfirm/BinDingItemsJson", {}, function (data) {
+            JsonBindDropNew("select[name='MaterialName" + i + "']", "==请选择==", data);
+        });
+        BindDropItem("select[name='Category" + i + "']", "资产类别", "==资产类别==");
+        i++;
+    }
+
+    function SetMoney(slname,djname,jename,i) {
+        var sl = $("input[name='" + slname + "']").val() == "" ? 0 : parseFloat($("input[name='" + slname + "']").val());
+        var dj = $("input[name='" + djname + "']").val() == "" ? 0 : parseFloat($("input[name='" + djname + "']").val());
+        var je = sl * dj;
+        $("input[name='" + jename + "']").val(je);
+        allmoney[i] = je;
+        for (var j = 0; j <= i; j++) {
+            allmoney[j] = parseFloat($("input[name='Money" + j + "']").val());
+        }
+        var money = 0;
+        for (var k = 0; k < allmoney.length; k++) {
+            money += allmoney[k];
+        }
+        $("#AllMoney").val(money);
+    }
+
+    function JsonBindDropNew(ControlId, Memo, DataJson) {
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $( ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+        $.each(DataJson, function (i) {
+            $(ControlId).append($("<option></option>").val(DataJson[i].Id).html(DataJson[i].FACName));
+        });
+    }
+</script>
+<style>
+    .cls {
+    background: #F5F5F6;
+    text-align: right;
+    border-top: 1px solid #EBEBEB;
+    border-left: 1px solid #EBEBEB;
+    border-bottom: 1px solid #EBEBEB;
+    padding: 0px;
+    margin: 0px;
+    height: 24px;
+    white-space: nowrap;
+    font-weight: normal;
+   
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>申请部门：</th>
+            <td class='formValue'>
+                <input id="FAConfirmDepartId" type="hidden" />
+                <input id="FAConfirmDepartName" type="text" class="txt icontree" datacol="yes" err="申请部门" checkexpession="NotNull"  />
+            </td>
+            <th class='formTitle required'>申请日期：</th>
+            <td class='formValue'>
+                <input id="FAConfirmDate" type="text" readonly="readonly" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="申请日期" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='cls ' style="text-align:center;">资产类别</th>
+                                    <th class='cls ' style="text-align:center;">物资名称</th>
+                                    <th class='cls ' style="text-align:center;">数量</th>
+                                    <th class='cls ' style="text-align:center;">规格要求</th>
+                                    <th class='cls ' style="text-align:center;">单价</th>
+                                    <th class='cls ' style="text-align:center;">金额</th>
+                                    <th class='cls ' style="text-align:center;">用途</th>
+                                    <th class='cls ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Images/Icon16/add.png")" title="添加" /></a></th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+           
+            <th class='formTitle required'>总金额：</th>
+            <td class='formValue' colspan="3">
+                <input id="AllMoney" type="text" readonly="readonly" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

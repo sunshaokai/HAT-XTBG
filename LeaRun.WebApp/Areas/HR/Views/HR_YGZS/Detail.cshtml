@@ -1,0 +1,65 @@
+@{
+    ViewBag.Title = "HR_YGZS[员工证书管理]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_YGZS/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['zcjssj'] = formatDate(data['zcjssj'], 'yyyy-MM-dd');
+                SetWebLable(data);
+                GetFile(GetQuery('KeyValue'));
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>职称名称：</th>
+            <td class='formValue'>
+                <label id="zcmc" />
+            </td>
+            <th class='formTitle '>职称证书号码：</th>
+            <td class='formValue'>
+                <label id="zczshm" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>职称类别：</th>
+            <td class='formValue'>
+                <label id="zclb" />
+            </td>
+            <th class='formTitle '>职称级别：</th>
+            <td class='formValue'>
+                <label id="zcjb" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>职称晋升时间：</th>
+            <td class='formValue'>
+                <label id="zcjssj" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <td style="width: 60px;">
+                                <label>证书附件：</label>
+                            </td>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

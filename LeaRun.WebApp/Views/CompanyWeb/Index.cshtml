@@ -1,0 +1,133 @@
+﻿@{
+    Layout = "~/Views/Shared/_CompanyIndex.cshtml";
+}
+
+<script type="text/javascript">
+            var category = GetQuery("id");
+            $(function () {
+             
+                AjaxJson("/OA/OA_InformationPublish/GridPageJsonNews", {  }, function (data) {
+                    $("#newid").html('');
+                    var html = "";
+
+                    $.each(data.rows, function (i) {
+                        if (i < 6) {
+                            html += " <li><div class=\"f_l name\"><a href=\"/CompanyWeb/NewsDetail?id=" + data.rows[i].informationid + "\">" + data.rows[i].subject + "</a></div><div class=\"f_r time\">" + formatDate(data.rows[i].publishdate, 'yyyy-MM-dd') + "</div></li>";
+                        }
+                    });
+                    $("#newid").append(html);
+                });
+
+                AjaxJson("/OA/OA_InformationPublish/GetCategoryProduct", {  }, function (data) {
+                    $(".ul-li-list1").html('');
+                    var html = "";
+                    $.each(data.rows, function (i) {
+                        if (i < 6) {
+                            html += "<li><div class=\"p_pic\"><a href=\"/CompanyWeb/ProductDetail?id=" + data.rows[i].informationid + "\"><img style=\"width:100px;height:100px\" src='" + data.rows[i].picpath.substr(1, data.rows[i].picpath.length - 1) + "' /></a></div>";
+                            html += "<div class=\"p_name\"><a href=\"/CompanyWeb/ProductDetail?id=" + data.rows[i].informationid + "\">" + data.rows[i].subject + "</a></div> </li>";
+                        }
+                    });
+                    $(".ul-li-list1").append(html);
+                });
+            });
+</script>
+<div class="f_l con_m_l">
+    <div class="sreach">
+        <div class="sreach_t"><h2>全站搜索</h2></div>
+        <div class="sreach_m">
+            <ul>
+                <li>
+                    <select id="" name="" class="w160">
+                        <option value="uptime">按更新时间排序</option>
+                        <option value="dtime">按发布时间排序</option>
+                        <option value="cl">按点击次数排序</option>
+                    </select>
+                </li>
+                <li>
+                    <select id="" name="" class="w160">
+                        <option value="20">每页20条</option>
+                        <option value="30">每页30条</option>
+                        <option value="50">每页50条</option>
+                    </select>
+                </li>
+                <li><input type="text" value="" id="" name="key" class="text" /></li>
+                <li><input type="image" src="~/Content/Company/images/search5.gif" id="button" name="" class="button" /></li>
+            </ul>
+        </div>
+    </div><!--sreach end-->
+
+    <div class="blank10"></div>
+
+    <div class="friendship">
+        <div class="friendship_t"><h2 class="f_l">友情链接</h2><div class="f_r friendship_t_r"></div><div class="f_r more"><a href="friendshop.html"><img src="~/Content/Company/images/more.gif" /></a></div></div>
+        <div class="friendship_m">
+            <ul class="clearfix">
+                <li><a href="http://www.baidu.com/"><img src="~/Content/Company/images/1244609061.jpg" /></a></li>
+                <li><a href="http://www.baidu.com/"><img src="~/Content/Company/images/1244609120.jpg" /></a></li>
+                <li><a href="http://www.baidu.com/"><img src="~/Content/Company/images/1244609157.jpg" /></a></li>
+                <li><a href="http://www.baidu.com/"><img src="~/Content/Company/images/1244609191.gif" /></a></li>
+                <li><a href="http://www.baidu.com/"><img src="~/Content/Company/images/1244609236.jpg" /></a></li>
+                <li><a href="http://www.baidu.com/"><img src="~/Content/Company/images/1244609315.gif" /></a></li>
+            </ul>
+        </div>
+    </div><!--friendship end-->
+</div><!--con_m_l end-->
+
+<div class="f_l con_m_m">
+    <div class="company">
+        <div class="company_t"><h2 class="f_l">公司简介</h2></div>
+        <div class="company_m">
+            <img src="~/Content/Company/images/200906101244607400718.jpg" class="pic" />&nbsp;&nbsp;&nbsp;&nbsp;<span class="total-font">
+            汉捷机械部件（常州）有限公司（一下简称“汉捷”）是以直接来自美国的先进设计和制造工艺为依托，专业制造和销售涡轮增压器的外商独资公司。汉捷为发动机制造厂商提供优质、迅捷的工程支援和技术支持，为维修配件市场的客户提供优质的产品和便利的服务。在满足中国市场的同时，汉捷致力于开拓国际市场，部分产品已成功销往亚洲、欧洲及北美洲。技术研发、不断创新是汉捷进行涡轮增压器制造和销售的基础。自2011年11月成立以来，2015年取得江苏省科技厅办法的【高新技术企业证书】，2016年取得武进科技局颁发【工程技术研究中心】称号，至今取得技术专利17项，且数量保持逐年增加。</span>
+        </div><!--company_m end-->
+    </div><!--company end-->
+
+    <div class="blank10"></div>
+
+    <div class="friendship">
+        <div class="friendship_t"><h2 class="f_l">新闻动态</h2><div class="f_r friendship_t_r"></div><div class="f_r more"><a href="~/CompanyWeb/News?id=1"><img src="~/Content/Company/images/more.gif" /></a></div></div>
+        <div class="news_list">
+            <ul id="newid">
+              
+            </ul>
+        </div>
+    </div><!--friendship end-->
+</div><!--con_m_m end-->
+
+<div class="f_r con_m_r">
+    <div class="news">
+        <div class="news_t"><h2 class="f_l">最新产品</h2><div class="f_r more"><a href="~/CompanyWeb/Product"><img src="~/Content/Company/images/more.gif" /></a></div></div>
+        <div class="news_m">
+            <ul class="clearfix  ul-li-list1">
+                @*<li>
+                    <div class="p_pic"><a href="~/CompanyWeb/ProductDateil"><img src="~/Content/Company/images/small/small-p1.jpg" /></a></div>
+                    <div class="p_name"><a href="~/CompanyWeb/ProductDateil">发动机喷油嘴组件</a></div>
+                </li>
+                <li>
+                    <div class="p_pic"><a href="~/CompanyWeb/ProductDateil"><img src="~/Content/Company/images/small/small-p2.jpg" /></a></div>
+                    <div class="p_name"><a href="~/CompanyWeb/ProductDateil">EGR冷却管（热交换配管）</a></div>
+                </li>
+                <li>
+                    <div class="p_pic"><a href="~/CompanyWeb/ProductDateil"><img src="~/Content/Company/images/small/small-p3.jpg" /></a></div>
+                    <div class="p_name"><a href="~/CompanyWeb/ProductDateil">乘用车配管（水管，油管 etc）</a></div>
+                </li>
+                <li>
+                    <div class="p_pic"><a href="~/CompanyWeb/ProductDateil"><img src="~/Content/Company/images/small/small-p4.jpg" /></a></div>
+                    <div class="p_name"><a href="~/CompanyWeb/ProductDateil">安全带配管</a></div>
+                </li>
+                <li>
+                    <div class="p_pic"><a href="~/CompanyWeb/ProductDateil"><img src="~/Content/Company/images/small/small-p5.jpg" /></a></div>
+                    <div class="p_name"><a href="~/CompanyWeb/ProductDateil">天窗支架组件</a></div>
+                </li>
+                <li>
+                    <div class="p_pic"><a href="~/CompanyWeb/ProductDateil"><img src="~/Content/Company/images/small/small-p6.jpg" /></a></div>
+                    <div class="p_name"><a href="~/CompanyWeb/ProductDateil">特殊部件</a></div>
+                </li>*@
+            </ul>
+        </div><!--news_m end-->
+    </div><!--company end-->
+
+    <div class="question">
+        <a href="faceback.html"><img src="~/Content/Company/images/1244607883.jpg" /></a>
+    </div><!--question end-->
+</div><!--con_m_r end-->

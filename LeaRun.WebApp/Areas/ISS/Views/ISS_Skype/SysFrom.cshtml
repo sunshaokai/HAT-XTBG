@@ -1,0 +1,194 @@
+﻿@{
+    ViewBag.Title = "ISS_Skype[ISS_Skype]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        $("#Button_AddAQ").click(addcjf);
+        BindDropItem("select[name='审批级别0']", "审批级别", "==请选择==");
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/ISS/ISS_Skype/SysSetForm", { KeyValue: KeyValue }, function (data) {
+                setScqk();
+                SetWebControls(data);
+
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/ISS/ISS_Skype/SysSubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    var i = 1;
+    var k = 1;
+    function addcjf() {
+        $("#hynr").append('<tr id="hynr' + i + '">' +
+
+          '<td class="formValue"><input id="[' + i + '].bid" type="text" class="txt"  style="display: none">  <input id="[' + i + '].审批人' + '"  name ="审批人' + i + '"  maxlength=50 type="text" class="txt"   onclick="selectMultiName(' + i + ')"  /></td>' +
+          '<td class="formValue"><select id="[' + i + '].审批级别' + '" name ="审批级别' + i + '"  class="txt"  ></select></td>' +
+          '<td class="formValue"><input id="[' + i + '].审批日期' + '" name ="审批日期' + i + '" readonly="readonly" class="txt" /></td>' +
+          '<td class="formValue"><input id="[' + i + '].审批状态' + '" name ="审批状态' + i + '" maxlength=50 class="txt" readonly="readonly"  /></td>' +
+          '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+              '</tr>');
+        BindDropItem("select[name='审批级别" + i + "']", "审批级别", "==请选择==");
+        i++;
+    }
+
+    function setScqk() {
+        AjaxJson("/ISS/ISS_Skype/SetSgqk", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjf();
+                }
+                debugger
+                var 审批人 = $("input[name = '审批人" + j + "']");
+                if (审批人.attr('id')) {
+                    var value = $.trim(data[j].审批人).replace("&nbsp;", "");
+                    审批人.val(value);
+                }
+                var 审批级别 = $("select[name = '审批级别" + j + "']");
+                if (审批级别.attr('id')) {
+                    var value = $.trim(data[j].审批级别).replace("&nbsp;", "");
+                    审批级别.val(value);
+                }
+
+                var 审批日期 = $("input[name = '审批日期" + j + "']");
+                if (审批日期.attr('id')) {
+                    var value = $.trim(data[j].审批日期).replace("&nbsp;", "");
+                    审批日期.val(value);
+                }
+                var 审批状态 = $("input[name = '审批状态" + j + "']");
+                if (审批状态.attr('id')) {
+                    var value = $.trim(data[j].审批状态).replace("&nbsp;", "");
+                    审批状态.val(value);
+                }
+            });
+
+        });
+    }
+
+    function Deletecjf(id) {
+        //if (id == 0) return;
+        $("#hynr" + id).remove();
+
+        arrobj = $("input[name^='审批人']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].审批人');
+            $(arrobj[j]).attr('name', '审批人' + j);
+        });
+        arrobj = $("input[name^='审批级别']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].审批级别');
+            $(arrobj[j]).attr('name', '审批级别' + j);
+        });
+        arrobj = $("input[name^='审批日期']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].审批日期');
+            $(arrobj[j]).attr('name', '审批日期' + j);
+        });
+        arrobj = $("input[name^='审批状态']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].审批状态');
+            $(arrobj[j]).attr('name', '审批状态' + j);
+        });
+
+        i--;
+    }
+
+
+    //角色用户批量
+    function selectMultiName(g) {
+        var username = "["+g+"].审批人";
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?NameControl=" + escape(username);
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>邮件名称：</th>
+            <td class='formValue'>
+                <input id="邮件名称" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>附件路径：</th>
+            <td class='formValue'>
+                <input id="附件路径" maxlength=500 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>邮件内容：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="邮件内容" style="width:100%;height:200px;"></textarea>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>链接路径：</th>
+            <td class='formValue'>
+                <input id="链接路径" maxlength=500 type="text" class="txt" />
+            </td>
+
+        </tr>
+        <tr style="display:none">
+
+            <th class='formTitle '>状态：</th>
+            <td class='formValue'>
+                <input id="状态" maxlength=23 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                <table class="form" id="hynr" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:center;width:6%">审批人</th>
+                        <th class='formTitle ' style="text-align:center;width:8%">审批级别</th>
+                        <th class='formTitle ' style="text-align:center;width:3%">审批日期</th>
+                        <th class='formTitle ' style="text-align:center;width:3%">审批状态</th>
+                        <th class='formTitle ' style="text-align:center;width:3%;padding:0">
+                            <a id="Button_AddAQ" href="javascript:void(0);">
+                                <img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" />
+                            </a>
+                        </th>
+                    </tr>
+                    <tr id="hynr0">
+
+                        <td class="formValue">
+                            <input id="[0].bid" type="text" class="txt" datacol="yes" style="display: none">
+                            <input id="[0].审批人" name="审批人0" maxlength=50 class="txt" onclick="selectMultiName('0')" />
+                        </td>
+                        <td class="formValue">
+                            <select id="[0].审批级别" name="审批级别0" class="txt"></select>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].审批日期" name="审批日期0" maxlength=500 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].审批状态" name="审批状态0" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+
+                        <td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除" /></a></td>
+                    </tr>
+
+
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

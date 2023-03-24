@@ -1,0 +1,138 @@
+@{
+    ViewBag.Title = "应收账款对账";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script>
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_Receivable/GridPageJsonNewone")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+               { label: '主键', name: 'id', index: 'id', key: true, hidden: true },
+                                      { label: "客户名称", name: "kname", index: "kname", width: 20 },
+                                      { label: "发货单号", name: "invoicenumberone", index: "invoicenumberone", width: 30, align: "left", },
+                                      { label: "币别", name: "currency", index: "currency", width: 25, align: "left", },
+                                       { label: "报关单号", name: "bgdh", index: "bgdh", width: 50, align: "left", },
+                                      { label: "货款总额", name: "amount", index: "amount", width: 30, align: "left", },
+                                      {
+                                          label: "状态", name: "fstate", index: "fstate", width: 15, align: "left", formatter: function (cellvalue, options, rowObject) {
+                                              if (cellvalue == "2")
+                                                  return "<font color='blue'>已收款</font>";
+                                              else if (cellvalue == "1")
+                                                  return "<font color='red'>待收钱</font>";
+                                              else {
+                                                  return "<font color='red'>未开票</font>";
+                                              }
+                                          }
+                                      },
+                                     { label: "发票号", name: "invoicenumber", index: "invoicenumber", width: 20, align: "left", },
+                                   {
+                                       label: "开票日期", name: "ticketdate", index: "ticketdate", width: 20, align: "left", formatter: function (cellvalue, options, rowObject) {
+                                           return formatDate(cellvalue, 'yyyy-MM-dd');
+                                       }
+                                   },
+                            {
+                                label: "发货日期", name: "fhdate", index: "fhdate", width: 20, align: "left", formatter: function (cellvalue, options, rowObject) {
+                                    return formatDate(cellvalue, 'yyyy-MM-dd');
+                                }
+                            },
+                            {
+                                label: "账款到期日", name: "zkdate", index: "zkdate", width: 20, align: "left",
+                            },
+                              {
+                                  label: "欠款", name: "arrears", index: "arrears", width: 30, align: "left"
+                              },
+                                {
+                                    label: "收款", name: "arrearsq", index: "arrearsq", width: 30, align: "left"
+                                },
+                                     {
+                                         label: "核销日期", name: "hxdate", index: "hxdate", width: 20, align: "left", formatter: function (cellvalue, options, rowObject) {
+                                             return formatDate(cellvalue, 'yyyy-MM-dd');
+                                         }
+                                     },
+                                      { label: "收款单号", name: "fph", index: "fph", width: 50 },
+            ],
+            loadonce: true,
+            viewrecords: true,
+            pager: "#gridPager",
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            shrinkToFit: true,
+            subGrid: true,
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id);
+                var Salesid = row_id;
+                var subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/OA/OA_Receivable/GridPageListJsonSon")?Salesid=" + escape(Salesid),
+                    datatype: "json",
+                    colModel: [
+                    { label: "主键", name: "soinid", index: "soinid", key: true, hidden: true },
+                    { label: "外键", name: "mainid", index: "mainid", hidden: true },
+                    { label: "客户编码", name: "khbm", index: "khbm", width: 100, sortable: false },
+                    { label: "销售单号", name: "customercode", index: "customercode", width: 100, align: "left", sortable: false },
+                    { label: "客户PO号", name: "hat", index: "hat", width: 100, align: "left", sortable: false },
+                    { label: "HAT编码", name: "saleno", index: "saleno", width: 100, align: "left", sortable: false },
+                    { label: "客户件码", name: "customerpo", index: "customerpo", width: 100, align: "left", sortable: false },
+                    { label: "发货数量", name: "price", index: "price", width: 100, align: "left", sortable: false },
+                    { label: "单价", name: "shipment", index: "shipment", width: 100, align: "left", sortable: false },
+                    { label: "合计金额", name: "totalamount", index: "totalamount", width: 100, sortable: false },
+                    // { label: "收款金额", name: "zsk", index: "zsk", width: 100, sortable: false },
+                    ],
+                    width: "800",
+                    rowNum: "all",
+                });
+            }
+        });
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+    function btn_editkp() {
+        var Salesid = GetJqGridRowValue("#gridTable", "id");
+        //   var KeyValue = GetJqGridRowValue("#gridTable_" + ONEId + "_t_" + Salesid + "_t", "id");
+        if (IsChecked(Salesid)) {
+            var url = "/OA/OA_Receivable/KPForm?KeyValue=" + Salesid;
+            openDialog(url, "KPForm", "编辑发票", 700, 330, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //核销退回
+    function btn_correct() {
+        var Salesid = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(Salesid)) {
+            AjaxJson("/OA/OA_Receivable/correctFp", { KeyValue: Salesid }, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].btn_Search();
+                closeDialog();
+            });
+        }
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="btn-toolbar">
+                    <button onclick="btn_editkp()" class="btn green-meadow" type="button">明细 </button>
+                    <button onclick="btn_correct()" class="btn green-meadow" type="button">退回核销 </button>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

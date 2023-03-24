@@ -1,0 +1,204 @@
+@{
+    ViewBag.Title = "EM_InspectionPlan[消防巡检-巡检计划]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--新jqgrid表格组件start-->
+<link href="~/Content/Scripts/jqgrid/jquery-ui.min.css" rel="stylesheet" />
+<link href="~/Content/Scripts/jqgrid/css/ui.jqgrid.css" rel="stylesheet" />
+<script src="~/Content/Scripts/jqgrid/jquery-ui.min.js"></script>
+<script src="~/Content/Scripts/jqgrid/grid.locale-cn_new.js"></script>
+<script src="~/Content/Scripts/jqgrid/jquery.jqGrid.src.js"></script>
+<link href="~/Content/Scripts/lhgdialog/default.css" rel="stylesheet" />
+<!--新表格组件end-->
+<script type="text/javascript">
+    var jsongrid2 = "";
+    var KeyValue = GetQuery('KeyValue');//主键
+    var sqlwhere = "";
+    var array = new Array({ isjl: "1", jlid: "schoolid", jlbuildtype: "0", jlparentidval: "0", index: "1" }, { isjl: "1", jlid: "buildingid", jlbuildtype: "1", jlparentidval: "", index: "2" }, { isjl: "0", jlid: "floorid", jlbuildtype: "2", jlparentidval: "", index: "3" });
+    $(function () {
+        BindSelectGis(array[0], array);
+        GetGrid("gridTable1", "gridPager1", "@Url.Content("~/EM/EM_InspectionPlanPoint/GridPageListJson")?keywords=" + KeyValue);
+        GetGrid("gridTable2", "gridPager2", "@Url.Content("~/EM/EM_InspectionPoint/GridPageListJsonPlan")?keywords=" + KeyValue);
+        $(window).resize(function () {
+            $("#gridTable1").setGridWidth($("#a").width());
+            $("#gridTable1").setGridHeight(410);
+            $("#gridTable2").setGridWidth($("#b").width());
+            $("#gridTable2").setGridHeight(410);
+        });
+        InitControl();
+    });
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_InspectionPlan/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    function BindSelectGis(sonArray, array) {
+        $("#" + sonArray.jlid).html("");
+        $("#" + sonArray.jlid).append("<option value='0'>==请选择==</option>");
+        AjaxJson("/EM/Gis_build/MapDropDownListJson2", { parentid: sonArray.jlparentidval, buildtype: sonArray.jlbuildtype }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#" + sonArray.jlid).append($("<option></option>").val(DataJson[i].id).html(DataJson[i].buildname));
+            });
+
+            $("#" + sonArray.jlid).change(function () {
+                var idval = $("#" + sonArray.jlid).val();
+                if (sonArray.isjl == "1") {
+                    array[sonArray.index].jlparentidval = idval;
+                    BindSelectGis(array[sonArray.index], array);
+                }
+                sqlwhere = "&" + sonArray.jlid + "=" + idval;
+                realoadGrid();
+            });
+        });
+    }
+
+    function realoadGrid() {
+        $("#gridTable2").jqGrid('setGridParam', {
+            url: "@Url.Content("~/EM/EM_InspectionPoint/GridPageListJsonPlan")?keywords=" + KeyValue + sqlwhere, page: 1
+        }).trigger('reloadGrid');
+        $("#gridTable1").jqGrid('setGridParam', {
+            url: "@Url.Content("~/EM/EM_InspectionPlanPoint/GridPageListJson")?keywords=" + KeyValue, page: 1
+        }).trigger('reloadGrid');
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/EM/EM_InspectionPlan/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    //列表左右移动
+    //加载表格
+    function GetGrid(table, pager, url) {
+        $("#" + table).jqGrid({
+            url: url,
+            datatype: "json",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'center', sortable: true, hidden: true },
+                    { label: '巡检点名称', name: 'inspectionpointname', index: 'inspectionpointname', width: 0, align: 'center', sortable: true },
+                    { label: '建筑物', name: 'buildingname', index: 'buildingname', width: 0, align: 'center', sortable: true },
+                    { label: '楼层', name: 'floorname', index: 'floorname', width: 0, align: 'center', sortable: true },
+            ],
+            pager: "#" + pager,
+            sortname: 'buildingname',
+            sortorder: 'desc',
+            rownumbers: false,
+            shrinkToFit: true,
+            gridview: true,
+            multiselect: true,
+        })
+    }
+
+    function MoveLeftGridTable() {
+        var PlanPointData = [];
+        var rowIds = $("#gridTable2").jqGrid('getGridParam', 'selarrrow');
+        if (rowIds.length == 0) {
+            tipDialog("请选择右边列表中的巡检点", 3, -1);
+            return;
+        }
+        for (var i = 0; i < rowIds.length; i++) {
+            var rowData = $("#gridTable2").jqGrid('getRowData', rowIds[i]);  
+            var inspectionpointdata = { inspectionpointid: rowData.id, id:'1'};
+            PlanPointData.push(inspectionpointdata);
+        }
+        var entitydata = {
+            inspectionplanname: $("#inspectionplanname").val(),
+            inspectionplanremark: $("#inspectionplanremark").val()
+        };
+        var postData = {
+            sube: JSON.stringify(PlanPointData)
+        };
+        debugger
+        AjaxJson("/EM/EM_InspectionPlan/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            debugger
+            realoadGrid();
+            tipDialog("左移" + rowIds.length+"个巡检点", 3, data.Code);
+           // KeyValue = data.Code;
+           
+
+        });
+    }
+
+    function MoveRightGridTable() {
+        var ids = GetJqGridRowValue("#gridTable1", "id");
+        if (ids == null) {
+            tipDialog("请选择左边列表中的巡检点", 3, -1);
+            return;
+        }
+            var delparm = 'KeyValue=' + ids;
+            AjaxJson('/EM/EM_InspectionPlanPoint/Delete', delparm, function (data) {
+                tipDialog("右移" + ids.split(",").length + "个巡检点", 3, data.Code);
+                if (data.Code > 0) {
+                    realoadGrid();
+                }
+            });
+     
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>巡检计划名称：</th>
+            <td class='formValue'>
+                <input id="id" maxlength=36 type="text" class="txt" hidden="hidden" />
+                <input id="inspectionplanname" maxlength=200 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>校区：</th>
+            <td class='formValue'>
+                <select id="schoolid" class="txtselect"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>建筑物：</th>
+            <td class='formValue'>
+                <select id="buildingid" class="txtselect"></select>
+            </td>
+            <th class='formTitle '>楼层：</th>
+            <td class='formValue'>
+                <select id="floorid" class="txtselect" ></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>巡检计划备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="inspectionplanremark" class="txt" style="height:27px"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td style="color:red" colspan="2" align="center">已选中巡检点</td>
+            <td style="color:red" colspan="2" align="center">未选中巡检点</td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div style="width:45%;float:left" id="a">
+                    <table id="gridTable1"></table>
+                    <div id="gridPager1"></div>
+                </div>
+                <div style="width:10%;float:left; vertical-align:middle;height:410px" id="btntable">
+                    <div class="ui_buttons" style="text-align:center; background-color: #FFFFFF;border-top: 0; ">
+                        <input type="button" onclick="MoveLeftGridTable();" class="green" style="width:auto;margin-top:150px" value="左 移">
+                    </div>
+                    <div class="ui_buttons" style="text-align:center; background-color: #FFFFFF;border-top: 0; ">
+                        <input type="button" onclick="MoveRightGridTable();" class="green" style="width:auto" value="右 移">
+                    </div>
+                </div>
+                <div style="width:45%;float:left" id="b">
+                    <table id="gridTable2"></table>
+                    <div id="gridPager2"></div>
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

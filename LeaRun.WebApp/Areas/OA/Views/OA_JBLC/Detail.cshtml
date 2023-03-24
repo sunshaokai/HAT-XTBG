@@ -1,0 +1,94 @@
+@{
+    ViewBag.Title = "OA_JBLC[加班流程]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_JBLC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['starttime'] = formatDate(data['starttime'], 'yyyy-MM-dd  hh:mm');
+                data['endtime'] = formatDate(data['endtime'], 'yyyy-MM-dd  hh:mm');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>申请单号：</th>
+            <td class='formValue' colspan="3">
+                <label id="sqdh" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请人姓名：</th>
+            <td class='formValue'>
+                <label id="sqrusername" />
+            </td>
+            <th class='formTitle '>申请人工号：</th>
+            <td class='formValue'>
+                <label id="sqrcode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>任务项：</th>
+            <td class='formValue'>
+                <label id="rwx" />
+            </td>
+
+
+            <th class='formTitle '>员工姓名：</th>
+            <td class='formValue'>
+                <label id="username" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>员工工号：</th>
+            <td class='formValue'>
+                <label id="code" />
+            </td>
+     
+            <th class='formTitle '>部门名称：</th>
+            <td class='formValue'>
+                <label id="deptname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>加班起始时间：</th>
+            <td class='formValue'>
+                <label id="starttime" />
+            </td>
+            <th class='formTitle '>加班结束时间：</th>
+            <td class='formValue'>
+                <label id="endtime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>预计时数：</th>
+            <td class='formValue'>
+                <label id="yjss" />
+            </td>
+            <th class='formTitle '>处理方式：</th>
+            <td class='formValue'>
+                <label id="clfs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>工作描述：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="gzms" class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+         
+        </tr>
+       
+    </table>
+</form>

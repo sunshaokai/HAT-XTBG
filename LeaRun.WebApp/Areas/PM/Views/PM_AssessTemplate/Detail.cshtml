@@ -1,0 +1,83 @@
+@{
+    ViewBag.Title = "考评模板》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_AssessTemplate/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>考评模板ID：</th>
+            <td class='formValue'>
+                <label id="atid" />
+            </td>
+            <th class='formTitle'>模板名称：</th>
+            <td class='formValue'>
+                <label id="atname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>满分：</th>
+            <td class='formValue'>
+                <label id="atscore" />
+            </td>
+            <th class='formTitle'>考评项目说明：</th>
+            <td class='formValue'>
+                <label id="atinstruction" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>编制人ID：</th>
+            <td class='formValue'>
+                <label id="userid" />
+            </td>
+            <th class='formTitle'>删除标志：</th>
+            <td class='formValue'>
+                <label id="DeleteMark" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+            <th class='formTitle'>创建用户主键：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>创建用户：</th>
+            <td class='formValue'>
+                <label id="CreateUserName" />
+            </td>
+            <th class='formTitle'>修改时间：</th>
+            <td class='formValue'>
+                <label id="ModifyDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>修改用户主键：</th>
+            <td class='formValue'>
+                <label id="ModifyUserId" />
+            </td>
+            <th class='formTitle'>修改用户：</th>
+            <td class='formValue'>
+                <label id="ModifyUserName" />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

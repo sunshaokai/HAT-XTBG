@@ -1,0 +1,182 @@
+@{
+    ViewBag.Title = "HR_YGPX[员工培训记录]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#year", "年度", "==年度==");
+        BindDropItem("#month", "月度", "==月度==");
+        $("#year").val((new Date).getFullYear());
+        $("#month").val((new Date).getMonth() + 1);
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/HR/HR_YGPX/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: '',sortable: true ,hidden: true },
+                { label: '年份', name: 'year', index: 'year', width: 0, align: '',sortable: true  },
+                { label: '月份', name: 'month', index: 'month', width: 0, align: '',sortable: true  },
+                { label: '培训项目', name: 'pxxm', index: 'pxxm', width: 0, align: '',sortable: true  },
+                { label: '培训内容', name: 'pxnr', index: 'pxnr', width: 0, align: '',sortable: true  },
+                { label: '培训对象', name: 'pxdx', index: 'pxdx', width: 0, align: '',sortable: true  },
+                { label: '人数', name: 'rs', index: 'rs', width: 0, align: '',sortable: true  },
+                {
+                    label: '开始时间', name: 'kssj', index: 'kssj', width: 0, align: '', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    }
+                },
+                {
+                    label: '结束时间', name: 'jssj', index: 'jssj', width: 0, align: '', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    }
+                },
+                { label: '地点', name: 'dd', index: 'dd', width: 0, align: '',sortable: true  },
+                { label: '培训形式', name: 'pxxs', index: 'pxxs', width: 0, align: '',sortable: true  },
+                { label: '教师', name: 'teacher', index: 'teacher', width: 0, align: '',sortable: true  },
+                { label: '费用', name: 'cost', index: 'cost', width: 0, align: '',sortable: true  },
+                { label: '负责人', name: 'fzr', index: 'fzr', width: 0, align: '',sortable: true  },
+                { label: '备注', name: 'bz', index: 'bz', width: 0, align: '',sortable: true  },
+                { label: '创建时间', name: 'CreateDate', index: 'CreateDate', width: 0, align: '',sortable: true ,hidden: true },
+                { label: '创建用户主键', name: 'CreateUserId', index: 'CreateUserId', width: 0, align: '',sortable: true ,hidden: true },
+                { label: '创建用户', name: 'CreateUserName', index: 'CreateUserName', width: 0, align: '',sortable: true ,hidden: true },
+                { label: '修改时间', name: 'ModifyDate', index: 'ModifyDate', width: 0, align: '',sortable: true ,hidden: true },
+                { label: '修改用户主键', name: 'ModifyUserId', index: 'ModifyUserId', width: 0, align: '',sortable: true ,hidden: true },
+                { label: '修改用户', name: 'ModifyUserName', index: 'ModifyUserName', width: 0, align: '',sortable: true ,hidden: true },
+        ],
+        pager: "#gridPager",
+        sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        rowNum: 15, //每页显示记录数
+        viewrecords: true, //是否显示行数
+        rowList: [15, 30, 45, 60], //可调整每页显示的记录数
+    });
+}
+    //新增
+    function btn_add() {
+        var url = "/HR/HR_YGPX/Form";
+        openDialog(url, "Form", "新增HR_YGPX[员工培训记录]", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_YGPX/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑HR_YGPX[员工培训记录]", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/HR/HR_YGPX/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_YGPX/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "HR_YGPX[员工培训记录]明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+ //搜索
+    function btn_Search() {
+        var year = $("#year").val();
+        var month = $("#month").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_YGPX/GridPageListJson")?year=" + year + "&month=" + month, page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+@*<div class="layoutPanel layout-">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>年份：</th>
+                <td>
+                    <select id="year"></select>
+                </td>
+                <th>月份：</th>
+                <td>
+                    <select id="month"></select>
+                </td>
+                <td>
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+            </tr>
+        </table>
+
+    </div>
+    列表
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>*@
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">事务交办</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-icon right">
+
+                        <select id="year" class="form-control" placeholder="年份"></select>
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <select id="month" class="form-control" placeholder="月份"></select>
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+          
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

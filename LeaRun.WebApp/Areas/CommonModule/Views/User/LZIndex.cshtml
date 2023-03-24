@@ -1,0 +1,80 @@
+﻿@{
+    ViewBag.Title = "离职导出";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script src="~/Content/Scripts/AccessoryUpload/accessoryUpload.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        BindDropItem("#leavingReasons", "离职原因", "==请选择==");
+        BindDropItem("#State", "状态", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/User/SetUserForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        debugger
+        var postData = GetWebControls("#form1");
+        if ($("#State").val() == '已离职' ) {
+
+        } else {
+            tipDialog("请将员工状态改为已离职！", 3, "-1");
+            return false;
+        }
+        if ($("#TurnoverTime").val() != '' && $("#TurnoverTime").val() != undefined) {
+
+        } else {
+            tipDialog("离职日期不能为空！", 3, "-1");
+            return false;
+        }
+        window.location.href = "/CommonModule/User/LZBind?KeyValue=" + KeyValue;
+        AjaxJson("/CommonModule/User/LZSubmitUserForm?KeyValue=" + KeyValue, postData, function (data) {
+  
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+</script>
+
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>员工姓名：</th>
+            <td class='formValue' colspan="3">
+                <input id="RealName" type="text" class="txt" datacol="yes" err="员工姓名" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>员工状态：</th>
+            <td class='formValue' colspan="3">
+                <select id="State" class="txtselect" datacol="yes" err="员工状态" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>离职日期：</th>
+            <td class='formValue' colspan="3">
+                <input id="TurnoverTime" type="text" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"   checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle '>离职原因：</th>
+            <td class='formValue' colspan="3">
+                <select type="text" class="txtselect" id="leavingReasons"  checkexpession="NotNull">></select>
+            </td>
+        </tr>
+    </table>
+</form>

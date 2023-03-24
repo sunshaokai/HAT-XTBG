@@ -1,0 +1,81 @@
+@{
+    ViewBag.Title = "OA_Schedule[OA_Schedule]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/OA_Schedule/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/CommonModule/OA_Schedule/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>日程编号：</th>
+            <td class='formValue'>
+                <input id="Id" maxlength=36 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>重复几周：</th>
+            <td class='formValue'>
+                <input id="Repeatedweeks" maxlength=10 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>日程标题：</th>
+            <td class='formValue'>
+                <input id="Title" maxlength=100 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+                <input id="Evtstart" maxlength=23 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <input id="Evtend" maxlength=23 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>日程内容：</th>
+            <td class='formValue'>
+                <input id="Description" maxlength=-1 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>0是个人1是部门4是单位活动 ：</th>
+            <td class='formValue'>
+                <input id="IsDepart" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>创建人：</th>
+            <td class='formValue'>
+                <input id="CreateUserId" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <input id="CreateDate" maxlength=23 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

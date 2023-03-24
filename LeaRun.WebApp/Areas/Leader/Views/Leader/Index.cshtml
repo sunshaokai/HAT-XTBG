@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>销售订单流程监控图</title>
+    <!--[if lt IE 9]>
+    <?import namespace="v" implementation="#default#VML" ?>
+    <![endif]-->
+    <link href="~/Content/Scripts/FlowJs/codebase/GooFlow2.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/FlowJs/jquery.min.js"></script>
+    <script src="~/Content/Scripts/FlowJs/GooFunc.js"></script>
+    <script src="~/Content/Scripts/FlowJs/json2.js"></script>
+    <script src="~/Content/Scripts/FlowJs/Data/GCBGData.js"></script>
+    <link href="~/Content/Scripts/FlowJs/default.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/FlowJs/layer/layer.js"></script>
+    <script src="~/Content/Scripts/FlowJs/codebase/GooFlow.js"></script>
+    <script type="text/javascript">
+        var property = {
+            width: window.screen.width,
+            height: window.screen.height,
+            haveGroup: true,
+            useOperStack: true
+        };
+
+        var demo;
+        $(document).ready(function () {
+            demo = $.createGooFlow($("#demo"), property);
+
+            demo.loadData(jsondata);
+        });
+        var out;
+        function Export() {
+            document.getElementById("result").value = JSON.stringify(demo.exportData());
+        }
+        $(function () {
+            debugger
+            var a = b = c =d= 1;
+            for (var i = 1; i < $("#divTable").find("table tr").length; i++) {
+                for (var j = 0; j < $("#divTable>table tr").eq(i).find("td").length; j++) {
+                    var tip = $("#divTable>table tr").eq(i).find("td").eq(j).text();
+                    if (tip.indexOf("进行中") > 0) {
+                        var color = "blue";
+                        //var hs = parseFloat(tip.split('。')[2].split('是')[1]) * 60;
+                        var height = 0;
+                        var width = 0;
+                        //var yspdsj = 10;//颜色判定时间，默认是10分钟，财务节点是30分钟
+                        switch (j) {
+                            case 5:
+                                width = 490 + (a - 1) * 35;
+                                height = 70;
+                                a++;
+                                break;
+                            case 6://销售录入信息
+                                width = 490 + (b - 1) * 35;
+                                height = 70;
+                                b++;
+                                break;
+                            case 7://物料清单录入
+                                width = 490 + (c - 1) * 35;
+                                height = 220;
+                                c++;
+                                break;
+                            case 8://PMC确认物料信息
+                                width = 490 + (d - 1) * 35;
+                                height = 220;
+                                d++;
+                                break;
+                            default:
+                                break;
+                        }
+
+                        CreateItem(i+''+j, height, width, $("#divTable>table tr").eq(i).find("td").eq(0).text(), tip, color);
+                    }
+                }
+            }
+            //CreateItem("170", "243", "980", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "413", "980", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "163", "910", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "243", "910", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "323", "835", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "323", "1065", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "423", "1065", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "373", "1065", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "483", "910", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "563", "910", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("170", "643", "910", "①", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "");
+            //CreateItem("171", "103", "450", "②", "时刻是19-01-21 13:05。进行中。已耗时(时)是0.24", "#3595CC");
+        })
+
+        function CreateItem(id, top, left, text, tips, tipColor)
+        {
+            $(".GooFlow_work_inner").append("<div class='GooFlow_item item_round' id='node_" + id + "' style='top:" + top + "px;left:" + left + "px;background-color:" + tipColor + "; z-index:999;'><table cellspacing='0'><tbody><tr><td class='ico'><i class='ico_task round'></i></td></tr></tbody></table><div style='display:none'><div class='rs_close'></div></div><div class='span'>" + text + "</div></div>");
+
+            $("#node_" + id).mouseover(function () {
+                layer.tips(tips, '#node_'+id, {
+                    tips: [2, tipColor],
+                    time: 5000
+                });
+                //$("#node_" + id).addClass("current");
+            });
+            $("#node_" + id).mouseout(function () {
+                layer.closeAll();
+            });
+        }
+
+    </script>
+    <style type="text/css">
+        .current {
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body style="overflow: hidden">
+    <div id="demo" style="margin: 10px"></div>
+    <div id="divTable" style="position:absolute; top:100px;left:50px; z-index:100; ">
+        @Html.Raw(ViewBag.table)
+    </div>
+</body>
+</html>

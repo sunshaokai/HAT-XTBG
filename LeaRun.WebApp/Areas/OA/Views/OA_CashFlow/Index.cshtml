@@ -1,0 +1,186 @@
+﻿@{
+    ViewBag.Title = "View1";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+
+    $(function () {
+
+        GetGrid();
+        BindDropItem("#month", "月度", "==请选择月度==");
+        $("#month").val((new Date()).getFullYear());
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+
+
+    //加载表格
+
+    function GetGrid() {
+
+        $("#gridTable").jqGrid({
+            @*url: "@Url.Content("~/OA/OA_CashFlow/GridPageListJsonNew")",*@
+            //6.4加
+
+            url: "@Url.Content("~/OA/OA_CashFlow/GridPageListJsonNew")?keywords=" + " " + "&taskState=" + 0,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                     { label: '年', name: 'year', index: 'year', width: 0, align: 'left', sortable: true },
+                    { label: '月', name: 'month', index: 'month', width: 0, align: 'left', sortable: true },
+                      { label: '预算/实际', name: 'budgetactual', index: 'budgetactual', width: 0, align: 'left', sortable: true },
+                    { label: '大类', name: 'largeclass', index: 'largeclass', width: 0, align: 'left', sortable: true },
+                    { label: '小类', name: 'subclass', index: 'subclass', width: 0, align: 'left', sortable: true },
+
+
+                    { label: '金额', name: 'amount', index: 'amount', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'year desc,cast(month as int) asc,budgetactual ',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            multiselect: true
+        });
+    }
+
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_CashFlow/Form";
+        openDialog(url, "Form", "新增", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_CashFlow/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+
+        //$($("#gridTable input[type='checkbox']"), function (i, checkbox) {
+        //    //判断选中checkbox
+        //    debugger
+        //    if (checkbox.checked) {
+
+        //    }
+
+        //});
+
+        debugger
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_CashFlow/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_CashFlow/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //导入Excel
+    function btn_import() {
+        openDialog("/CommonModule/ExcelImport/ExcelImportDialog", "ExcelImportDialog", "用户信息导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //导出Excel
+    function btn_derive() {
+        var year = $("#year").val();
+        var url = '/OA/OA_CashFlow/ExcelFz?year=' + year;
+        location.href = url;
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var year = $("#year").val();
+        var month = $('#month').find('option:selected').val();
+        var taskState = $("#taskState").val();
+        debugger
+        $("#gridTable").jqGrid('setGridParam', {
+            
+            url: "@Url.Content("~/OA/OA_CashFlow/GridPageListJsonNew")?keywords=" + keywords + "&currentYear=" + year + "&currentMonth=" + month + "&taskState=" + taskState,
+            page: 1
+        }).trigger('reloadGrid');
+
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-5">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-1">
+                    <div class="input-icon left">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="year" type="text" class="form-control" placeholder="年份" value="@LeaRun.Utilities.DateTimeHelper.GetToday("yyyy")" onclick="WdatePicker({ dateFmt: 'yyyy' })" />
+                    </div>
+                </div>
+                <div class="col-xs-1">
+                    <select id="month" class="form-control">
+                       
+                    </select>
+                </div>
+                <div class="col-xs-2">
+                    <div class="select-icon right">
+
+                        <select id="taskState" name="taskState" class="form-control">
+                            <option value="0" selected="selected">—请选择状态—</option>
+                            <option value="1">—预测—</option>
+                            <option value="2">—实际—</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

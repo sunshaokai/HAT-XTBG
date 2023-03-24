@@ -1,0 +1,109 @@
+@{
+    ViewBag.Title = "OA_AutomobileArchives[OA_AutomobileArchives]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_AutomobileArchives/SetAutomobileArchivesForm?number=" + Math.random(), { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd');
+                data['InsuranceMaturityDate'] = formatDate(data['InsuranceMaturityDate'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+
+            <th class='formTitle '>车牌号：</th>
+            <td class='formValue'>
+                <label id="LicensePlateNum" />
+            </td>
+
+            <th class='formTitle '>车辆品牌：</th>
+            <td class='formValue'>
+                <label id="VehicleBrand" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>车辆型号：</th>
+            <td class='formValue'>
+                <label id="VehicleModel" />
+            </td>
+
+            <th class='formTitle '>车辆颜色：</th>
+            <td class='formValue'>
+                <label id="VehicleColor" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>座位数：</th>
+            <td class='formValue'>
+                <label id="SeatNum" />
+            </td>
+
+            <th class='formTitle '>发动机号：</th>
+            <td class='formValue'>
+                <label id="EngineNum" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>车架号：</th>
+            <td class='formValue'>
+                <label id="FrameNum" />
+            </td>
+
+            <th class='formTitle '>所属公司：</th>
+            <td class='formValue'>
+                <label id="CompanyName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>所属部门：</th>
+            <td class='formValue'>
+                <label id="DepartmentName" />
+            </td>
+       
+
+            <th class='formTitle '>行驶公里数：</th>
+            <td class='formValue'>
+                <label id="Travelkilometer" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>保险到期日：</th>
+            <td class='formValue'>
+                <label id="InsuranceMaturityDate" />
+            </td>
+
+
+            <th class='formTitle '>创建人：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <label id="Remarks"  style="height:150px;"/>
+            </td>
+        </tr>
+
+        <tr>
+           
+        </tr>
+    </table>
+</form>

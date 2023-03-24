@@ -1,0 +1,71 @@
+﻿@{
+    ViewBag.Title = "形象进度查看";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Styles/StyleSheet.css" rel="stylesheet" />
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_LeaderDesktop/SetXxjdForm", { ptid: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data[0]);
+                $("#createdate").empty().html(formatDate(data[0].createdate, 'yyyy-MM-dd'));
+            });
+            AjaxJson("/PM/PM_LeaderDesktop/GridListJson?ptid=" + GetQuery('KeyValue'), { ptid: GetQuery('KeyValue') }, function (data) {
+                $.each(data.rows, function (i) {//+ ' alt=\"grass-blades\" width=\"700\" height=\"400\" />\</div>');
+                    $("#sliderimage").append('<div id=' + data.rows[i].id + '>\<img src=' + data.rows[i].filepath.substr(1, data.rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"700\" height=\"400\" />\</div>');
+                    if (data.rows[i].filedetail != null) {
+                        $("#sliderimage").append('<div id=' + data.rows[i].id + '>\<img src=\"\" alt=' + data.rows[i].filedetail.substr(0, data.rows[i].filedetail.length) + ' width=\"700\" height=\"30\" />\</div>');
+                    }
+                    else {
+                        $("#sliderimage").append('<div id=' + data.rows[i].id + '>\<img src=\"\" alt=\"\" width=\"700\" height=\"30\" />\</div>');
+                    }
+                    $("#tt").append(' <a href=\"#' + data.rows[i].id + '\"><img src=' + data.rows[i].filepath.substr(1, data.rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"50\" height=\"50\" />\</a>');
+                });
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>主题：</th>
+            <td class="formValue" colspan="3">
+                <label id="ptheme" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>汇报时间：</th>
+            <td class="formValue" colspan="3">
+                <label id="createdate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>汇报内容：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="pcontent" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+    </table>
+</form>
+<!--
+<div id="boximage">
+    <div id="sliderimage">
+    </div>
+    <div id="thumbimage">
+        <div id="tt">
+        </div>
+    </div>
+</div>
+-->
+<div id="boximage" style="width:700px!important;">
+    <div id="sliderimage" style="width:700px!important; height:430px!important;">
+    </div>
+    <div id="thumbimage" style="width:700px!important;">
+        <div id="tt">
+        </div>
+    </div>
+</div>

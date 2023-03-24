@@ -1,0 +1,133 @@
+﻿@{
+    ViewBag.Title = "PMC[发货订单]明细页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<style type="text/css">
+    .SelectBG {
+        background-color: red;
+        color: black;
+        font-weight: bold;
+    }
+</style>
+<script type="text/javascript">
+    var lastsel2;//之前的rowId
+    var YfNum;
+    var oldId;
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); 
+    })
+
+    function GetGrid() {
+        //加载数据
+        $('#gridTable').jqGrid({
+            url: "@Url.Content("/OA/OA_PMC/GetGridListValue")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                     { label: '', name: 'id', index: 'id', width: 80, align: '', sortable: true,hidden:true },
+                     { label: '销售订单', name: 'SalesOrd', index: 'SalesOrd', width: 80, align: '', sortable: true },
+                    { label: '行号', name: 'Line', index: 'Line', width: 80, align: '', sortable: true },
+                    { label: '销往', name: 'ShipTo', index: 'ShipTo', width: 80, align: '', sortable: true },
+                    { label: '物料号', name: 'ItemNum', index: 'ItemNum', width: 0, align: '', sortable: true },
+                    { label: '描述', name: 'Descr', index: 'Descr', width: 0, align: '', sortable: true },
+                    { label: 'um', name: 'UM', index: 'UM', width: 60, align: '', sortable: true },
+
+                    { label: '订购量', name: 'QtyOrded', index: 'QtyOrded', width: 80, align: '', sortable: true },
+
+                     {
+                         label: '已发量', name: 'QtyShipped', index: 'QtyShipped', width: 80, align: '', sortable: true//, formatter: function (cellvalue, options, rowObject) {
+                     },
+                    { label: '未发量', name: 'QtyWf', index: 'QtyWf', width: 80, align: '', sortable: true },
+                  { label: '可用库存', name: 'StockNum', index: 'StockNum', width: 80, align: '', sortable: true },
+                     { label: '行动计划', name: 'Comments', index: 'Comments', width: 150, align: '', sortable: true, hidden: true },
+                     {
+                         label: '订货日期', name: 'OrdDate', index: 'OrdDate', width: 100, align: '', sortable: true, hidden: true, formatter: function (cellvalue, options, rowObject) {
+                             return formatDate(cellvalue, 'yyyy-MM-dd');
+                         }
+                     },
+                     {
+                         label: '截止日期', name: 'DueDate', index: 'DueDate', width: 100, align: '', sortable: true, hidden: true, formatter: function (cellvalue, options, rowObject) {
+                             return formatDate(cellvalue, 'yyyy-MM-dd');
+                         }
+                     },
+                     {
+                         label: '预计完成日期', name: 'ExpEndDate', index: 'ExpEndDate', width: 100, align: '', sortable: true, hidden: true, formatter: function (cellvalue, options, rowObject) {
+                             return formatDate(cellvalue, 'yyyy-MM-dd');
+                         }
+                     },
+                     { label: '预计发货数量', name: 'YfNum', index: 'YfNum', width: 80, align: '', editable: true, sortable: true },
+                     //{ label: '操作', name: 'act', index: 'act', width: 0, align: 'left', sortable: true, hidden: false },
+            ],
+            onSelectRow: function (rowId, status) {
+                var result = Check();//验证数据
+                if (result == false) {
+                    tipDialog("请填写发货数量或发货量大于未发量，请核实重新输入！",3,-1);
+                    return;
+                }
+                else
+                {
+                    if (rowId == oldId) {
+                        YfNum = GetJqGridRowValue("#gridTable", "YfNum");//当前行的ID
+                    } else {
+                        var rowDatas = $("#gridTable").jqGrid('getRowData', oldId);//获取上一行数据
+                        YfNum = rowDatas.YfNum;//上一行的ID
+                    }
+                   
+                    if (YfNum != undefined && YfNum != "") {
+                        SaveOneScore();
+                    } 
+                }
+                oldId = rowId;//保存上一行ID
+                //启用当前行为编辑状态
+                $("#gridTable").jqGrid('editRow', rowId, { keys: true, focusField: 17 });
+            },
+            
+            editurl: "@Url.Content("/OA/OA_PMC/SaveRowData")",
+            pager: "#gridPager",
+            sortname: 'orddate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    };
+    function Check() {
+        var result = true;
+        var oldSelectRowId = oldId;//获取上一行的ID
+        if (oldSelectRowId != null && oldSelectRowId != "" && oldSelectRowId.length > 0) {//上一行
+            if ($("#" + oldSelectRowId + "_YfNum").val() != "") {
+                var rowDatas = $("#gridTable").jqGrid('getRowData', oldSelectRowId);//获取上一行数据
+                if (parseFloat($("#" + oldSelectRowId + "_YfNum").val()) > parseFloat(rowDatas.QtyWf)) {//没保存之前的数据进行对比
+                    result = false;
+                } else {
+                    $("#gridTable").jqGrid('saveRow', oldSelectRowId);//保存上一行
+                }
+            } else {
+                result = false;
+            }
+        }
+        else {//当前行
+            oldSelectRowId = $("#gridTable").getDataIDs('getDataIDs');//获取当前行的ID
+            var rowDatas = $("#gridTable").jqGrid('getRowData', oldSelectRowId);//获取当前行的
+            $("#gridTable").jqGrid('saveRow', oldSelectRowId);//保存当前行
+        }
+        return result;
+    }
+    function SaveOneScore() {
+        AjaxJson("/OA/OA_PMC/SaveRowData", { oldId: oldId, YfNum: YfNum }, function (data) {
+            tipDialog('已提交！', 3, 1);
+        })
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:20px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

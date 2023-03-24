@@ -1,0 +1,167 @@
+@{
+    ViewBag.Title = "成本预算";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+
+}
+<script type="text/javascript">
+    var ptid = "@ViewBag.ptid";
+    $(document).ready(function () {
+        //if (ptid == "") {
+        //    ptid = $("#ContentPlaceHolder1_MyFlowUC1_MyFlow1_UCEn1_DDL_FK_Project", window.parent.document).val();
+        //}
+        if (IsNullOrEmpty(ptid)) {
+            ptid = $("input[id$=_TB_ptid]", window.parent.document).val();
+
+        }
+        GetGrid();
+        //BindProject();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+        //$("#button1").click(function () {
+        //    SetJqGridDisplayLevel("#gridTable", 0);
+        //});
+
+        //$("#button2").click(function () {
+        //    SetJqGridDisplayLevel("#gridTable", 1);
+        //})
+        //$("#button3").click(function () {
+        //    SetJqGridDisplayLevel("#gridTable", 2);
+        //})
+        //$("#button4").click(function () {
+        //    SetJqGridDisplayLevel("#gridTable", 3);
+        //})
+        //$("#button5").click(function () {
+        //    SetJqGridDisplayLevel("#gridTable", 4);
+        //})
+        
+        
+    });
+
+
+
+    //加载表格
+    function GetGrid() {        
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_CostItem/TreeGridListJson")?id=" + ptid,
+            datatype: "json",
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "orderid",
+            height: $(window).height() - 102,
+            autowidth: true,
+            //cellEdit:  true,
+            colModel: [
+                    { label: '科目ID', name: 'piid', index: 'piid', width: 0, align: 'left', hidden: true, key: true }, //, hidden: true
+                    { label: '项目ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', hidden: true },
+                    { label: '科目编码', name: 'picode', index: 'picode', width: 100, align: 'left' },
+                    { label: '科目名称', name: 'piname', index: 'piname', width: 300, align: 'left' },
+                    { label: '排序', name: 'orderid', index: 'orderid', width: 0, align: 'left', hidden: true },
+                    {
+                        label: '科目预算金额', name: 'pibudget', index: 'pibudget', width: 0, align: 'right', formatter: "number",
+                        editable: true, editrules: { required: true, number: true, }, edittype: 'text',
+                        editoptions: {
+                            style: "text-align:right;", dataEvents: [{
+                                type: 'input', fn: function (e) {
+                                    var row = $(e.target).closest('tr.jqgrow');
+                                    var rowid = row.attr('id');
+                                    SetParentBudge(rowid);
+                                }
+                            }]
+                        }
+                    },
+            ],
+            pager: "false",
+            rownumbers: true,
+            shrinkToFit: true,
+            //gridview: true,
+            rowNum: 100000,
+            treeReader: {
+                parent_id_field: "parentid",
+                level_field: "level",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            },
+            footerrow: true,
+            gridComplete: function () {
+                var rowNum = parseInt($(this).getGridParam("records"), 20);
+                if (rowNum > 0) {
+                    $(".ui-jqgrid-sdiv").show();
+                    //var pibudget = jQuery(this).getCol("pibudget", true, "sum");
+                    var pibudget = 0;
+                    var obj = $("#gridTable").jqGrid("getRowData");
+                    //console.log(obj);
+                    //alert(obj.length);
+                    $.each(obj, function (n, value) {
+                        var aaa = $("#gridTable").jqGrid('getLocalRow', value.piid)
+                        var parentnode = $("#gridTable").getNodeParent(aaa);
+                        //console.log(parentnode);
+                        if (parentnode === null) {
+                            //console.log(value.picode + value.pibudget);
+                            pibudget += parseFloat(value.pibudget);
+                        }
+                    });
+                    $(this).footerData("set", {
+                        piname: "合计", pibudget: pibudget
+                    });
+                }
+                else {
+                    $(".ui-jqgrid-sdiv").hide();
+                }
+            }, //底部合计
+
+            //toolbar: [true,"both"],
+        });
+    }
+
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+
+    //重算父节点科目成本
+    function SetParentBudge(rowid) {
+
+        //console.log(rowid);
+        var grid = $("#gridTable");
+        currentrow = grid.jqGrid('getLocalRow', rowid)
+        var parentnode = grid.getNodeParent(currentrow);
+        if (parentnode === null) {
+            return;
+        }
+
+        allchild = grid.getNodeChildren(parentnode);
+        //tcscore = grid.getCol("pibudget", true);
+        //console.log(tcscore);
+        var sumje = 0;
+        $.each(allchild, function (n, value) {
+            //console.log(value);
+            var onerow = getActualRowData(value.piid);
+            //console.log(onerow[6]);
+            sumje += parseFloat(onerow[6]);
+        });
+        grid.setCell(parentnode.piid, "pibudget", sumje);
+        //console.log(sumje.toString());
+        SetParentBudge(parentnode.piid);
+        //console.log(parentnode);
+    }
+
+
+
+ 
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center"> 
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+    </div>
+</div>

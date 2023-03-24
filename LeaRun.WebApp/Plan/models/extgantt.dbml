@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="utf-8"?><Database Name="Sample" Class="extganttDataContext" xmlns="http://schemas.microsoft.com/linqtosql/dbml/2007">
+  <Connection Mode="WebSettings" ConnectionString="Data Source=10.2.50.32;Initial Catalog=YZDB_LJQXTBGZS;User ID=sa" SettingsObjectName="System.Configuration.ConfigurationManager.ConnectionStrings" SettingsPropertyName="LeaRunFramework_SqlServer" Provider="System.Data.SqlClient" />
+  <Table Name="dbo.projects" Member="projects">
+    <Type Name="projects">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="name" Type="System.String" DbType="VarChar(200)" CanBeNull="true" />
+      <Column Name="content" Type="System.String" DbType="VarChar(200)" CanBeNull="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.dependency" Member="dependency">
+    <Type Name="dependency">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="pid" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="from_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="to_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="type" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+    </Type>
+  </Table>
+  <Table Name="dbo.assignment" Member="assignment">
+    <Type Name="assignment">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="task_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="resource_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="units_val" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="resourceId" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="unitsVal" Type="System.Int32" DbType="Int" CanBeNull="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.resources" Member="resources">
+    <Type Name="resources">
+      <Column Name="id" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="name" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.task" Member="task">
+    <Type Name="task">
+      <Column Name="id" AutoSync="OnInsert" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="end_date" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="percent_done" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="name" Type="System.String" DbType="VarChar(255) NOT NULL" CanBeNull="false" />
+      <Column Name="priority" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="baseline_start_date" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="baseline_end_date" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="parent_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="duration" Type="System.Double" DbType="Float" CanBeNull="true" />
+      <Column Name="duration_unit" Type="System.String" DbType="VarChar(20)" CanBeNull="true" />
+      <Column Name="other_field" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+      <Column Name="pid" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="start_date" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="indexsort" Member="index" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="warning_type" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="warning_days" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="warning_important" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="ppid" Type="System.String" DbType="VarChar(50)" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="ptype" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+      <Column Name="isLeaf" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="Note" Type="System.String" DbType="VarChar(5000)" CanBeNull="true" />
+      <Column Name="pdepart" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+    </Type>
+  </Table>
+</Database>

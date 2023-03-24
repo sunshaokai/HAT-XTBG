@@ -1,0 +1,582 @@
+﻿@{
+    ViewBag.Title = "DisplaySchedule";
+}
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<head>
+    <title>Meeting Room Reservation System demo</title>
+    <meta content="text/html; charset=UTF-8" http-equiv="content-type">
+    <meta name="description" content="jQuery fullcalendar demo">
+    <meta name="keywords" content="gbin1.com, jQuery full calendar">
+    <meta name="author" content="terry li">
+    <style type="text/css">
+        .ui-state-default, .ui-widget-content .ui-state-default, .ui-widget-header .ui-state-default{ background:none; }
+        
+    </style>
+    <!--框架必需start-->
+    <script src="~/Content/Scripts/jquery/jquery-1.8.3.min.js"></script>
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--框架必需end-->
+    <link rel="stylesheet" href="~/Content/Styles/fullcanlendarcss/mainstructure.css">
+    <link rel="stylesheet" href="~/Content/Styles/fullcanlendarcss/maincontent.css">
+    <!-- Jquery and Jquery UI -->
+
+    <script type="text/javascript" src="~/Content/Scripts/fullcanlendarjs/jquery-1.4.2.min.js"></script>
+    <script type="text/javascript" src="~/Content/Scripts/fullcanlendarjs/jquery-ui-1.8.6.custom.min.js"></script>
+    <script type="text/javascript" src="~/Content/Scripts/fullcanlendarjs/jquery-ui-timepicker-addon.js"></script>
+    <link rel="stylesheet" href="~/Content/Styles/fullcanlendarcss/redmond/jquery-ui-1.8.1.custom.css">
+
+
+
+    <!-- Jquery and Jquery UI -->
+    <script type="text/javascript" src="~/Content/Scripts/fullcanlendarjs/formValidator/js/jquery.validationEngine.js"></script>
+    <script type="text/javascript" src="~/Content/Scripts/fullcanlendarjs/formValidator/js/jquery.validationEngine-en.js"></script>
+
+    <link rel="stylesheet" href="~/Content/Scripts/fullcanlendarjs/formValidator/css/validationEngine.jquery.css" type="text/css"
+          media="screen" charset="utf-8">
+
+    <!-- FullCalender -->
+    <link rel="stylesheet" type='text/css' href="~/Content/Scripts/fullcanlendarjs/fullcal/css/fullcalendar.css">
+    <script type="text/javascript" src="~/Content/Scripts/fullcanlendarjs/fullcal/fullcalendar.js"></script>
+    
+</head>
+<body>
+    <style type="text/css">
+        #loading {
+            top: 0px;
+            right: 0px;
+        }
+
+        .tooltip {
+            padding-bottom: 25px;
+            padding-left: 25px;
+            width: 160px;
+            padding-right: 25px;
+            display: none;
+            background: url(images/black_arrow.png);
+            height: 70px;
+            color: #fff;
+            font-size: 12px;
+            padding-top: 25px;
+            z-order: 100;
+        }
+    </style>
+    <div id="wrap">
+
+        <script type="text/javascript">
+
+            $(document).ready(function() {
+                $("#reserveformID").validationEngine({
+                    validationEventTriggers: "keyup blur",
+                    openDebug: true
+                });
+
+                $("#start").timepicker({ dateFormat: 'yy-mm-dd', timeFormat: 'hh:mm', hourMin: 5, hourMax: 24, hourGrid: 3, minuteGrid: 15 });
+                $("#end").timepicker({ dateFormat: 'yy-mm-dd', timeFormat: 'hh:mm', hourMin: 5, hourMax: 24, hourGrid: 3, minuteGrid: 15 });
+
+
+                $("#addhelper").hide();
+
+                $('#calendar').fullCalendar(
+                    {
+                    header: {
+                        right: 'prev,next today',
+                        center: 'title',
+                        left: 'month,agendaWeek,agendaDay'
+                    },
+                    buttonText: {
+                        today: '今天',
+                        month: '月',
+                        week: '周',
+                        day: '日'
+                    },
+                   
+                   
+                    monthNames: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'],
+                    monthNamesShort: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'],
+                    dayNames: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+                    dayNamesShort: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+                    viewDisplay: function(view) {
+
+
+                        // alert(viewStart + viewName);
+                        $("#calendar").fullCalendar('removeEvents');
+                        // alert();
+                        var isdeparts = '@ViewBag.IsDepart';
+                        AjaxJson("/OA/OA_Schedule/GetScheduleAllInfo", { type: "show", isDepart: isdeparts }, function (value) {
+                            var listData = value;
+
+                            var listJsonArr = listData;
+                            for (var i = 0; i < listJsonArr.length; i++) {
+                                var obj = new Object();
+
+                                obj.sid = listJsonArr[i].Id;
+                                obj.uid = 1;
+                                obj.title = listJsonArr[i].Title;
+
+                                var s = listJsonArr[i].Evtstart.substring(6, 19);
+                                obj.start = $.fullCalendar.parseDate(s / 1000);
+                              
+                                var e = listJsonArr[i].Evtend.substring(6, 19);
+                                obj.end = $.fullCalendar.parseDate(e / 1000);
+
+                                obj.fullname = listJsonArr[i].CreateUserId;
+                                obj.confname = listJsonArr[i].Title;
+                                obj.confshortname = 'P';
+                                obj.confcolor = '#ff3f3f';
+                                obj.confid = 'test';
+
+
+                                obj.allDay = false;
+                                obj.topic = '详细日程';
+
+                                obj.id = listJsonArr[i].Id;
+
+                                obj.description = listJsonArr[i].Description;
+
+
+                                $("#calendar").fullCalendar('renderEvent', obj, true);
+                            }
+                        });
+                    },
+                    theme: true,
+                    editable: true,
+                    allDaySlot: false,
+                    events: [],
+                    //				  events:  function(start, end , callback){
+                    //
+                    //					var events = [];
+                    //					var now = new Date();
+                    //					for(var i=-10;i<60;i++){
+                    //						var evtstart = new Date(now.getFullYear() , now.getMonth() , (now.getDate()-i), now.getHours()-5, now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+
+                    //						var evtend = new Date(now.getFullYear() , now.getMonth() , (now.getDate()-i), now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+                    //
+                    //						events.push({
+                    //							sid: 1,
+                    //							uid: 1,
+                    //							title: 'Daily Scrum meeting',
+                    //							start: evtstart,
+                    //							end: evtend,
+                    //							fullname: 'terry li',
+                    //							confname: 'Meeting 1',
+                    //							confshortname: 'M1',
+                    //							confcolor: '#ff3f3f',
+                    //							confid: 'test1',
+                    //							allDay: false,
+                    //							topic: 'Daily Scrum meeting',
+                    //							description : 'Daily Scrum meeting',
+                    //							id: 1,
+                    //						});
+                    //					}
+                    //
+                    //					callback(events);
+                    //				  },
+                    dayClick: function(date, allDay, jsEvent, view) {
+                        var selectdate = $.fullCalendar.formatDate(date, "yyyy-MM-dd");
+                        $("#details").val('');
+                        $("#start").val('');
+                        $("#end").val('');
+                        $("#meeting").val('');
+                        $("#title").val('');
+                        $("#repweeks").val('');
+                        $("#reservebox").dialog({
+                            autoOpen: false,
+                            height: 480,
+                            width: 420,
+                            title: '日程登记 ' + selectdate,
+                            modal: true,
+                            position: "center",
+                            draggable: false,
+                            beforeClose: function(event, ui) {
+                                $.validationEngine.closePrompt("#meeting");
+                                $.validationEngine.closePrompt("#start");
+                                $.validationEngine.closePrompt("#end");
+                            },
+                            buttons: {
+                                "关闭": function() {
+                                    $(this).dialog("close");
+                                },
+                                "保存": function() {
+                                    if ($("#reserveformID").validationEngine({ returnIsValid: true })) {
+                                        var startdatestr = $("#start").val();
+                                        var enddatestr = $("#end").val();
+                                        var repweeks = $("#repweeks").val();
+                                        if (repweeks == null) {
+                                            repweeks = 0;
+                                        }
+                                        var meeting = $("#meeting").find("option:selected").text();
+                                        var Details = $("#details").val();
+                                        var Title = $("#title").val();
+                                        //if (Title == "") {
+                                        //    tipDialog("日程标题必须填写！", 3, -1);
+                                        //    return false;
+                                        //}
+                                        var startdate = $.fullCalendar.parseDate(selectdate + "T" + startdatestr);
+                                        var enddate = $.fullCalendar.parseDate(selectdate + "T" + enddatestr);
+
+
+                                        var start = $.fullCalendar.formatDate(startdate, "yyyy/MM/dd HH:mm");
+                                        var end = $.fullCalendar.formatDate(enddate, "yyyy/MM/dd HH:mm");
+                                        var isdeparts = '@ViewBag.IsDepart';
+                                        AjaxJson("/OA/OA_Schedule/GetScheduleAllInfo", { type: "add", isDepart: isdeparts, repweeks:repweeks,Title:Title,startdate:start, enddate:end,Details:Details}, function (data) {
+                                        //$.post("doing.ashx", { "type": "add", "meeting": meeting, "repweeks": repweeks, "Title": Title, "startdate": start, "enddate": end, "Details": Details }, function(data) {
+                                            if (data.Message == "新增成功。") {
+
+                                                $("#reservebox").dialog("close");
+                                                $("#calendar").fullCalendar("addEventSource", [{
+
+                                                                    sid: 1,
+                                                                    uid: 1,
+                                                                    title: Title,
+                                                                    start: start,
+                                                                    end: end,
+                                                                    fullname: '@ViewBag.UserName',
+                                                                    confname: Title,
+                                                                    confshortname: 'P',
+                                                                    confcolor: '#ff3f3f',
+                                                                    confid: 'test1',
+                                                                    allDay: false,
+                                                                    topic: '日程详细',
+                                                                    description: Details,
+                                                                    id: 1
+
+
+                                                    // id:6, title: Title, start: start, end: end, allDay: false, description: Details,confname:meeting,fullname:"deanwen"
+                                                }]);
+                                            }
+                                        });
+
+                                    }
+                                }
+                            }
+                        });
+                        $("#reservebox").dialog("open");
+                        return false;
+                    },
+                    timeFormat: 'HH:mm{ - HH:mm}',
+                    eventClick: function(event) {
+                        var fstart = $.fullCalendar.formatDate(event.start, "yyyy/MM/dd HH:mm");
+                        var fend = $.fullCalendar.formatDate(event.end, "HH:mm");
+                        var schdata = { sid: event.sid, deleted: 1, uid: event.uid };
+
+                        $("#reserveinfo").dialog({
+                            autoOpen: false,
+                            height: 280,
+                            width: 400,
+                            modal: true,
+                            position: "center",
+                            draggable: false,
+                            buttons: {
+                                "close": function() {
+                                    $(this).dialog("close");
+                                }
+                            }
+                        });
+
+                        if (1 == 1 || 2 == schdata.uid) {
+                            $("#reserveinfo").dialog("option", "buttons", {
+                                "关闭": function() {
+                                    $(this).dialog("close");
+                                },
+
+                                "取消日程": function() {
+                                    var answer = confirm("你确定要取消日程吗?");
+                                    if (answer) {
+                                        AjaxJson("/OA/OA_Schedule/DeleteData", schdata, function (data) {
+                                                alert("日程已被取消.");
+                                                window.location.reload();
+                                        });
+
+                                        //identityService.updateScheduleDeleted(schdata, {
+                                        //    callback: function(data) {
+                                        //        alert("日程已被取消.");
+                                        //        window.location.reload();
+                                        //    }
+                                        //});
+                                    }
+                                }
+                            });
+                        }
+
+                        var showtopic = '';
+
+                        if (event.topic.length > 15) {
+                            showtopic = event.topic.substring(0, 15) + '...';
+                        } else {
+                            showtopic = event.topic;
+                        }
+
+
+                        $("#revdesc").html(
+                            '<div style="font-weight:bold;color:#5383c2;border-bottom: 1px dotted #5383c2; padding: 3px 0px 3px;">'
+                            + showtopic +"["+event.confname+"]--"+event.fullname+
+                            "</div>" +
+                            '<div style="padding: 10px 0px 3px">' +
+                            '<div style="width:100%; padding:0px ; margin:0px"><text>' + event.description + '</text></div><div style="clear:both"></div></div>');
+
+                        $("#reserveinfo").dialog(
+							{ title: fstart + "-" + fend + " " + showtopic }
+						);
+
+                        $("#reserveinfo").dialog("open");
+                        return false;
+                    },
+                    loading: function(bool) {
+                        if (bool) $('#loading').show();
+                        else $('#loading').hide();
+                    },
+                    eventMouseover: function(calEvent, jsEvent, view) {
+                        var fstart = $.fullCalendar.formatDate(calEvent.start, "yyyy/MM/dd HH:mm");
+                        var fend = $.fullCalendar.formatDate(calEvent.end, "HH:mm");
+                        $(this).attr('title', fstart + " - " + fend + " " + calEvent.topic + " : " + calEvent.description);
+                        $(this).css('font-weight', 'normal');
+                        $(this).tooltip({
+                            effect: 'toggle',
+                            cancelDefault: true
+                        });
+                    },
+                    eventMouseout: function(calEvent, jsEvent, view) {
+                        $(this).css('font-weight', 'normal');
+                    },
+                    eventRender: function(event, element) {
+                        var fstart = $.fullCalendar.formatDate(event.start, "HH:mm");
+                        var fend = $.fullCalendar.formatDate(event.end, "HH:mm");
+                        // Bug in IE8
+                        //element.html('<a href=#>' + fstart + "-" +  fend + '<div style=color:#E5E5E5>' +  event.title + "</div></a>");
+                    },
+                    eventAfterRender: function(event, element, view) {
+                        var fstart = $.fullCalendar.formatDate(event.start, "HH:mm");
+                        var fend = $.fullCalendar.formatDate(event.end, "HH:mm");
+                        //element.html('<a href=#><div>Time: ' + fstart + "-" +  fend + '</div><div>Room:' + event.confname + '</div><div style=color:#E5E5E5>Host:' +  event.fullname + "</div></a>");
+
+
+                        var confbg = '';
+                        if (event.confid == 1) {
+                            confbg = confbg + '<span class="fc-event-bg"></span>';
+                        } else if (event.confid == 2) {
+                            confbg = confbg + '<span class="fc-event-bg"></span>';
+                        } else if (event.confid == 3) {
+                            confbg = confbg + '<span class="fc-event-bg"></span>';
+                        } else if (event.confid == 4) {
+                            confbg = confbg + '<span class="fc-event-bg"></span>';
+                        } else if (event.confid == 5) {
+                            confbg = confbg + '<span class="fc-event-bg"></span>';
+                        } else if (event.confid == 6) {
+                            confbg = confbg + '<span class="fc-event-bg"></span>';
+                        } else {
+                            confbg = confbg + '<span class="fc-event-bg"></span>';
+                        }
+
+                        var titlebg = '<span class="fc-event-conf" style="background:' + event.confcolor + '">' + event.confshortname + '</span>';
+
+                        if (event.repweeks > 0) {
+                            titlebg = titlebg + '<span class="fc-event-conf" style="background:#fff;top:0;right:15;color:#3974BC;font-weight:bold">R</span>';
+                        }
+
+                        if (view.name == "month") {
+                            var evtcontent = '<div class="fc-event-vert"><a>';
+                            evtcontent = evtcontent + confbg;
+                            evtcontent = evtcontent + '<span class="fc-event-titlebg">' + fstart + " - " + fend + titlebg + '</span>';
+                            evtcontent = evtcontent + '<span>' + event.confname + '</span>';
+                            evtcontent = evtcontent + '<span>   &nbsp;&nbsp;--' + event.fullname + '</span>';
+                            evtcontent = evtcontent + '</a><div class="ui-resizable-handle ui-resizable-e"></div></div>';
+                            element.html(evtcontent);
+                        } else if (view.name == "agendaWeek") {
+                            var evtcontent = '<a>';
+                            evtcontent = evtcontent + confbg;
+                            evtcontent = evtcontent + '<span class="fc-event-time">' + fstart + "-" + fend + titlebg + '</span>';
+                            evtcontent = evtcontent + '<span>' + event.confname + ' 创建人 ' + event.fullname + '</span>';
+                            //evtcontent = evtcontent + '<span>' +  event.fullname + '</span>';
+                            evtcontent = evtcontent + '</a><span class="ui-icon ui-icon-arrowthick-2-n-s"><div class="ui-resizable-handle ui-resizable-s"></div></span>';
+                            element.html(evtcontent);
+                        } else if (view.name == "agendaDay") {
+                            var evtcontent = '<a>';
+                            evtcontent = evtcontent + confbg;
+                            evtcontent = evtcontent + '<span class="fc-event-time">' + fstart + " - " + fend + titlebg + '</span>';
+                            evtcontent = evtcontent + '<span>标题: ' + event.confname + '</span>';
+                            evtcontent = evtcontent + '<span>作者: ' + event.fullname + '</span>';
+                            evtcontent = evtcontent + '<span>内容: ' + event.description + '</span>';
+                            evtcontent = evtcontent + '</a><span class="ui-icon ui-icon-arrow-2-n-s"><div class="ui-resizable-handle ui-resizable-s"></div></span>';
+                            element.html(evtcontent);
+                        }
+                    },
+                    eventDragStart: function(event, jsEvent, ui, view) {
+                        ui.helper.draggable("option", "revert", true);
+                    },
+                    eventDragStop: function(event, jsEvent, ui, view) {
+                    },
+                    eventDrop: function(event, dayDelta, minuteDelta, allDay, revertFunc, jsEvent, ui, view) {
+
+                        if (1 == 1 || 2 == event.uid) {
+                            var schdata = { startdate: event.start, enddate: event.end, confid: event.confid, sid: event.sid };
+                        } else {
+                            revertFunc();
+                        }
+
+                    },
+                    eventResizeStart: function(event, jsEvent, ui, view) {
+
+                        //alert('resizing');
+
+                    },
+                    eventResize: function(event, dayDelta, minuteDelta, revertFunc) {
+
+                        if (1 == 1 || 2 == event.uid) {
+                            var schdata = { startdate: event.start, enddate: event.end, confid: event.confid, sid: event.sid };
+
+                        } else {
+                            revertFunc();
+                        }
+
+                    }
+
+                });
+
+                //goto date function
+                if ($.browser.msie) {
+                    $("#calendar .fc-header-right table td:eq(0)").before('<td><div class="ui-state-default ui-corner-left ui-corner-right" style="border-right:0px;padding:1px 3px 2px;" ><input type="text" id="selecteddate" size="10" style="padding:0px;"></div></td><td><div class="ui-state-default ui-corner-left ui-corner-right"><a><span id="selectdate" class="ui-icon ui-icon-search">goto</span></a></div></td><td><span class="fc-header-space"></span></td>');
+                } else {
+                    $("#calendar .fc-header-right table td:eq(0)").before('<td><div class="ui-state-default ui-corner-left ui-corner-right" style="border-right:0px;padding:3px 2px 4px;" ><input type="text" id="selecteddate" size="10" style="padding:0px;"></div></td><td><div class="ui-state-default ui-corner-left ui-corner-right"><a><span id="selectdate" class="ui-icon ui-icon-search">goto</span></a></div></td><td><span class="fc-header-space"></span></td>');
+                }
+
+                $("#selecteddate").datepicker({
+                    dateFormat: 'yy-mm-dd',
+                    beforeShow: function(input, instant) {
+                        setTimeout(
+							function() {
+							    $('#ui-datepicker-div').css("z-index", 15);
+							}, 100
+						);
+                    }
+                });
+
+
+
+                $("#selectdate").click(function() {
+                    var selectdstr = $("#selecteddate").val();
+                    var selectdate = $.fullCalendar.parseDate(selectdstr, "yyyy-mm-dd");
+                    $('#calendar').fullCalendar('gotoDate', selectdate.getFullYear(), selectdate.getMonth(), selectdate.getDate());
+                });
+
+            });
+
+
+            function validate2time() {
+                //alert("debug");
+
+                var start = $("#start").val();
+                var end = $("#end").val();
+                var cresult = 0;
+                if (new Date(start) < new Date(end)) {
+                    cresult = 0;
+                }
+                else {
+                    cresult = 1;
+                }
+
+           //     alert(cresult);
+                if (cresult == 0) {
+                    return false;
+                } else if (cresult == 1) {
+                    $.validationEngine.closePrompt("#start");
+                    return true;
+                }
+
+            }
+
+        </script>
+
+        <div id="calendar">
+        </div>
+        <div id="reserveinfo" title="Details">
+            <div id="revtitle">
+            </div>
+            <div id="revdesc">
+            </div>
+        </div>
+        <div style="display: none" id="reservebox" title="日程登记">
+            <form id="reserveformID" method="post">
+                <div class="sysdesc">
+                   
+                </div>
+                @*<div class="rowElem">
+                    <label>
+                        重复星期:
+                    </label>
+                    <select id="repweeks" name="repweeks">
+                        <option selected value="0">不重复</option>
+                        <option value="2">1 周</option>
+                        <option value="3">2 周</option>
+                        <option value="4">3 周</option>
+                        <option value="5">4 周</option>
+                        <option value="9">8 周</option>
+                        <option value="17">16 周</option>
+                        <option value="33">32 周</option>
+                    </select>
+                </div>*@
+                <div class="rowElem">
+                    <label>
+                        日程标题：
+                    </label>
+                    <input id="title" class="validate[required]" name="title">
+                </div>
+                <div class="rowElem">
+                    <label>
+                        开始时间：
+                    </label>
+                    <input id="start" class="validate[required,funcCall[validate2time]]" name="start">
+                </div>
+                <div class="rowElem">
+                    <label>
+                        结束时间：
+                    </label>
+                    <input id="end" class="validate[required,funcCall[validate2time]]" name="end">
+                </div>
+               
+                <div class="rowElem">
+                    <label>
+                        日程内容：
+                    </label>
+                    <textarea id="details" rows="10" cols="45" style="max-width: 244px;height:auto" name="details"></textarea>
+                </div>
+                <div class="rowElem">
+                </div>
+                <div class="rowElem">
+                </div>
+                <div id="addhelper" class="ui-widget">
+                    <div style="padding-bottom: 5px; padding-left: 5px; padding-right: 5px; padding-top: 5px"
+                         class="ui-state-error ui-corner-all">
+                        <div id="addresult">
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="footer">
+
+    </div>
+    <!-- google and baidu code -->
+
+    <script type="text/javascript">
+        var _gaq = _gaq || [];
+        _gaq.push(['_setAccount', 'UA-19118450-1']);
+        _gaq.push(['_trackPageview']);
+        (function() {
+            var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+            ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+            var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+        })();
+    </script>
+
+    <script type="text/javascript">
+        var _bdhmProtocol = (("https:" == document.location.protocol) ? " https://" : " http://");
+        document.write(unescape("%3Cscript src='" + _bdhmProtocol + "hm.baidu.com/h.js%3Fd999331ad5ea0c0930f3aa7c3bda9fc1' type='text/javascript'%3E%3C/script%3E"));
+    </script>
+
+    <!-- end of google and baidu code -->
+</body>
+</html>

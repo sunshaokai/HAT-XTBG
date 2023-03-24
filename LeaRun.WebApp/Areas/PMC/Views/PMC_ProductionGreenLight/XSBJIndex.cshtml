@@ -1,0 +1,60 @@
+﻿@{
+    ViewBag.Title = "销售项目进度总表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<style type="text/css">
+    #fid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #fid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+</style>
+
+<script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+        $(function () {
+            Bind();
+            
+        })
+        function Bind()
+        {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/HtmlShowSD", {}, function (data) {
+                debugger
+                $("#fid").append(data.Message);
+                var tab = document.getElementById("freezedivTable");
+                if (tab) {
+                    fixupFirstRow(tab);
+                }
+            });
+        }
+        function SHow(g)
+        {
+            
+        }
+
+
+        function fixupFirstRow(tab) {   
+            var div=tab.parentNode;   
+            if(div.className.toLowerCase()=="freezediv"){   
+                tab.rows[0].style.zIndex="1";   
+                tab.rows[0].style.position="relative";   
+                div.onscroll = function(){   
+                    var tr = tab.rows[0];   
+                    tr.style.top = this.scrollTop-(this.scrollTop==0?1:2);   
+                    tr.style.left=-1;   
+                } 
+            }   
+        } 
+</script>
+<body style="overflow-y:scroll;">
+    <div id="fid" class="freezediv" >
+    </div>
+    <div id="JS" onblur="SHow(0)"></div>
+</body>

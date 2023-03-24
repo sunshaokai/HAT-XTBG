@@ -1,0 +1,162 @@
+@{
+    ViewBag.Title = "OA_FixedAssetConfirm[OA_FixedAssetConfirm]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue'); //主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function() {
+        BindCombobox();
+        InitControl();
+    });
+
+    
+
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载部门
+        $("#FAConfirmDepartName").focus(function() {
+            var objId = this.id;
+
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function(item) {
+                    if (item.OrganizationalType == 2) {
+                        $("#FAConfirmDepartId").val(item.id);
+                        $('#FAConfirmDepartName').val(item.text);
+                    } else {
+                        alert("请选择部门！");
+                    }
+
+                },
+                url: "@Url.Content("~/CommonModule/Department/AllTreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        });
+        AjaxJson("/OA/OA_FixedAssetConfirm/BinDingItemsJson", {}, function (data) {
+            JsonBindDropNew("#MaterialName", "==请选择==", data);
+        });
+    }
+    function JsonBindDropNew(ControlId, Memo, DataJson) {
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value=''>" + Memo + "</option>");
+        }
+       // var DataJson = eval("(" + DataJson + ")");
+        $.each(DataJson, function (i) {
+            $(ControlId).append($("<option></option>").val(DataJson[i].Id).html(DataJson[i].FACName));
+        });
+    }
+        //得到一个对象实体
+        function InitControl() {
+            if (!!GetQuery('KeyValue')) {
+                AjaxJson("/OA/OA_FixedAssetConfirm/SetFixedAssetConfirmForm", { KeyValue: KeyValue }, function (data) {
+                    data['FAConfirmDate'] = formatDate(data['FAConfirmDate'], 'yyyy-MM-dd');
+                    SetWebControls(data);
+                });
+            }
+        }
+
+        //保存事件
+        function AcceptClick() {
+            if (!CheckDataValid('#form1')) {
+                return false;
+            }
+            var postData = GetWebControls("#form1");
+            AjaxJson("/OA/OA_FixedAssetConfirm/SubmitForm?KeyValue=" + KeyValue, postData, function(data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }
+        //保存并发起事件
+        function AcceptAndStartFlowClick(strUrl, strIs) {
+            if (!CheckDataValid('#form1')) {
+                return false;
+            }
+            var postData = GetWebControls("#form1");
+            AjaxJson("/OA/OA_FixedAssetConfirm/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                if (KeyValue == "") {
+                    KeyValue = data.Code;
+                }
+                top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+                var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                    + "&KeyValue=" + encodeURIComponent(KeyValue)
+                    + "&FAConfirmDepartName=" + encodeURIComponent($('#FAConfirmDepartName').text())
+                    + "&FAConfirmDate=" + encodeURIComponent($('#FAConfirmDate').text())
+                    + "&MaterialName=" + encodeURIComponent($('#MaterialName').text())
+                    + "&MaterialCount=" + encodeURIComponent($('#MaterialCount').text())
+                    + "&SpecificationRequirements=" + encodeURIComponent($('#SpecificationRequirements').text())
+                    + "&UnitPrice=" + encodeURIComponent($('#UnitPrice').text())
+                    + "&Purpose=" + encodeURIComponent($('#Purpose').text())
+                    + "&Remark=" + encodeURIComponent($('#Remark').text())
+
+                    + "&hetongUrl=" + encodeURIComponent("/OA/OA_FixedAssetConfirm/Detail?KeyValue=" + KeyValue);
+                if (strIs == "1") {
+                    url += strUrl;
+                }
+                lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                    top.frames[tabiframeId()].windowload();
+                    closeDialog();
+                });
+            });
+        }
+
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            @*<th class="formTitle ">固定资产分类ID：</th>
+            <td class="formValue">*@
+                <input id="FAConfirmId" maxlength=36 type="hidden" class="txt"   />
+           @* </td>*@
+            <th class='formTitle required'>申请部门：</th>
+            <td class='formValue'>
+                <input id="FAConfirmDepartId" type="hidden" />
+                <input id="FAConfirmDepartName" type="text" class="txt icontree" datacol="yes" err="申请部门" checkexpession="NotNull" />
+                @*<input id="FAConfirmDepartId" maxlength=50 type="text" class="txt"/>*@
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>申请日期：</th>
+            <td class='formValue'>
+                <input id="FAConfirmDate" type="text" readonly="readonly" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="申请日期" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>物资名称：</th>
+            <td class='formValue'>
+                <select id="MaterialName" class="txtselect" datacol="yes" err="物资名称" checkexpession="NotNull"></select>
+                @*<input id="MaterialName" maxlength=50 type="text" class="txt"/>*@
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>数量：</th>
+            <td class='formValue'>
+                <input id="MaterialCount" maxlength=10 type="text" class="txt" datacol="yes" err="数量" checkexpession="Double" />
+            </td>
+            <th class='formTitle '>规格要求：</th>
+            <td class='formValue'>
+                <input id="SpecificationRequirements" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>单价：</th>
+            <td class='formValue'>
+                <input id="UnitPrice" maxlength=18 type="text" class="txt" datacol="yes" err="单价" checkexpession="Double" />
+            </td>
+            <th class='formTitle required'>用途：</th>
+            <td class='formValue'>
+                <input id="Purpose" maxlength=200 type="text" class="txt" datacol="yes" err="用途" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="Remark" style="width: 98%; height: 200px;" class="txt" datacol="yes" err="分类说明"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

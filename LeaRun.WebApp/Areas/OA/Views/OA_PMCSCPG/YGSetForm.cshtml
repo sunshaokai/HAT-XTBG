@@ -1,0 +1,47 @@
+@{
+    ViewBag.Title = "YGSetForm";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function(){
+        var controlCode = GetQuery("controlCode");
+        var workId = GetQuery("workId");
+        $("#workId").val(workId);
+        $("#controlCode").val(controlCode);
+    })
+    
+    //新增
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        AjaxJson("/OA/OA_PMCSCPG/Insertl", { workId: $("#workId").val(), controlCode: $("#controlCode").val(), useryear: $("#useyear").val(), worknum: $("#worknum").val() }, function (data) {
+            tipDialog(data.msg, 3, 1);
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div class="timeline1-body">
+        <div class="timeline1-body-arrow"> </div>
+        <hr style="color:red">
+        <table>
+            <tr>
+                <td>工号:</td>
+                <td><input id="workId" name="workId" type="text" readonly="readonly" class="form-control"/></td>
+            </tr>
+            <tr>
+                <td>刷卡编号:</td>
+                <td><input id="controlCode" name="controlCode" type="text" readonly="readonly" class="form-control" /></td>
+            </tr>
+            <tr>
+                <td>序号:</td>
+                <td><input id="worknum" name="controlCode" type="text" class="form-control" placeholder="请输入序号" /></td>
+            </tr>
+            <tr>
+                <td>时间:</td>
+                <td><input id="useyear" type="text" class="form-control" placeholder="请选择时间"  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" /></td>
+            </tr>
+        </table>
+    </div>
+</form>

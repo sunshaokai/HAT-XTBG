@@ -1,0 +1,232 @@
+﻿@{
+    ViewBag.Title = "内部表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    var subgrid_table_id;
+    var subSubgrid_table_id = '';
+    var row_idStatic;
+    var subgrid_idStatic;
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    });
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/HJGridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '客户', name: 'khbh', index: 'khbh', width: 0, align: 'left', sortable: true },
+                    { label: '客户订单号', name: 'ref_po', index: 'ref_po', width: 0, align: 'left', sortable: true },
+                    { label: '汉捷SO', name: 'orderno', index: 'orderno', width: 0, align: 'left', sortable: true },
+                    { label: '客户P/N', name: 'ref_no', index: 'ref_no', width: 0, align: 'left', sortable: true },
+                    { label: '汉捷P/C', name: 'hat_code', index: 'hat_code', width: 0, align: 'left', sortable: true },
+                    { label: '数量', name: 'quantity', index: 'quantity', width: 0, align: 'left', sortable: true },
+
+                    {
+                        label: '出货日期', name: 'odate', index: 'odate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            sortname: 'odate',
+            sortorder: 'desc',
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            },
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id)
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                debugger
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/OA/OA_PMCSCPG/GridPageJsonNewSub")?keywords=" + escape(GetJqGridRowValue("#gridTable", "hat_code")) + "&sale=" + escape(GetJqGridRowValue("#gridTable", "orderno")),
+                    datatype: "json",
+
+                    colModel: [
+                         { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '工单号', name: '工单号', index: '工单号', width: 0, align: 'left', sortable: false },
+
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    rownumbers: true,
+                    pager: "",
+                    height: 500,
+                    rowNum: 100,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true,
+                    subGrid: true,
+                    subGridRowExpanded: function (subgrid_id, row_id) {
+                        debugger;
+                        row_idStatic = row_id;
+                        subgrid_idStatic = subgrid_id;
+                        subgrid_table_id = subgrid_id + "_t";
+                        var Salesid = row_id;
+                        var subgrid_table_id = subgrid_id + "_t";
+                        subSubgrid_table_id = subgrid_table_id;
+                        $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                        var datas = $("#" + subgrid_table_id).jqGrid("getRowData");
+                        $("#" + subgrid_table_id).jqGrid({
+                            url: "@Url.Content("~/OA/OA_PMCSCPG/GridPageJsonMaster")?keywords=" + escape(Salesid),
+                            datatype: "json",
+                            colModel: [
+                        { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '原材料规格', name: 'yclgg', index: 'yclgg', width: 0, align: 'left', sortable: false, },
+                        { label: '原材料供应商', name: 'yclgys', index: 'yclgys', width: 0, align: 'left', sortable: false, },
+                        { label: '入库批次号', name: 'rkpch', index: 'rkpch', width: 0, align: 'left', sortable: false, },
+                        { label: '炉批号', name: 'lph', index: 'lph', width: 0, align: 'left', sortable: false, },
+                        { label: '原材料状态', name: 'yclzt', index: 'yclzt', width: 0, align: 'left', sortable: false },
+                        { label: '重量/个数', name: 'zl', index: 'zl', width: 0, align: 'left', sortable: false },
+                            ],
+                            width: "1000",
+                            rowNum: "all",
+                        });
+                    }
+                });
+            }
+        });
+    }
+
+
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/HJGridPageJsonNew")?keywords=" + escape(keywords), page: 1
+        }).trigger('reloadGrid');
+    }
+    
+    function btn_add() {
+        debugger
+        var id = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsChecked(id)) {
+            var url = "/OA/OA_PMCSCPG/PCHForm?gdh=" + id;
+            openDialog(url, "Form", "新增", 600, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    function btn_edit() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#" + subSubgrid_table_id, "id");
+        var id = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsChecked(KeyValue) && IsChecked(id)) {
+            var url = "/OA/OA_PMCSCPG/PCHForm?KeyValue=" + KeyValue + "&gdh=" + id;
+            openDialog(url, "Form", "编辑", 600, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    function btn_updatime() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var odate = GetJqGridRowValue("#gridTable", "odate");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/PCHFormTo?gdh=" + KeyValue + "&odate=" + odate;
+            openDialog(url, "Form", "新增", 400, 100, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#" + subSubgrid_table_id, "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfigSubgrid('/OA/OA_PMCSCPG/KFDelete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    //刷新
+    function windowloadSubgrid() {
+        debugger
+        $("#gridTable").setSelection(row_idStatic)
+        var parentID = row_idStatic;
+        subgrid_table_id = subgrid_idStatic + "_t";
+        $("#" + subgrid_idStatic).html("<table id='" + subgrid_table_id + "'></table>");
+        $("#" + subgrid_table_id).jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/GridPageJsonMaster")?keywords=" + escape(parentID),
+            datatype: "json",
+            colModel: [
+        { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+        { label: '原材料规格', name: 'yclgg', index: 'yclgg', width: 0, align: 'left', sortable: false, },
+        { label: '原材料供应商', name: 'yclgys', index: 'yclgys', width: 0, align: 'left', sortable: false, },
+        { label: '入库批次号', name: 'rkpch', index: 'rkpch', width: 0, align: 'left', sortable: false, },
+        { label: '炉批号', name: 'lph', index: 'lph', width: 0, align: 'left', sortable: false, },
+        { label: '原材料状态', name: 'yclzt', index: 'yclzt', width: 0, align: 'left', sortable: false },
+        { label: '重量/个数', name: 'zl', index: 'zl', width: 0, align: 'left', sortable: false },
+
+            ],
+            onSelectRow: function (id) {
+                $("#gridTable").setSelection(row_idStatic);
+            },
+            width: $("#gridTable").width() - 75,
+            rowNum: "all",
+            loadonce: true,
+            viewrecords: true,
+            rownumbers: true,
+            multiselect: true,
+            pager: "",
+            height: 500,
+            rowNum: 1000,
+            rowList: [100, 150, 200, 250, 1000],
+            gridview: true
+        });
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+</script>
+<a href="#">content</a>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="请输入件码！">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,133 @@
+@{
+    ViewBag.Title = "WX_UserInfo[微信用户表]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/WX_UserInfo/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>id：</th>
+            <td class='formValue'>
+                <label id="id" />
+            </td>
+            <th class='formTitle '>userid：</th>
+            <td class='formValue'>
+                <label id="userid" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>name：</th>
+            <td class='formValue'>
+                <label id="name" />
+            </td>
+            <th class='formTitle '>departname：</th>
+            <td class='formValue'>
+                <label id="departname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>position：</th>
+            <td class='formValue'>
+                <label id="position" />
+            </td>
+            <th class='formTitle '>mobile：</th>
+            <td class='formValue'>
+                <label id="mobile" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>gender：</th>
+            <td class='formValue'>
+                <label id="gender" />
+            </td>
+            <th class='formTitle '>email：</th>
+            <td class='formValue'>
+                <label id="email" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>avatar：</th>
+            <td class='formValue'>
+                <label id="avatar" />
+            </td>
+            <th class='formTitle '>status：</th>
+            <td class='formValue'>
+                <label id="status" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>enable：</th>
+            <td class='formValue'>
+                <label id="enable" />
+            </td>
+            <th class='formTitle '>isleader：</th>
+            <td class='formValue'>
+                <label id="isleader" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>hide_mobile：</th>
+            <td class='formValue'>
+                <label id="hide_mobile" />
+            </td>
+            <th class='formTitle '>english_name：</th>
+            <td class='formValue'>
+                <label id="english_name" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>telephone：</th>
+            <td class='formValue'>
+                <label id="telephone" />
+            </td>
+            <th class='formTitle '>order：</th>
+            <td class='formValue'>
+                <label id="order" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+            <th class='formTitle '>创建用户主键：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <label id="CreateUserName" />
+            </td>
+            <th class='formTitle '>修改时间：</th>
+            <td class='formValue'>
+                <label id="ModifyDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改用户主键：</th>
+            <td class='formValue'>
+                <label id="ModifyUserId" />
+            </td>
+            <th class='formTitle '>修改用户：</th>
+            <td class='formValue'>
+                <label id="ModifyUserName" />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,85 @@
+﻿@{
+    ViewBag.Title = "HR_Assessment[HR_Assessment]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var count = 1;
+    var Start = 0;
+    var End = 3;
+    var InitEnd = 3;
+    var allCount = 0;
+    $(function () {
+        LoadData();
+    })
+   
+
+    function LoadData() {
+        AjaxJson("/ISS/ISS_Softwarerenewal/Bind", { Start: Start , End: InitEnd * count }, function (data) {
+            if (data.Message == "") {
+                count = 1;
+                Start = 0;
+                End = InitEnd;
+            } else {
+                $("#Sy").html('');
+                $("#Sy").append(data.Message);
+                End = InitEnd * count;
+                Start = End;
+                count++;
+            }
+         
+            allCount = '@ViewBag.Count';
+            
+        });
+    }
+    setInterval('LoadData()', 5000);
+    </script>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>生产看板</title>
+    <style type="text/css">
+        #table thead th {
+            background-color: rgb(156, 186, 95);
+            color: #fff;
+            border-bottom-width: 0;
+        }
+
+        /* Column Style */
+        #table td {
+            color: #000;
+        }
+        /* Heading and Column Style */
+        #table tr, #table th {
+            border-width: 1px;
+            border-style: solid;
+            border-color: rgb(156, 186, 95);
+        }
+
+        /* Padding and font style */
+        #table td, #table th {
+            padding: 5px 10px;
+            font-size: 45px;
+            font-family: Verdana;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="content">
+        <table id="table" width="100%" height="100%" border="1" cellpadding="0" cellspacing="1" align="center" >
+            <thead>
+                <tr align="center" style="height:150px">
+                    <th style="font-size:40px;text-align:center;width:40%">汉捷件码</th>
+                    <th style="font-size:40px;text-align:center;width:20%">订单量</th>
+                    <th style="font-size:40px;text-align:center;width:20%">已交量</th>
+                    <th style="font-size:40px;text-align:center;width:20%">缺少量</th>
+                </tr>
+            </thead>
+            <tfoot id="Sy">
+
+            </tfoot>
+        </table>
+    </div>
+</body>
+</html>
+

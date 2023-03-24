@@ -1,0 +1,310 @@
+﻿@{
+    ViewBag.Title = "用户管理》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        BindDropItem("#nbygSelect", "内部员工类型", "内部员工类型");
+        BindDropItem("#wbygSelect", "外部员工类型", "外部员工类型");
+        BindDropItem("#leavingReasons", "离职原因", "==请选择==");
+        BindDropItem("#State", "状态", "==请选择==");
+        BindCombobox();
+        uploadify();
+        InitControl();
+        //判断新增的时候。如果选择了left项目，公司、部门会自动赋值
+        if (!!GetQuery('CompanyId')) {
+            //获取公司名称
+            AjaxJson("/CommonModule/Company/SetForm", { KeyValue: GetQuery('CompanyId') }, function (data) {
+                $("#CompanyId").val(data.CompanyId);
+                $("#CompanyName").val(data.FullName);
+            });
+            //绑定部门
+            BindDepartment(); $("#DepartmentId").val(GetQuery('DepartmentId'));
+        }
+    })
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#CompanyName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#CompanyId").val(item.id);
+                    $('#CompanyName').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        })
+        //工作性质
+        BindDropItem("#WorkingProperty", "WorkingProperty", "==请选择==");
+        //职务
+        BindDropItem("#PostName", "Duty", "==请选择==");
+        //学历
+        BindDropItem("#Education", "Education", "==请选择==");
+        //最高学位
+        BindDropItem("#Degree", "Degree", "==请选择==");
+        //职业资格
+        BindDropItem("#Competency", "Professional", "==请选择==");
+
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#DepartmentId").html("");
+        $("#DepartmentId").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#CompanyId").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#DepartmentId").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/User/SetUserForm", { KeyValue: KeyValue }, function (data) {
+                data['Birthday'] = formatDate(data['Birthday'], 'yyyy-MM-dd');
+                data['TurnoverTime'] = formatDate(data['TurnoverTime'], 'yyyy-MM-dd');
+                Quit(data["State"]);
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+                BindDepartment(); $("#DepartmentId").val(data.DepartmentId);
+                $("#Password").val("******");
+                if (data["InnerUser"] == "1") {
+                    $("#wbygSelect").attr("disabled", "disabled");
+                    $("#nbygSelect").removeAttr("disabled");
+                    $("#nbygSelect").val(data["AuditUserName"]);
+                } else {
+                    $("#nbygSelect").attr("disabled", "disabled");
+                    $("#wbygSelect").removeAttr("disabled");
+                    $("#wbygSelect").val(data["AuditUserName"]);
+
+                }
+                
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var State = $("#State").val();
+        var leavingReasons = "";
+        var TurnoverTime = $("#TurnoverTime").val();
+        if (State == "已离职") {
+            leavingReasons = $("#leavingReasons").val();
+            if (IsChecked(leavingReasons)) {
+                if (!IsChecked(TurnoverTime)) {
+                    tipDialog("请输入离职时间", 3, "-1");
+                    return false;
+                }
+            }
+            else {
+                tipDialog("请选择离职原因", 3, "-1");
+                return false;
+            }
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            postData["Account"] = postData["Code"];
+            postData["AuditUserName"] = postData["InnerUser"] == "1" ? $('#nbygSelect').val() : $("#wbygSelect").val();
+
+            AjaxJson("/dorm/UserManage/SubmitUserForm?KeyValue=" + GetQuery('KeyValue'), postData, function (data) {
+                tipDialog(data.Message, 2, data.Code);
+                if (KeyValue == "") {
+                    KeyValue = data.Code;
+                }
+                SaveFile(KeyValue);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+
+    function selectLeader() {
+        var url = "/CommonModule/User/SelectLeader";
+        openDialog(url, "SelectLeader", "直属领导选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function funchange(obj) {
+        if (obj.getAttribute("checked") == "checked") {
+            $("#wbygSelect").attr("disabled", "disabled");
+            $("#nbygSelect").removeAttr("disabled");
+        } else {
+            $("#nbygSelect").attr("disabled", "disabled");
+            $("#wbygSelect").removeAttr("disabled");
+        }
+    }
+    //离职日期填写
+    function LZRQ(der) {
+        var dt = $(der).val();
+        Quit(dt);
+    }
+    function Quit(der) {
+        if (der == "已离职" || der == "放弃入职") {
+            $("#yuan").show();
+        } else {
+            $("#yuan").hide();
+        }
+    }
+</script>
+<form id="form1">
+    <div id="message" style="display: none; padding: 1px; padding-bottom: 0px;"></div>
+    <div class="bd" style="border-bottom: none; margin: 1px;">
+        <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+            <div class="tab_list_top" style="position: absolute">
+                <div id="Tabbasic" class="tab_list bd actived" onclick="Tabchange('basic')">基本信息</div>
+            </div>
+        </div>
+    </div>
+    <div class="ScrollBar" style="margin: 1px; overflow: hidden;">
+        <!--基本信息-->
+        <div id="basic" class="tabPanel">
+            <table class="form">
+                <tr>
+                    <th class="formTitle required">工号：</th>
+                    <td class="formValue">
+                        <input id="Code" onblur="FieldExist(this.id,'Base_User','UserId','工号')" type="text" class="txt" datacol="yes" err="工号" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle required">姓名：</th>
+                    <td class="formValue">
+                        <input id="RealName" type="text" class="txt" datacol="yes" err="真实" checkexpession="NotNull" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">身份证号：</th>
+                    <td class="formValue">
+                        <input id="IdentityCardNumber" type="text" class="txt" datacol="yes" err="身份证号" checkexpession="NotNull" />
+                    </td>
+                    @*<th class="formTitle required">
+                登录密码：
+            </th>
+            <td class="formValue">
+                <input id="Password" type="Password" class="txt" datacol="yes" err="登录密码" checkexpession="NotNull" />
+            </td>*@
+                </tr>
+                <tr>
+                    <th class="formTitle">性别：</th>
+                    <td class="formValue">
+                        <select id="Gender" class="txtselect">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </td>
+                    <th class="formTitle">出生日期：</th>
+                    <td class="formValue">
+                        <input id="Birthday" type="text" class="txt Wdate" onfocus="WdatePicker({maxDate:'%y-%M-%d'})" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle required">联系手机：</th>
+                    <td class="formValue">
+                        <input id="Mobile" type="text" class="txt" datacol="yes" err="手机" checkexpession="MobileOrNull" />
+                    </td>
+                    <th class="formTitle required">员工状态：</th>
+                    <td class="formValue">
+                        <select id="State" class="txtselect" datacol="yes" err="员工状态" checkexpession="NotNull" onchange="LZRQ('#State')"></select>
+                    </td>
+                </tr>
+                <tr id="yuan">
+                    <th class="formTitle">离职日期：</th>
+                    <td class="formValue">
+                        <input id="TurnoverTime" type="text" class="txt Wdate" onfocus="WdatePicker()" />
+                    </td>
+                    <th class="formTitle ">离职原因：</th>
+                    <td class="formValue">
+                        <select type="text" class="txtselect" id="leavingReasons"></select>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">电子邮箱：</th>
+                    <td class="formValue">
+                        <input id="Email" type="text" class="txt" />
+                    </td>
+                    <th class="formTitle">担任职务：</th>
+                    <td class="formValue">
+                        <select id="PostName" class="txtselect">
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">所在公司：</th>
+                    <td class="formValue">
+                        <input id="CompanyId" type="hidden" />
+                        <input id="CompanyName" type="text" class="txt icontree" datacol="yes" err="所在公司" checkexpession="NotNull" autocomplete="off"/>
+                    </td>
+                    <th class="formTitle">所在部门：</th>
+                    <td class="formValue">
+                        <select id="DepartmentId" class="txtselect" datacol="yes" err="所在部门" checkexpession="NotNull" autocomplete="off">
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">直属领导：</th>
+                    <td class="formValue">
+                        <input id="Leader" type="hidden" />
+                        <input id="LeaderName" type="text" class="txt icontree" readonly="readonly" onclick="selectLeader()" datacol="yes" err="直属领导" />
+                    </td>
+                    <th class="formTitle">状态：</th>
+                    <td class="formValue">
+                        <span class="item">
+                            <input id="InnerUser" name="InnerUser" type="checkbox" checked="checked" style="vertical-align: middle;" onchange="funchange(this)" />
+                            <label for="InnerUser" style="vertical-align: middle;">内部员工</label>
+                            &nbsp;&nbsp;
+                        </span>
+                        <span class="item">
+                            <input id="Enabled" name="Enabled" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                            <label for="Enabled" style="vertical-align: middle;">有效</label>
+                        </span>
+                        <label style="vertical-align: middle; color: red;">注意：禁用该用户后，将不能登录。</label>
+                    </td>
+
+                </tr>
+                <tr>
+                    <th class="formTitle">内部员工类型：</th>
+                    <td class="formValue">
+                        @*<input id="AuditUserName" type="hidden" />*@
+                        <select id="nbygSelect" class="txtselect">
+                        </select>
+                    </td>
+                    <th class="formTitle">外部员工类型：</th>
+                    <td class="formValue">
+                        <select id="wbygSelect" class="txtselect">
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="formTitle">
+                        说明：
+                    </th>
+                    <td class="formValue" colspan="3">
+                        <textarea id="Remark" class="txtArea" rows="6"></textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4">
+                        <div style="height: 29px; padding-top: 3px;">
+                            <label style="float: left; padding: 4px;">附件：</label>
+                            <div style="float: left;">
+                                <input id="uploadify" name="uploadify" type="file" />
+                            </div>
+                        </div>
+                        <div id="FileUpList" style="padding-left: 60px;">
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+      
+    </div>
+
+</form>

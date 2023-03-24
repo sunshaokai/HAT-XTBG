@@ -1,0 +1,73 @@
+﻿@{
+    ViewBag.Title = "EM_InspectionPlan[消防巡检-巡检计划]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--新jqgrid表格组件start-->
+<link href="~/Content/Scripts/jqgrid/jquery-ui.min.css" rel="stylesheet" />
+<link href="~/Content/Scripts/jqgrid/css/ui.jqgrid.css" rel="stylesheet" />
+<script src="~/Content/Scripts/jqgrid/jquery-ui.min.js"></script>
+<script src="~/Content/Scripts/jqgrid/grid.locale-cn_new.js"></script>
+<script src="~/Content/Scripts/jqgrid/jquery.jqGrid.src.js"></script>
+<link href="~/Content/Scripts/lhgdialog/default.css" rel="stylesheet" />
+<!--新表格组件end-->
+<script type="text/javascript">
+    var jsongrid2 = "";
+    var KeyValue = GetQuery('KeyValue');//主键
+    var sqlwhere = "";
+    var array = new Array({ isjl: "1", jlid: "schoolid", jlbuildtype: "0", jlparentidval: "0", index: "1" }, { isjl: "1", jlid: "buildingid", jlbuildtype: "1", jlparentidval: "", index: "2" }, { isjl: "0", jlid: "floorid", jlbuildtype: "2", jlparentidval: "", index: "3" });
+    $(function () {
+      
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_InspectionPlan/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+  
+
+  
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        
+        var postData = GetWebControls("#form1");
+        AjaxJson("/EM/EM_InspectionPlan/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+   
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>巡检计划名称：</th>
+            <td class='formValue' colspan="3" >
+                <input id="id" maxlength=36 type="text" class="txt" hidden="hidden" />
+                <input id="inspectionplanname" maxlength=200 type="text" class="txt" />
+            </td>
+            @*<th class='formTitle'></th>
+            <td class='formValue'>
+               
+            </td>*@
+        </tr>
+        <tr>
+            <th class='formTitle '>巡检计划备注：</th>
+            <td class='formValue' colspan="3" style="height:270px">
+                <textarea id="inspectionplanremark" class="txt" style="height:40px"></textarea>
+            </td>
+        </tr>
+        
+      
+    </table>
+</form>

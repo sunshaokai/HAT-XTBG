@@ -1,0 +1,147 @@
+@{
+    ViewBag.Title = "OA_XZSG[资产分类审核]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_XZSG/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>id：</th>
+            <td class='formValue'>
+                <label id="id" />
+            </td>
+            <th class='formTitle '>申请日期：</th>
+            <td class='formValue'>
+                <label id="ApplicationDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请人：</th>
+            <td class='formValue'>
+                <label id="ApplicationName" />
+            </td>
+            <th class='formTitle '>需求部门：</th>
+            <td class='formValue'>
+                <label id="NeedSection" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue'>
+                <label id="CostCenter" />
+            </td>
+            <th class='formTitle '>物品名称：</th>
+            <td class='formValue'>
+                <label id="ItemName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>规格描述：</th>
+            <td class='formValue'>
+                <label id="Description" />
+            </td>
+            <th class='formTitle '>数量：</th>
+            <td class='formValue'>
+                <label id="Number" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>单位：</th>
+            <td class='formValue'>
+                <label id="Unit" />
+            </td>
+            <th class='formTitle '>申请原因：</th>
+            <td class='formValue'>
+                <label id="Cause" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>紧急：</th>
+            <td class='formValue'>
+                <label id="Urgency" />
+            </td>
+            <th class='formTitle '>紧急说明：</th>
+            <td class='formValue'>
+                <label id="UrgencyExplain" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>主管核审：</th>
+            <td class='formValue'>
+                <label id="Lead" />
+            </td>
+            <th class='formTitle '>单价：</th>
+            <td class='formValue'>
+                <label id="price" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>总价：</th>
+            <td class='formValue'>
+                <label id="sum" />
+            </td>
+            <th class='formTitle '>预算类型：</th>
+            <td class='formValue'>
+                <label id="BudgetTypes" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>厂商：</th>
+            <td class='formValue'>
+                <label id="cs" />
+            </td>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue'>
+                <label id="comment" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>到货日期：</th>
+            <td class='formValue'>
+                <label id="AOGDate" />
+            </td>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建用户主键：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <label id="CreateUserName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改时间：</th>
+            <td class='formValue'>
+                <label id="ModifyDate" />
+            </td>
+            <th class='formTitle '>修改用户主键：</th>
+            <td class='formValue'>
+                <label id="ModifyUserId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改用户：</th>
+            <td class='formValue'>
+                <label id="ModifyUserName" />
+            </td>
+        </tr>
+    </table>
+</form>

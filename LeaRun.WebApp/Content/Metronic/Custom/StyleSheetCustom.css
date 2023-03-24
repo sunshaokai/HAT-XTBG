@@ -1,0 +1,148 @@
+﻿body, button, input, select, textarea, h1, h2, h3, h4, h5, h6 { 
+    font-family: Microsoft YaHei, '宋体', Tahoma, Helvetica, Arial, sans-serif;
+    color: #676a6c;
+}
+.progress {
+    margin-bottom:0;
+}
+.primary-link {
+    font-size:13px;
+}
+a{
+    text-decoration:none!important;
+}
+p {
+    margin:0;
+}
+label {
+    margin-bottom:0;
+}
+.label.label-sm {
+    font-size: 12px;
+}
+h4 {
+    font-size: 16px;
+}
+.divHidden{
+    display:none;
+}
+
+.toast-message a:hover{
+    /*color:#E1E5EC;*/
+    color:#e7ecf1;
+}
+.toast-message button{
+    display:none;
+}
+
+/*jqGrid*/
+.jqGridStriped {
+    background-color: #f9f9f9;/*自定义斑马条纹*/
+}
+.cell-wrapper,
+.cell-wrapperleaf,
+.table td, 
+.table th {
+    font-size: 13px;
+}
+.table>tbody>tr>td,.table>tbody>tr>th,.table>tfoot>tr>td,.table>tfoot>tr>th,.table>thead>tr>td,.table>thead>tr>th {
+	line-height: 1.42857;
+	padding: 7px 8px;/*8px*/
+}
+/*jqGrid表头自动换行。 不使用，表头换行会让底部分页栏超出底部屏幕*/
+/*.ui-th-column, .ui-jqgrid .ui-jqgrid-htable th.ui-th-column {overflow: hidden;white-space: normal!important;text-align:center;border-top : 0 none;border-bottom : 0 none;}
+.ui-th-column-header, .ui-jqgrid .ui-jqgrid-htable th.ui-th-column-header {overflow: hidden;white-space: normal!important;text-align:center;border-top : 0 none; height: 26px;}*/
+
+/*jqgrid Bootstrap Table*/
+table.dataTable thead .sorting,table.dataTable thead .sorting_asc:after,table.dataTable thead .sorting_asc_disabled,table.dataTable thead .sorting_desc,table.dataTable thead .sorting_desc_disabled {
+	background: 0 0
+}
+table.dataTable thead .sorting_asc:after {
+	float: right;
+	font-family: fontawesome
+}
+table.dataTable thead .sorting_desc:after {
+	content: "\f0dd";
+	float: right;
+	font-family: fontawesome
+}
+table.dataTable thead .sorting:after {
+	content: "\f0dc";
+	float: right;
+	font-family: fontawesome;
+	color: rgba(50,50,50,.5)
+}
+.dataTables_wrapper {
+	padding-bottom: 30px
+}
+
+.table-bordered {
+	border:1px solid #EBEBEB
+}
+.table-bordered>thead>tr>td,.table-bordered>thead>tr>th {
+	background-color: #F5F5F5;
+    font-weight: 500;
+}
+.table-bordered>tbody>tr>td,.table-bordered>tbody>tr>th,.table-bordered>tfoot>tr>td,.table-bordered>tfoot>tr>th,.table-bordered>thead>tr>td,.table-bordered>thead>tr>th {
+	border:1px solid #e7e7e7
+}
+.table>thead>tr>th {
+	border-bottom: 1px solid #e7ecf1
+}
+.table>tbody>tr>td,.table>tbody>tr>th,.table>tfoot>tr>td,.table>tfoot>tr>th,.table>thead>tr>td,.table>thead>tr>th {
+	border-top: 1px solid #e7ecf1;
+	line-height: 1.42857;
+	padding: 8px;
+	vertical-align: middle
+}
+
+.invoice-table tbody>tr>td:last-child,.invoice-table tbody>tr>td:nth-child(2),.invoice-table tbody>tr>td:nth-child(3),.invoice-table tbody>tr>td:nth-child(4),.invoice-table thead>tr>th:last-child,.invoice-table thead>tr>th:nth-child(2),.invoice-table thead>tr>th:nth-child(3),.invoice-table thead>tr>th:nth-child(4),.invoice-total>tbody>tr>td:first-child {
+	text-align: right
+}
+
+table.issue-tracker tbody tr td {
+	vertical-align: middle;
+	height: 50px
+}
+
+
+.rating {
+	unicode-bidi: bidi-override;
+	direction: rtl;
+	font-size: 30px;
+}
+.rating span.star {
+	font-family: FontAwesome;
+	font-weight: normal;
+	font-style: normal;
+	display: inline-block;
+}
+.rating span.star:hover {
+	cursor: pointer;
+}
+.rating span.star:before {
+	content: "\f006";
+	padding-right: 5px;
+	color: #777;
+}
+.rating span.star:hover:before,.rating span.star:hover~span.star:before {
+	content: "\f005";
+	color: #E87E04;
+}
+
+.fullrating {
+	unicode-bidi: bidi-override;
+	direction: rtl;
+	font-size: 30px;
+}
+.fullrating span.star {
+	font-family: FontAwesome;
+	font-weight: normal;
+	font-style: normal;
+	display: inline-block;
+}
+.fullrating span.star:before {
+	content: "\f005";
+	padding-right: 5px;
+	color: #E87E04;
+}

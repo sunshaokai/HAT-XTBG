@@ -1,0 +1,117 @@
+@{
+    ViewBag.Title = "OA_LCDJ[里程登记]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_LCDJ/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>id：</th>
+            <td class='formValue'>
+                <label id="id" />
+            </td>
+            <th class='formTitle '>外出单编号：</th>
+            <td class='formValue'>
+                <label id="wcdbh" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>外出日期：</th>
+            <td class='formValue'>
+                <label id="wcrq" />
+            </td>
+            <th class='formTitle '>使用部门：</th>
+            <td class='formValue'>
+                <label id="sybm" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue'>
+                <label id="cbzx" />
+            </td>
+            <th class='formTitle '>外出时间：</th>
+            <td class='formValue'>
+                <label id="wcsj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <label id="jssj" />
+            </td>
+            <th class='formTitle '>公务车起始里程数：</th>
+            <td class='formValue'>
+                <label id="gwcqslcs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>公务车结束里程数：</th>
+            <td class='formValue'>
+                <label id="gwcjslcs" />
+            </td>
+            <th class='formTitle '>私用车里程数：</th>
+            <td class='formValue'>
+                <label id="sylcs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>私车里程报销费：</th>
+            <td class='formValue'>
+                <label id="sclcbxf" />
+            </td>
+            <th class='formTitle '>私车高速过路费：</th>
+            <td class='formValue'>
+                <label id="scgsglf" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>外租车费用：</th>
+            <td class='formValue'>
+                <label id="wzcfy" />
+            </td>
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>创建用户主键：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+            <th class='formTitle '>创建用户：</th>
+            <td class='formValue'>
+                <label id="CreateUserName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改时间：</th>
+            <td class='formValue'>
+                <label id="ModifyDate" />
+            </td>
+            <th class='formTitle '>修改用户主键：</th>
+            <td class='formValue'>
+                <label id="ModifyUserId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>修改用户：</th>
+            <td class='formValue'>
+                <label id="ModifyUserName" />
+            </td>
+        </tr>
+    </table>
+</form>

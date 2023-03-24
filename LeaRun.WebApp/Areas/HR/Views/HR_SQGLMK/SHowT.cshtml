@@ -1,0 +1,37 @@
+﻿@{
+    ViewBag.Title = "招聘信息";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<style type="text/css">
+    /*.uid {
+        position:absolute;
+        height:550px;
+        width:1080px;
+        background-color:red;
+    }*/
+
+    #fid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+</style>
+<script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+        $(function () {
+            Bind();
+        })
+        function Bind()
+        {
+            AjaxJson("/HR/HR_SQGLMK/ZPXMRBG", {}, function (data) {
+                debugger
+                $("#fid").append(data.Message);
+            });
+        }
+</script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+    </div>
+
+</body>

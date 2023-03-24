@@ -1,0 +1,89 @@
+@{
+    ViewBag.Title = "OA_ProjectReport[OA_ProjectReport]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#Currency", "币别", "==请选择==");
+        AjaxJson("/OA/OA_Receivable/GridPagexz", {}, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#KeName").append("<option>" + data.rows[i].customershortname + "</option>");
+            }
+            if (KeyValue != '') {
+                $("#KeName").val(KeyValue);
+            }
+        });
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        var KeyValue = GetQuery('KeyValue');
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_Receivable/GridPageListThreeBJ", { Salesid: KeyValue }, function (data) {
+                data["ReceiptDate"] = formatDate(data["ReceiptDate"], "yyyy-MM-dd");
+                $("#ReceiptDate").val(formatDate(data.rows[0]["receiptdate"], "yyyy-MM-dd"));
+                $("#KeName").val(data.rows[0]["kename"]);
+                if (data.rows[0]["currency"] != null && data.rows[0]["currency"] != '&nbsp;') {
+                    $("#Currency").val(data.rows[0]["currency"]);
+                } else {
+                    $("#Currency").val(""); 
+                }
+                if (data.rows[0]["arrears"] != null && data.rows[0]["arrears"] != '&nbsp;') {
+                    $("#Arrears").val(data.rows[0]["arrears"]);
+                } else {
+                    $("#Arrears").val("");
+                } if (data.rows[0]["receivables"] != null && data.rows[0]["receivables"] != '&nbsp;') {
+                    $("#Receivables").val(data.rows[0]["receivables"]);
+                } else {
+                    $("#Receivables").val("");
+                }
+                $("#Balance").val(data.rows[0]["balance"]);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var KeyValue = GetQuery('KeyValue');
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_Receivable/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames["layui-layer-iframe" + top.layer.getFrameIndex("SKIndex")].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>客户名称：</th>
+            <td class='formValue'>
+                <select id="KeName" maxlength=50 type="text" class="txt" datacol="yes" err="客户名称" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle '>币别：</th>
+            <td class='formValue'>
+                <select id="Currency" maxlength=50 type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>收款日期：</th>
+            <td class='formValue'>
+                <input id="ReceiptDate" maxlength=50 type="text" class="txt Wdate" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+            </td>
+            <th class='formTitle required'>收款：</th>
+            <td class='formValue'>
+                <input id="Receivables" maxlength=50 type="text" class="txt" onchange="qksf('#Arrearsq', '#hktotal')" />
+            </td>
+        </tr>
+        @*<tr>
+            <th class='formTitle required'>余额：</th>
+            <td class='formValue'>
+                <input id="Balance" maxlength=50 type="text" class="txt"/>
+            </td>
+        </tr>*@
+    </table>
+</form>

@@ -1,0 +1,296 @@
+@{
+    ViewBag.Title = "OA_YJZHBHZ[OA_YJZHBHZ]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    var userid = GetQuery('userid');
+    var username = GetQuery('username');
+    $(function () {
+        
+        InitControl();
+        $("#Button_Add").click(addcjf);
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_YJZHBHZ/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['kssj'] = formatDate(data['kssj'], 'yyyy-MM-dd');
+                data['jssj'] = formatDate(data['jssj'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                SetSubFrom();
+            });
+        }
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["userid"] = userid;
+        postData["username"] = username;
+        AjaxJson("/OA/OA_YJZHBHZ/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                + "&KeyValue=" + encodeURIComponent(KeyValue)
+
+                + "&hetongUrl=" + encodeURIComponent("/OA/OA_YJZHBHZ/Detail?KeyValue=" + KeyValue);
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        if (i == 0) {
+            tipDialog("必须增加一条工作计划信息", 3, -1);
+            return false;
+        }
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["userid"] = userid;
+        postData["username"] = username;
+        AjaxJson("/OA/OA_YJZHBHZ/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_YJZHBHZ/SetXxslsubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                addcjf();
+                
+                var rq = $("input[name = 'rq" + j + "']");
+                if (rq.attr('id')) {
+                    data[j].rq = formatDate(data[j].rq, 'yyyy-MM-dd hh:mm:ss');
+                    var value = $.trim(data[j].rq).replace("&nbsp;", "");
+                    rq.val(value);
+                }
+                var xq = $("select[name = 'xq" + j + "']");
+                if (xq.attr('id')) {
+                    var value = $.trim(data[j].xq).replace("&nbsp;", "");
+                    xq.val(value);
+                }
+                var dd = $("input[name = 'dd" + j + "']");
+                if (dd.attr('id')) {
+                    var value = $.trim(data[j].dd).replace("&nbsp;", "");
+                    dd.val(value);
+                }
+                var nr = $("input[name = 'nr" + j + "']");
+                if (nr.attr('id')) {
+                    var value = $.trim(data[j].nr).replace("&nbsp;", "");
+                    nr.val(value);
+                }
+                var cjldid = $("input[name = 'cjldid" + j + "']");
+                if (cjldid.attr('id')) {
+                    var value = $.trim(data[j].cjldid).replace("&nbsp;", "");
+                    cjldid.val(value);
+                }
+                var cjldname = $("input[name = 'cjldname" + j + "']");
+                if (cjldname.attr('id')) {
+                    var value = $.trim(data[j].cjldname).replace("&nbsp;", "");
+                    cjldname.val(value);
+                }
+                var phksid = $("input[name = 'phksid" + j + "']");
+                if (phksid.attr('id')) {
+                    var value = $.trim(data[j].phksid).replace("&nbsp;", "");
+                    phksid.val(value);
+                }
+                var phksname = $("input[name = 'phksname" + j + "']");
+                if (phksname.attr('id')) {
+                    var value = $.trim(data[j].phksname).replace("&nbsp;", "");
+                    phksname.val(value);
+                }
+                var ksphrid = $("input[name = 'ksphrid" + j + "']");
+                if (ksphrid.attr('id')) {
+                    var value = $.trim(data[j].ksphrid).replace("&nbsp;", "");
+                    ksphrid.val(value);
+                }
+                var ksphrname = $("input[name = 'ksphrname" + j + "']");
+                if (ksphrname.attr('id')) {
+                    var value = $.trim(data[j].ksphrname).replace("&nbsp;", "");
+                    ksphrname.val(value);
+                }
+            });
+        });
+    }
+    var i = 0;
+    function Deletecjf(id) {
+        if (i == 1) {
+            tipDialog("必须有一条工作计划信息", 3, -1);
+            return false;
+        }
+        $("#tr" + id).remove();
+
+        arrobj = $("input[name^='rq']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].rq');
+            $(arrobj[j]).attr('name', 'rq' + j);
+        });
+        arrobj = $("select[name^='xq']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].xq');
+            $(arrobj[j]).attr('name', 'xq' + j);
+        });
+        arrobj = $("input[name^='dd']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].dd');
+            $(arrobj[j]).attr('name', 'dd' + j);
+        });
+        arrobj = $("input[name^='nr']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].nr');
+            $(arrobj[j]).attr('name', 'nr' + j);
+        });
+        arrobj = $("input[name^='cjldid']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].cjldid');
+            $(arrobj[j]).attr('name', 'cjldid' + j);
+        });
+        arrobj = $("input[name^='cjldname']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].cjldname');
+            $(arrobj[j]).attr('name', 'cjldname' + j);
+        });
+        arrobj = $("input[name^='phksid']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].phksid');
+            $(arrobj[j]).attr('name', 'phksid' + j);
+        });
+        arrobj = $("input[name^='phksname']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].phksname');
+            $(arrobj[j]).attr('name', 'phksname' + j);
+        });
+        arrobj = $("input[name^='ksphrid']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ksphrid');
+            $(arrobj[j]).attr('name', 'ksphrid' + j);
+        });
+        arrobj = $("input[name^='ksphrname']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ksphrname');
+            $(arrobj[j]).attr('name', 'ksphrname' + j);
+        });
+        i--;
+    }
+    function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+                                        '<td class="formValue">' +
+                                        '     <input id="[' + i + '].rq" type="text" name ="rq' + i + '" class="txt Wdate" onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd  HH:mm:ss\' })" datacol="yes" err="日期" checkexpession="NotNull" />' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '  <select id="[' + i + '].xq" datacol="yes" err="星期几" checkexpession="NotNull" name ="xq' + i + '" class="txtselect"></select>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].dd' + '" datacol="yes" err="地点" checkexpession="NotNull" name ="dd' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].nr' + '" datacol="yes" err="内容" checkexpession="NotNull" name ="nr' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                          '    <input id="[' + i + '].cjldid' + '" name ="cjldid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].cjldname' + '" name ="cjldname' + i + '" maxlength=50 type="text" datacol="yes" err="参加领导" checkexpession="NotNull" class="txt" onclick="selectMultiName(\'[' + i + '].cjldid\',\'[' + i + '].cjldname\')" />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                          '    <input id="[' + i + '].phksid' + '" name ="phksid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].phksname' + '" name ="phksname' + i + '" maxlength=50 type="text" datacol="yes" err="配合科室" checkexpession="NotNull" class="txt" onclick="selectDepartment(\'[' + i + '].phksid\',\'[' + i + '].phksname\')" />' +
+                                        '</td>' +
+                                            '<td class="formValue">' +
+                                          '    <input id="[' + i + '].ksphrid' + '" name ="ksphrid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].ksphrname' + '" name ="ksphrname' + i + '" maxlength=50 type="text" datacol="yes" err="配合人员" checkexpession="NotNull" class="txt" onclick="selectMultiName(\'[' + i + '].ksphrid\',\'[' + i + '].ksphrname\')" />' +
+                                        '</td>' +
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        BindDropItem("select[name='xq" + i + "']", "星期", "==请选择==");
+        i++;
+    }
+    function selectMultiName(userid,username) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + username + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectDepartment(id, name) {
+        var url = "/SelectPageInfo/SelectUtility/DepartmentSelect?phksid=" + id + "&phksname=" + name;
+        openDialog(url, "DepartmentSelectForm", "选择部门", 450, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function funccc() {
+        $dp.$('strz').value = $dp.cal.getP('y') + '年' + $dp.cal.getP('W', 'WW') + "周";
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>第几周：</th>
+            <td class='formValue' >
+                <input id="strz" type="text" class="txt Wdate" value="@LeaRun.Utilities.DateTimeHelper.GetWeek()" onclick="WdatePicker({ isShowWeek: true, isShowClear: false , readOnly: true,  onpicked: funccc, errDealMode: 3 })" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>标题：</th>
+            <td class='formValue' colspan="3">
+                <input id="title" maxlength=50 type="text" class="txt" class="txt" datacol="yes" err="标题" checkexpession="NotNull"  />
+            </td>
+        </tr>
+        @*<tr>
+            <th class='formTitle '>填写人：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=36 type="text" class="txt" />
+                <input id="username" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>*@
+        <tr>
+            <th class='formTitle required'>开始时间：</th>
+            <td class='formValue'>
+                <input id="kssj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" class="txt" datacol="yes" err="开始时间" checkexpession="NotNull"  />
+            </td>
+            <th class='formTitle required'>结束时间：</th>
+            <td class='formValue'>
+                <input id="jssj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" class="txt" datacol="yes" err="结束时间" checkexpession="NotNull"  />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='formTitle ' style="text-align:center;">日期</th>
+                                    <th class='formTitle ' style="text-align:center;">星期</th>
+                                    <th class='formTitle ' style="text-align:center;">地点</th>
+                                    <th class='formTitle ' style="text-align:center;">内容</th>
+                                    <th class='formTitle ' style="text-align:center;">参加领导</th>
+                                    <th class='formTitle ' style="text-align:center;">配合科室</th>
+                                    <th class='formTitle ' style="text-align:center;">配合人员</th>
+                                    <th class='formTitle ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>
+                                </tr>
+                              
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

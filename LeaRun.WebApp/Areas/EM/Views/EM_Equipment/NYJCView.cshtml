@@ -1,0 +1,743 @@
+﻿
+<!DOCTYPE html>
+<!--[if IE 8]> <html class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html>
+<!--<![endif]-->
+<head>
+    <title>能源监测平台</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="~/Content/Scripts/tree/tree.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    @*<link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />*@
+    @*<link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome-animation.min.css" rel="stylesheet" />*@
+    <link href="~/Content/Metronic/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-switch/css/bootstrap-switch.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Scripts/bootstrap-tour/bootstrap-tour.css" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <link href="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2-bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/morris/morris.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.css" rel="stylesheet" type="text/css" />
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="~/Content/Metronic/global/css/components.css" rel="stylesheet" id="style_components" type="text/css" />
+    <link href="~/Content/Metronic/global/css/plugins.min.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    @*
+        <link href="~/Content/Metronic/apps/css/todo-2.min.css" rel="stylesheet" type="text/css" />
+        <link href="~/Content/Metronic/pages/css/profile.min.css" rel="stylesheet" type="text/css" />*@
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME LAYOUT STYLES -->
+    <link href="~/Content/Metronic/layouts/layout2/css/layout.css" rel="stylesheet" type="text/css" />
+    <!--<link href="~/Content/Metronic/layouts/layout2/css/themes/grey.css" rel="stylesheet" type="text/css" id="style_color" />-->
+    <link href="~/Content/Metronic/layouts/layout2/css/themes/blue.css" rel="stylesheet" type="text/css" id="style_color" />
+    <link href="~/Content/Metronic/layouts/layout2/css/custom.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME LAYOUT STYLES -->
+    <link rel="shortcut icon" href="~/Content/Metronic/Custom/images/favicon.ico" />
+    <script src="~/Content/Scripts/Highcharts10/code/highstock.js"></script>
+    <script src="~/Content/Scripts/Highcharts10/code/modules/exporting.js"></script>
+    <script src="~/Content/Scripts/Highcharts10/code/modules/export-data.js"></script>
+    <link href="~/Content/Metronic/Custom/jqgrid/ui.jqgrid.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/Custom/StyleSheetCustom.css" rel="stylesheet" type="text/css" />
+    @*<link href="~/Scripts/font-awesome.min.css" rel="stylesheet" />*@
+    <style>
+        .theme-panel .tour {
+            top: 10px;
+            right: 2px;
+            height: 40px;
+            width: 40px;
+            border-radius: 50% !important;
+            cursor: pointer;
+            position: absolute;
+            text-align: center;
+            background-color: #fff;
+        }
+
+            .theme-panel .tour i {
+                position: relative;
+                top: 12px;
+                font-size: 20px;
+                color: #9fb3ca;
+            }
+
+        .popover-title {
+            background-color: #17C4BB;
+            color: #fff;
+            border-bottom: 0px solid #ebebeb;
+            border-radius: 0;
+        }
+
+        .str_wrap {
+            padding-left: 3em;
+            padding-right: 3em;
+            background: #fefefe;
+            height: 3em;
+            line-height: 3em;
+            font-size: 1.2em;
+        }
+
+        #container, #button-container {
+            max-width: 800px;
+            margin: 1em auto;
+        }
+
+        #pdf {
+            border: 1px solid silver;
+            border-radius: 3px;
+            background: #a4edba;
+            padding: 0.5em 1em;
+        }
+
+            #pdf i {
+                margin-right: 1em;
+            }
+
+        #container {
+            max-width: 800px;
+            margin: 1em auto;
+        }
+    </style>
+</head>
+
+<body class="page-container-bg-solid" style="position:absolute!important;top:0;left:0;right:0;bottom:0;overflow-y:auto;">
+    <div class="page-container">
+
+        <div class="page-content-wrapper">
+            <div class="page-content" style="margin-left:0!important;padding:10px;">
+                <div class="theme-panel">
+                    <div class="tour tooltips" data-container="body" data-placement="left" data-html="true" data-original-title="帮助" onclick="showTour()">
+                        <i class="icon-settings"></i>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="todo-ui">
+                            <div class="todo-content">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light ">
+                                            <div class="portlet-title">
+                                                <div class="caption caption-md">
+                                                    <i class="icon-note font-blue-madison"></i>
+                                                    <span class="caption-subject font-blue-madison bold uppercase">能源看板</span>
+                                                    <span class="caption-helper font-red">能源日常监测数据集中展示</span>
+                                                </div>
+                                            </div>
+                                            <div class="portlet-body" style="margin:0 auto;height:150px;">
+                                                <div class="col-md-3">
+                                                    <div class="mt-element-ribbon bg-grey-steel">
+                                                        <div class="ribbon ribbon-right ribbon-vertical-right ribbon-shadow ribbon-border-dash-vert ribbon-color-default uppercase">
+                                                            <div class="ribbon-sub ribbon-bookmark"></div>
+                                                            <i class="fa fa-heart"></i>
+                                                        </div>
+                                                        <div class="ribbon ribbon-border-hor ribbon-clip ribbon-color-danger ribbon-border-dash-hor uppercase">
+                                                            <div class="ribbon-sub ribbon-clip"></div> 设备接入概况
+                                                        </div>
+                                                        <div style="height:50px"></div>
+                                                        <div class="slimScrollDiv" style="position: relative; width: auto; ">
+                                                            <div class="scroller" style="overflow: hidden; width: auto;margin-left:10px;" data-always-visible="1" data-rail-visible="0" data-initialized="1">
+                                                                <ul class="feeds" style="margin-bottom:10px">
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-info">
+                                                                                            <i class="fa fa-check"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc">
+                                                                                            电表数据:
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date">4</div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-success">
+                                                                                            <i class="fa fa-bar-chart-o"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc"> 监测点数: </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date"> 1 </div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-warning">
+                                                                                            <i class="fa fa-bell-o"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc"> 用电单元数: </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date"> 1 </div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="mt-element-ribbon bg-grey-steel">
+                                                        <div class="ribbon ribbon-right ribbon-vertical-right ribbon-shadow ribbon-border-dash-vert ribbon-color-primary uppercase">
+                                                            <div class="ribbon-sub ribbon-bookmark"></div>
+                                                            <i class="fa fa-star"></i>
+                                                        </div>
+                                                        <div class="ribbon ribbon-border-hor ribbon-clip ribbon-color-warning uppercase">
+                                                            <div class="ribbon-sub ribbon-clip"></div> 用电负荷概况
+                                                        </div>
+                                                        <div style="height:50px"></div>
+                                                        <div class="slimScrollDiv" style="position: relative; width: auto; ">
+                                                            <div class="scroller" style="overflow: hidden; width: auto;margin-left:10px;" data-always-visible="1" data-rail-visible="0" data-initialized="1">
+                                                                <ul class="feeds" style="margin-bottom:10px">
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-info">
+                                                                                            <i class="fa fa-check"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc">
+                                                                                            电表数据:
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date">4</div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-success">
+                                                                                            <i class="fa fa-bar-chart-o"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc"> 监测点数: </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date"> 1 </div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-warning">
+                                                                                            <i class="fa fa-bell-o"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc"> 用电单元数: </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date"> 1 </div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="mt-element-ribbon bg-grey-steel">
+                                                        <div class="ribbon ribbon-vertical-right ribbon-border-dash-vert ribbon-color-danger uppercase">
+                                                            <div class="ribbon-sub ribbon-bookmark"></div>
+                                                            <i class="fa fa-heart"></i>
+                                                        </div>
+                                                        <div class="ribbon ribbon-border-hor ribbon-clip ribbon-color-success ribbon-border-dash-hor uppercase">
+                                                            <div class="ribbon-sub ribbon-clip"></div> 电量使用概况
+                                                        </div>
+                                                        <div style="height:50px"></div>
+                                                        <div class="slimScrollDiv" style="position: relative; width: auto; ">
+                                                            <div class="scroller" style="overflow: hidden; width: auto;margin-left:10px;" data-always-visible="1" data-rail-visible="0" data-initialized="1">
+                                                                <ul class="feeds" style="margin-bottom:10px">
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-info">
+                                                                                            <i class="fa fa-check"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc">
+                                                                                            电表数据:
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date">4</div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-success">
+                                                                                            <i class="fa fa-bar-chart-o"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc"> 监测点数: </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date"> 1 </div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-warning">
+                                                                                            <i class="fa fa-bell-o"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc"> 用电单元数: </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date"> 1 </div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="mt-element-ribbon bg-grey-steel">
+                                                        <div class="ribbon ribbon-right ribbon-vertical-right ribbon-border-dash-vert ribbon-color-warning uppercase">
+                                                            <div class="ribbon-sub ribbon-bookmark"></div>
+                                                            <i class="fa fa-instagram"></i>
+                                                        </div>
+                                                        <div class="ribbon ribbon-border-hor ribbon-clip ribbon-color-primary ribbon-border-dash-hor uppercase">
+                                                            <div class="ribbon-sub ribbon-clip"></div> 功率因素概况
+                                                        </div>
+                                                        <div style="height:50px"></div>
+                                                        <div class="slimScrollDiv" style="position: relative; width: auto; ">
+                                                            <div class="scroller" style="overflow: hidden; width: auto;margin-left:10px;" data-always-visible="1" data-rail-visible="0" data-initialized="1">
+                                                                <ul class="feeds" style="margin-bottom:10px">
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-info">
+                                                                                            <i class="fa fa-check"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc">
+                                                                                            电表数据:
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date">4</div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-success">
+                                                                                            <i class="fa fa-bar-chart-o"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc"> 监测点数: </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date"> 1 </div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                    <li>
+                                                                        <a href="javascript:;">
+                                                                            <div class="col1">
+                                                                                <div class="cont">
+                                                                                    <div class="cont-col1">
+                                                                                        <div class="label label-sm label-warning">
+                                                                                            <i class="fa fa-bell-o"></i>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="cont-col2">
+                                                                                        <div class="desc"> 用电单元数: </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="col2">
+                                                                                <div class="date"> 1 </div>
+                                                                            </div>
+                                                                        </a>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light " id="kpitb">
+                                            <div class="portlet-body" style="margin:0 auto;">
+                                                <div id="highcharts_bar1" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    <!-- END CONTAINER -->
+    <!--[if lt IE 9]>
+    <script src="~/Content/Metronic/global/plugins/respond.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/excanvas.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/ie8.fix.min.js"></script>
+    <![endif]-->
+    <!-- BEGIN CORE PLUGINS -->
+    <!--脚本调用-->
+    <!---->
+    <script src="~/Content/Metronic/layouts/layout/scripts/layout.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/js.cookie.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-slimscroll/jquery.slimscroll.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.blockui.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/bootstrap-tour/bootstrap-tour.js" type="text/javascript"></script>
+    <!-- END CORE PLUGINS -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <script src="~/Content/Scripts/tree/tree.js"></script>
+    <script src="~/Content/Metronic/Custom/jqgrid/i18n/grid.locale-cn.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/Custom/jqgrid/jquery.jqGrid.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.sparkline.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/jquery.validate.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/additional-methods.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/select2/js/select2.full.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/moment.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/morris/morris.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/morris/raphael-min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.waypoints.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.counterup.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/amcharts.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/serial.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/pie.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/radar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/light.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/patterns.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/chalk.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/ammap.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/maps/js/worldLow.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amstockcharts/amstock.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/horizontal-timeline/horizontal-timeline.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.resize.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.categories.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-gl.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-ecStat.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-dataTool.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-bmap.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-simplex.js"></script>
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL SCRIPTS -->
+    <script src="~/Content/Metronic/global/scripts/app.js" type="text/javascript"></script>
+    <!-- END THEME GLOBAL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="~/Content/Metronic/apps/scripts/todo-2.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/pages/scripts/profile.min.js" type="text/javascript"></script>
+    <!--<script src="~/Content/Metronic/pages/scripts/charts-amcharts.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/pages/scripts/charts-echarts.js" type="text/javascript"></script>-->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/layouts/layout2/scripts/layout.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/layout2/scripts/demo.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-sidebar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-nav.min.js" type="text/javascript"></script>
+    <!-- END THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/Scripts/scrollbar/scrollbar.js"></script>
+    <script src="~/Content/Scripts/Index.js"></script>
+    <script src="~/Content/Scripts/echart-framework.js"></script>
+    <link href="~/Content/Scripts/js/css/default.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/js/css/normalize.css" rel="stylesheet" />
+    <style type="text/css">
+        .str_wrap {
+            padding-left: 3em;
+            padding-right: 3em;
+            background: #fefefe;
+            height: 3em;
+            line-height: 3em;
+            font-size: 1.2em;
+        }
+
+        #container {
+            max-width: 100%;
+            margin: 1em auto;
+        }
+    </style>
+    <script>
+        var Code = '@ViewBag.Code';
+        var id = '';
+        var myChart21, myChart22, myChart23, myChart24, myChart25, myChart26, myChart27, myChart28;
+        $(document).ready(function () {
+            $.jgrid.defaults.styleUI = "Bootstrap";
+          
+            GetHighChart1();
+            tour.init();
+            tour.start();
+        });
+        
+        //向导
+        var tour = new Tour({
+            steps: [
+                {
+                    element: "",
+                    title: "开始向导",
+                    content: "部门KPI工作看板"
+                },
+                {
+                    element: "#dashboard_stat",
+                    title: "已完成任务",
+                    placement: "auto",
+                    content: "部门已完成任务显示在这里"
+                },
+                {
+                    element: "#dashboard_link",
+                    title: "已完成任务详细",
+                    placement: "auto",
+                    content: "点击这里查看详细页面"
+                },
+                {
+                    element: "#kpitb",
+                    title: "部门工作效率月度统计",
+                    placement: "auto",
+                    content: "部门工作效率月度统计"
+                },
+                {
+                    element: "#kpilb",
+                    placement: "auto",
+                    title: "部门人员任务详情",
+                    content: "部门人员所有任务</br>双击条目查看任务详情"
+                },
+                {
+                    element: "#grjxId",
+                    placement: "auto",
+                    title: "个人KPI数据",
+                    content: "此处是部门中每个人的每月KPI数据"
+                },
+                {
+                    element: "#kqsjId",
+                    placement: "auto",
+                    title: "考勤数据详情",
+                    content: "该模块展示个人考勤数据"
+                },
+                {
+                    element: "#lyzcId",
+                    placement: "auto",
+                    title: "部门领用资产详情",
+                    content: "部门人员领用资产一览表"
+                },
+                {
+                    element: "#pxzlId",
+                    placement: "auto",
+                    title: "部门人员培训资料详情",
+                    content: "部门人员所有培训资料数据"
+                },
+                 {
+                     element: "#jfjkId",
+                     placement: "auto",
+                     title: "公司机房服务器详情",
+                     content: "公司机房服务器通断状态显示"
+                 },
+                {
+                    element: "",
+                    title: "完成向导",
+                    content: "请开始审阅部门工作"
+                }
+            ],
+            backdrop: true,
+            orphan: true,
+            template: '<div class="popover" role="tooltip"> <div class="arrow"></div> <h3 class="popover-title"></h3> <div class="popover-content"></div> <div class="popover-navigation"> <div class="btn-group"> <button class="btn btn-sm blue-hoki btn-outline" data-role="prev">上一步</button> <button class="btn btn-sm blue-hoki btn-outline" style="margin-left:8px;" data-role="next">下一步</button> <button class="btn btn-sm red-sunglo" style="margin-left:8px;" data-role="pause-resume" data-pause-text="暂停" data-resume-text="继续">暂停</button> </div> <button class="btn btn-sm green" style="margin-left:50px;" data-role="end">结束向导</button> </div> </div>'
+        });
+        function showTour() {
+            tour.restart();
+        }
+        //动态图表
+        function GetHighChart1() {
+            Highcharts.stockChart('highcharts_bar1', {
+                chart: {
+                    events: {
+                        load: function () {
+
+                            // set up the updating of the chart each second
+                            var series = this.series[0];
+                            var settings = {
+                                "url": "http://192.168.10.11:5001/IotShartVue/Post?sbbh=db151&blbh=zxygdnz",
+                                "method": "POST",
+                                "timeout": 0,
+                            };
+                            setInterval(function () {
+                                $.ajax(settings).done(function (data) {
+                                    var x = (new Date(data.rows.ts)).getTime(), // current time
+                                        y = parseFloat(data.rows.nowValue);
+                                    series.addPoint([x, y], true, true);
+                                });
+                            }, 10000);
+                            //setInterval(function () {
+                            //    var x = (new Date()).getTime(), // current time
+                            //        y = Math.round(Math.random() * 100);
+                            //    series.addPoint([x, y], true, true);
+                            //}, 1000);
+                        }
+                    }
+                },
+
+                time: {
+                    useUTC: false
+                },
+
+                rangeSelector: {
+                    buttons: [{
+                        count: 1,
+                        type: 'minute',
+                        text: '1M'
+                    }, {
+                        count: 5,
+                        type: 'minute',
+                        text: '5M'
+                    }, {
+                        type: 'all',
+                        text: 'All'
+                    }],
+                    inputEnabled: false,
+                    selected: 0
+                },
+
+                title: {
+                    text: '电表实时电量'
+                },
+
+                exporting: {
+                    enabled: false
+                },
+
+                series: [{
+                    name: '正向有功总电能',
+                    data: (function () {
+                        var dataTemp = [],
+                            time = (new Date()).getTime(),
+                            i;
+                        //for (i = -999; i <= 0; i += 1) {
+                        //    dataTemp.push([
+                        //        time + i * 1000,
+                        //        Math.round(Math.random() * 100)
+                        //    ]);
+                        //}
+                        var settings = {
+                            "url": "http://192.168.10.11:5001/IotShartVue/GetDBData?sbbh=db151",
+                            "method": "POST",
+                            "timeout": 0
+                        };
+                      
+                        $.ajaxSettings.async = false;
+                        $.ajax(settings).done(function (data) {
+                            for (var k = 0; k < data.rows.length; k++) {
+                                dataTemp.push([
+                                   data.rows[k].ts *1,
+                                    parseFloat(data.rows[k].nowValue)
+                                ]);
+                            }
+                           
+                        });
+
+                        // generate an array of random data
+                        return dataTemp;
+                    }())
+                }]
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+﻿@*@{
+        ViewBag.Title = "核数工单历史数据";
+        Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+    }
+
+    <style type="text/css">
+        #fid {
+            position: absolute;
+            height: 100%;
+            width: 100%;
+        }
+
+        #fid {
+            width: 90%;
+            overflow: auto;
+            margin: 0 auto;
+        }
+    </style>
+
+    <script type="text/javascript">
+            @*var txt = '@ViewData["Text"]'*@
+@*$(function () {
+                Bind();
+
+            })
+            function Bind()
+            {
+                AjaxJson("/PMC/PMC_ProductionGreenLight/DJCKIndexSD", {}, function (data) {
+                    $("#fid").append(data.Message);
+                });
+            }
+
+    </script>
+    <body style="overflow-y:scroll;">
+        <div id="fid">
+        </div>
+        <div id="JS" ></div>
+    </body>*@
+
+
+
+@{
+    ViewBag.Title = "核数工单历史数据";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/MZWJXSBJZT")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                   
+                    { label: '工单号', name: 'gdh', index: 'gdh', width: 80, align: 'left', sortable: true },
+                    { label: '产品P/C', name: 'cpxh', index: 'cpxh', width: 80, align: 'left', sortable: true },
+                    { label: '状态', name: 'zt', index: 'zt', width: 80, align: 'left', sortable: true },
+                     {
+                         label: '日期', name: 'createdate', index: 'createdate', width: 80, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '下载', name: 'fj', index: 'fj', width: 80, align: 'left', sortable: true },
+
+
+            ],
+            pager: "#gridPager",
+            sortname: 'id,createdate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            rowNum: 100,
+            viewrecords: true,
+            rowList: [100, 150, 200, 250, 1000],
+          
+        });
+    }
+   
+   
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+     
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PMC/PMC_ProductionGreenLight/MZWJXSBJZT")?keywords=" + escape(keywords), page: 1
+        }).trigger('reloadGrid');
+    }
+
+</script>
+<!--工具栏-->
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-10">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+               
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

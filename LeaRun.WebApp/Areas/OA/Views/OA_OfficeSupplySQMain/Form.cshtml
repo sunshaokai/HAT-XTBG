@@ -1,0 +1,213 @@
+@{
+    ViewBag.Title = "OA_OfficeSupplySQMain[OA_OfficeSupplySQMain]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        InitControl();
+        $("#Button_Add").click(addcjf);
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_OfficeSupplySQMain/SetFormNew", { KeyValue: KeyValue }, function (data) {
+                data['OSDate'] = formatDate(data['OSDate'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                SetSubFrom();
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+      
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        if (i == 0) {
+            tipDialog("必须增加一条信息", 3, -1);
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_OfficeSupplySQMain/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (i == 0) {
+            tipDialog("必须增加一条信息", 3, -1);
+            return false;
+        }
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_OfficeSupplySQMain/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                + "&KeyValue=" + encodeURIComponent(KeyValue)
+                + "&SQSJ=" + encodeURIComponent($('#OSDate').text())
+                + "&SQSY=" + encodeURIComponent($('#SQSY').text())
+
+                + "&hetongUrl=" + encodeURIComponent("/OA/OA_OfficeSupplySQMain/Detail?KeyValue=" + KeyValue);
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        });
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_OfficeSupplySQMain/SetXxslsubForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                addcjf();
+                var OSCode = $("input[name = 'OSCode" + j + "']");
+                if (OSCode.attr('id')) {
+                    var value = $.trim(data[j].OSCode).replace("&nbsp;", "");
+
+                    OSCode.val(value);
+                }
+                var Commodity = $("input[name='Commodity" + j + "']");
+                if (Commodity.attr('id')) {
+                    var value = $.trim(data[j].Commodity).replace("&nbsp;", "");
+                    Commodity.val(value);
+                }
+                var Unit = $("input[name = 'Unit" + j + "']");
+                if (Unit.attr('id')) {
+                    var value = $.trim(data[j].Unit).replace("&nbsp;", "");
+                    Unit.val(value);
+                }
+                var Amount = $("input[name = 'Amount" + j + "']");
+                if (Amount.attr('id')) {
+                    var value = $.trim(data[j].Amount).replace("&nbsp;", "");
+                    Amount.val(value);
+                }
+                var UnitPrice = $("input[name = 'UnitPrice" + j + "']");
+                if (UnitPrice.attr('id')) {
+                    var value = $.trim(data[j].UnitPrice).replace("&nbsp;", "");
+                    UnitPrice.val(value);
+                }
+                var Money = $("input[name = 'Money" + j + "']");
+                if (Money.attr('id')) {
+                    var value = $.trim(data[j].Money).replace("&nbsp;", "");
+                    Money.val(value);
+                }
+            });
+        });
+    }
+    var i = 0;
+    function Deletecjf(id) {
+        if (i == 1) {
+            tipDialog("必须有一条信息", 3, -1);
+            return false;
+        }
+        $("#tr" + id).remove();
+
+        arrobj = $("input[name^='OSCode']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].OSCode');
+            $(arrobj[j]).attr('name', 'OSCode' + j);
+        });
+        arrobj = $("input[name^='Commodity']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Commodity');
+            $(arrobj[j]).attr('name', 'Commodity' + j);
+        });
+        arrobj = $("input[name^='Unit']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Unit');
+            $(arrobj[j]).attr('name', 'Unit' + j);
+        });
+        arrobj = $("input[name^='Amount']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Amount');
+            $(arrobj[j]).attr('name', 'Amount' + j);
+        });
+        arrobj = $("input[name^='UnitPrice']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].UnitPrice');
+            $(arrobj[j]).attr('name', 'UnitPrice' + j);
+        });
+        arrobj = $("input[name^='Money']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Money');
+            $(arrobj[j]).attr('name', 'Money' + j);
+        });
+        i--;
+    }
+    function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+                                        '<td class="formValue">' +
+                                        '  <input id="[' + i + '].OSCode" datacol="yes" err="自编码" checkexpession="NotNull" name ="OSCode' + i + '" class="txt" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Commodity' + '" datacol="yes" err="商品名称" checkexpession="NotNull" name ="Commodity' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Unit' + '" datacol="yes" err="单位" checkexpession="NotNull" name ="Unit' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Amount' + '" datacol="yes" err="数量" checkexpession="isIntegerMoreZzs" name ="Amount' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].UnitPrice' + '" name ="UnitPrice' + i + '" datacol="yes" err="单价" checkexpession="isZs" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].Money' + '" name ="Money' + i + '" maxlength=50 type="text" class="txt"   datacol="yes" err="金额" checkexpession="isZs" />' +
+                                        '</td>' +
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        i++;
+    }
+   
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>申请时间：</th>
+            <td class='formValue' colspan="3">
+                <input id="OSDate" type="text" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="申购时间" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请事由：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="SQSY" class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='formTitle ' >自编码</th>
+                                    <th class='formTitle ' >商品名称</th>
+                                    <th class='formTitle ' >单位</th>
+                                    <th class='formTitle ' >数量</th>
+                                    <th class='formTitle ' >单价</th>
+                                    <th class='formTitle ' >金额</th>
+                                    <th class='formTitle ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Images/Icon16/add.png")" title="添加" /></a></th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

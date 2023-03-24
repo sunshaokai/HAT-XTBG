@@ -1,0 +1,38 @@
+﻿@{
+    ViewBag.Title = "欠班明细";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<style type="text/css">
+    #fid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #fid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+
+    
+</style>
+<script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+        $(function () {
+            Bind();
+        })
+        function Bind()
+        {
+            AjaxJson("/HR/HR_Report/QbHtmlShow", {}, function (data) {
+                debugger
+                $("#fid").append(data.Message);
+            });
+        }
+</script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+    </div>
+
+</body>

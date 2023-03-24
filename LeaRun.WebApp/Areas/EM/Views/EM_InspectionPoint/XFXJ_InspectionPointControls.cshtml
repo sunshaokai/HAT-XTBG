@@ -1,0 +1,240 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>设备地图录入</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!--框架必需start-->
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--框架必需end-->
+
+    <!--树形组件start-->
+    <link href="~/Content/Scripts/tree/tree.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/tree/tree.js"></script>
+    <!--树形组件end-->
+    <!--布局组件start-->
+    <script src="~/Content/Scripts/layout/splitter.js"></script>
+    <!--布局组件end-->
+    <link href="~/Content/Scripts/lhgdialog/default.css" rel="stylesheet" />
+
+    <link href="~/Content/Scripts/leaflet/Leaflet/dist/leaflet.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/leaflet/Leaflet/debug/css/mobile.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/leaflet/Leaflet/build/deps.js"></script>
+    <script src="~/Content/Scripts/yz-hashTable.js"></script>
+    <script src="~/Content/Scripts/leaflet/Leaflet/debug/leaflet-include.js"></script>
+
+</head>
+<body>
+  
+    <div id="mapleft" style="width:20%;float:left;height:100%;">
+        <div id="toolbars" >
+            <div class="ui_buttons" style="text-align:center; background-color: #FFFFFF;border-top: 0; ">
+                <input type="button" onclick="acceptpoint();" class="green" style="width:auto" value="设定巡检点坐标">
+                <input type="button" onclick="reload();" class="green" style="width:auto" value="刷新">
+                </div>
+            </div>
+        <div id="ItemsTree"  style="height:90%;overflow:auto;"></div>
+    </div>
+    <div id="map" style="width:80%;float:left;height:100%;"></div>
+     <script type="text/javascript">
+       
+         var KeyValue = "";
+         var parentid = "";
+         var level = "";
+         var pointlat = 0;
+         var pointlng = 0;
+         var map = new L.Map('map', { center: [0, 0], zoom: 10 });
+         var picname = "";
+         var bounds;
+         var myLayerGroup = new L.LayerGroup();
+         var myLayerGroupPic = new L.LayerGroup();
+         var markerhashtable = new HashTable();
+         $(function () {
+             GetTree();
+             osmAttrib = '',
+			osm = L.tileLayer('', { maxZoom: 18, minZoom: 10, zoom:15, attribution: osmAttrib });
+
+             map.addLayer(osm);
+
+             bounds = new L.LatLngBounds(
+                 new L.LatLng(40.71222, -74.22655),//第一个参数是左下角x，第二个参数是左下角y
+                 new L.LatLng(40.77394, -74.12544)//第一个参数是右上角x，第二个参数是右上角y
+                 );
+
+             map.fitBounds(bounds);
+             //map添加单击事件
+             var popup = new L.popup();
+             function onMapClick(e) {
+                 pointlat = e.latlng.lat.toFixed(5);
+                 pointlng = e.latlng.lng.toFixed(5);
+
+                 //popup
+
+                 //         .setLatLng(e.latlng)
+
+                 //         .setContent("You clicked the map at " + e.latlng.toString())
+
+                 //         .openOn(map);
+
+
+             }
+             map.on('click', onMapClick);
+
+
+             L.control.scale().addTo(map);
+             $('.leaflet-right a').attr('style', 'display:none');//去掉右下角的leaflet字样
+         });
+
+         function SetPictureLayer(x,y) {
+             if (map.hasLayer(myLayerGroupPic)) {
+                 map.removeLayer(myLayerGroupPic);
+             }
+             myLayerGroupPic = new L.LayerGroup();
+             var imgurl = "";
+             AjaxJson("/CommonModule/Base_CommonAccessory/GetAccessoryCommon", { KeyValue: KeyValue }, function (data) {
+                 if (data.CommonAccessory.length > 0) {
+                     imgurl = data.CommonAccessory[0].FilePath;
+                 }
+             });
+             AjaxJson("/CommonModule/Base_CommonAccessory/GetAccessoryCommon", { KeyValue: parentid }, function (data) {
+                 if (data.CommonAccessory.length > 0) {
+                     imgurl = data.CommonAccessory[0].FilePath;
+                 }
+             });
+             var overlay = new L.ImageOverlay(imgurl.substring(1, imgurl.length), bounds, {
+                 opacity: 1,
+                 interactive: true
+             });
+             myLayerGroupPic.addLayer(overlay);
+             map.addLayer(myLayerGroupPic);
+             mapMarker();
+             if (x != '') {
+             var popup = new L.popup();
+             popup
+
+                      .setLatLng(L.latLng(x, y))
+
+                      .setContent(markerhashtable.getValue(KeyValue))
+
+                      .openOn(map);
+             //markerhashtable.getValue(KeyValue).openPopup();
+            
+                 map.panTo(L.latLng(x, y));//定位
+             }
+         }
+
+         //加载左边树
+         function GetTree() {
+             var itemtree = {
+                 onnodeclick: function (item) {
+                         KeyValue = item.id;
+                         if (item.hasChildren == false) {
+                             parentid = item.parentnodes;
+                             if (item.text.toString().indexOf('[')) {
+                                 var x = item.text.split('[')[1].split(']')[0].split(',')[0];
+                                 var y = item.text.split('[')[1].split(']')[0].split(',')[1];
+
+                                 SetPictureLayer(x, y);
+                             } else {
+                                 SetPictureLayer('', '');
+                             }
+                           
+                         }
+                        
+                 },
+                 url: "@Url.Content("~/EM/EM_InspectionPoint/TreeJson")"
+             };
+             $("#ItemsTree").treeview(itemtree);
+         }
+       
+         function dragendmarker(e) {
+             pointlat = e.target.getLatLng().lat.toFixed(5);
+             pointlng = e.target.getLatLng().lng.toFixed(5);
+             var key = e.target.options.title;
+             dragmarkersave(pointlat, pointlng, key);
+         }
+         //必须将map对象传进来，map对象不是全局对象，是局部变量
+         function mapMarker()
+         {
+             if (map.hasLayer(myLayerGroup)) {
+                 map.removeLayer(myLayerGroup);
+             }
+             myLayerGroup = new L.LayerGroup();
+             AjaxJson("/EM/EM_InspectionPoint/TreeJson", {  }, function (DataJson) {
+                 //添加带坐标的marker
+                 for (var i = 0; i < DataJson.length; i++) {
+                     if (DataJson[i].hasChildren) {
+                         for (var j = 0; j < DataJson[i].ChildNodes.length; j++) {
+                             if (DataJson[i].ChildNodes[j].hasChildren) {
+                                 for (var k = 0; k < DataJson[i].ChildNodes[j].ChildNodes.length; k++) {
+                                     if (DataJson[i].ChildNodes[j].ChildNodes[k].hasChildren) {
+                                         for (var m = 0; m < DataJson[i].ChildNodes[j].ChildNodes[k].ChildNodes.length; m++) {
+                                             if (DataJson[i].ChildNodes[j].ChildNodes[k].ChildNodes[m].parentnodes == parentid) {
+                                                 var name = DataJson[i].ChildNodes[j].ChildNodes[k].ChildNodes[m].text.split('[')[0];
+                                                 var x = DataJson[i].ChildNodes[j].ChildNodes[k].ChildNodes[m].text.split('[')[1].split(',')[0];
+                                                 var y = DataJson[i].ChildNodes[j].ChildNodes[k].ChildNodes[m].text.split('[')[1].split(',')[1].split(']')[0];
+                                                 var key = DataJson[i].ChildNodes[j].ChildNodes[k].ChildNodes[m].id;
+                                                 var deathIcon = L.icon({
+                                                     iconUrl: '/Content/Scripts/leaflet/LeafletLabel/dist/images/xjdtb.gif',
+                                                     iconSize: [48, 48],
+                                                     iconAnchor: [24, 24],
+                                                     popupAnchor: [0, -24],
+                                                     labelAnchor: [14, 0] // as I want the label to appear 2px past the icon (18 + 2 - 6)
+                                                 });
+                                                 var marker = new L.Marker(new L.LatLng(parseFloat(x), parseFloat(y)), {
+                                                     icon: deathIcon,
+                                                     draggable: true,
+                                                     title: key
+                                                 });
+                                                
+                                                 if (!markerhashtable.containsKey(key)) {
+                                                     markerhashtable.add(key, name);
+                                                 }
+                                                 marker.on("dragend", dragendmarker);
+                                                 myLayerGroup.addLayer(marker);
+                                                 marker.bindPopup(name).openPopup();
+                                             }
+                                         }
+                                     }
+                                 }
+                             }
+                         }
+                     }
+                 }
+
+             });
+             map.addLayer(myLayerGroup);
+         }
+         function reload() {
+             GetTree();
+             mapMarker();
+         }
+         function acceptpoint()
+         {
+             if (pointlat == 0) {
+                 tipDialog("请在右边巡检点分布图中选中巡检点位置！", 3, -1);
+                 return;
+             }
+             if (KeyValue == "" && level == 4) {
+                 tipDialog("请选择左边的巡检点！", 3, -1);
+                 return;
+             }
+             AjaxJson("/EM/EM_InspectionPoint/SubmitFormNew", { pointx: pointlat, pointy: pointlng, KeyValue: KeyValue }, function (DataJson) {
+                 tipDialog("巡检点坐标保存成功！", 3, 1);
+                 GetTree();
+                 mapMarker();
+             });
+         }
+         function dragmarkersave(x, y, key) {
+             AjaxJson("/EM/EM_InspectionPoint/SubmitFormNew", { pointx: x, pointy: y, KeyValue: key }, function (DataJson) {
+                 tipDialog("巡检点坐标保存成功！", 2, 1);
+                 GetTree();
+                 mapMarker();
+             });
+         }
+
+
+    </script>
+</body>
+</html>

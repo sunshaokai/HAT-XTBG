@@ -1,0 +1,988 @@
+﻿
+<!DOCTYPE html>
+<!--[if IE 8]> <html class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html>
+<!--<![endif]-->
+<head>
+    <title>综合行政平台</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <!--<link href="http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700&subset=all" rel="stylesheet" type="text/css" />-->
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome-animation.min.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-switch/css/bootstrap-switch.min.css" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <link href="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2-bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-daterangepicker/daterangepicker.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.css" rel="stylesheet" type="text/css" />
+
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="~/Content/Metronic/global/css/components.min.css" rel="stylesheet" id="style_components" type="text/css" />
+    <link href="~/Content/Metronic/global/css/plugins.min.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- BEGIN THEME LAYOUT STYLES -->
+    <link href="~/Content/Metronic/layouts/layout2/css/layout.css" rel="stylesheet" type="text/css" />
+    <!--<link href="~/Content/Metronic/layouts/layout2/css/themes/grey.css" rel="stylesheet" type="text/css" id="style_color" />-->
+    <link href="~/Content/Metronic/layouts/layout2/css/themes/blue.css" rel="stylesheet" type="text/css" id="style_color" />
+    <link href="~/Content/Metronic/layouts/layout2/css/custom.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME LAYOUT STYLES -->
+    <link rel="shortcut icon" href="~/Content/Images/DLImg/favicon.ico" />
+
+    <link href="~/Content/Styles/learunui-startmenu.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/Custom/StyleSheetCustom.css" rel="stylesheet" type="text/css" />
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background: #0f3854;
+            background: -webkit-radial-gradient(center ellipse, #0a2e38 0%, #000000 70%);
+            background: radial-gradient(ellipse at center, #0a2e38 0%, #000000 70%);
+            background-size: 100%;
+        }
+
+        p {
+            margin: 0;
+            padding: 0;
+        }
+
+        #clock {
+            font-family: 'Share Tech Mono', monospace;
+            color: #ffffff;
+            text-align: center;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
+            color: #daf6ff;
+            text-shadow: 0 0 20px black, 0 0 20px black;
+        }
+
+            #clock .time {
+                letter-spacing: 0.05em;
+                font-size: 24px;
+                padding: 2px 0;
+            }
+
+            #clock .date {
+                letter-spacing: 0.1em;
+                font-size: 24px;
+            }
+
+        p {
+            margin: 0;
+            padding: 0;
+            margin-left: -800px;
+            align-content: center;
+            color: blue;
+            text-shadow: 2px 2px 8px #ff3300;
+        }
+    </style>
+</head>
+
+<body class="page-header-fixed page-sidebar-closed-hide-logo page-container-bg-solid page-sidebar-fixed">
+    @*<span id="mouseOne" hidden="hidden">0</span>
+        <span id="mouseTwo" hidden="hidden">0</span>*@
+    <div id="ajax-loader" style="cursor:progress;position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: #fff; z-index: 9996; overflow: hidden;">
+        <!--<img src="~/Content/Metronic/Custom/images/loading_blue.gif" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;" />
+        <div class="sk-spinner sk-spinner-cube-grid" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+        </div>
+        <div class="sk-spinner sk-spinner-rotating-plane" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+        </div>-->
+        <div class="sk-spinner sk-spinner-wave" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+            <div class="sk-rect1"></div>
+            <div class="sk-rect2"></div>
+            <div class="sk-rect3"></div>
+            <div class="sk-rect4"></div>
+            <div class="sk-rect5"></div>
+        </div>
+    </div>
+    <div class="page-header navbar navbar-fixed-top">
+        <div class="page-header-inner ">
+            <div class="page-logo">
+                <a href="#">
+                    <img src="~/Content/Images/DLImg/DLOA.png" alt="logo" class="logo-default" style="margin-top:15px;" />
+
+                </a>
+                <div class="menu-toggler sidebar-toggler">
+                    <!-- DOC: Remove the above "hide" to enable the sidebar toggler button on header -->
+                </div>
+            </div>
+            <a href="javascript:;" class="menu-toggler responsive-toggler" data-toggle="collapse" data-target=".navbar-collapse"> </a>
+            <div class="page-actions">
+                <div class="btn-group">
+                    <a href="http://hr.delong-grp.com/hr/index" target="_blank" class="btn green-haze" type="button">
+                        <i class="fa fa-th-large"></i>
+                        <span class="hidden-sm hidden-xs">人事系统</span>
+                    </a>
+                </div>
+                <div class="btn-group">
+                    <a href="http://bp.delong-grp.com/" target="_blank" class="btn green-haze" type="button">
+                        <i class="fa fa-desktop"></i>
+                        <span class="hidden-sm hidden-xs">竞标采购</span>
+                    </a>
+                </div>
+                <div class="btn-group">
+                    <a href="http://warranty.delong-grp.com/" target="_blank" class="btn green-haze" type="button">
+                        <i class="fa fa-desktop"></i>
+                        <span class="hidden-sm hidden-xs">质量管理</span>
+                    </a>
+                </div>
+                <div class="btn-group">
+                    <a href="http://tms.delong-grp.com/" target="_blank" class="btn green-haze" type="button">
+                        <i class="fa fa-desktop"></i>
+                        <span class="hidden-sm hidden-xs">物流管理</span>
+                    </a>
+                </div>
+                <div class="btn-group">
+                    <a href="http://oa.delong-grp.com:85/" target="_blank" class="btn green-haze" type="button">
+                        <i class="fa fa-desktop"></i>
+                        <span class="hidden-sm hidden-xs">泛微OA</span>
+                    </a>
+                </div>
+                @if (ViewBag.menu11)
+                {
+                    <div class="btn-group" id="menu11">
+                        <a href="~/Home/DormAccordionIndex?id=11" class="btn green-haze" type="button">
+                            <i class="fa fa-desktop"></i>
+                            <span class="hidden-sm hidden-xs">宿管系统</span>
+                        </a>
+                    </div>
+                }
+                @if (ViewBag.menu12)
+                {
+                    <div class="btn-group" id="menu12">
+                        <a href="~/Home/ZHAccordionIndex?id=12" class="btn green-haze" type="button">
+                            <i class="fa fa-desktop"></i>
+                            <span class="hidden-sm hidden-xs">综合系统</span>
+                        </a>
+                    </div>
+                }
+                @*<div class="btn-group">
+            <a href="~/Home/MainAccordionIndex" class="btn green-haze" type="button">
+                <i class="fa fa-th-large"></i>
+                <span class="hidden-sm hidden-xs">平台主页</span>
+            </a>
+        </div>
+        @if (ViewBag.menu2)
+        {
+            <div class="btn-group" id="menu2">
+                <a href="~/Home/OaAccordionIndex" class="btn green-haze" type="button">
+                    <i class="fa fa-desktop"></i>
+                    <span class="hidden-sm hidden-xs">综合行政</span>
+                </a>
+            </div>
+        }*@
+                @*<div class="btn-group">
+             <a href="~/Home/HRAccordionIndex" class="btn green-haze" type="button">
+                 <i class="fa fa-group"></i>
+                 <span class="hidden-sm hidden-xs">人力资源</span>
+             </a>
+         </div>
+        <div class="btn-group">
+             <a href="~/Home/EMAccordionIndex" class="btn green-haze" type="button">
+                 <i class="fa fa-building-o"></i>
+                 <span class="hidden-sm hidden-xs">物业管理</span>
+             </a>
+         </div>
+         <div class="btn-group">
+             <a href="~/Home/DocAccordionIndex" class="btn green-haze" type="button">
+                 <i class="fa fa-briefcase"></i>
+                 <span class="hidden-sm hidden-xs">档案管理</span>
+             </a>
+         </div>*@
+
+                @*@if (ViewBag.menu7)
+        {
+            <div class="btn-group" id="menu7">
+                <a href="~/Home/CompanyAccordionIndex" class="btn green-haze" type="button">
+                    <i class="fa fa-th-large"></i>
+                    <span class="hidden-sm hidden-xs">公司网站</span>
+                </a>
+            </div>
+        }
+        @if (ViewBag.menu10)
+        {
+            <div class="btn-group" id="menu10">
+                <a href="~/Home/GateWayAccordionIndex" class="btn green-haze" type="button">
+                    <i class="fa fa-desktop"></i>
+                    <span class="hidden-sm hidden-xs">供应商门户</span>
+                </a>
+            </div>
+        }*@
+                @*@if (ViewBag.menu9)
+        {
+            <div class="btn-group" id="menu9">
+                <a href="~/Home/TYAccordionIndex" class="btn green-haze" type="button">
+                    <i class="fa fa-th-large"></i>
+                    <span class="hidden-sm hidden-xs">天眼系统</span>
+                </a>
+            </div>
+        }*@
+            </div>
+
+            <div class="search-form search-form-expanded">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="功能搜索..." name="query">
+                    <span class="input-group-btn" id="query">
+                        <a href="javascript:;" class="btn submit">
+                            <i class="icon-magnifier"></i>
+                        </a>
+                    </span>
+                </div>
+            </div>
+            <div class="page-top">
+
+                <div class="top-menu">
+                    <ul class="nav navbar-nav pull-right">
+                        <li class="dropdown dropdown-extended dropdown-notification" id="header_notification_bar">
+                            <a onclick="btn_chatUI()" href="javascript:;" class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" aria-expanded="false">
+                                <i class="fa fa-bell faa-ring"></i>
+                                <span class="badge badge-default" id="chatNum"></span>
+                            </a>
+                        </li>
+                        <li class="dropdown dropdown-extended dropdown-tasks" id="header_task_bar">
+                            <a onclick="btn_getTasks()" href="javascript:;" class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                <i class="icon-calendar"></i>
+                                <span id="taskNum" class="badge badge-default"> 3 </span>
+                            </a>
+                            <ul class="dropdown-menu extended tasks">
+                                <li class="external">
+                                    <h3>
+                                        你有
+                                        <span id="taskNum" class="bold">12</span><span class="bold">个</span> 进行中的任务
+                                    </h3>
+                                    <a onclick="AddTabMenu('bc1046ec-cf18-4dd3-b340-359b008e55c7', '/OA/OA_SWJB/Index', '工作交办')">view all</a>
+                                </li>
+                                <li>
+                                    <div class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 275px;">
+                                        <ul id="tasksUl" class="dropdown-menu-list scroller" style="height: 275px; overflow: auto; width: auto;" data-handle-color="#637283" data-initialized="1"></ul><div class="slimScrollBar" style="width: 7px; position: absolute; top: 0px; opacity: 0.4; display: block; border-radius: 7px; z-index: 99; right: 1px; background: rgb(99, 114, 131);"></div><div class="slimScrollRail" style="width: 7px; height: 100%; position: absolute; top: 0px; display: none; border-radius: 7px; opacity: 0.2; z-index: 90; right: 1px; background: rgb(234, 234, 234);"></div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+
+
+                        <li class="dropdown dropdown-extended dropdown-tasks" id="header_task_bar">
+                            <a onclick="btn_getTasks()" href="javascript:;" class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                <i class="fa fa-tasks"></i>
+                                <span id="taskNum" class="badge badge-default"></span>
+                            </a>
+                            <ul class="dropdown-menu extended tasks">
+                                <li class="external">
+                                    <h3>
+                                        收藏夹菜单
+                                    </h3>
+                                </li>
+                                <li>
+                                    <div id="show" class="slimScrollDiv" style="position: relative; overflow: hidden; width: auto; height: 875px;">
+                                        <br />
+
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="dropdown dropdown-user">
+                            <a href="javascript:;" class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                <img alt="" class="img-circle" src="@LeaRun.Utilities.ManageProvider.Provider.Current().zp" />
+                                <span class="username username-hide-on-mobile"> @ViewBag.Account </span>
+                                @*<span class="username username-hide-on-mobile"> @ViewBag.Const </span>*@
+                                <i class="fa fa-angle-down"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-default">
+                                <li>
+                                    <a href="#" onclick="getUserInfo()">
+                                        <i class="icon-user"></i> 我及下属资料
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="http://hr.delong-grp.com/hr/index" target="_blank">
+                                        <i class="icon-calendar"></i> 德龙人事系统
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="http://bp.delong-grp.com/" target="_blank">
+                                        <i class="icon-calendar"></i> 德龙竞标采购平台
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="http://warranty.delong-grp.com/" target="_blank">
+                                        <i class="icon-calendar"></i> 德龙集团质量管理系统
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="http://tms.delong-grp.com/" target="_blank">
+                                        <i class="icon-calendar"></i> 德龙物流管理系统
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="http://oa.delong-grp.com:85/" target="_blank">
+                                        <i class="icon-calendar"></i> 德龙泛微OA系统
+                                    </a>
+                                </li>
+                                <!--
+                                <li>
+                                    <a href="#">
+                                        <i class="icon-calendar"></i> 我的日程
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <i class="icon-rocket"></i> 我的任务
+                                        <span class="badge badge-success"> 7 </span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <i class="icon-envelope-open"></i> 收件箱
+                                        <span class="badge badge-danger"> 3 </span>
+                                    </a>
+                                </li>
+                                -->
+                                <li class="divider"> </li>
+                                <li>
+                                    <a href="#" onclick="Logout()">
+                                        <i class="icon-power"></i> 退出系统
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="dropdown dropdown-extended">
+                            <a class="dropdown-toggle" onclick="fullScreen()">
+                                <i id="fullS" style="right:8px;" class="icon-size-fullscreen"></i>
+                            </a>
+
+                        </li>
+
+                        <li class="dropdown dropdown-extended quick-sidebar-toggler" onclick="Logout()">
+                            <span class="sr-only">Toggle Quick Sidebar</span>
+                            <i class="icon-logout"></i>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="clearfix"> </div>
+    <div class="page-container">
+        <div class="page-sidebar-wrapper">
+            <div class="page-sidebar navbar-collapse collapse">
+                <ul class="page-sidebar-menu  page-header-fixed page-sidebar-menu-compact" data-keep-expanded="false" data-auto-scroll="true" data-slide-speed="200"></ul>
+            </div>
+        </div>
+        <div class="page-content-wrapper">
+            <!-- BEGIN CONTENT BODY -->
+            <div class="page-content">
+
+                <div style="border-bottom:2px solid #26344B">
+                    <div class="og_prev"></div>
+                    <div class="og_next"></div>
+                    <div id="dww-menu" class="mod-tab">
+
+                        <div class="mod-hd" id="mod-hd" style="position:relative;left:0">
+                            <ul id="tabs_container" class="tab-nav" style="height:30px!important"></ul>
+                        </div>
+
+                        <input id="ModuleId" type="hidden" />
+                    </div>
+                    <div class="rightMenu">
+                        <ul>
+                            <li onclick="top.frames[tabiframeId()].Replace()"><i class="icon-reload" style="color:#56abe4;"></i>刷新当前</li>
+                            <li onclick="Binf($('#ModuleId').val())"><i class="icon-reload" style="color:#56abe4;"></i>添加至我的收藏夹  </li>
+                            <li onclick="ThisCloseTab()"><i class="icon-close" style="color:#ea8010;"></i>关闭当前</li>
+                            <li onclick="AllcloseTab()"><i class="icon-close" style="color:#ea8010;"></i>全部关闭</li>
+                            <li onclick="othercloseTab()"><i class="icon-close" style="color:#ea8010;"></i>除此之外全部关闭</li>
+                            <li><i class="icon-power" style="color:#eb4f38;"></i>关闭菜单</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="ContentPannel"></div>
+            </div>
+            <!-- END CONTENT BODY -->
+        </div>
+    </div>
+    <!--加载进度条-->
+    <div id="loading_background" class="loading_background" style="display: none;"></div>
+    <div id="loading" onclick="Loading(false);" style="position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; z-index: 15000; overflow: hidden;">
+        <div class="sk-spinner sk-spinner-rotating-plane" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+        </div>
+        @*&nbsp;<span>加载中...</span>&nbsp;*@
+    </div>
+    <div id="loadingGird">
+        <div class="sk-spinner sk-spinner-fading-circle" style="vertical-align: middle;">
+            <div class="sk-circle1 sk-circle"></div>
+            <div class="sk-circle2 sk-circle"></div>
+            <div class="sk-circle3 sk-circle"></div>
+            <div class="sk-circle4 sk-circle"></div>
+            <div class="sk-circle5 sk-circle"></div>
+            <div class="sk-circle6 sk-circle"></div>
+            <div class="sk-circle7 sk-circle"></div>
+            <div class="sk-circle8 sk-circle"></div>
+            <div class="sk-circle9 sk-circle"></div>
+            <div class="sk-circle10 sk-circle"></div>
+            <div class="sk-circle11 sk-circle"></div>
+            <div class="sk-circle12 sk-circle"></div>
+        </div>
+        &nbsp;<span>加载中...</span>&nbsp;
+    </div>
+
+    <!-- BEGIN CORE PLUGINS -->
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/js.cookie.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-slimscroll/jquery.slimscroll.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.blockui.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js" type="text/javascript"></script>
+    <!-- END CORE PLUGINS -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <script src="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/jquery.validate.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/additional-methods.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/select2/js/select2.full.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/moment.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-daterangepicker/daterangepicker.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.js" type="text/javascript"></script>
+
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL SCRIPTS -->
+    <script src="~/Content/Metronic/global/scripts/app.js" type="text/javascript"></script>
+    <!-- END THEME GLOBAL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <!--<script src="~/Content/Metronic/pages/scripts/dashboard.min.js" type="text/javascript"></script>-->
+    <!--<script src="~/Content/Metronic/pages/scripts/ui-modals.min.js" type="text/javascript"></script>-->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/layouts/layout2/scripts/layout.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/layout2/scripts/demo.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-sidebar.js" type="text/javascript"></script>
+    <!-- END THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!---->
+    <script src="~/Content/Scripts/lhgdialog/lhgdialog.min.js"></script>
+    <script src="~/Content/Scripts/scrollbar/scrollbar.js"></script>
+    <script src="~/Content/Scripts/Index.js"></script>
+    <!--signalR组件start-->
+    <script src="~/Scripts/jquery.signalR-1.2.2.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <!--signalR组件end-->
+    <!--ping组件start-->
+    <script src="~/Content/Scripts/ping/ping.js" type="text/javascript"></script>
+    <!--ping组件end-->
+    <script>
+        var moduleId = GetQuery("ModuleId");
+        $(document).ready(function () {
+            Selec();
+            AddTabMenu('7b2ff23d-d986-44e9-b4cd-34e7de1bdf30', '@Url.Content("~/Home/AccordionPage")', '首页', "house.png", 'false');
+            AddTabMenu('30c2d383-7866-4194-b31e-3e6587072a1f', '@Url.Content("~/PM/PM_Map/DLIndex")', '德龙集团', "house.png", 'false');
+            if (moduleId != "" && moduleId != undefined) {
+                AjaxJson("/Home/GetLocationUrl", { ModuleId: moduleId }, function (data) {
+                    var url = "http://localhost:8083/" + data.rows.Location;
+                    AddTabMenu(moduleId, url, '待办页面', "house.png", 'false');
+                });
+            }
+            var id = GetQuery("id");
+
+            GetAccordionMenu('',0)
+            InitializeImpact();
+
+            //tab滚动支持
+            tabScroll();
+            //消息通知
+            messageNotify();
+            //IM初始化
+            chatNotify();
+            $('#query').click(function () {
+                var text = $('.form-control').val();
+                if (top.document.getElementById("tabs_b75f3ade-2936-4456-aa50-280cd8efa061") == null) {
+                    AddTabMenu('b75f3ade-2936-4456-aa50-280cd8efa061', '@Url.Content("~/Home/SearchIndex")?text=' + escape(text), '页面搜索', "house.png", 'false');
+                } else {
+                    $("#tabs_iframe_b75f3ade-2936-4456-aa50-280cd8efa061").attr("src", '@Url.Content("~/Home/SearchIndex")?text=' + escape(text));
+                    //刷新
+
+                }
+            });
+            AjaxJson("/Home/GetTasksInfo", {}, function (data) {
+                $("#taskNum").html(data.rows.length);
+            });
+        });
+
+
+        //添加至我的收藏夹  Begin
+        function Binf(mid) {
+            AjaxJson("/Home/selectUser", { id: mid }, function (data) {
+                $("#show").html("");
+                Selec();
+                tipDialog(data.Message, 3, data.Code);
+            });
+        }
+        function Selec() {
+            AjaxJson("/Home/selectto", {}, function (data) {
+                for (var i = 0; i < data.rows.length; i++) {
+                    $("#show").append("&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a onclick=AddTabMenu('" + data.rows[i].manid + "','" + data.rows[i].text + "','" + data.rows[i].name + "')><span style='color:blue'>" + data.rows[i].name + "<span/></a><br/><br/>");
+                }
+            });
+        }
+        //添加至我的收藏夹  End
+        function getUserInfo() {
+            AddTabMenu('11111111111', '/CommonModule/User/IndexNew?KeyValue=' + '@ViewBag.UserId', '我及下属资料')
+        }
+
+        //好友列表高度初始化
+        function chatNotify() {
+            var h = $(window).height() - $('.page-top').height() - 50 - 32 - 32 - 40 - 45;
+            $(".xxim_list").height(h);
+        }
+
+        function btn_getTasks() {
+            $("#tasksUl").empty();
+            AjaxJson("/Home/GetTasksInfo", {}, function (data) {
+                $("#taskNum").html(data.rows.length);
+                $("#taskNum.bold").html(data.rows.length);
+                for (var i = 0; i < data.rows.length; i++) {
+                    var name = data.rows[i].username.substring(0, data.rows[i].username.length - 1);
+                    var str = getTaskli(data.rows[i].id, data.rows[i].title + "(" + name + ")", data.rows[i].rwjd, "progress-bar progress-bar-success");
+                    $("#tasksUl").append(str);
+                }
+            });
+        }
+
+        function getTaskli(id, text, per, css) {
+            var html = "";
+            if (per == null) {
+                per = "";
+            }
+            html += "<li><a onclick=\"btn_taskDetail('" + id + "')\"><span class=\"task\"><span class=\"desc\">" + text + "</span>";
+            html += "<span class=\"percent\">" + per + "</span></span>";
+            html += "<span class=\"progress\"><span style=\"width:" + per + " ;\" class=\"" + css + "\" aria-valuemin=\"0\" aria-valuemax=\"100\">";
+            html += "</span></span></a></li>";
+            return html;
+        }
+
+        //任务明细
+        function btn_taskDetail(id) {
+            if (IsChecked(id)) {
+                var url = "/OA/OA_SWJB/Detail?KeyValue=" + id;
+                Dialog(url, "Detail", "明细", 770, 495);
+            }
+        }
+
+        //初始化界面UI效果
+        function InitializeImpact() {
+            //设置自适应高度
+            resizeU();
+            $(window).resize(resizeU);
+            function resizeU() {
+                var divkuangH = $(window).height();
+                var divkuangW = $(window).width();
+                if (divkuangW < 768) {
+                    $("#ContentPannel").height(divkuangH - 173);
+                } else {
+                    $("#ContentPannel").height(divkuangH - 105);
+                }
+            }
+        }
+        //审批图档管理中的文件
+        function LookExamine(url) {
+            openDialog(url, "Approve", "审批文件", 700, 457, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+
+        //查看邮件
+        function LookEmail(path) {
+            kCount++;
+            if ($('dt').length == 1) {
+                $(".ui_close").click();
+                kCount = 0;
+            } else if ($('dt').length == kCount) {
+                $(".ui_close").click();
+                kCount = 0;
+            }
+
+            Dialog(path, "LookEmail", "查看邮件", 800, 500);
+        }
+        //查看通知
+        function LookInformation(path) {
+            kCount++;
+            if ($('dt').length == 1) {
+                $(".ui_close").click();
+                kCount = 0;
+            } else if ($('dt').length == kCount) {
+                $(".ui_close").click();
+                kCount = 0;
+            }
+
+            Dialog(path, "LookInformation", "查看通知", 800, 500);
+        }
+        //处理申请流程
+        function DealApply(path) {
+            kCount++;
+            if ($('dt').length == 1) {
+                $(".ui_close").click();
+                kCount = 0;
+            } else if ($('dt').length == kCount) {
+                $(".ui_close").click();
+                kCount = 0;
+            }
+
+            Dialog(path, "DealApply", "查看审批", 800, 500);
+        }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .float-menu {
+            width: 50px;
+            height: 50px;
+            position: fixed;
+            z-index: 99999;
+            right: 40px;
+            bottom: 90px;
+        }
+
+            .float-menu div {
+                -webkit-transition: all 0.2s linear;
+                -ms-transition: all 0.2s linear;
+                -moz-transition: all 0.2s linear;
+                transition: all 0.2s linear;
+            }
+
+            .float-menu .plus {
+                width: 100%;
+                height: 100%;
+                background: url(../../../../Content/Images/menu-icon.png) no-repeat center center;
+                background-size: 100%;
+                z-index: 2;
+                position: absolute;
+                left: 0;
+                top: 0;
+            }
+
+                .float-menu .plus .cross {
+                    width: 100%;
+                    height: 100%;
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    z-index: 3;
+                    content: "";
+                    background: url(../../../../Content/Images/menu-add.png) no-repeat center center;
+                    background-size: 37%;
+                }
+
+            .float-menu .menu-list {
+                opacity: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 1;
+                position: absolute;
+                left: 0;
+                top: 0;
+                border-radius: 100% !important;
+            }
+
+                .float-menu .menu-list a {
+                    width: 33%;
+                    height: 16%;
+                    display: block;
+                    position: absolute;
+                    text-align: center;
+                    padding-top: 17%;
+                    opacity: 0;
+                    font-size: 0;
+                    color: #333;
+                    font-size: 12px;
+                    text-decoration: none;
+                }
+
+                    .float-menu .menu-list a.link-home {
+                        left: 50%;
+                        top: 0;
+                        -webkit-transform: translate(-50%,0);
+                        -moz-transform: translate(-50%,0);
+                        -ms-transform: translate(-50%,0);
+                        transform: translate(-50%,0);
+                        background: url(../../../../Content/Images/icon_home.png) no-repeat center 5px;
+                        background-size: 50%;
+                    }
+
+                    .float-menu .menu-list a.link-my {
+                        left: 0%;
+                        top: 50%;
+                        -webkit-transform: translate(0%,-50%);
+                        -moz-transform: translate(0%,-50%);
+                        -ms-transform: translate(0%,-50%);
+                        transform: translate(0%,-50%);
+                        background: url(../../../../Content/Images/icon_me.png) no-repeat center top;
+                        background-size: 50%;
+                    }
+
+                    .float-menu .menu-list a.link-cart {
+                        left: 50%;
+                        bottom: 0;
+                        -webkit-transform: translate(-50%,0);
+                        -moz-transform: translate(-50%,0);
+                        -ms-transform: translate(-50%,0);
+                        transform: translate(-50%,0);
+                        background: url(../../../../Content/Images/icon_cart.png) no-repeat center top;
+                        background-size: 50%;
+                    }
+
+            .float-menu.open .menu-list a {
+                opacity: 1;
+                font-size: 12px;
+            }
+
+            .float-menu.open .cross {
+                -webkit-transform: rotate(135deg);
+                -moz-transform: rotate(135deg);
+                -ms-transform: rotate(135deg);
+                transform: rotate(135deg);
+                border-radius: 100%;
+            }
+
+            .float-menu.open .menu-list {
+                opacity: 10;
+                width: 300%;
+                height: 300%;
+                left: -100%;
+                top: -100%;
+                background-color: rgba(255,232,78,.7);
+            }
+
+            .float-menu #float-cart {
+                background-color: #f97157;
+                border-radius: 100%;
+                display: block;
+                position: absolute;
+                right: 5px;
+                top: 0;
+                color: #fff;
+                min-width: 18px;
+                min-height: 18px;
+                line-height: 18px;
+                text-align: center;
+            }
+
+        body .demo-class .layui-layer-title {
+            background: #44b6ae;
+            color: #FFFFFF;
+            border: none;
+            font-size: 22px;
+            font-family: SimHei;
+        }
+    </style>
+    <style>
+        body {
+            background: #f5f5f5;
+        }
+
+        .bigimg {
+            position: fixed;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            margin: auto;
+            display: none;
+            z-index: 9999;
+            border: 10px solid #fff;
+        }
+
+        .mask {
+            position: fixed;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #000;
+            opacity: 0.5;
+            filter: Alpha(opacity=50);
+            z-index: 900;
+            transition: all 1s;
+            display: none;
+        }
+
+        .bigbox {
+            width: 840px;
+            background: #fff;
+            border: 1px solid #ededed;
+            margin: 0 auto;
+            border-radius: 10px;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+            .bigbox > .imgbox {
+                width: 400px;
+                height: 250px;
+                float: left;
+                border-radius: 5px;
+                overflow: hidden;
+                margin: 0 10px 10px 10px;
+            }
+
+                .bigbox > .imgbox > img {
+                    width: 100%;
+                }
+
+        .imgbox:hover {
+            cursor: zoom-in;
+        }
+
+        .mask:hover {
+            cursor: zoom-out;
+        }
+
+        .mask > img {
+            position: fixed;
+            right: 10px;
+            top: 10px;
+            width: 60px;
+        }
+
+            .mask > img:hover {
+                cursor: pointer;
+            }
+    </style>
+
+    <img src="" alt="" class="bigimg" />
+    <div class="mask">
+        <img src="~/Content/chat/close.png" alt="" />
+    </div>
+    <script src="~/Content/chat/client.hub.js"></script>
+    <link href="~/Content/chat/lay/css/layim.css" rel="stylesheet" />
+    <script src="~/Content/chat/lay/layim.js"></script>
+    <!-- chat html -->
+    <div class="float-menu">
+        <div class="plus"><div class="cross"></div></div>
+        <div class="menu-list">
+            <a href="#" onclick="menu();" class="link-home">系统</a>
+            <a href="#my" class="link-my">我的</a>
+            <a href="#cart" class="link-cart">我的消息<span id="float-cart">6</span></a>
+        </div>
+    </div>
+
+    <link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/uploadify/jquery.uploadify.min.js"></script>
+    <script>
+        function btn_chatUI() {
+            //$.connection.chatHub.server.send("1", "2", "3");
+            xxim.expend();
+        }
+        //全屏
+        function fullScreen() {
+            var element = document.documentElement;
+            if (!$('body').hasClass("full-screen")) {
+
+                $('body').addClass("full-screen");
+
+                if (element.requestFullscreen) {
+                    element.requestFullscreen();
+                } else if (element.mozRequestFullScreen) {
+                    element.mozRequestFullScreen();
+                } else if (element.webkitRequestFullscreen) {
+                    element.webkitRequestFullscreen();
+                } else if (element.msRequestFullscreen) {
+                    element.msRequestFullscreen();
+                }
+
+            } else {
+                $('body').removeClass("full-screen");
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.webkitCancelFullScreen) {
+                    document.webkitCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+            if ($('#fullS').hasClass('icon-size-fullscreen')) {
+                $('fullS').remove('icon-size-fullscreen');
+                $('#fullS').addClass('icon-size-actual');
+            } else {
+                $('fullS').remove('icon-size-actual');
+                $('#fullS').addClass('icon-size-fullscreen');
+            }
+        }
+        var index;
+        if (document.querySelector(".float-menu")) {
+            var plus = document.querySelector(".plus");
+            var floatMenu = document.querySelector(".float-menu");
+            plus.addEventListener("click", function () {
+                if (index != null) {
+                    layer.close(index);
+                }
+                floatMenu.className.indexOf("open") > -1 ? floatMenu.className = "float-menu" : floatMenu.className = "float-menu open";
+
+            }, false);
+
+
+            document.body.addEventListener("click", function (e) {
+                if (e.target.className === 'cross') {
+                    return;
+                }
+                // 判断被点击的元素是不是scheduleInput元素，不是的话，就隐藏
+                var floatMenu = document.querySelector(".float-menu");
+
+                if (floatMenu.className.indexOf("open") > -1) {
+                    floatMenu.className = "float-menu";
+                }
+            });
+
+        }
+        function menu() {
+            var floatMenu = document.querySelector(".float-menu");
+            floatMenu.className = "float-menu";
+            var bodyh = document.body.offsetHeight;
+            var bodyw = document.body.offsetWidth - 300;
+            bodyh = bodyh / 5 * 3;
+            //alert(document.body.offsetWidth);
+            index = layer.open({
+                closeBtn: 0,
+                title: '模块',
+                area: ['300px', bodyh + 'px'], //menu w h
+                offset: ['70px', bodyw],   //
+                type: 2,
+                skin: 'demo-class', //样式类名
+                anim: 0,
+                shadeClose: true, //开启遮罩关闭
+                content: ['/CommonModule/DeskTop/RightMenu', 'yes'],
+                //scrollbar :false
+            });
+            layer.config({
+                skin: 'demo-class'
+            })
+        };
+    </script>
+</body>
+</html>

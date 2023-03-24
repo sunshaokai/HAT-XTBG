@@ -1,0 +1,253 @@
+﻿@{
+    ViewBag.Title = "T_Splay";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var Aid = GetQuery('Aid');
+    var agreeMsg = '';
+    var leaderName = '';
+    var i = 0;
+    var arr3 = new Array();
+    $(function () {
+        InitConter();
+
+    })
+    function InoState() {
+        AjaxJson("/HSE/Task/updateSHE", { KeyValue: KeyValue, time: $("#S_WCRQ").val(), state: $("#SK_state").val(), context: $("#SK_context").val(), play: "1" }, function (data) {
+            alert(data.Message)
+            window.top.opener = null;
+            window.top.open('', '_self');
+            window.top.close();
+        });
+    }
+
+    //得到一个对象实体
+    function InitConter() {
+        AjaxJson("/HSE/Task/SetSubForm1", { KeyValue: KeyValue }, function (data) {
+            debugger
+            $("#S_RWFL").val(data[0].s_rwfl);
+            $("#S_RWNR").val(data[0].s_rwnr);
+            $("#S_FZR").val(data[0].s_fzr);
+            $("#S_WCRQ").val(data[0].s_wcrq);
+            if (data[0].sk_state != "" && data[0].S_State != null) {
+                $("#SK_state").val(data[0].sk_state);
+            }
+            else {
+                $("#SK_state").val("未完成");
+            }
+           
+        });
+    }
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+        background-color: #67809F;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1000px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    table.gridtable {
+        width: 100%;
+        font-family: verdana,arial,sans-serif;
+        font-size: 11px;
+        color: #333333;
+        border-width: 1px;
+        border-color: #666666;
+        border-collapse: collapse;
+    }
+
+        table.gridtable th {
+            border-width: 1px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #dedede;
+        }
+
+        table.gridtable td {
+            border-width: 1px;
+            padding: 8px;
+            border-style: solid;
+            border-color: #666666;
+            background-color: #ffffff;
+        }
+
+    .myselect i {
+        position: absolute;
+        left: 5px;
+        top: 3px;
+        width: 25px;
+        height: 25px;
+        border-radius: 20px;
+        background-color: #d2d2d2;
+        -webkit-transition: .1s linear;
+        transition: .1s linear;
+    }
+
+    .myselect {
+        float: left;
+        width: 60px;
+        position: relative;
+        height: 35px;
+        line-height: 22px;
+        min-width: 35px;
+        padding: 0 5px;
+        margin-top: 8px;
+        border: 1px solid #d2d2d2;
+        border-radius: 20px;
+        cursor: pointer;
+        background-color: #fff;
+        -webkit-transition: .1s linear;
+        transition: .1s linear;
+    }
+
+    .form-onswitch {
+        border-color: #5FB878;
+        background-color: #5FB878 !important;
+    }
+
+        .form-onswitch i {
+            left: 100% !important;
+            margin-left: -30px;
+            background-color: #fff !important;
+        }
+</style>
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+
+                </div>
+                <br>
+                <div class="timeline1-item">
+
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <table class="gridtable" @*style="margin:auto"*@>
+                                <tr>
+                                    <th>任务分类</th>
+                                    <th>完成内容</th>
+                                </tr>
+                                <tr>
+                                    <td><input id="S_RWFL" name="S_RWFL" type="text" class="form-control" readonly="readonly" /></td>
+                                    <td><input id="S_RWNR" name="S_RWNR" type="text" class="form-control" readonly="readonly" /></td>
+
+                                </tr>
+                                <tr>
+                                    <th>负责人</th>
+                                    <th>完成日期</th>
+
+                                </tr>
+                                <tr>
+                                    <td><input id="S_FZR" name="S_FZR" type="text" class="form-control" readonly="readonly" /></td>
+                                    <td><input id="S_WCRQ" name="S_WCRQ" type="text" class="form-control"  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" /></td>
+                                </tr>
+                                <tr>
+                                    
+
+                                </tr>
+                                <tr>
+                                    <th><span style="color:red">状态</span></th>
+                                    <th><span style="color:red">原因</span></th>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <select id="SK_state" type="text" name="SK_state" class="form-control" err="状态" datacol="yes">
+                                            <option value="未完成">未完成</option>
+                                            <option value="已完成">已完成</option>
+                                        </select>
+                                    </td>
+                                    <td><textarea id="SK_context" maxlength=50 type="text" class="form-control" style="width:100%; height: 60px"></textarea></td>
+                                </tr>
+
+                            </table><br>
+                            <div style="text-align:center">
+                                <input id="complete" type="button" style="width:70px;height:30px;" value="提 交" onclick="InoState()" />
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

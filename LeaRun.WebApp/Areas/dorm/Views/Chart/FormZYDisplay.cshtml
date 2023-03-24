@@ -1,0 +1,190 @@
+@{
+    ViewBag.Title = "房间信息";
+    Layout = "~/Views/Shared/_LayoutFormNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var userid = GetQuery('userid');//主键
+    var username = GetQuery('username');//主键
+    var code = GetQuery('code');//主键
+    var buildingid = GetQuery('buildingid');//主键
+    $(function () {
+        $("#CenterTitle").html("您正在为【工号：" + code + "&nbsp;姓名：" + username+"】员工办理入住手续");
+        btn_loadfloorroom();
+        BindDropItemLc("房间类型");
+        btn_loadssl(2);//1是响水，2是溧阳
+    })
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["building_area_id"] = areaid;
+        AjaxJson("/dorm/building_area/SubmitFormSSL?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].Replace();
+            closeDialog();
+        });
+    }
+    //新增楼层
+    function btn_addfloor() {
+        AjaxJson("/dorm/building_area/AddFloor?building_id=" + buildingid, {}, function (data) {
+            var div_str = '            <tr class="active">';
+            //div_str += '            <td> ' + data.rows.name + ' </td>';
+            //div_str += '            <td> 0 </td>';
+            //div_str += '             <td> 0 / 0 </td>';
+            //div_str += '         </tr>';
+            //$("#tbody_" + buildingid).append(div_str);
+            $(".portlet-body").append(div_str);
+        });
+    }
+    //新增房间
+    function btn_addfloor(floorid) {
+        var url = "/dorm/building_area/FormAddRoom?floorid=" + floorid;
+        openDialog(url, "FormRoom", "新增房间", 400, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //Load楼层和房间
+    function btn_loadfloorroom(fjlx) {
+        $(".mt-icon").html('');
+        
+        AjaxJson("/dorm/building_area/GetRoomYGDisplayList?buildingid=" + buildingid, { fjlx: fjlx }, function (data) {
+            $("#rowId").html('');
+            var div_str = '';
+             div_str += '<div class="m-grid m-grid-demo">';
+                div_str += '<div class="m-grid-row">';
+            $.each(data.rows, function (key, val) {
+                $.each(val.roomList, function (k, v) {
+                    if (v.used == v.capacity && v.used != 0 && v.capacity != 0) {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center" style="background-color:#ff4949"><br>' + v.name+'('+v.catalog+')' + '<br>' + v.used + '/' + v.capacity + '<br><a href="javascript:btn_loademployee_room(' + v.id + ',\'' + v.name + '\');">查看</a></div>';
+                    } else if (v.used < v.capacity && v.used != 0 && v.capacity != 0) {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center" style="background-color: orange"><br>' + v.name +'('+v.catalog+')'+ '<br>' + v.used + '/' + v.capacity + '<br><a href="javascript:btn_loademployee_room(' + v.id + ',\'' + v.name + '\');">查看</a></div>';
+                    } else if (v.used == 0 && v.capacity != 0) {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center" style="background-color: #90EE90"><br>' + v.name+'('+v.catalog+')' + '<br>' + v.used + '/' + v.capacity + '<br><a href="javascript:btn_loademployee_room(' + v.id + ',\'' + v.name + '\');">查看</a></div>';
+                    } else if (v.capacity == 0) {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center" style="background-color: white"><br>' + v.name +'('+v.catalog+')'+ '<br>' + v.used + '/' + v.capacity + '<br>暂不使用</div>';
+                    }
+                    else {
+                        div_str += '<div class="col-md-1 m-grid-col m-grid-col-middle m-grid-col-center"><br>' + v.name + '<br>' + v.used + '/' + v.capacity + '<br><a href="javascript:btn_loademployee_room(' + v.id + ',\'' + v.name + '\');">查看</a></div>';
+                    }
+                });
+            });
+              div_str += ' </div>';
+                div_str += '</div>';
+                div_str += '<br>';
+            $("#rowId").append(div_str);
+        });
+    }
+    //删除房间
+    function Delete(id) {
+        if (IsDelData(id)) {
+            confirmDialog("提示", "注：您确定要删除这条数据？", function (r) {
+                if (r) {
+                    Loading(true, "正在删除数据...");
+                    window.setTimeout(function () {
+                        AjaxJson("/dorm/building_area/DeleteRoom?id=" + id, {}, function (data) {
+                            tipDialog(data.Message, 3, data.Code);
+                            Replace();
+                        });
+                    }, 200);
+                }
+            });
+
+        }
+    }
+    //办理入住
+    function InsertEmployeeRomm(id) {
+        var url = "/dorm/UserManage/FormRZ?room_id=" + id + "&userid=" + userid;
+        openDialog(url, "Form", "新增宿舍楼", 500, 200, function (iframe) {
+            iframe.AcceptClick();
+        });
+       
+    }
+   
+    //查看入驻信息
+    function btn_loademployee_room(roomid, name) {
+        var url = "/dorm/building_area/employee?roomid=" + roomid;
+        OpenFullDialog(url, "FormRoom", "【" + name + "】入住信息");
+    }
+
+    //Load宿舍楼
+    function btn_loadssl(areaid) {
+        AjaxJson("/dorm/building_area/GetbuildingList?areaid=" + areaid, {}, function (data) {
+            $("#rd1").html('');
+            var div_New = '';
+            $.each(data.rows, function (key, val) {
+                div_New += '<div class="md-radio">';
+                div_New += '<input type="radio" id="radio' + val.id + '" unit="' + val.id + '" name="radio1" onClick="choiceFloor(this)" class="md-radiobtn">';
+                div_New += ' <label for="radio' + val.id + '">';
+                div_New += '   <span></span>';
+                div_New += '    <span class="check"></span>';
+                div_New += '      <span class="box"></span>' + val.name + '';
+                div_New += ' </label>';
+                div_New += '</div>';
+            });
+            $("#rd1").append(div_New);
+        });
+    }
+
+    function BindDropItemLc(Code) {
+       
+        getAjax('/CommonModule/DataDictionary/BinDingItemsJson', { Code: Code }, function (data) {
+            var itemjson = eval("(" + data + ")");
+            $("#rd2").html('');
+            var div_New = '';
+              div_New += '<div class="md-radio">';
+                div_New += '<input type="radio" id="radio1000" unit="" name="radio2" onClick="choiceFloorFJLX(this)" class="md-radiobtn">';
+                div_New += ' <label for="radio1000">';
+                div_New += '   <span></span>';
+                div_New += '    <span class="check"></span>';
+                div_New += '      <span class="box"></span>查询全部';
+                div_New += ' </label>';
+                div_New += '</div>';
+            $.each(itemjson, function (i) {
+                div_New += '<div class="md-radio">';
+                div_New += '<input type="radio" id="radio' + itemjson[i].Code + '" unit="' + itemjson[i].Code + '" name="radio2" onClick="choiceFloorFJLX(this)" class="md-radiobtn">';
+                div_New += ' <label for="radio' + itemjson[i].Code + '">';
+                div_New += '   <span></span>';
+                div_New += '    <span class="check"></span>';
+                div_New += '      <span class="box"></span>' + itemjson[i].FullName + '';
+                div_New += ' </label>';
+                div_New += '</div>';
+            });
+            $("#rd2").append(div_New);
+        });
+    }
+    //================      控制点击单元全选的时候             ====================
+    
+    var buildingidTemp, fjlxTemp;
+    //================      控制点击单个的时候             ====================
+    function choiceFloor(obj) {
+        buildingidTemp = $(obj).attr("unit")
+        btn_loadfloorroom(buildingidTemp, fjlxTemp);
+    };
+    function choiceFloorFJLX(obj) {
+        fjlxTemp = $(obj).attr("unit")
+        btn_loadfloorroom(fjlxTemp);
+    }
+</script>
+
+<script src="~/Content/dorm/jquery.min.js"></script>
+<link href="~/Content/dorm/bootstrap.css" rel="stylesheet" />
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;margin:10px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body form">
+            <form role="form">
+              
+                <div class="form-group form-md-radios">
+                    <label>房型选择</label>
+                    <div id="rd2" class="md-radio-inline">
+
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div id="rowId" class="portlet-body">
+        </div>
+    </div>
+</div>

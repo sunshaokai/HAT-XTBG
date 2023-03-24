@@ -1,0 +1,110 @@
+﻿@*@{
+        ViewBag.Title = "地图";
+        Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+    }*@
+<script type="text/javascript" src="http://api.map.baidu.com/api?v=1.5&ak=yETxIYdx09B6tLxyOawGIisd"></script>
+<script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+<script src="~/Content/Scripts/learunui-framework.js"></script>
+@*<script src="~/Content/Map/correctPNG.js"></script>*@
+<link href="~/Content/Map/css.css" rel="stylesheet" />
+<style type="text/css">
+    body, html, #allmap {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        margin: 0;
+    }
+</style>
+<div id="allmap"></div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        GetjwdList();
+    });
+
+    function GetjwdList() {
+        AjaxJson("/PM/PM_ProjecInfo/GetjwdList", { KeyValue: '1111' }, function (data) {
+            var jwd;
+            var jd;
+            var wd;
+            var data_info = new Array()
+            $.each(data.rows, function (j) {
+                var pi = new Array();
+                jd = data.rows[j].longitude;
+                wd = data.rows[j].latitude;
+                pname = data.rows[j].pname;
+                pcontent = '<div style="margin:0;line-height:20px;padding:2px;font-size:13px;">' + '项目名称：' + data.rows[j].pname + '</br>' + '项目经理：' + data.rows[j].pmanager + '<br/>开工时间：' + formatDate(data.rows[j].planbegintime, 'yyyy-MM-dd') + '<br/>(计划)竣工时间：' + formatDate(data.rows[j].planendtime, 'yyyy-MM-dd') + '</br>建筑面积：' + data.rows[j].parea + '' + '</div>';
+                pi[0] = jd;
+                pi[1] = wd;
+                pi[2] = pcontent;
+                pi[3] = pname
+                data_info[j] = pi;
+            })
+
+            //map = new BMap.Map("allmap", { minZoom: 15 });
+            var map = new BMap.Map("allmap");
+            map.centerAndZoom(new BMap.Point(119.624539, 31.725555), 14);//金坛
+            //map.centerAndZoom(new BMap.Point(107.658582, 37.043863), 5);//整个中国
+            map.enableScrollWheelZoom();//启动鼠标滚轮缩放地图
+            var top_left_control = new BMap.ScaleControl({ anchor: BMAP_ANCHOR_BOTTOM_LEFT });// 左上角，添加比例尺
+            var top_left_navigation = new BMap.NavigationControl();  //左上角，添加默认缩放平移控件
+            map.addControl(top_left_control);
+            map.addControl(top_left_navigation);
+            var opts = {
+                width: 250,     // 信息窗口宽度
+                height: 120,     // 信息窗口高度
+                //title: "项目信息", // 信息窗口标题
+                enableMessage: false//设置允许信息窗发送短息
+            };
+            for (var i = 0; i < data_info.length; i++) {
+                //var pt = new BMap.Point(data_info[i][0], data_info[i][1]);
+                //var myIcon = new BMap.Icon("http://developer.baidu.com/map/jsdemo/img/fox.gif", new BMap.Size(300, 157));
+                //var marker = new BMap.Marker(pt, { icon: myIcon })// 自定义图标创建标注
+                //var content = data_info[i][2];
+                //map.addOverlay(marker);               // 将标注添加到地图中
+                //addClickHandler(content, marker);
+
+                //var pt = new BMap.Point(data_info[i][0], data_info[i][1]);
+                //var marker = new BMap.Marker(pt)// 创建标注
+                //var content = data_info[i][2];
+                //map.addOverlay(marker);               // 将标注添加到地图中
+                //addClickHandler(content, marker);
+
+                var point = new BMap.Point(data_info[i][0], data_info[i][1]);//label显示的位置
+                var myLabel = new BMap.Label('<div class="mapFinddingCanvasLabelStyle3"><table cellpadding=0 cellspacing=0 border=0><tr><td class="s1">&nbsp;</td><td class="s2">' + data_info[i][3] + '</td><td class="s3">&nbsp;&nbsp;</td></tr><tr><td colspan="3" class="s5"></td></tr></table></div>', //为lable填写内容
+                    {
+                        offset: new BMap.Size(0, -45), //label的偏移量，为了让label 的中心显示在点上
+                        position: point
+                    }); //label的位置
+                //myLabel.setTitle("我是文本标注label");//为label添加鼠标提示
+                myLabel.setStyle({ //给label设置样式，任意的CSS都是可以的
+                    "color": "red", //颜色
+                    "fontSize": "14px", //字号
+                    "background-color": "",
+                    "border": "0", //边
+                    //"height": "120px", //高度
+                    //" width": "125px", //宽
+                    "textAlign": "center", //文字水平居中显示
+                    //"lineHeight": "120px", //行高，文字垂直居中显示
+                    //"background": "url(http://cdn1.iconfinder.com/data/icons/CrystalClear/128x128/actions/gohome.png)", //背景图片，这是房产标注的关键！
+                    //"cursor": "pointer"
+                });
+                map.addOverlay(myLabel); //把label添加到地图上
+                var content = data_info[i][2];
+                addClickHandler(content, myLabel);
+            }
+
+            function addClickHandler(content, marker) {
+                marker.addEventListener("click", function (e) {
+                    openInfo(content, e)
+                }
+                );
+            }
+            function openInfo(content, e) {
+                var p = e.target;
+                var point = new BMap.Point(p.getPosition().lng, p.getPosition().lat);
+                var infoWindow = new BMap.InfoWindow(content, opts);  // 创建信息窗口对象
+                map.openInfoWindow(infoWindow, point); //开启信息窗口
+            }
+        });
+    }
+</script>

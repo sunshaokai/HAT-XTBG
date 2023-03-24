@@ -1,0 +1,451 @@
+
+
+
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN" >
+<html>
+<head id="Head1"><title>
+	修改
+</title><link href="../../../../style.css" type="text/css" rel="stylesheet" />
+
+    <script language="javascript" src="../../../common/js/bbjs.js"></script>
+
+    <script language="javascript" src="../../../common/js/toolbox.js"></script>
+
+    <script language="javascript" src="../../../Common/Calendar/Calendar30.js"></script>
+
+    <script type="text/javascript" src="../../../../ajax/common.ashx"></script>
+
+    <script type="text/javascript" src="../../../../ajax/WorkAsp.CustomCls.CommonCls,cabrtechwebV2.ashx"></script>
+    
+     <link href="../../../../JS/form/autocomplete.css" type="text/css" rel="stylesheet" /><link href="../../../../JS/form/main.css" type="text/css" rel="stylesheet" />
+     <script type="text/javascript" src="../../../../JS/form/neverModules-autoComplete.js"></script>
+     <script type="text/javascript" src="../../../../JS/form/CommonDate.js"></script>  
+     <script type="text/javascript" src="../../../../JS/form/form.js"></script> 
+    
+    
+        <script type="text/javascript" src="../../../common/xheditor/jquery/jquery-1.4.4.min.js"></script>
+    <script type="text/javascript" src="../../../common/xheditor/xheditor-1.1.12-zh-cn.js"></script>
+      
+      
+    <script language="javascript">
+        function openpage(url) {
+            window.open(url, "选择字段", "width=360,height=500,scrollbars=yes");
+        }
+
+        function BeforeSaveForm() {
+            //alert("BeforeSaveForm");
+            return true;
+        }
+    </script>
+
+</head>
+<body class="bg" bottommargin="0" leftmargin="0" topmargin="0" scroll="yes" rightmargin="0"
+    onload="loadfrm()">
+    <form method="post" action="AppChange_Update.aspx?treeno=0145001003003&amp;maintbl=T_P_Plan_xxjdzp&amp;tblname=T_P_Plan_xxjdzp&amp;mainid=145&amp;DefaultValue=" id="Form1" autocomplete="off" enctype="multipart/form-data" onsubmit="return doSubmit()">
+<div class="aspNetHidden">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwULLTE2OTU0MjU1OTEPFgIeB3RibG5hbWUFD1RfUF9QbGFuX3h4amR6cBYCAgEPZBYCZg8PZBYCHgdvbmNsaWNrBQpjaGtmb3JtKCk7ZBgBBR5fX0NvbnRyb2xzUmVxdWlyZVBvc3RCYWNrS2V5X18WAQUKSW1iQnRfU2F2ZQ==" />
+</div>
+
+
+<script type="text/javascript" src="/ytjsweb/ajaxpro/prototype.ashx"></script>
+<script type="text/javascript" src="/ytjsweb/ajaxpro/core.ashx"></script>
+<script type="text/javascript" src="/ytjsweb/ajaxpro/converter.ashx"></script>
+<script type="text/javascript" src="/ytjsweb/ajaxpro/cabrtechwebV2.WorkAsp.JYGL.Component.LinkSQLAjax,cabrtechwebV2.ashx"></script>
+
+    <table id="Table1" cellspacing="1" cellpadding="1" width="100%" border="0">
+        <tr>
+            <td align="right">
+                <table class="menu_shortcut" height="22" cellspacing="0" cellpadding="0" width="100%"
+                    border="0">
+                    <tr>
+                        <td width="30%" style="visibility: hidden">
+                        </td>
+                        <td width="60">
+                        </td>
+                        <td style="visibility: hidden" width="60">
+                            <div align="center">
+                                <img height="20" src="../../../../images/PlatForm/toolbox/word.gif" width="75" border="0"
+                                    name="Image24" onmouseover="MM_swapImage('Image24','','../../../../images/PlatForm/toolbox/word-2.gif',1)"
+                                    onmouseout="MM_swapImgRestore()" style="cursor: hand"></div>
+                        </td>
+                        <td width="60" style="visibility: hidden">
+                            <div align="center">
+                                <img height="20" src="../../../../images/PlatForm/toolbox/excel.gif" width="80" border="0"
+                                    name="Image25" onmouseover="MM_swapImage('Image25','','../../../../images/PlatForm/toolbox/excel-2.gif',1)"
+                                    onmouseout="MM_swapImgRestore()" style="cursor: hand"></div>
+                        </td>
+                        <td width="100" id="newattach" align="right" onclick="addfile();" style="cursor: hand"
+                            title="添加附件">
+                            <img style="margin: 3,5,0,0" height="16" src="../../../../images/PlatForm/toolbox/sentItems.gif"
+                                border="0"><span style="margin: 5,0,0,0; height: 20">添加附件</span>
+                        </td>
+                        <td width="140" id="btnattach" align="right" onclick="uploadfile();" style="cursor: hand"
+                            title="查看附件列表">
+                            <img style="margin: 3,5,0,0" height="16" src="../../../../images/PlatForm/toolbox/list.png"
+                                border="0"><span style="margin: 5,0,0,0; height: 20">附件列表(0)</span>
+                        </td>
+                        <td>
+                            <div align="center">
+                                <img height="20" src="../../../../images/PlatForm/toolbox/fresh.gif" width="45" border="0"
+                                    name="Image20" onmouseover="MM_swapImage('Image20','','../../../../images/PlatForm/toolbox/fresh-2.gif',1)"
+                                    onmouseout="MM_swapImgRestore()" onclick="vbscript:Form1.reset()" style="cursor: hand"></div>
+                        </td>
+                        <td width="60">
+                            <div align="center">
+                                <input type="image" name="ImbBt_Save" id="ImbBt_Save" onmouseover="MM_swapImage(&#39;ImbBt_Save&#39;,&#39;&#39;,&#39;../../../../images/PlatForm/toolbox/save-2.gif&#39;,1)" onmouseout="MM_swapImgRestore()" src="../../../../images/PlatForm/toolbox/save.gif" onclick="chkform();" style="height:20px;width:46px;cursor: hand" /></div>
+                        </td>
+                        <td width="60">
+                            <div align="right">
+                                <img onclick="window.close();" height="20" src="../../../../images/PlatForm/toolbox/colse.gif"
+                                    width="45" border="0" name="Image28" onmouseover="MM_swapImage('Image28','','../../../../images/PlatForm/toolbox/colse-4.gif',1)"
+                                    onmouseout="MM_swapImgRestore()" style="cursor: hand"></div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <TABLE width="100%" border="1" align="center" cellpadding="0" cellspacing="0" class="bodystyle" bordercolor="#446D89">
+<TBODY>
+  <tr height=25>
+   <TD class=add-titlebg align=center colSpan=4 height=25><STRONG>形象进度照片</STRONG></TD>
+  </tr>
+<TR style="DISPLAY: none" height=25>
+<TD class=add-item align=left><input class=TextBoxInChar  type=text name=input05 id=input05 maxlength=200 title=组织id最多输入200个字符  value="92690163-885c-4beb-ad64-fd526b8bf329"><input type=hidden name=pro05 id=pro05 value="1|C_BizRangeId|组织id|200|5|False|False|True|False|False"></TD>
+<TD align=left>{T_P_Plan_xxjdzp.fgsbm}</TD>
+<TD align=left><input class=TextBoxInChar  type=text name=input02 id=input02 maxlength=100 title=项目编码最多输入100个字符  value=""><input type=hidden name=pro02 id=pro02 value="1|xmbm|项目编码|100|2|False|False|True|False|False"></TD>
+<TD align=left>{T_P_Plan_xxjdzp.fgsmc}</TD>
+</TR>
+
+<TR height=25 >
+<TD width="13%" class=add-item width=20%>单位名称(*)</TD>
+<TD width="37%" class=add-date width=30% ><input class=TextBoxInCharRead  readonly  type=text name=input06 id=input06 maxlength=200 title=组织名称最多输入200个字符  value="北京营智科技有限公司"><input type=hidden name=pro06 id=pro06 value="1|C_BizRangeName|组织名称|200|6|False|False|True|False|True"></TD>
+<TD width="13%" class=add-item width=20%>项目名称(*)</TD>
+<TD width="37%" class=add-date width=30% ><input class=TextBoxInCharRead style="width:85%" readonly  type=text name=input01 id=input01 maxlength=200 title=项目名称最多输入200个字符  value="测试项目"><input type=hidden name=pro01 id=pro01 value="1|xmmc|项目名称|200|1|False|False|True|True|True"><INPUT id=btninput06 style="WIDTH: 30px; CURSOR: hand" onclick=javascript:openBackWritePage() type=button value="选择" name=btninput06 class="xzbutton"></TD>
+</TR>
+<TR height=25>
+<TD class=add-item width=13%>进度简介(*)</TD>
+<TD colSpan=3><div id="jdjj">
+<textarea class=DropDownIn style="width:100%" rows=10 name=input03 id=input03 title="请输入进度简介" >--</textarea><input type=hidden name=pro03 id=pro03 value="7|jdjj|进度简介||3|False|False|True|True|False"></div></TD></TR>
+<TR height=25 >
+<TD class=add-item width=13%>提交时间(*)</TD>
+<TD class=add-date width=37%><table width=100%><tr><td><input  maxlength=10 title="提交时间只能输入如yyyy-mm-dd格式的日期字符串" class=TextBoxInDate  type=text value="2015-02-10" id=input04 name=input04 ></td><td width=23><img name=imgdinput04 src='/ytjsweb/images/PlatForm/Button/Calendar5.gif'  class=btnimg width=23 height=23 border=0 onclick="javascript:WebCalendar.timeShow=false;calendar(input04);funYearSelect();funMonthSelect();WebCalendar.format='yyyy-mm-dd';"></td></tr></table><input type=hidden name=pro04 id=pro04 value="4|jdsj|提交时间||4|False|False|True|True|False"></TD>
+<TD class=add-item width=13%>填报人</TD>
+<TD class=add-date width=37%><input class=TextBoxInChar  type=text name=input010 id=input010 maxlength=50 title=填报人最多输入50个字符  value="资料员(测试)"><input type=hidden name=pro010 id=pro010 value="1|tbr|填报人|50|10|False|False|False|False|False"></TD>
+</TR>
+<TR>
+<TD class=add-item align=left colSpan=5 height=25><STRONG>进度照片</STRONG></TD></TR>
+<TR>
+<TD colSpan=5><script language='javascript'>var DataNum00=1;</script><div style='position: absolute; visibility: hidden; display: hidden; height: 0px'><table> 
+<TBODY id='SubAddBody00'>
+<TR vAlign=center align=middle>
+<TD class=add-date><input class=TextBoxInChar  type=text name=SubTbl00_srkjdslABHSAS_input01 id=SubTbl00_srkjdslABHSAS_input01 maxlength=200 title=照片标题最多输入200个字符  value="uu"></TD>
+<TD class=add-date><input class=TextBoxInChar  type=text name=SubTbl00_srkjdslABHSAS_input02 id=SubTbl00_srkjdslABHSAS_input02 maxlength=200 title=照片说明最多输入200个字符  value=""></TD>
+<TD class=add-date><table width=100%><tr><td><input  maxlength=10 title="拍摄时间只能输入如yyyy-mm-dd格式的日期字符串" class=TextBoxInDate  type=text value="2015-02-14" id=SubTbl00_srkjdslABHSAS_input03 name=SubTbl00_srkjdslABHSAS_input03 ></td><td width=23><img name=SubTbl00_srkjdslABHSAS_imgdinput03 src='/ytjsweb/images/PlatForm/Button/Calendar5.gif'  class=btnimg width=23 height=23 border=0 onclick="javascript:WebCalendar.timeShow=false;calendar(SubTbl00_srkjdslABHSAS_input03);funYearSelect();funMonthSelect();WebCalendar.format='yyyy-mm-dd';"></td></tr></table></TD>
+<TD class=add-date><table width=100%><tr><td width=60%><input class=CheckBox  type=file name=SubTbl00_srkjdslABHSAS_input04 id=SubTbl00_srkjdslABHSAS_input04 title=请点击"浏览"按钮上传照片文件 ><input type=hidden name=huangSubTbl00_srkjdslABHSAS_input04 id=huangSubTbl00_srkjdslABHSAS_input04 value='T_P_Plan_xxjdzp_sub/201521485425_4_0.jpg'><input type=hidden name=jianSubTbl00_srkjdslABHSAS_input04 id=jianSubTbl00_srkjdslABHSAS_input04 value='201521010329_4_011.jpg'><td><img title="201521010329_4_011.jpg" width=100 height=50 src='/ytjsweb/attachmentFile/T_P_Plan_xxjdzp_sub/201521485425_4_0.jpg'></td></tr></table></TD>
+<TD><img class=btnimg src=/ytjsweb/images/btn/subdel.gif title="删除行" name='delbtnSubTbl00_srkjdslABHSAS' onclick="javascript:SubTbl00DelBefore('SubTbl00_',srkjdslABHSAS,'0');fnConfirmDelete('SubTbl00_',srkjdslABHSAS,'0');SubTbl00DelAfter('SubTbl00_',srkjdslABHSAS,'0');"></TD></TR></TBODY></table></div> 
+ 
+<TABLE class=input-tblborder borderColor=#446d89 height="100%" cellSpacing=0 cellPadding=0 width="100%" border=1 widtd="100%" id='SubTbl00'>
+<TBODY>
+<TR align=center align=middle height=25>
+<TD class=add-item-sub align=middle width="25%">照片标题*</TD>
+<TD class=add-item-sub align=middle width="25%">照片说明</TD>
+<TD class=add-item-sub align=middle width="25%">拍摄时间</TD>
+<TD class=add-item-sub align=middle width="24%">照片文件*</TD>
+<TD align=middle width="1%"><img class=btnimg src=/ytjsweb/images/PlatForm/Tree_Images/subadd.gif title="增加行" name='addbtnSubTbl00' onclick='javascript:SubTbl00AddBefore(SubAddBody00,SubTbl00,DataNum00);fnAdd(SubAddBody00,SubTbl00,DataNum00);DataNum00++;SubTbl00AddAfter(SubAddBody00,SubTbl00,DataNum00);'></TD></TR> 
+<TBODY id='SubTbl00_0'>
+<TR vAlign=center align=middle>
+<TD class=add-date><input class=TextBoxInChar  type=text name=SubTbl00_0_input01 id=SubTbl00_0_input01 maxlength=200 title=照片标题最多输入200个字符  value="uu"></TD>
+<TD class=add-date><input class=TextBoxInChar  type=text name=SubTbl00_0_input02 id=SubTbl00_0_input02 maxlength=200 title=照片说明最多输入200个字符  value=""></TD>
+<TD class=add-date><table width=100%><tr><td><input  maxlength=10 title="拍摄时间只能输入如yyyy-mm-dd格式的日期字符串" class=TextBoxInDate  type=text value="2015-02-14" id=SubTbl00_0_input03 name=SubTbl00_0_input03 ></td><td width=23><img name=SubTbl00_0_imgdinput03 src='/ytjsweb/images/PlatForm/Button/Calendar5.gif'  class=btnimg width=23 height=23 border=0 onclick="javascript:WebCalendar.timeShow=false;calendar(SubTbl00_0_input03);funYearSelect();funMonthSelect();WebCalendar.format='yyyy-mm-dd';"></td></tr></table></TD>
+<TD class=add-date><table width=100%><tr><td width=60%><input class=CheckBox  type=file name=SubTbl00_0_input04 id=SubTbl00_0_input04 title=请点击"浏览"按钮上传照片文件 ><input type=hidden name=huangSubTbl00_0_input04 id=huangSubTbl00_0_input04 value='T_P_Plan_xxjdzp_sub/201521485425_4_0.jpg'><input type=hidden name=jianSubTbl00_0_input04 id=jianSubTbl00_0_input04 value='201521010329_4_011.jpg'><td><img title="201521010329_4_011.jpg" width=100 height=50 src='/ytjsweb/attachmentFile/T_P_Plan_xxjdzp_sub/201521485425_4_0.jpg'></td></tr></table></TD>
+<TD><img class=btnimg src=/ytjsweb/images/btn/subdel.gif title="删除行" name='delbtnSubTbl00_0' onclick="javascript:SubTbl00DelBefore('SubTbl00_',0,'0');fnConfirmDelete('SubTbl00_',0,'0');SubTbl00DelAfter('SubTbl00_',0,'0');"></TD></TR></TBODY><input type=hidden name=SubTbl00_0_pro01 id=SubTbl00_0_pro01 value="1|zpbt|照片标题|200|1|False|False|False|True|False"><input type=hidden name=SubTbl00_0_pro02 id=SubTbl00_0_pro02 value="1|zpsm|照片说明|200|2|False|False|True|False|False"><input type=hidden name=SubTbl00_0_pro03 id=SubTbl00_0_pro03 value="4|zpsj|拍摄时间|20|3|False|False|True|False|False"><input type=hidden name=SubTbl00_0_pro04 id=SubTbl00_0_pro04 value="5|zpwj|照片文件|200|4|False|False|False|True|False"> </TABLE><input type=hidden name=SubTbl00num value=4><input type=hidden name=SubTbl00Datanum value=1><input type=hidden name=SubTbl00Name value=T_P_Plan_xxjdzp_sub><br> </TD></TR></TBODY></TABLE></TD></TR>
+</TBODY></TABLE>
+
+<SCRIPT FOR="ImbBt_Save" EVENT="onclick">
+ document.all("input09").value=document.all("input06").value.toString().substr(0,4);
+ document.all("input010").value=document.all("input06").value.toString().substr(5,2);
+</SCRIPT>
+
+<SCRIPT FOR="btnsave" EVENT="onclick">
+ document.all("input09").value=document.all("input06").value.toString().substr(0,4);
+ document.all("input010").value=document.all("input06").value.toString().substr(5,2);
+</SCRIPT>
+<script language="javascript">
+window.onload=function(){  
+	//document.getElementById("SubTbl00_srkjdslABHSAS_input01").value="";
+	//document.getElementById("SubTbl00_srkjdslABHSAS_input02").value="";
+	//document.getElementById("SubTbl00_srkjdslABHSAS_input03").value="";
+	//document.getElementById("SubTbl00_srkjdslABHSAS_input04").value="";
+      //document.getElementById("huangSubTbl00_srkjdslABHSAS_input04").value="";
+      //document.getElementById("jianSubTbl00_srkjdslABHSAS_input04").value="";
+
+	 
+
+ 
+}
+ function openBackWritePage()
+{  
+var url= "/"+ window.location.pathname.split("/")[1] +"/systemasp/appsys/ExecApp/outpage/outlistandquery.aspx?sqlid=49ae046f-c083-427a-a207-05a78fc08403&cid=PrjName|input01&SqlQueryCondition=C_BizRangeId=[QUOTES]"+document.getElementById('input05').value+"[QUOTES] or (fdeptid=[QUOTES]"+document.getElementById('input05').value+"[QUOTES])";
+openpage(url);
+} 
+</script><input type=hidden name=num0 value=7> 
+<input type=hidden name=SubTblNum0 value=1> 
+ 
+ 
+ <script language=javascript> function SubTbl00AddBefore(oTbody,oTable,iCount) 
+{ //增加子表行前的事件 
+  
+} 
+ function SubTbl00AddAfter(oTbody,oTable,iCount) 
+{ //增加子表行后的事件 
+  
+} 
+ function SubTbl00DelBefore(ctl,icount,app) 
+{  //删除子表行前的事件 
+  
+} 
+ function SubTbl00DelAfter(ctl,icount,app) 
+{ //删除子表行后的事件 
+  
+} 
+</script> 
+<br><input type='hidden' id='MainTblCount' name='MainTblCount' value=1>
+                
+               <script type="text/javascript">
+                            SetEnterFLag();
+               </script>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <input type="hidden" name="hidAutoID" id="hidAutoID" value="145">
+            </td>
+            <td>
+                <input type="hidden" name="abc" id="abc" value="">
+                <input type="hidden" id="treeno" name="treeno" value="0145001003003">
+            </td>
+        </tr>
+    </table>
+    </form>
+
+    <script language="javascript">
+    function loadfrm()
+    {
+    }
+    function chkform()
+    {
+    }
+    var CheckData1;
+    function uploadfile()
+    {
+     window.open("../Query/listproject.aspx?para=mveEPvtjUH/qmailboxn0Etp9rDNVjcA7dwFsf3650JeSMeDovmailboxoHbjumuB3tvpZqTgdQ9qT729zLUCyYkVYsSk2B4JMgx6r685mailboxpYfkyXKGJ/i9tQ1gPqORf2mailboxnyxP7eFEgCp&treeno=0145001003003&sqlquerycondition=RecID=[QUOTES]145[QUOTES] and tblname=[QUOTES]T_P_Plan_xxjdzp[QUOTES]","_blank","resizable=yes,scrollbars=no,directories=no,status=no,toolbar=no,menubar=no,location=no,height=450,width=700");
+    }
+
+    function addfile()
+    {
+        window.open("../UpLoadFile.aspx?fileid=145&tblname=T_P_Plan_xxjdzp","_blank","top=150,left=300,resizable=yes,scrollbars=no,directories=no,status=no,toolbar=no,menubar=no,location=no,height=250,width=450");
+    }
+     function doSubmit()
+     {
+     
+       // BeforeSaveForm();
+        CheckDatait();
+       // return CheckData1;       
+     if (CheckData1== true)
+         return BeforeSaveForm();
+      else 
+         return false;
+     }
+    </script>
+
+    <script language="vbscript">
+         sub CheckDatait	
+	        CheckData1=CheckData
+        end sub
+
+        function CheckData 
+          dim i,k
+          on error resume next 
+          for k=0 to cint(document.all.item("MainTblCount").value)-1 '总共有多少张主表要录入，一个一个的来判断。
+		        proArr=""	
+		        for i=1 to cint(document.all.item("num" & k).value)
+			        proArr=split(document.all.item("pro" & k & i).value,"|")
+			        a=cint(document.all.item("input" & k & i).length)
+			        if err.number<>0 then a=1 else a=0
+			        if a=0 then
+				        a=document.all.item("input" & k & i).type
+				        if err.number<>0 then a=0 else a=1
+			        end if		
+			        if a=1 then '大于1为radio
+        		     
+				        fieldVal=document.all.item("input" & k & i).value
+				        fieldName=proArr(1)
+				        fieldNamecn=proArr(2)
+				        select case proArr(0)
+					        case "2" '整数
+						        if Trim(fieldVal)<>"" then
+							        if not isnumeric(fieldVal) then
+								        alert fieldNamecn & "必须为整数，请重新输入！"
+								        CheckData=false
+								        exit function
+							        elseif instr(1,fieldVal,".")<>0 then
+								        alert fieldNamecn & "必须为整数，请重新输入！"
+								        CheckData=false
+								        exit function
+							        elseif abs(cdbl(fieldVal))>=10000000000 then
+								        alert fieldNamecn & "输入的数值超出了整数范围，请重新输入！"
+								        CheckData=false
+								        exit function
+							        end if
+						        end if 
+					        case "4" '日期
+						        if Trim(fieldVal)<>"" then							
+							        if  not isdate(fieldVal) then 								
+								        alert fieldNamecn & "输入的内容不是正确的日期格式（yyyy-mm-dd），请重新输入！"
+								        CheckData=false
+								        exit function
+							        end if
+						        end if
+					        case "3","99" '数值
+						        if Trim(fieldVal)<>"" then
+							        if  not isnumeric(fieldVal) then 
+								        alert fieldNamecn & "必须为数值，请重新输入！"
+								        CheckData=false
+								        exit function
+							        else
+								        numArr=split(proArr(3),",")
+								        fieldArr=split(fieldVal,".")
+								        if len(trim(fieldArr(0)))>cint(numArr(0)) then
+									        alert fieldNamecn & "的整数部分长度超出范围，允许最大长度为" & numArr(0) & "，请重新输入！"
+									        CheckData=false
+									        exit function
+								        elseif ubound(fieldArr)=1 then
+									        if len(trim(fieldArr(1)))>cint(numArr(1)) then
+										        alert fieldNamecn & "的小数部分长度超出范围，允许最大长度为" & numArr(1) & "，请重新输入！"
+										        CheckData=false
+										        exit function
+									        end if
+								        end if
+							        end if
+						        end if
+					        case "8","9" '关联表或字段
+						        if InStr(1, fieldVal, "请选择")<>0 then
+							        alert fieldVal
+							        CheckData=false
+							        exit function
+						        end if
+				        end select				
+				        select case proArr(8)
+				        case "True" '是必填字段
+        				
+					        if trim(fieldVal)="" then
+						        alert fieldNamecn & "字段内容必须填写！"
+						        CheckData=false
+						        exit function
+					        end if								
+				        end select
+			        end if
+			        next
+				        '下面是判断子表各字段的录入是否符合规矩				
+			        for h1=0 to cint(document.all.item("SubTblNum" & k).value)-1 '子表的序号			
+				        for h2=0 to cint(document.all.item("SubTbl" & k & h1 & "Datanum").value)-1 '子表的行号	
+        					
+					        for h3=1 to 30							
+						        if document.all.item("SubTbl" & k & h1 & "_" & h2) is nothing then
+							        a = 1
+						        else	
+						        if document.all.item("SubTbl" & k & h1 & "_" & h2 & "_input" & k & h3) is not nothing  then	
+						        SubproArr=split(document.all.item("SubTbl" & k & h1 & "_0_pro" & k & h3).value,"|")								
+        					
+						        ca=cint(document.all.item("SubTbl" & k & h1 & "_" & h2 & "_input" & k & h3).length)
+						        if err.number<>0 then ca=1 else ca=0						
+						        if ca<=1 then '大于1为radio
+							        fieldVal=document.all.item("SubTbl" & k & h1 & "_" & h2 & "_input" & k & h3).value
+							        fieldName=SubproArr(1)
+							        fieldNamecn=SubproArr(2)							
+							        select case SubproArr(0)						
+							        case "2" '整数
+								        if Trim(fieldVal)<>"" then
+									        if not isnumeric(fieldVal) then
+										        alert fieldNamecn & "必须为整数，请重新输入！"
+										        CheckData=false
+										        exit function
+									        elseif instr(1,fieldVal,".")<>0 then
+										        alert fieldNamecn & "必须为整数，请重新输入！"
+										        CheckData=false
+										        exit function
+									        elseif abs(cdbl(fieldVal))>=10000000000 then
+										        alert fieldNamecn & "输入的数值超出了整数范围，请重新输入！"
+										        CheckData=false
+										        exit function
+									        end if
+								        end if 
+							        case "4" '日期
+								        if Trim(fieldVal)<>"" then
+									        if  not isdate(fieldVal) then 
+										        alert fieldNamecn & "输入的内容不是正确的日期格式（yyyy-mm-dd），请重新输入！"
+										        CheckData=false
+										        exit function
+									        end if
+								        else
+									        'alert fieldNamecn & "必须输入日期！"
+									        'CheckData=false
+									        'exit function
+								        end if
+							        case "3","99" '数值
+								        if Trim(fieldVal)<>"" then
+									        if  not isnumeric(fieldVal) then 
+										        alert fieldNamecn & "必须为数值，请重新输入！"
+										        CheckData=false
+										        exit function
+									        else
+										        numArr=split(SubproArr(3),",")
+										        fieldArr=split(fieldVal,".")
+										        if len(trim(fieldArr(0)))>cint(numArr(0)) then
+											        alert fieldNamecn & "的整数部分长度超出范围，允许最大长度为" & numArr(0) & "，请重新输入！"
+											        CheckData=false
+											        exit function
+										        elseif ubound(fieldArr)=1 then
+											        if len(trim(fieldArr(1)))>cint(numArr(1)) then
+												        alert fieldNamecn & "的小数部分长度超出范围，允许最大长度为" & numArr(1) & "，请重新输入！"
+												        CheckData=false
+												        exit function
+											        end if
+										        end if
+									        end if
+								        end if
+							        case "8","9" '关联表或字段
+								        if InStr(1, fieldVal, "请选择")<>0 then
+									        alert fieldVal
+									        CheckData=false
+									        exit function
+								        end if
+							        end select				
+							        select case SubproArr(8)
+							        case "True" '是必填字段
+        				
+								        if trim(fieldVal)="" then
+									        alert fieldNamecn & "字段内容必须填写！"
+									        CheckData=false
+									        exit function
+								        end if								
+							        end select						
+        						
+						        end if		
+					        end if 			
+					        end if
+					        next				
+				        next			
+			        next
+	        next
+
+	        CheckData=true	
+        	
+        end function
+    </script>
+
+</body>
+</html>

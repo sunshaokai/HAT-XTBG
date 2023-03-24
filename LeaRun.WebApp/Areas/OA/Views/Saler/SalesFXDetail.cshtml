@@ -1,0 +1,297 @@
+﻿@{
+    ViewBag.Title = "SalesFXForm";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/Saler/GetFXListValue", { id: KeyValue }, function (data) {
+                SetWebLable(data);
+                SetSubFrom();
+            });
+        }
+    }
+        //保存事件
+        function AcceptClick() {
+            if (i == 0) {
+                tipDialog("必须增加一条发货信息", 3, -1);
+                return false;
+            }
+            if (!CheckDataValid('#form1')) {
+                return false;
+            }
+            var postData = GetWebControls("#form1");
+           
+            AjaxJson("/OA/Saler/UPdataForm?KeyValue=" + KeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                closeDialog();
+                top.frames[tabiframeId()].windowload();
+            });
+        }
+        function SetSubFrom() {
+            AjaxJson("/OA/Saler/SetFXForm", { salesid: KeyValue }, function (data) {
+                $.each(data, function (j) {
+                    addcjf();
+                    var SalesOrd = $("input[name='SalesOrd" + j + "']");
+                    if (SalesOrd.attr('id')) {
+                        var value = $.trim(data[j].SalesOrd).replace("&nbsp;", "");
+                        SalesOrd.val(value);
+                    }
+                    var Line = $("input[name='Line" + j + "']");
+                    if (Line.attr('id')) {
+                        var value = $.trim(data[j].Line).replace("&nbsp;", "");
+                        Line.val(value);
+                    }
+                    var ItemNum = $("input[name='ItemNum" + j + "']");
+                    if (ItemNum.attr('id')) {
+                        var value = $.trim(data[j].ItemNum).replace("&nbsp;", "");
+                        ItemNum.val(value);
+                    }
+                    var REFNO = $("input[name='REFNO" + j + "']");
+                    if (REFNO.attr('id')) {
+                        var value = $.trim(data[j].REFNo).replace("&nbsp;", "");
+                        REFNO.val(value);
+                    }
+                    var REFPO = $("a[name='REFPO" + j + "']");
+                    if (REFPO.attr('id')) {
+                        var value = $.trim(data[j].REFPo).replace("&nbsp;", "");
+                        REFPO.html(value);
+                        REFPO.attr("href", "http://10.2.50.33/Resource/CusPo/" +value+ ".pdf")
+                    }
+                    var Descr = $("input[name='Descr" + j + "']");
+                    if (Descr.attr('id')) {
+                        var value = $.trim(data[j].Descr).replace("&nbsp;", "");
+                        Descr.val(value);
+                    }
+                    var YfNum = $("input[name='YfNum" + j + "']");
+                    if (YfNum.attr('id')) {
+                        var value = $.trim(data[j].YfNum).replace("&nbsp;", "");
+                        YfNum.val(value);
+                    }
+                    var ExpEndDate = $("input[name='ExpEndDate" + j + "']");
+                    if (ExpEndDate.attr('id')) {
+                        var value = $.trim(formatDate(data[j].ExpEndDate, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                        ExpEndDate.val(value);
+                    }
+                    var Comments = $("input[name='Comments" + j + "']");
+                    if (Comments.attr('id')) {
+                        var value = $.trim(data[j].Comments).replace("&nbsp;", "");
+                        Comments.val(value);
+                    }
+                });
+            });
+        }
+
+        var i = 0;
+       
+        function addcjf() {
+            
+            $("#tm").append('<tr id="tr' + i + '">' +
+                 '<td class="formValue" style="width:30px" >' +
+                                            '  <input value="' + (i + 1) + '" class="txt" width="30px" readonly="readonly"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].SalesOrd" err="销售订单号" name ="SalesOrd' + i + '" class="txt"  readonly="readonly"/>' +
+                                           '</td>' +
+                                            '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Line" err="行号" name ="Line' + i + '" class="txt"  readonly="readonly"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].ItemNum" name ="ItemNum' + i + '" class="txt"  readonly="readonly"/>' +
+                                           '</td>' +
+                                              '<td class="formValue">' +
+                                            '  <input id="[' + i + '].REFNO" name ="REFNO' + i + '" class="txt" readonly="readonly"/>' +
+                                           '</td>' +
+                                            '<td class="formValue">' +
+                                             '  <a target=\'_blank\' href=\"#\" id="[' + i + '].REFPO" name ="REFPO' + i + '"></a>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Descr" name ="Descr' + i + '" class="txt"  readonly="readonly"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].YfNum" name ="YfNum' + i + '" class="txt"/>' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].ExpEndDate" name ="ExpEndDate' + i + '" class="txt Wdate"  datacol="yes" onclick="WdatePicker()" />' +
+                                           '</td>' +
+                                           '<td class="formValue">' +
+                                            '  <input id="[' + i + '].Comments" name ="Comments' + i + '" class="txt"/>' +
+                                           '</td>' +
+                                         '</tr>');
+            i++;
+        }
+</script>
+<style>
+    .backcolor {
+        background: #F5F5F6;
+    }
+
+    .cls {
+        background: #F5F5F6;
+        border-top: 1px solid #EBEBEB;
+        border-left: 1px solid #EBEBEB;
+        border-bottom: 1px solid #EBEBEB;
+        padding: 0px;
+        margin: 0px;
+        height: 24px;
+        white-space: nowrap;
+        font-weight: normal;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    @*<a href="#">content</a>
+    <a id="[' + i + '].REFPO" name="REFPO' + i + '" class="txt" readonly="readonly"></a>*@
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>发货单号：</th>
+            <td class='formValue'>
+                <label id="FhDh" />
+            </td>
+            <th class='formTitle required'>客户名称：</th>
+            <td class='formValue'>
+                <label id="CustomerShortName" />
+             
+            </td>
+        </tr>
+        <tr>
+            
+            <th class='formTitle required'>客户编码：</th>
+            <td class='formValue'>
+                <label id="ShipTo" />
+            </td>
+            <th class='formTitle required'>供应方：</th>
+            <td class='formValue'>
+                <label id="gyf">汉捷机械部件（常州）有限公司</label>
+            </td>
+        </tr>
+        <tr>
+            
+            <th class='formTitle required'>地址：</th>
+            <td class='formValue'>
+                <label id="dz" >江苏省常州市武进开发区菊香路</label>
+            </td>
+            <th class='formTitle required'>联系人：</th>
+            <td class='formValue'>
+                <label id="lxr">Judy</label>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>联系方式：</th>
+            <td class='formValue'>
+                <label id="lxfs" >18932390020</label>
+            </td>
+            <th class='formTitle'>控制单号：</th>
+            <td class='formValue'>
+                <label id="控制单号" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>币别：</th>
+            <td class='formValue'>
+                <label id="currency" />
+            </td>
+            <th class='formTitle required'>货款总额：</th>
+            <td class='formValue'>
+                <label id="hktotal" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle '>模具总额：</th>
+            <td class='formValue'>
+                <label id="mjtotal" />
+            </td>
+            <th class='formTitle '>运单号：</th>
+            <td class='formValue'>
+                <label id="waybillnumber" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>账款到期日：</th>
+            <td class='formValue'>
+                <label id="maturitydate"  />
+            </td>
+            <th class='formTitle required'>已经收货款额：</th>
+            <td class='formValue'>
+                <label id="receivedamount"/>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <table>
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='cls' style="width:30px">编号</th>
+                                    <th class='cls ' style="">销售订单号</th>
+                                    <th class='cls ' style="">行号</th>
+                                    <th class='cls ' style="width:120px">HAT编码</th>
+                                    <th class='cls ' style="">客户件号</th>
+                                    <th class='cls ' style="">客户PO号</th>
+                                    <th class='cls' style="">产品</th>
+                                    <th class='cls ' style="">发货数量</th>
+                                    <th class='cls ' style="">预计发货日期</th>
+                                    <th class='cls ' style="">备注</th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>顾客文件随货发运：</th>
+            <td class='formValue'>
+                <label id="GkWj" />
+            </td>
+            <th class='formTitle '>运费：</th>
+            <td class="formValue">
+                <label id="YunF" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>发货方式：</th>
+            <td class='formValue'>
+                <label id="FhWay" />
+            </td>
+            <th class='formTitle '>货运公司：</th>
+            <td class="formValue">
+                <label id="HyCompany" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>收货人：</th>
+            <td class='formValue'>
+                <label id="ContactName" />
+            </td>
+            <th class='formTitle required'>收获公司：</th>
+            <td class='formValue'>
+                <label id="CustomerName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>收获地址：</th>
+            <td class='formValue'>
+                <label id="Address" />
+            </td>
+            <th class='formTitle required'>邮政编码：</th>
+            <td class='formValue'>
+                <label id="Youb" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>联系方式：</th>
+            <td class='formValue' colspan="3">
+                <label id="PhoneNo" />
+            </td>
+        </tr>
+    </table>
+</form>

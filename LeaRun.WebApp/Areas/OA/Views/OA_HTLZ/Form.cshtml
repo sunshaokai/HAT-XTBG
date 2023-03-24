@@ -1,0 +1,138 @@
+@{
+    ViewBag.Title = "OA_HTLZ[合同流转]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        BindDropItem("#htfl", "合同分类", "==合同分类==");
+        BindDropItem("#lclb", "流程类别", "==请选择==");
+        BindDropItem("#zycd", "印章重要程度", "==请选择==");
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_HTLZ/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['htlzsj'] = formatDate(data['htlzsj'], 'yyyy-MM-dd  hh:mm:ss');
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_HTLZ/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_HTLZ/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                     + "&KeyValue=" + encodeURIComponent(KeyValue)
+                    //+ "&htnr=" + encodeURIComponent(htnr)
+                    //+ "&htjf=" + encodeURIComponent(htjf)
+                    //+ "&htyf=" + encodeURIComponent(htyf)
+                    + "&LCLB=" + encodeURIComponent($("#lclb").val())
+                    + "&HTJE=" + encodeURIComponent($("#htje").val())
+                      + "&ZYCD=" + encodeURIComponent($("#zycd").val())
+                   + "&hetongUrl=" + encodeURIComponent("/OA/OA_HTLZ/Detail");
+          
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+               
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+            
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>流程类别：</th>
+            <td class='formValue'>
+                <select id="lclb" class="txtselect" datacol="yes" err="流程类别" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>重要程度：</th>
+            <td class='formValue'>
+                <select id="zycd" class="txtselect" datacol="yes" err="重要程度" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同金额：</th>
+            <td class='formValue' colspan="3">
+                <input id="htje" maxlength=200 type="text" class="txt" datacol="yes" err="合同金额" checkexpession="isZs" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同内容：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="htnr" class="txt" style="height:100px" datacol="yes" err="合同内容" checkexpession="NotNull" ></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同甲方：</th>
+            <td class='formValue' colspan="3">
+                <input id="htjf" maxlength=200 type="text" class="txt" datacol="yes" err="合同甲方" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同乙方：</th>
+            <td class='formValue' colspan="3">
+                <input id="htyf" maxlength=200 type="text" class="txt" datacol="yes" err="合同乙方" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>合同流转时间：</th>
+            <td class='formValue'>
+                <input id="htlzsj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt Wdate" datacol="yes" err="合同流转时间" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>合同分类</th>
+            <td class='formValue'>
+                <select id="htfl" class="form-control" datacol="yes" err="合同分类" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">相关附件：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

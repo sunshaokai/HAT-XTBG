@@ -1,0 +1,103 @@
+@{
+    ViewBag.Title = "PM_Assess》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var ciid = GetQuery('ciid');//主键
+    $(function () {
+        InitControl();
+    })
+    var i = 0;
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            $("#tt").append('<table id="tp" class="form"><tr><td class=\'formValue\' style="width:400px;text-align:center;">评价项目</td><td class=\'formValue\' style="width:50px;text-align:center;">权重</td><td class=\'formValue\' style="width:50px;text-align:center;">分值</td><td class=\'formValue\' style="width:200px;text-align:center;">说明</td></tr>');
+            AjaxJson("/PM/PM_Assess/SetAssessForm", { KeyValue: KeyValue, ciid: ciid }, function (data) {
+                data['addtime'] = formatDate(data['addtime'], 'yyyy-MM-dd');
+                $.each(data['fujian'].rows, function (j) {
+                    $("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px;"><a href=\"javascript:btn_download(\'' + data['fujian'].rows[j].networkfileid + '\');\">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)</a></p>');
+                })
+                $.each(data['km'].rows, function (j) {
+                    $("#tp").append('<tr id="tr' + (j + 1) + '"><td class=\'formValue\'><input id="id' + (j + 1) + '" type="hidden" value=' + data['km'].rows[j].atdid + ' /><input id="tcnumber' + (j + 1) + '" type="hidden" value=' + data['km'].rows[j].tcnumber + ' /><input id="tcitem' + (j + 1) + '" value=' + data['km'].rows[j].tcitem + ' type="text" class="txt" readonly="readonly" /></td><td class=\'formValue\'><input id="tcscore' + (j + 1) + '" maxlength=23 type="text" class="txt" readonly="readonly" value=' + data['km'].rows[j].tcscore + ' /></td><td class=\'formValue\'><input id="realscore' + (j + 1) + '" maxlength=23 datacol="yes" err="得分" checkexpession="NotNull"  type="text" class="txt" value=' + data['km'].rows[j].realscore + ' oninput="getscore()"/></td><td class=\'formValue\'><input id="tcinstruction' + (j + 1) + '" maxlength=23 readonly="readonly"  type="text" class="txt" value=' + data['km'].rows[j].tcinstruction + ' /></td></tr>');
+                    i++;
+                })
+                SetWebLable(data);
+            });
+            $("#tt").append('</table>');
+        }
+    }
+    function btn_download(KeyValue) {
+        if (IsChecked(KeyValue)) {
+            var url = '/ExampleModule/Document/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form" cellpadding="0" border="0">
+        <tr>
+            <th class='formTitle'>合同名称：</th>
+            <td id="ppp" class='formValue'>
+                <label id="ciname" />
+            </td>
+            <th class='formTitle'>所属项目：</th>
+            <td class='formValue'>
+                <label id="projectname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>乙方：</th>
+            <td class='formValue'>
+                <label id="cjfname" />
+            </td>
+            <th class='formTitle'>合同金额：</th>
+            <td class='formValue'>
+                <label id="amount" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>年度：</th>
+            <td class='formValue'>
+                <label id="year" />
+            </td>
+            <th class='formTitle'>模板：</th>
+            <td class='formValue'>
+                <label id="atid" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>经办人：</th>
+            <td class='formValue'>
+                <label id="operatename" />
+            </td>
+            <th class='formTitle'>填报日期：</th>
+            <td class='formValue'>
+                <label id="addtime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>评分制：</th>
+            <td class='formValue'>
+                <label id="pfz" />
+            </td>
+            <th class='formTitle'>得分：</th>
+            <td class='formValue'>
+                <label id="score" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>附件：</th>
+            <td class='formValue' colspan="3">
+                <div id="FileUpList" style="padding-left:5px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+    <div style="height:3px;"></div>
+    <table border="0" cellpadding="0" cellspacing="0">
+        <tr>
+            <td id="tt"></td>
+        </tr>
+    </table>
+</form>

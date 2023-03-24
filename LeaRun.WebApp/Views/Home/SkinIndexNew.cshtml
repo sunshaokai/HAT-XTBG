@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>个性化皮肤设置</title>
+    <!--框架必需start-->
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/Scripts/cookie/jquery.cookie.js"></script>
+    <!--<script src="~/Content/Scripts/Index.js"></script>-->
+    <!--框架必需end-->
+    <script>
+        $(function () {
+            _setup_skin();
+        });
+
+        var my_skins = [
+            "skin-1",
+            "skin-2",
+            "skin-3",
+            "skin-4",
+            "skin-5",
+            "skin-6",
+            "skin-7",
+            "skin-8",
+            "skin-9",
+            "skin-10",
+            "skin-11",
+            "skin-12",
+            "skin-13",
+            "skin-14",
+            "skin-15",
+            "skin-16",
+            "skin-17",
+            "skin-18"
+        ];
+        function _change_skin(cls) {
+            var iframes = top.frames;
+            $.each(my_skins, function (i) {
+                top.$("body").removeClass(my_skins[i]);
+                //$(top.frames["tabs_iframe_7b2ff23d-d986-44e9-b4cd-34e7de1bdf30"].document).find("body").removeClass(my_skins[i]);
+                for (var j = 0; j < iframes.length; j++) {
+                    $(iframes[j].document).find("body").removeClass(my_skins[i]);
+                }
+            });
+
+            top.$("body").addClass(cls);
+            //$(top.frames["tabs_iframe_7b2ff23d-d986-44e9-b4cd-34e7de1bdf30"].document).find("body").addClass(cls);
+            for (var j = 0; j < iframes.length; j++) {
+                $(iframes[j].document).find("body").addClass(cls);
+            }
+            _store_skin('skin', cls);
+            return false;
+        }
+        function _store_skin(name, val) {
+            if (typeof (Storage) !== "undefined") {
+                localStorage.setItem(name, val);
+            } else {
+                alert('浏览器不支持更换皮肤!');
+            }
+        }
+        function _get_skin(name) {
+            if (typeof (Storage) !== "undefined") {
+                return localStorage.getItem(name);
+            } else {
+                alert('浏览器不支持更换皮肤!');
+            }
+        }
+        function _setup_skin() {
+            var tmp = _get_skin('skin');
+            if (tmp)// && $.inArray(tmp, my_skins)
+                _change_skin(tmp);
+
+            //Add the change skin listener
+            $("[data-skin]").on('click', function (e) {
+                e.preventDefault();
+                _change_skin($(this).data('skin'));
+            });
+        }
+    </script>
+</head>
+<body style="margin: 1px;">
+    <div class="bd" style="border-bottom: none; margin-top: 1px;">
+        <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+            <div class="tab_list_top" style="position: absolute">
+                <div class="tab_list bd actived">皮肤设置</div>
+            </div>
+        </div>
+    </div>
+    <div style="border-top: none;">
+        <div title="间海蓝" data-skin='skin-1' class="skinSelect" background="#4A5B79" style="background: #4A5B79"></div>
+        <div title="亚光黑" data-skin='skin-2' class="skinSelect" background="#2e3e4e" style="background: #2e3e4e"></div>
+        <div title="亮天蓝" data-skin='skin-3' class="skinSelect" background="#1e71b1" style="background: #1e71b1"></div>
+        <div title="玫瑰红" data-skin='skin-4' class="skinSelect" background="#B1181B" style="background: #B1181B"></div>
+        <div title="暗灰蓝" data-skin='skin-5' class="skinSelect" background="#34495e" style="background: #34495e"></div>
+        <div title="宝石绿" data-skin='skin-6' class="skinSelect" background="#28b779" style="background: #28b779"></div>
+        <div title="柠檬黄" data-skin='skin-7' class="skinSelect" background="#ffb848" style="background: #ffb848"></div>
+        <div title="玫瑰紫" data-skin='skin-8' class="skinSelect" background="#852b99" style="background: #852b99"></div>
+        <div title="古董褐" data-skin='skin-9' class="skinSelect" background="#623f18" style="background: #623f18"></div>
+        <div title="皇家黑" data-skin='skin-10' class="skinSelect" background="#333438" style="background: #333438"></div>
+        <div title="苹果绿" data-skin='skin-11' class="skinSelect" background="#9BBD33" style="background: #9BBD33"></div>
+        <div title="淡紫红" data-skin='skin-12' class="skinSelect" background="#C6487E" style="background: #C6487E"></div>
+        <div title="间春绿" data-skin='skin-13' class="skinSelect" background="#62b600" style="background: #62b600"></div>
+        <div title="暗桔黄" data-skin='skin-14' class="skinSelect" background="#DC6601" style="background: #DC6601"></div>
+        <div title="间暗蓝" data-skin='skin-15' class="skinSelect" background="#5D83A3" style="background: #5D83A3"></div>
+        <div title="咖啡黄" data-skin='skin-16' class="skinSelect" background="#B99A56" style="background: #B99A56"></div>
+        <div title="海军蓝" data-skin='skin-17' class="skinSelect" background="#4C88C0" style="background: #4C88C0"></div>
+        <div title="热粉红" data-skin='skin-18' class="skinSelect" background="#F2664A" style="background: #F2664A"></div>
+    </div>
+</body>
+</html>
+<style>
+    .skinSelect {
+        float: left;
+        width: 55px;
+        height: 46px;
+        margin-left: 20px;
+        margin-right: 20px;
+        margin-top: 20px;
+        display: block;
+        position: relative;
+        cursor: pointer;
+        -moz-border-radius: 5px;
+        -webkit-border-radius: 5px;
+        border-radius: 5px;
+        box-shadow: 0 0 15px #ccc;
+    }
+</style>

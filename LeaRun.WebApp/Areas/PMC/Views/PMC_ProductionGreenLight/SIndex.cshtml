@@ -1,0 +1,42 @@
+﻿@{
+        ViewBag.Title = "生产绿灯报告";
+        Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+    }
+
+@*<style type="text/css">
+    #fid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #fid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+</style>*@
+
+
+
+    <script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+        $(function () {
+            Bind();
+        })
+        function Bind()
+        {
+            AjaxJson("/PMC/PMC_ProductionGreenLight/HtmlShow", {}, function (data) {
+                debugger
+                $("#fid").append(data.Message+'');
+            });
+        }
+    </script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+      
+    </div>
+
+      <img height="420" width="450" src='http://10.2.50.33/Content/Images/324.png' />
+
+    </body>

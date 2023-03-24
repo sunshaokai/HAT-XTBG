@@ -1,0 +1,131 @@
+@{
+    ViewBag.Title = "HR_HTQD[合同签订]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_HTQD/SetFormNew", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['htqdrq'] = formatDate(data['htqdrq'], 'yyyy-MM-dd');
+                data['htksrq'] = formatDate(data['htksrq'], 'yyyy-MM-dd');
+                data['htjsrq'] = formatDate(data['htjsrq'], 'yyyy-MM-dd');
+                data['qzrq'] = formatDate(data['qzrq'], 'yyyy-MM-dd');
+                data['jchzzhtrq'] = formatDate(data['jchzzhtrq'], 'yyyy-MM-dd');
+                SetWebLable(data);
+                GetFile(GetQuery('KeyValue'));
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>甲方单位：</th>
+            <td class='formValue'>
+                <label id="jfdw" />
+            </td>
+            <th class='formTitle '>乙方姓名：</th>
+            <td class='formValue'>
+                <label id="username" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>公司名称：</th>
+            <td class='formValue'>
+                <label id="companyname" />
+            </td>
+            <th class='formTitle '>部门名称：</th>
+            <td class='formValue'>
+                <label id="departmentname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同编号：</th>
+            <td class='formValue'>
+                <label id="htbh" />
+            </td>
+            <th class='formTitle '>合同类别：</th>
+            <td class='formValue'>
+                <label id="htlb" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同签订日期：</th>
+            <td class='formValue'>
+                <label id="htqdrq" />
+            </td>
+            <th class='formTitle '>合同开始日期：</th>
+            <td class='formValue'>
+                <label id="htksrq" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同结束日期：</th>
+            <td class='formValue'>
+                <label id="htjsrq" />
+            </td>
+            <th class='formTitle '>合同状态类型：</th>
+            <td class='formValue'>
+                <label id="htztlx" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同试用期（月）：</th>
+            <td class='formValue'>
+                <label id="htsyq" />
+            </td>
+            <th class='formTitle '>合同期限（月）：</th>
+            <td class='formValue'>
+                <label id="htqx" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>签证日期：</th>
+            <td class='formValue'>
+                <label id="qzrq" />
+            </td>
+            <th class='formTitle '>解除或终止合同日期：</th>
+            <td class='formValue'>
+                <label id="jchzzhtrq" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>合同签订情况：</th>
+            <td class='formValue' colspan="3">
+                <label id="htqdqk" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>解除或终止合同原因：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="jczzhtyy" maxlength=500 class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="bz" maxlength=200 class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <td style="width: 60px;">
+                                <label>合同附件：</label>
+                            </td>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

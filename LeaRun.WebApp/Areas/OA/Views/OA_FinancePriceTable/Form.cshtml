@@ -1,0 +1,166 @@
+@{
+    ViewBag.Title = "OA_FinancePriceTable[价目表]》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var qadcode = GetQuery('qadcode');//QAD代码
+    var khm = GetQuery('khm');//客户名
+    var khjc = GetQuery('khjc');//客户简称
+    var khjm = GetQuery('khjm');//客户件码
+    var ggxh = GetQuery('ggxh');//规格型号
+    var cpmc = GetQuery('cpmc');//产品名称
+  
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_FinancePriceTable/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        } else {
+            $("#qadcode").val(qadcode);
+            $("#khm").val(khm);
+            $("#khjc").val(khjc);
+            $("#khjm").val(khjm);
+            $("#ggxh").val(ggxh);
+            $("#cpmc").val(cpmc);
+            if (khjm != null && khjm != "") {
+                AjaxJson("/OA/OA_FinancePriceTable/GetFinBjData", { khjm: khjm }, function (data) {
+                    $("#bjfw").val(data.bjfw);
+                    $("#bz").val(data.bz);
+                });
+            }
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_FinancePriceTable/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //保存事件
+    function AcceptEflowClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_FinancePriceTable/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            alert("数据保存成功！");
+            WinClose();
+        });
+    }
+    function WinClose()
+    {
+        window.opener = null;
+        window.open(' ', '_self', ' ');
+        window.close();
+    }
+
+  
+</script>
+<style>
+    .form .formTitle {
+    background-color:green;
+    color:white;
+    text-align: right;
+    border-top: 1px solid #EBEBEB;
+    border-left: 1px solid #EBEBEB;
+    border-bottom: 1px solid #EBEBEB;
+    padding: 0px;
+    margin: 0px;
+    height: 24px;
+    white-space: nowrap;
+    font-weight: normal;
+    padding-right: 15px;
+    padding-left: 5px;
+    width: 90px;
+}
+  
+</style>
+<form id="form1" style="margin: 1px;background-color:white;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>QAD代码：</th>
+            <td class='formValue'>
+                <input id="qadcode" maxlength=50 type="text" class="txt"  readonly="readonly"/>
+            </td>
+            <th class='formTitle '>客户名：</th>
+            <td class='formValue'>
+                <input id="khm" maxlength=50 type="text" class="txt"  readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>客户简称：</th>
+            <td class='formValue'>
+                <input id="khjc" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>客户件码：</th>
+            <td class='formValue'>
+                <input id="khjm" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>规格型号：</th>
+            <td class='formValue'>
+                <input id="ggxh" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>产品名称：</th>
+            <td class='formValue'>
+                <input id="cpmc" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>报价范围：</th>
+            <td class='formValue'>
+                <input id="bjfw" maxlength=100 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>币种：</th>
+            <td class='formValue'>
+                <input id="bz" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>审定价格：</th>
+            <td class='formValue'>
+                <input id="sdjg" maxlength=50 type="text" class="txt" datacol="yes" err="审定价格" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>是否含税：</th>
+            <td class='formValue'>
+                <input id="sfhs" name="sfhs" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                <label for="sfhs" style="vertical-align: middle;padding-left:20px">含税</label>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>开始日期：</th>
+            <td class='formValue'>
+                <input id="ksrq" maxlength=23 type="text"  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"  value="@LeaRun.Utilities.DateTimeHelper.GetToday()"  class="txt Wdate"  datacol="yes" err="开始日期" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>结束日期：</th>
+            <td class='formValue'>
+                <input id="jsrq" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" value="@LeaRun.Utilities.DateTimeHelper.GetDateByAddMonth(6)" class="txt Wdate"  datacol="yes" err="结束日期" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <input id="remark" maxlength=200 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4" align="center">
+                <input id="btnSave" type="button" value="保存" class="btn green-meadow " onclick="AcceptEflowClick()" />
+                <input id="btnSave" type="button" value="关闭"  class="btn  " onclick="WinClose()" />
+            </td>
+        </tr>
+    </table>
+</form>

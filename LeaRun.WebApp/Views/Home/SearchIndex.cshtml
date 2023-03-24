@@ -1,0 +1,55 @@
+﻿@{
+    ViewBag.Title = "搜索页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<div style="position:absolute;top:0;left:5px;right:0;bottom:0;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">您要找的是这些吗？</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div  style="margin-left:0!important; background-color:white;height:90%;overflow:auto;">
+            <ul id="seaContent">
+                            
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+    ul div{
+        margin-left:10px;
+    }
+</style>
+
+<script>
+    $(function () {
+        $("body").css("overflow-y", "auto");
+
+        var text = unescape(GetQuery("text"));
+        AjaxJson('/Home/SearchView', { name: text }, function (data) {
+            if (data.rows.length == 0) {
+                $("#seaContent").append("<div><h2><a>暂无内容。</a></h2></div>");
+            }
+            for (var i = 0; i < data.rows.length; i++) {
+                var html = "<div><h2>";
+                html += "<a onclick=AddTabMenu('" + data.rows[i].moduleid + "','" +data.rows[i].location+ "','" + data.rows[i].fullname + "')>"+ data.rows[i].fullname + "</a>";
+                if ($.trim(data.rows[i].remark) == '&nbsp;' || data.rows[i].remark == null) {
+                    html += "<p>无描述</p></div>";
+                } else {
+                    html += "<p>" + data.rows[i].remark + "</p></div>";
+                }
+                
+                $("#seaContent").append(html);
+            }
+
+        });
+
+    });
+
+
+
+</script>

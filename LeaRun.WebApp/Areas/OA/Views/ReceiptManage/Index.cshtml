@@ -1,0 +1,190 @@
+﻿@{
+    ViewBag.Title = "发文申请";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+
+    //加载表格
+    function GetGrid() {
+         
+        var flowNo = $("#flowNo").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/Workflow/Task/GenerRuningListJsonWithFlowNo")?flowNo=" + flowNo,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    //{ label: '状态', name: 'IsRead', index: 'IsRead', align: '', width: 50, sortable: true,
+                    //    formatter: function (cellvalue, options, rowObject) {
+                    //        if (cellvalue == '0') return "未读";
+                    //        if (cellvalue == '1') return "已读";
+                    //    }
+                    //},
+                    { label: '标题', name: 'Title', index: 'Title', width: 250, align: '', sortable: true, key: true },
+                    { label: '流程', name: 'FlowName', index: 'FlowName', width: 100, align: '', sortable: true },
+                    { label: '发起时间', name: 'RDT', index: 'RDT', width: 50, align: '', sortable: true },
+                    { label: '发起人', name: 'StarterName', index: 'StarterName', width: 50, align: '', sortable: true },
+                    { label: '停留节点', name: 'NodeName', index: 'NodeName', width: 50, align: '', sortable: true },
+                    { label: '(发送/抄送)人', name: 'Sender', index: 'Sender', width: 50, align: '', sortable: true },
+                    { label: '流程备注', name: 'FlowNote', index: 'FlowNote', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'FK_Flow', name: 'FK_Flow', index: 'FK_Flow', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'FK_Node', name: 'FK_Node', index: 'FK_Node', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'WorkID', name: 'WorkID', index: 'WorkID', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'FID', name: 'FID', index: 'FID', width: 100, align: '', sortable: true, hidden: true },
+                    { label: 'AtPara', name: 'AtPara', index: 'AtPara', width: 100, align: '', sortable: true, hidden: true },
+            ],
+            pager: "#gridPager",
+            rowNum: 100000,
+            sortname: 'IsRead',
+            sortorder: 'asc',
+            shrinkToFit: true,
+            rownumbers: true,
+            gridview: true,
+        });
+    }
+
+
+    //发起流程
+     function btn_start() {
+         debugger
+         if ('@ViewBag.IsFlow' == 'False') {
+             alert("您没有发文申请审批权限！请联系管理员！");
+             return;
+         }
+
+         var wf_No = '@ViewBag.No';
+         var wf_Name = '@ViewBag.Name';
+        if (IsChecked(wf_No)) {
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + wf_No;
+            lcDialog(url, "WorkflowForm", "收文流程", 900, 600, function (iframe) {
+                windowload();
+            });
+            //FullDialog(url, "StartWFForm", wf_Name);
+
+        }
+    }
+     //查看流程过程
+     function btn_track() {
+
+         var wf_FK_Flow = GetJqGridRowValue("#gridTable", "FK_Flow");
+         var wf_FK_WorkID = GetJqGridRowValue("#gridTable", "WorkID");
+         if (IsChecked(wf_FK_Flow)) {
+             var url = "/WF/WFRpt.aspx?FK_Flow=" + wf_FK_Flow + "&WorkID=" + wf_FK_WorkID
+             FullDialog(url, "workflowtrack", "流程日志");
+         }
+     }
+
+     //撤销
+     function btn_UnSend() {
+         var wf_FK_Flow = GetJqGridRowValue("#gridTable", "FK_Flow");
+         if (!IsChecked(wf_FK_Flow)) return;
+         confirmDialog("提示", "您确定要撤销本次发送吗？", function () {
+             var wf_FK_Flow = GetJqGridRowValue("#gridTable", "FK_Flow");
+             var wf_FK_WorkID = GetJqGridRowValue("#gridTable", "WorkID");
+             var wf_FID = GetJqGridRowValue("#gridTable", "FID");
+             if (wf_FID !== "0") {
+                 var url = "/WF/DeleteWorkFlow.aspx?FK_Flow=" + wf_FK_Flow + "&WorkID=" + wf_FK_WorkID
+             }
+             else {
+                 var url = "/WF/WorkOpt/UnSend.aspx?FK_Flow=" + wf_FK_Flow + "&WorkID=" + wf_FK_WorkID
+             }
+             FullDialog(url, "workflowtrack", "节点撤销");
+
+         })
+
+     };
+
+
+
+     //催办
+     function btn_Press() {
+
+         var wf_FK_Flow = GetJqGridRowValue("#gridTable", "FK_Flow");
+         var wf_FK_WorkID = GetJqGridRowValue("#gridTable", "WorkID");
+         if (IsChecked(wf_FK_Flow)) {
+             var url = "/WF/WorkOpt/Press.aspx?FK_Flow=" + wf_FK_Flow + "&WorkID=" + wf_FK_WorkID
+             FullDialog(url, "workflowPress", "流程催办");
+
+         }
+     }
+
+     //Copy发起
+     function btn_CopyAndStart() {
+
+         var wf_FK_Flow = GetJqGridRowValue("#gridTable", "FK_Flow");
+         var wf_FK_Node = GetJqGridRowValue("#gridTable", "FK_Node");
+         var wf_FK_WorkID = GetJqGridRowValue("#gridTable", "WorkID");
+
+         if (IsChecked(wf_FK_Flow)) {
+             var url = "/WF/MyFlow.aspx?FK_Flow=" + wf_FK_Flow + "&CopyFormWorkID=" + wf_FK_WorkID + '&CopyFormNode=' + wf_FK_Node
+             FullDialog(url, "workflowPress", "发起流程");
+
+         }
+     }
+     //刷新
+     function windowload() {
+         $("#gridTable").trigger("reloadGrid"); //重新载入
+
+     }
+
+
+
+     //催办
+     function Press(appPath, fk_flow, workid) {
+         var url = appPath + 'WF/WorkOpt/Press.aspx?WorkID=' + workid + '&FK_Flow=' + fk_flow;
+         var v = window.showModalDialog(url, 'sd', 'dialogHeight: 220px; dialogWidth: 430px;: yes; help: no');
+     }
+     //Copy发起
+     function CopyAndStart(appPath, fk_flow, CopyFormNode, CopyFormWorkID) {
+         var url = appPath + 'WF/MyFlow.aspx?CopyFormWorkID=' + CopyFormWorkID + '&CopyFormNode=' + CopyFormNode + '&FK_Flow=' + fk_flow;
+         var v = window.open(url, 'sd', 'dialogHeight: 220px; dialogWidth: 430px;: yes; help: no');
+     }
+
+</script>
+@*<div class="layoutPanel layout-">
+    <!--工具栏-->
+    <input type="hidden" id="flowNo" value="@ViewBag.flowNo" />
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>*@
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">事务交办</span>
+                <span class="caption-helper hide"></span>
+                <input type="hidden" id="flowNo" value="@ViewBag.flowNo" />
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:130px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

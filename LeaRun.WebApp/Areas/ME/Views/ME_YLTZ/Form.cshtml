@@ -1,0 +1,97 @@
+@{
+    ViewBag.Title = "ME_YLTZ[ME_YLTZ]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/CommonModule/ME_YLTZ/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/CommonModule/ME_YLTZ/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>id：</th>
+            <td class='formValue'>
+                <input id="id" maxlength=36 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>lx：</th>
+            <td class='formValue'>
+                <input id="lx" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>kh：</th>
+            <td class='formValue'>
+                <input id="kh" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>writedate：</th>
+            <td class='formValue'>
+                <input id="writedate" maxlength=10 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>khjm：</th>
+            <td class='formValue'>
+                <input id="khjm" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>l1：</th>
+            <td class='formValue'>
+                <input id="l1" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>l2：</th>
+            <td class='formValue'>
+                <input id="l2" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>l3：</th>
+            <td class='formValue'>
+                <input id="l3" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>l4：</th>
+            <td class='formValue'>
+                <input id="l4" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>l5：</th>
+            <td class='formValue'>
+                <input id="l5" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>l6：</th>
+            <td class='formValue'>
+                <input id="l6" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>l7：</th>
+            <td class='formValue'>
+                <input id="l7" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

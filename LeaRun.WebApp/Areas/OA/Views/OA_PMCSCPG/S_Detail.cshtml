@@ -1,0 +1,108 @@
+﻿@{
+    ViewBag.Title = "PMC_ProductionGreenLight[生产绿灯]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetFormSCJH", { KeyValue: KeyValue }, function (data) {
+                debugger
+                SetWebControls(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>SO#：</th>
+            <td class='formValue'>
+                <input id="S_SO" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle required'>产品件码：</th>
+            <td class='formValue'>
+                <input id="S_CPJM" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>交货数量：</th>
+            <td class='formValue'>
+                <input id="S_JHSL" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle required'>绿灯：</th>
+            <td class='formValue'>
+                <input id="S_LD" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>加工单：</th>
+            <td class='formValue'>
+                <input id="S_JGD" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle required'>工序描述 ：</th>
+            <td class='formValue'>
+                <input id="S_GXMS" maxlength=50 type="text" class="txt"  readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>工序：</th>
+            <td class='formValue'>
+                <input id="S_GX" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle required'>设备 ：</th>
+            <td class='formValue'>
+                <input id="S_SB" maxlength=50 type="text" class="txt"  readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>计划数量：</th>
+            <td class='formValue'>
+                <input id="S_JISL" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle required'>已完成数量：</th>
+            <td class='formValue'>
+                <input id="S_YWCSL" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        <tr>
+            <th class='formTitle required'>剩余加工数量：</th>
+            <td class='formValue'>
+                <input id="S_SYJGSL" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+
+            <th class='formTitle required'>计划生产日期：</th>
+            <td class='formValue'>
+                <input id="S_JHSCRQ" maxlength=50 type="text" class="txt"  />
+            </td>
+        <tr>
+            <th class='formTitle required'>每日排产量：</th>
+            <td class='formValue'>
+                <input id="S_MRPCL" maxlength=50 type="text" class="txt"  readonly="readonly" />
+            </td>
+
+            <th class='formTitle required'>每日班次：</th>
+            <td class='formValue'>
+                <select id="S_MRBC" maxlength=50 type="text" class="txt">
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5</option>
+                    <option>6</option>
+                    <option>7</option>
+                    <option>8</option>
+                    <option>9</option>
+                </select>
+            </td>
+        </tr>
+
+    </table>
+</form>

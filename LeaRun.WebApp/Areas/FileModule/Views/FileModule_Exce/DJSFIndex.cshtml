@@ -1,0 +1,57 @@
+﻿@{
+    ViewBag.Title = "SubjectForm";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script>
+    var toolcode = '';
+    var type = GetQuery("type");
+    $(function () {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/FileModule/FileModule_Exce/DHSFPageJsonNew")?keywords=" + escape(type),
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                  { label: '编号', name: 'remark', index: 'remark', width: 0, align: 'left', sortable: true },
+                { label: '设备', name: 'fullname', index: 'fullname', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            multiselect: true,
+            onSelectRow: function () {
+                toolcode = GetJqGridRowValue("#gridTable", "fullname");
+                debugger;
+            }
+        });
+    });
+
+    function AcceptClick() {
+        //var id = GetJqGridRowValue("#gridTable", "id");
+        //selectedCode = GetJqGridRowValue("#gridTable", "secondsubjectcode");
+        //toolcode = GetJqGridRowValue("#gridTable", "toolcode");
+        closeDialog();
+    }
+
+
+
+</script>
+<style>
+    .ui-jqgrid tr.jqgrow td {
+        white-space: normal !important;
+        height: auto;
+    }
+</style>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:20px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+
+        </div>
+    </div>
+</div>

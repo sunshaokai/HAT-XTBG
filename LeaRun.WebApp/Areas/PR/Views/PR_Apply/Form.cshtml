@@ -1,0 +1,403 @@
+﻿@{
+    ViewBag.Title = "Form";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script>
+
+    var KeyValue = GetQuery('KeyValue');//主键
+    var itemList = new Array(); //当前已在活动窗口添加的子项的ID
+    var userInfo = new Object();
+    var costCenter = '';
+    var costCode = '';
+    var YS = '';
+    var SJ = '';
+    var KY = '';
+    var forDept = '';
+    var forDeptStr = '';    //收益部门
+    var empty = '';
+    var applyMaster;
+    //applyitem 表 
+    //type 为 控件类型 0为编辑框，1为日期控件,2为下拉框,3为隐藏
+    var applyItem = [
+        { name: "ID", desc:"ID", type:3, checkexpession: "", value:"empty" },
+        { name: "PartNum", desc: "物料编号", type: 0, checkexpession: "", value: "empty" },
+        { name: "PartDesc", desc: "名称+规格型号", type: 0, checkexpession: "", value: "empty" },
+        { name: "RequireNum", desc: "数量", type: 0, checkexpession: "", value: "empty" },
+        { name: "Unit", desc: "单位", type: 0, checkexpession: "", value: "empty" },
+        { name: "SubmitDate", desc: "交期", type: 1, checkexpession: "", value: "empty" },
+        { name: "ForDept", desc: "接受部门", type: 2, checkexpession: "", value: "empty" },
+        { name: "CostCenter", desc: "成本中心", type: 3, checkexpession: "", value: "costCenter"},
+        { name: "CostCode", desc: "费用代码", type: 0, checkexpession: "", value: "costCode" },
+        { name: "CheckSubject", desc: "检索科目", type: 0, checkexpession: "", value: "empty" },
+        { name: "SubjectNum", desc: "科目号", type: 0, checkexpession: "", value: "empty" },
+        { name: "ProjectNum", desc: "项目号", type: 0, checkexpession: "", value: "empty" },
+        { name: "Note", desc: "用途", type: 0, checkexpession: "", value: "empty" },
+        { name: "ReasonApply", desc: "申请原因", type: 0, checkexpession: "", value: "empty" },
+        { name: "Consequence", desc: "不做的后果", type: 0, checkexpession: "", value: "empty" },
+        { name: "boolstate", desc: "是否自制", type: 5, checkexpession: "", value: "empty" },
+    ];
+
+    $(function () {
+        debugger
+        BindDropItem("#CategoryApply", "申请类别", "==请选择==");
+        InitControl();
+       
+        var index = 0;
+        $("#item_add").on("click", function () {
+            addItem();
+        })
+      
+    })
+
+    function InitControl() {
+
+        //初始化itemTable
+        var html = '<tr style="border:1px">';
+        for (var i = 0; i < applyItem.length; i++) {
+            if (applyItem[i].checkexpession != "") {
+                html += '<th class="formTitle required" style="width:auto!important">' + applyItem[i].desc + '</th>';
+            } else if (applyItem[i].type == 3) {
+                html += '<th class="formTitle" style="width:0px!important">' + '</th>';
+            } else {
+                html += '<th class="formTitle" style="width:auto!important">' + applyItem[i].desc + '</th>';
+            }
+            
+        }
+        html += '<th  style="text-align:center;width:3%;padding:0"><a id="item_add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>';
+        html += '<th style="text-align:center;width:3%;padding:0;border:1;">复制</th>';
+        html += '</tr>';
+        $("#itemTable").append(html);
+
+        var KeyValue = GetQuery('KeyValue');
+
+        AjaxJson("/PR/PR_Apply/GetCurrentInfo", {}, function (data) {
+            userInfo = data.userInfo;
+            console.log(data.userInfo);
+            costCenter = userInfo.DepartmentCode;
+            forDept = userInfo.DepartmentName;
+            costCode = data.costCode;
+            YS = data.YS;
+            SJ = data.SJ;
+            KY = data.SJ;
+        });
+
+        //给受益部门添加字符串
+        debugger
+        AjaxJson("/PR/PR_Apply/GetAllDept", {}, function (data) {
+            debugger
+            forDeptStr += '<select name="ForDept" type="text" class="txt" checkexpession="NotNull" err="受益部门" datacol="yes">';
+            for (var i = 0; i < data.rows.length; i++) {
+                forDeptStr += '<option code="' + data.rows[i].code + '" costCode="' + $.trim(data.rows[i].costcode) + '" value="' + data.rows[i].nas + '">';
+                forDeptStr += data.rows[i].nas;
+                forDeptStr += '</option>';
+            }
+            
+            forDeptStr += '</select>';
+        });
+
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PR/PR_Apply/SetForm", { KeyValue: KeyValue }, function (data) {
+                debugger;
+                SetWebControls(data.master);
+                applyMaster = data.master;
+                for (var i = 0; i < data.items.length; i++) {
+                    debugger;
+                    $("#boolstate").val(data.items[i].boolstate);
+                    if ((data.items[i].Progress == 0) || (data.items[i].Progress == -1) || (data.items[i].Progress == 1)) {
+                        addItem(data.items[i]);
+                    }
+                    
+                }
+                SetSubFrom();
+            });
+        } else {
+            //新增初始化
+            debugger
+            $("#DeptApply").val(userInfo.DepartmentName);   //申请部门
+            $("#PersonApply").val(userInfo.UserName);       //申请人
+            $("#CostCenter").val(userInfo.DepartmentCode);   //成本中心
+            $("#YS").val(YS);   //成本中心
+            $("#SJ").val(SJ);   //成本中心
+            $("#KY").val(KY);   //成本中心
+
+
+        }
+    }
+
+    function AcceptClick() {
+    
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var KeyValue = GetQuery('KeyValue');
+        var postData = GetWebControls("#form1");
+
+        for (var i = 0; i < itemList.length; i++) {
+            $("#" + itemList[i]).find("input,select").each(function () {
+                var value = $(this).val();
+                if (!IsNullOrEmpty(value)) {
+                    value = value.replace(/[\r\n]/g, "\\r\\n").replace(/\"/g, "\\\"").replace(/\t/g, "\\t");
+                }
+                postData['[' + i + '].' + $(this).attr("name")] = value;
+            });
+        }
+
+        if (postData.Buyer == "潘政安") {
+            postData.Buyer = "潘";
+        } else {
+            postData.Buyer = "张";
+        };
+        if (confirm("你选择发送的是:" + $("#Buyer").val())) {
+            debugger;
+            AjaxJson("/PR/PR_Apply/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                //top.frames[tabiframeId()].windowloadSubgrid();
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+               // return true;
+            });
+          
+        }
+      
+       // return false;
+    }
+
+
+    var id = new Date().getTime();
+
+    function addItem(item) {
+        debugger
+        if (KeyValue != "" && applyMaster.Progress == -1 && item == undefined) {
+            return;
+        }
+        
+        if (costCenter == null) {
+            costCenter = "";
+        }
+
+        itemList.push(id);
+        var html = '<tr style="height:50px" id=' + id + '>';
+
+        for (var i = 0; i < applyItem.length; i++) {
+            var value="",style = "";
+
+            value = window[applyItem[i].value];
+            if (item != undefined) {
+                value = $.trim(item[applyItem[i].name]);
+            }
+
+            if (applyItem[i].type == 0) {
+                style = ' class="txt" ';
+            } else if (applyItem[i].type == 3) {
+                style = ' style="width:0px;" hidden class="txt" ';
+            }else if (applyItem[i].type == 5) {
+     style = ' class="txt" ';
+            } 
+            else {
+                style = ' onclick="WdatePicker({ dateFmt: \'yyyy-MM-dd\' })" class="txt Wdate" ';
+            }
+
+            html += '<td  class="formValue">';
+            debugger
+            if (applyItem[i].type == 2) {
+                //选择框
+                html += forDeptStr;
+            } else if (applyItem[i].type == 5) {
+                html += '   <select id="' + applyItem[i].name + '" name ="' + applyItem[i].name + '" type="text" class="txt" ><option>P件</option><option>M件</option><option>P件&M件</option></select>';
+            }
+            else {
+                html += '<input style="height:50px;" name ="' + applyItem[i].name + '" value="' + value + '" type="text"  ' + style + ' datacol="yes" err="' + applyItem[i].desc + '" checkexpession="'+ applyItem[i].checkexpession +'"/>';
+            }
+            
+            html += '</td>';
+        }
+        html += '<td class="formValue" style="text-align:center;"><a onclick="javascript:deleteItem(' + id + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>';
+        html += '<td class="formValue" style="text-align:center;"><a onclick="javascript:copyItem(' + id + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/edit.png")" title="编辑"/></a></td>';
+        html += '</tr>';
+        $("#itemTable").append(html);
+        
+        var deptEle = $("#" + id).find("[name='ForDept']");
+        if (item != undefined) {
+            deptEle.val($.trim(item.ForDept));
+        } else {
+            deptEle.val(forDept);
+        }
+
+        $("#" + id).find("[name='CheckSubject']").attr("onfocus", "selectSubject(this)");
+
+        //给dept select 注册事件
+        $("#" + id).find("[name='ForDept']").change(function () {
+            //$(this).find("option:contains('" + $(this).val() + "')").attr("selected", true);
+            var code = $(this).find("option:selected").attr('code');
+            var costcode = $(this).find("option:selected").attr('costcode');
+
+            //$("#" + id).find("[name='CostCenter']").var($(this).attr("code"));
+            $(this).parent().parent().find("[name='CostCenter']").val(code);
+            $(this).parent().parent().find("[name='CostCode']").val(costcode);
+
+        });
+        $("#" + id).find("[name='PartDesc']").attr("onfocus", "getValue(this)");
+        $("#" + id).find("[name='Note']").attr("onfocus", "getValue(this)");
+        $("#" + id).find("[name='ReasonApply']").attr("onfocus", "getValue(this)");
+        $("#" + id).find("[name='Consequence']").attr("onfocus", "getValue(this)");
+        //给CostCenter赋值
+        if (item == null) {
+            $("#" + id).find("[name='CostCenter']")
+        }
+        if ($("[name='ForDept']").val() == "FIN(Lynn)") {
+            $("[name='CostCenter']").val("2700");
+            $("[name='CostCode']").val("660210");
+        }
+        id++;
+    }
+
+    
+    function deleteItem(id) {
+        $("#" + id).remove();
+        itemList.splice(itemList.indexOf(id),1);
+        //$(this).parent().remove();
+    }
+
+    function strRepalce(str,newStr,oldStr) {
+        var reg = "/" + oldStr + "/g";
+        var val = str.replace(eval(reg), newStr);
+        return val;
+    }
+
+    //复制
+    function copyItem(id) {
+        debugger;
+        if (KeyValue != "" && applyMaster.Progress == -1) {
+            return;
+        }
+
+        var forDeptTemp = $("#" + id).find("[name='ForDept']").find("option:selected").text();
+
+        //$("#" + id).find('select').each(function () {
+        //    $(this).find("option:contains('" + $(this).val() + "')").attr("selected", true);
+        //})
+        $("#" + id).find('input').each(function () {
+            $(this).attr("value",$(this).val());
+        })
+
+        var thisId = parseInt(itemList[itemList.length -1]) + 1;
+        var html = '<tr id="' + thisId + '">' + $("#" + id).html() + '</tr>';
+        //$("#" + thisId).find('select').each(function () {
+        //    $(this).val($(this).val());
+        //})
+        html = strRepalce(html,thisId,id)
+        //html = html.replace('/' + id + '/g', thisId);
+        $("#itemTable").append(html);
+        itemList.push(thisId);
+
+
+        //注册事件
+        $("#" + thisId).find("[name='ForDept']").change(function () {
+            //$(this).find("option:contains('" + $(this).val() + "')").attr("selected", true);
+            var code = $(this).find("option:selected").attr('code');
+            var costcode = $(this).find("option:selected").attr('costcode');
+
+            //$("#" + id).find("[name='CostCenter']").var($(this).attr("code"));
+            $(this).parent().parent().find("[name='CostCenter']").val(code);
+            $(this).parent().parent().find("[name='CostCode']").val(costcode);
+        });
+        //赋值
+        $("#" + thisId).find("[name='ForDept']").val(forDeptTemp);
+    }
+
+    function selectSubject(t) {
+        debugger;
+        console.log(t);
+        openDialog("/PR/PR_Apply/SubjectForm", "", "选择科目", 800, 600, function (iframe) {
+            $(t).val($.trim(iframe.selectedDesc));
+            $(t).parent().next().find('input').val($.trim(iframe.selectedCode));
+            //$(t).next('input').val($.trim(iframe.selectedDesc));
+            iframe.AcceptClick();
+            //;
+        })
+    }
+
+    //打开一个带有textarea元素的窗口，获取一个值。
+    function getValue(t) {
+        debugger;
+
+        openDialog("/PR/PR_Apply/TransmitVal?val=" + encodeURI($(t).val()), "", "编辑", 330, 220, function (iframe) {
+            //$(t).val($.trim(iframe.value));
+            //$(t).parent().next().find('input').val($.trim(iframe.selectedCode));
+            //$(t).next('input').val($.trim(iframe.selectedDesc));
+            var value = iframe.GetValue();
+            $(t).val(value);
+            iframe.AcceptClick();
+            //;
+        })
+
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr style="display:none">
+            <td>
+                <input id="Progress">
+                <input id="PersonApplyID"/>
+             
+            </td>
+            
+        </tr>
+        
+        <tr>
+            <th colspan="2" class='formTitle'>申请部门：</th>
+            <td colspan="4" class='formValue'>
+                <input id="DeptApply"  type="text" class="txt" err="申请部门" datacol="yes" readonly="readonly"/>
+            </td>
+            <th colspan="2" class='formTitle'>申请人：</th>
+            <td colspan="4" class='formValue'>
+                <input id="PersonApply"  type="text" class="txt" err="申请人" datacol="yes" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th colspan="2" class='formTitle'>成本中心：</th>
+            <td colspan="4" class='formValue'>
+                <input id="CostCenter" type="text" class="txt" err="成本中心" datacol="yes"  readonly="readonly"/>
+            </td>
+            <th colspan="2" class='formTitle'>申请类别：</th>
+            <td colspan="4" class='formValue'>
+                <select id="CategoryApply" type="text" class="txt" err="申请类别" datacol="yes" ></select>
+            </td>
+        </tr>
+        <tr>
+            <th colspan="2" class='formTitle'>采购：</th>
+            <td colspan="1" class='formValue'>
+                <select id="Buyer" type="text" class="txt" err="采购" datacol="yes" >
+                    <option>潘政安</option><!-- 生产性 潘 -->
+                </select>
+            </td>
+            <th colspan="1" class='formTitle'>工单号：</th>
+            <td colspan="1" class='formValue'>
+                <input id="PO" type="text" class="txt" err="工单号" datacol="yes" />
+            </td>
+            <th colspan="1" class='formTitle'>预算：</th>
+            <td colspan="2" class='formValue'>
+                <input id="YS" type="text" class="txt" err="预算" datacol="yes" />
+            </td>
+            <th colspan="1" class='formTitle'>实际：</th>
+            <td colspan="1" class='formValue'>
+                <input id="SJ" type="text" class="txt" err="至今累计" datacol="yes" />
+            </td>
+            <th colspan="1" class='formTitle'>剩余：</th>
+            <td colspan="1" class='formValue'>
+                <input id="KY" type="text" class="txt" err="至今累计" datacol="yes" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="12" class='formValue' style="padding:0;margin:0">
+                <table class="form" id="itemTable" style="border:hidden ">
+
+                </table>
+            </td>
+
+        </tr>
+
+    </table>
+</form>

@@ -1,0 +1,103 @@
+@{
+    ViewBag.Title = "OA_XZSG[资产分类审核]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_XZSG/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_XZSG/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectName(uid, uname, code, departmentid, departmentname) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=" + uid + "&NameControl=" + uname + "&FrameName=Form&CodeControl=" + code + "&DepartmentIdControl=" + departmentid + "&DepartmentNameControl=" + departmentname;
+        openDialog(url, "UserSelect", "选择申请人", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>申请日期：</th>
+            <td class='formValue'>
+                <input id="ApplicationDate" type="text" readonly="readonly" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="申请日期" checkexpession="NotNull">
+            </td>
+            <th class='formTitle required'>申请人：</th>
+            <td class='formValue'>
+                <input id="applicationId" maxlength=36 type="hidden" class="txt" />
+                <input id="ApplicationName" maxlength=50 type="text" class="txt" datacol="yes" err="申请人" checkexpession="NotNull" readonly="readonly" onclick="selectName('applicationId', 'ApplicationName', 'CostCenter', 'needSectionId', 'NeedSection')" />
+            </td>
+        </tr>
+        <tr>
+ 
+            <th class='formTitle required'>需求部门：</th>
+            <td class='formValue'>
+                <input id="needSectionId" maxlength=36 type="hidden" class="txt" />
+                <input id="NeedSection" maxlength=50 type="text" class="txt" datacol="yes" err="需求部门" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>成本中心：</th>
+            <td class='formValue'>
+                <input id="CostCenter" maxlength=50 type="text" class="txt" datacol="yes" err="成本中心" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>物品名称：</th>
+            <td class='formValue'>
+                <input id="ItemName" maxlength=50 type="text" class="txt" datacol="yes" err="物品名称" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>规格描述：</th>
+            <td class='formValue'>
+                <input id="Description" maxlength=50 type="text" class="txt" datacol="yes" err="规则描述" checkexpession="NotNull"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>数量：</th>
+            <td class='formValue '>
+                <input id="Number" maxlength=9 type="text" class="txt" datacol="yes" err="数量" checkexpession="isZs"/>
+            </td>
+            <th class='formTitle'>单位：</th>
+            <td class='formValue'>
+                <input id="Unit" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>申请原因：</th>
+            <td class='formValue'>
+                <input id="Cause" maxlength=150 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>紧急：</th>
+            <td class='formValue'>
+                <input id="Urgency" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>紧急说明：</th>
+            <td class='formValue'>
+                <input id="UrgencyExplain" maxlength=150 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

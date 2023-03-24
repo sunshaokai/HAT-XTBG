@@ -1,0 +1,84 @@
+@{
+    ViewBag.Title = "HR_ZPSQ[招聘申请]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_ZPSQ/SetFormNew", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['dgsj'] = formatDate(data['dgsj'], 'yyyy-MM-dd');
+                SetWebLable(data);
+                GetFile(GetQuery('KeyValue'));
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+     
+        <tr>
+            <th class='formTitle '>职位名称：</th>
+            <td class='formValue'>
+                <label id="zwmc" />
+            </td>
+
+            <th class='formTitle '>职位等级：</th>
+            <td class='formValue'>
+                <label id="zwdj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>公司名称：</th>
+            <td class='formValue'>
+                <label id="companyname" />
+            </td>
+            <th class='formTitle '>部门名称：</th>
+            <td class='formValue'>
+                <label id="departmentname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>计划招聘人数：</th>
+            <td class='formValue'>
+                <label id="zprs" />
+            </td>
+
+            <th class='formTitle '>岗位薪资：</th>
+            <td class='formValue'>
+                <label id="gwxz" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>到岗时间：</th>
+            <td class='formValue' colspan="3">
+                <label id="dgsj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="bz" class="txt" style="height:100px" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <td style="width: 60px;">
+                                <label>简  历 ：</label>
+                            </td>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

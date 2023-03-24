@@ -1,0 +1,16 @@
+﻿
+@{
+    ViewBag.Title = "OA_PMCSCPG[OA_PMCSCPG]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        AjaxJson("/OA/OA_PMCSCPG/OA_showto", {}, function (data) {
+            $("#ys").append(data.html)
+        });
+    })
+
+</script>
+<div id="ys">
+
+</div>

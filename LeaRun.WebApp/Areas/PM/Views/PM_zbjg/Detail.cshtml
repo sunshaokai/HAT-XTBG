@@ -1,0 +1,68 @@
+@{
+    ViewBag.Title = "中标结果登记表》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_zbjg/SetContractForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['fasj'] = formatDate(data['fasj'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>项目名称：</th>
+            <td id="ppp" class='formValue'>
+                <label id="projectname" />
+            </td>
+            <th class='formTitle'>招标科目：</th>
+            <td class='formValue'>
+                <label id="piname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>中标单位：</th>
+            <td class='formValue'>
+                <label id="zbdw" />
+            </td>
+            <th class='formTitle'>中标价格：</th>
+            <td class='formValue'>
+                <label id="zbjg" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>中标单位联<br>系人：</th>
+            <td class='formValue'>
+                <label id="lxr" />
+            </td>
+            <th class='formTitle'>中标单位联<br>系人电话：</th>
+            <td class='formValue'>
+                <label id="lxrtel" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>履约保证金：</th>
+            <td class='formValue'>
+                <label id="bzj" />
+            </td>
+            <th class='formTitle'>中标通知书<br>发放时间：</th>
+            <td class='formValue'>
+                <label id="fasj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="beizhu" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

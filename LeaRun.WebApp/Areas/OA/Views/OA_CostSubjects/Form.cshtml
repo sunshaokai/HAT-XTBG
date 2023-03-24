@@ -1,0 +1,63 @@
+@{
+    ViewBag.Title = "OA_CostSubjects[OA_CostSubjects]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+
+    $(function () {
+        BindDropItem("#colpay", "FIN类别", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_CostSubjects/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_CostSubjects/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>二级科目：</th>
+            <td class='formValue'>
+                <input id="SecondarySubjects" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>描述：</th>
+            <td class='formValue'>
+                <input id="Describe" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>科目讲解：</th>
+            <td class='formValue'>
+                <input id="SubjectExplanation" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>费用性：</th>
+            <td class='formValue'>
+                <input id="Costability" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>类别：</th>
+            <td class='formValue'>
+                <select id="colpay" class="txtselect"></select>
+            </td>
+        </tr>
+    </table>
+</form>

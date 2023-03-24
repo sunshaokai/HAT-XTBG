@@ -1,0 +1,81 @@
+﻿@{
+    ViewBag.Title = "上传页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        uploadify();
+        uploadifyTo();
+        uploadifyToo();
+
+    })
+    //得到一个对象实体
+    function InitControl() {
+        //附件显示
+        GetFileFormAuto(KeyValue + "-EBOM", "FileUpList");
+        GetFileFormAuto(KeyValue + "-QAD", "FileUpLists");
+        GetFileFormAuto(KeyValue + "-SQS", "FileUpListss");
+    }
+    function BCA() {
+
+        SaveFile(KeyValue + "-EBOM");
+        alert("EBOM文件保存成功!")
+    }
+
+    function BCQ() {
+        SaveFileSD(KeyValue + "-QAD");
+        alert("汉捷文件保存成功!")
+    }
+    function BCQS() {
+        SaveFileSDS(KeyValue + "-SQS");
+        alert("客户文件保存成功!")
+    }
+
+</script>
+
+<table>
+
+    <tr>
+        <td colspan="4">
+            <div style="height: 29px; padding-top: 3px;">
+                <label style="float: left; padding: 4px;">EBOM上传：</label>
+                <div style="float: left;">
+                    <input id="uploadify" name="uploadify" value="1" type="file" />
+                   
+                </div>
+            </div>
+            <div id="FileUpList" style="padding-left: 60px;">
+            </div>
+            <label onclick="BCA()" style="color:blue"> 保存EBOM</label>
+        </td>
+    </tr>
+
+    <tr id="ycl">
+        <td colspan="4">
+            <div style="height: 29px; padding-top: 3px;">
+                <label style="float: left; padding: 4px;">QA汉捷图纸上传：</label>
+                <div style="float: left;">
+                    <input id="uploadifyTo" name="uploadifyTo" value="1" type="file" />
+                    <label onclick="BCQ()" style="color:blue"> 汉捷保存</label>
+                </div>
+            </div>
+            <div id="FileUpLists" style="padding-left: 60px;">
+            </div>
+        </td>
+    </tr>
+    <tr >
+        <td colspan="4">
+            <div style="height: 29px; padding-top: 3px;">
+                <label style="float: left; padding: 4px;">QA客户图纸上传：</label>
+                <div style="float: left;">
+                    <input id="uploadifyToo" name="uploadifyToo" value="1" type="file" />
+                    <label onclick="BCQS()" style="color:blue"> 客户保存</label>
+                </div>
+            </div>
+            <div id="FileUpListss" style="padding-left: 60px;">
+            </div>
+        </td>
+    </tr>
+</table>

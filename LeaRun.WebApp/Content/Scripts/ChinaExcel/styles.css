@@ -1,0 +1,158 @@
+a{
+	behavior:url(Link.htc);
+}
+a:link,a:visited	{
+	text-decoration: none;
+	color: #000000; 
+}
+img{
+	border-width:0;
+}
+.hTD
+{
+	width:0px;
+	visibility:hidden
+}
+.HiddenTD
+{
+	width:0px;
+	display:none
+}
+INPUT.button {
+	width:80px;height:22px;
+	background:url("../Imgs/button.gif") center no-repeat;
+	border-width:0;
+	margin:2px;
+	padding-top:2px;
+	cursor:hand;
+}
+.gridCheck
+{
+	font-family: Tahoma, Verdana; font-size: 12px; color: #111111; font-weight: normal; background-color: #E4EAF2;width:25;
+}
+.div_scrolloneRow
+{
+	width:100%;
+	overflow:auto;
+	height:500px;
+}
+.div_scrolltwoRow
+{
+	width:100%;
+	overflow:auto;
+	height:310px;
+}
+.div_scrollthreeRow
+{
+	width:100%;
+	overflow:auto;
+	height:430px;
+}
+.div_scrollfourRow
+{
+	width:100%;
+	overflow:auto;
+	height:410px;
+}
+.div_add_scroll
+{
+	width:100%;
+	overflow:auto;
+	
+}
+.div_scroll
+{
+	width:100%;
+	overflow:auto;
+	height:335px;
+	
+}
+.bottomNavi
+{
+	width:100%;
+	background:#7698E3;
+	border-left:1px solid #8295C0;
+	text-align:right;
+	padding:3px 5px;
+}
+
+.navi
+{
+	width:100%;height:25px;
+	background:#7698E3 url(../Imgs/bullet_title.gif) 10px 9px no-repeat;
+	border-left:1px solid #8295C0;
+	padding:6px 0 0 25px;
+	color:#FFFFFF;
+	font-weight:bold;
+}
+.colLeft
+{
+	background:#c9d3e3;
+}
+.colRight
+{
+	background:#e4e9f2;
+}
+a:hover			{ text-decoration: underline }
+body2 
+{
+	scrollbar:auto;
+	overflow:hidden;
+	font-size: 12px; margin:0;
+	SCROLLBAR-FACE-COLOR: #90b4d8; 
+	SCROLLBAR-HIGHLIGHT-COLOR: #ffffff;
+	SCROLLBAR-SHADOW-COLOR: #ffffff; 
+	SCROLLBAR-3DLIGHT-COLOR: #90b4d8;
+	SCROLLBAR-ARROW-COLOR: #336699; 
+	SCROLLBAR-TRACK-COLOR: #90b4d8; 
+	SCROLLBAR-DARKSHADOW-COLOR: #90b4d8
+}
+body
+{
+	scrollbar:auto;
+	overflow:hidden;
+	font-size: 12px; margin:0;
+	scrollbar-face-color: #8295C0;
+	scrollbar-track-color: #ffffff;
+	scrollbar-arrow-color: #ffffff;
+	scrollbar-3dlight-color: #ffffff;
+	scrollbar-highlight-color: #8295C0;
+	scrollbar-shadow-color: #8295C0;
+	scrollbar-darkshadow-color: #ffffff;
+}
+body1			{ scrollbar:auto;overflow:hidden;scrollbar-base-color: #E4EAF2; scrollbar-arrow-color: #FFFFFF; font-size: 12px; margin:0; background-color: #f3f4f6}
+table			{ font-family: Tahoma, Verdana; color: #111111; font-size: 12px }
+textarea	    { font-family: Tahoma, Verdana; font-size: 12px;  color: #111111; font-weight: normal;  }
+object	        { font-family: Tahoma, Verdana; font-size: 12px;  color: #111111; font-weight: normal; background-color: #E4EAF2; }
+input           { font-family: Tahoma, Verdana; font-size: 12px;  color: #111111; font-weight: normal; }
+select			{ font-family: 12px; font-size: 12px;  color: #111111; font-weight: normal; background-color: #E4EAF2;}
+form			{ margin: 0px; }
+.nav			{ font-family: Tahoma, Verdana; font-size: 12px; font-weight: bold }
+.navtd			{ font-family: Tahoma, Verdana; font-size: 12px; color: #FFFFFF; font-weight: normal; text-decoration: none; }
+.header			{ font-family: Tahoma, Verdana; height:25px; font-size: 12px; color: #FFFFFF; font-weight: bold; background-image: url("../Imgs/catbg.gif") }
+.category		{ font-family: 12px; font-size: 12px; color: #000000; background-image: url("../images/headerbg.gif") }
+.multi			{ font-family: 12px; font-size: 12px; color: #111111; }
+.smalltxt		{ font-family: 12px; font-size: 12px }
+.mediumtxt		{ font-family: Tahoma, Verdana; font-size: 12px; color: #111111 }
+.bold			{ font-weight: bold }
+.griditem       { background-color:#EEF2F7;cursor:hand;height:24px;}
+.gridalternate  { background-color:#E4EAF2;cursor:hand;}
+.gridpager      { background-color:#E4EAF2;}
+.tdone          { background-color:#e4eaf2;}
+.tdtwo          { background-color:#eef2f7;}
+.xxfbheader		{ font-family: Tahoma, Verdana; font-size: 12px; color: #FFFFFF; font-weight: bold; background-image: url("../Imgs/catbg.gif") }
+.xxfbtdone          { background-color:#e4eaf2;}
+.xxfbtdtwo          { background-color:#eef2f7;}
+.xxfbgriditem       { background-color:#EEF2F7;}
+.xxfbgridalternate  { background-color:#E4EAF2;}
+.xxfbgridpager      { background-color:#E4EAF2;}
+.xxfbtitle    {  font-family: Tahoma, Verdana; font-size: 16px; font-weight: bold ;}
+.xxfbcontent    {  font-family: Tahoma, Verdana; font-size: 14px; }
+.listborder   { BORDER-RIGHT: #eeeeee thin solid; BORDER-TOP: #eeeeee thin solid; BORDER-LEFT: #eeeeee thin solid; BORDER-BOTTOM: #eeeeee thin solid}
+.listTitle    {font-family: Tahoma, Verdana; font-size: 16px; font-weight: bold; background-color: #E4EAF2 }
+.listcontent  {font-family: Tahoma, Verdana; font-size:12px; background-color: #EEF2F7 }
+.listbottom   {background-color:#E4EAF2}
+.bbslist      {background-color:#d6dff7}
+
+.hidden { display:none;}
+.none { display:none;}

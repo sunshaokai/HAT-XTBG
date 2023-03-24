@@ -1,0 +1,235 @@
+@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//任务汇报主键
+    var taskppid = GetQuery('taskppid');
+    $(function () {
+        InitControl();
+        GetGrid();
+        uploadify();
+        $("#form1").attr("style", "margin:1px;");
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/task/SetReportForm", { KeyValue: KeyValue }, function (data) {
+                data['baseline_start_date'] = formatDate(data['baseline_start_date'], 'yyyy-MM-dd');
+                data['baseline_end_date'] = formatDate(data['baseline_end_date'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/ExampleModule/Document/GridListJsonTargetId")?TargetId=" + KeyValue,
+            datatype: "json",
+            height: 100,
+            //width: 600,
+            autowidth: true,
+            colModel: [
+                { label: 'networkfileid', name: 'networkfileid', index: 'networkfileid', align: 'left', sortable: true, hidden: true },
+                { label: '附件名称', name: 'filename', index: 'filename', width: 400, align: 'left', sortable: true },
+                 {
+                     label: '删除', name: 'ppid', index: 'ppid', align: 'center', width: 30, sortable: false,
+                     formatter: function (cellvalue, options, rowObject) {
+                         return "<a href='javascript:btn_delete()');\"><img src='@Url.Content("~/Content/Metronic/Custom/images/delete.png")' /></a>";
+                     }
+                 },
+            ],
+            pager: false,
+            rowNum: 1000,
+            sortname: 'CreateDate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true
+        });
+        columnModelData("#gridTable");
+    }
+
+    //删除附件
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "networkfileid");
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(KeyValue)) {
+            delConfirm('/ExampleModule/Document/DeleteFile', { NetworkFileId: KeyValue }, Prompt);
+        }
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            var id_group = "";
+            $('input[name="subBox"]').each(function (i) {
+                id_group += "'" + $(this).val() + "'" + ","
+            });
+            //alert(id_group);
+            postData["fujianid"] = id_group.substr(0, id_group.length - 1);
+            AjaxJson("/PM/task/SubmitReportEditForm?ppid=" + taskppid + "&reportid=" + KeyValue, postData, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                //top.frames["Form"].windowload();
+                var wid = GetIframeIndex(w_index);
+                top.frames[wid].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+
+    //上传文件
+    var index_uploadify = 1;
+    var iMaxUpdateFileSize = 2048000;
+    function uploadify() {
+        $("#uploadify").uploadify({
+            uploader: '/ExampleModule/Document/SubmitUploadify?FolderId=' + GetQuery('FolderId'),
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加附件",
+            height: 26,
+            width: 80,
+            //uploadLimit: 5,
+            queueSizeLimit: 5,
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @{
+                LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+    }
+            onUploadSuccess: function (file, data, response) {
+                $('.drag-tip').remove();
+                var DataJson = JSON.parse(data);
+                var html = "";
+                html += '<tr id="' + DataJson.NetworkFile.NetworkFileId + '">';
+                if (DataJson.NetworkFile.Icon == "new") {
+                    html += '<td style="width: 16px;"><img src="@Url.Content("~/Content/Images/Icon32/page_white.png")" /></td>';
+                } else {
+                    html += '<td style="width: 16px;"><img src="../../Content/Images/Icon32/file_extension_' + DataJson.NetworkFile.Icon + '.png"/></td>';
+                }
+                html += '<td style="width: 320px;"><div id="divFileName">' + DataJson.NetworkFile.FileName + '</div></td>';
+                html += '<td style="width: 70px;">' + DataJson.NetworkFile.FileSize + '<input type=\'hidden\' value=' + DataJson.NetworkFile.NetworkFileId + ' name=\'subBox\'/></td>';
+                if (DataJson.Status = 0) {
+                    //if (DataJson.Status > 0) {
+                    html += '<td title="上传成功" style="width: 26px;"><img src="@Url.Content("~/Content/Images/Icon16/accept.png")" /></td>';
+                } else {
+                    html += '<td title="删除" style="width: 26px;"><a href=\"javascript:DeleteFile(\'' + DataJson.NetworkFile.NetworkFileId + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" /></a></td>';
+                }
+                html += '</tr>';
+                $("#grid tbody").prepend(html);
+
+            }
+    });
+    }
+
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+    function DeleteFile(id) {
+        $("#" + id).remove();
+    }
+</script>
+<style>
+    #grid td {
+        text-align: left;
+        border-bottom: 1px solid #ccc;
+        padding: 0 0;
+    }
+
+    #divFileName {
+        width: 310px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        -o-text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    #grid td img {
+        vertical-align: middle;
+        border: 0 solid #fff;
+    }
+
+    .uploadify-queue {
+        margin-top: 6px;
+    }
+
+    .uploadify-queue-item {
+        width: 685px;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-top: 0;
+        border-top: none;
+    }
+
+        .uploadify-queue-item .cancel a {
+            display: none;
+        }
+</style>
+<form id="form1" style="margin:1px;display:none;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+
+            <th class='formTitle'>完成率：</th>
+            <td class='formValue' colspan="3">
+                <input id="id" maxlength=50 type="hidden" class="txt" readonly="readonly" />
+                <input id="percent_done" maxlength=3 type="text" class="txt" datacol="yes" err="完成率" checkexpession="NumLess100" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>实际开始：</th>
+            <td class='formValue'>
+                <input id="baseline_start_date" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+            <th class='formTitle'>实际结束：</th>
+            <td class='formValue'>
+                <input id="baseline_end_date" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>汇报内容：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="reportcontent" class="txtArea" rows="8" maxlength=500 datacol="yes" err="汇报内容" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+    </table>
+    <div style="height: 29px;">
+        <div style="float: left;">
+            <input id="uploadify" name="uploadify" type="file" />
+        </div>
+        <div style="float: right; line-height: 26px; color: #3083eb; cursor: pointer;">
+
+        </div>
+    </div>
+    <div class="border background" style="height: 100px; overflow:auto; overflow-x: hidden">
+        <div class="upload-item">
+            <table id="grid" style="width: 100%; border-collapse: collapse; ">
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</form>
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;height:28px;">
+        <table border="0" class="form-find" style="height:25px;">
+            <tr>
+                <th>
+                    附件列表：
+                </th>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List" style=" width:700px;">
+        <table id="gridTable"></table>
+    </div>
+</div>

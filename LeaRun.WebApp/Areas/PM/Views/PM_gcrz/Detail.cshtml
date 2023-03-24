@@ -1,0 +1,280 @@
+@{
+    ViewBag.Title = "PM_gcrz[工程日志]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<link href="~/Content/Styles/StyleSheet.css" rel="stylesheet" />
+<script type="text/javascript">
+    KeyValue = GetQuery('KeyValue');
+    $(function () {
+        InitControl();
+    });
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/PM/PM_gcrz/SetDetailForm", { KeyValue: KeyValue }, function (data) {
+                data['riqi'] = formatDate(data['riqi'], 'yyyy-MM-dd');
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd hh:mm:ss');
+                data['ModifyDate'] = formatDate(data['ModifyDate'], 'yyyy-MM-dd hh:mm:ss');
+                /*
+                $.each(data['fujian'].rows, function (j) {
+                    $("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px;"><a href=\"javascript:btn_download(\'' + data['fujian'].rows[j].networkfileid + '\');\">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)</a></p>');
+                });
+                */
+                SetWebLable(data);
+                setShiGong();
+
+                /* 改为只提供入口，取消工程日志直接上传形象进度附件
+                $.each(data['fujian'].rows, function (i) {//+ ' alt=\"grass-blades\" width=\"700\" height=\"400\" />\</div>');
+                    $("#sliderimage").append('<div id=' + data['fujian'].rows[i].networkfileid + '>\<img src=' + data['fujian'].rows[i].filepath.substr(1, data['fujian'].rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"400\" height=\"270\" />\</div>');
+                    if (data['fujian'].rows[i].filedetail != null) {
+                        $("#sliderimage").append('<div id=' + data['fujian'].rows[i].networkfileid + '>\<img src=\"\" alt=' + data['fujian'].rows[i].filedetail.substr(0, data['fujian'].rows[i].filedetail.length) + ' width=\"400\" height=\"30\" />\</div>');
+                    }
+                    else {
+                        $("#sliderimage").append('<div id=' + data['fujian'].rows[i].networkfileid + '>\<img src=\"\" alt=\"\" width=\"400\" height=\"30\" />\</div>');
+                    }
+                    $("#tt").append(' <a href=\"#' + data['fujian'].rows[i].networkfileid + '\"><img src=' + data['fujian'].rows[i].filepath.substr(1, data['fujian'].rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"50\" height=\"50\" />\</a>');
+                });
+                */
+            });
+            /*
+            AjaxJson("/ExampleModule/Document/GridListJson?FolderId=" + GetQuery('KeyValue'), { KeyValue: GetQuery('KeyValue') }, function (data) {
+                //alert(data.rows.length);
+                $.each(data.rows, function (i) {//+ ' alt=\"grass-blades\" width=\"700\" height=\"400\" />\</div>');
+                    $("#sliderimage").append('<div id=' + data.rows[i].id + '>\<img src=' + data.rows[i].filepath.substr(1, data.rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"400\" height=\"270\" />\</div>');
+                    $("#sliderimage").append('<div id=' + data.rows[i].id + '>\<img src=\"\" alt=' + data.rows[i].filedetail.substr(0, data.rows[i].filedetail.length) + ' width=\"400\" height=\"30\" />\</div>');
+                    $("#tt").append(' <a href=\"#' + data.rows[i].id + '\"><img src=' + data.rows[i].filepath.substr(1, data.rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"50\" height=\"50\" />\</a>');
+                });
+            });
+            */
+        }
+    }
+    /*
+    function btn_download(KeyValue) {
+        if (IsChecked(KeyValue)) {
+            var url = '/ExampleModule/Document/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+    */
+    i = 1;
+    function addcjf() {
+
+        $("#shigongqinkuang").append('<tr id="tr' + i + '">' +
+                                        '<td class="formValue">' +
+                                        '    <label id="[' + i + '].cjfname' + '" name ="cjfname' + i + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                        '<td class="formValue"><textarea id="[' + i + '].jindu' + '" name ="jindu' + i + '" class="txtArea" rows="3" maxlength=500 readonly="readonly"></textarea></td>' +
+                                     '</tr>');
+        i++;
+    }
+    function setShiGong() {
+        AjaxJson("/PM/PM_gcrz/SetShiGongForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjf();
+                }
+
+                var cjfname = $("label[name = 'cjfname" + j + "']");
+                if (cjfname.attr('id')) {
+                    var value = $.trim(data[j].cjfname).replace("&nbsp;", "");
+                    cjfname.text(value);
+                }
+                var jindu = $("textarea[name = 'jindu" + j + "']");
+                if (jindu.attr('id')) {
+                    var value = $.trim(data[j].jindu).replace("&nbsp;", "");
+                    jindu.text(value);
+                }
+
+
+            });
+
+        });
+    }
+
+</script>
+<style>
+    .form .formTitle {
+        width: 110px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>项目名称：</th>
+            <td class='formValue'>
+                <label id="projectname"></label>
+            </td>
+            <th class='formTitle '>日期：</th>
+            <td class='formValue'>
+                <label id="riqi" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>天气：</th>
+            <td class='formValue'>
+                <label id="tianqi" />
+            </td>
+            <th class='formTitle '>气温：</th>
+            <td class='formValue'>
+                <label id="qiwen" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>本日现场管理人员：</th>
+            <td class='formValue'>
+                <label id="brguanlirenName" maxlength=-1 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>项目负责人：</th>
+            <td class='formValue'>
+                <label id="xmfuzherenName" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle '>项目管理工作情况：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="xmglgzqk" class="txtArea" rows="5" maxlength=5000 readonly="readonly"></textarea>
+            </td>
+        </tr>
+        @*
+    <tr>
+        <th class='formTitle'>形象进度管理：</th>
+        <td class='formValue' colspan="3">
+            <!--
+            <div id="FileUpList" style=" padding-left:5px;">
+            </div>
+            -->
+            <div id="boximage" style="width:400px!important;">
+                <div id="sliderimage" style="width:400px!important; height:300px!important;">
+                </div>
+                <div id="thumbimage" style="width:400px!important;">
+                    <div id="tt">
+                    </div>
+                </div>
+            </div>
+        </td>
+    </tr>
+        *@
+        <tr>
+            <th class='formTitle '>监理工作情况：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="jlgzqk" class="txtArea" rows="5" maxlength=500 readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>施工情况：</th>
+            <td class='formValue' colspan="3" style="padding:0;margin:0">
+                <table class="form" id="shigongqinkuang" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:center;width:30%">承包单位</th>
+                        <th class='formTitle ' style="text-align:center;width:67%">施工内容及进度</th>
+                    </tr>
+                    <tr id="tr0">
+                        <td class="formValue"><label id="[0].cjfname" name="cjfname0" /></td>
+                        <td class="formValue"><textarea id="[0].jindu" name="jindu0" class="txtArea" rows="3" maxlength=500 readonly="readonly"></textarea></td>
+
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle ' rowspan="6">质量管理：</th>
+            <th class='formTitle ' colspan="3" style="text-align:left;">质量管理发现内容和存在问题：</th>
+
+        </tr>
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="zlgl_wenti" class="txtArea" rows="5" maxlength=500 readonly="readonly"></textarea>
+            </td>
+        </tr>
+
+        <tr>
+            <th class='formTitle ' colspan="3" style="text-align:left;">质量管理与监理、施工方协调情况：</th>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="zlgl_xietiao" class="txtArea" rows="5" maxlength=500 readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle ' colspan="3" style="text-align:left;">质量管理问题处理结果：</th>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="zlgl_jieguo" class="txtArea" rows="5" maxlength=500 readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle ' rowspan="6">安全管理：</th>
+            <th class='formTitle ' colspan="3" style="text-align:left;">安全管理安全检查发现的问题：</th>
+
+        </tr>
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="aqgl_wenti" class="txtArea" rows="5" maxlength=500 readonly="readonly"></textarea>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle ' colspan="3" style="text-align:left;">安全管理与监理、施工方协调情况：</th>
+
+        </tr>
+
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="aqgl_xietiao" class="txtArea" rows="5" maxlength=500 readonly="readonly"></textarea>
+            </td>
+
+        </tr>
+
+        <tr>
+            <th class='formTitle ' colspan="3" style="text-align:left;">安全管理问题处理结果：</th>
+        </tr>
+
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="aqgl_jieguo" class="txtArea" rows="5" maxlength=500 readonly="readonly"></textarea>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="beizhu" class="txtArea" rows="3" maxlength=500 readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4" style="padding:0;margin:0">
+                <table class="form" style="border:hidden">
+                    <tr>
+                        <th class='formTitle '>记录日期：</th>
+                        <td class='formValue'>
+                            <label id="CreateDate" maxlength=23 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <th class='formTitle '>记录人：</th>
+                        <td class='formValue'>
+                            <input id="CreateUserId" type="hidden" />
+                            <label id="CreateUserName" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <th class='formTitle '>更新日期：</th>
+                        <td class='formValue'>
+                            <label id="ModifyDate" maxlength=23 type="text" class="txt" readonly="readonly" />
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+
+    </table>
+</form>
+<!--<div id="boximage">
+    <div id="sliderimage">
+    </div>
+    <div id="thumbimage">
+        <div id="tt">
+        </div>
+    </div>
+</div>-->

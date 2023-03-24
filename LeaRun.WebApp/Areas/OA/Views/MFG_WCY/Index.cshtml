@@ -1,0 +1,227 @@
+﻿@{
+    ViewBag.Title = "GzIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+    var subgrid_table_id;
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/MFG_WCY/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+               { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+               { label: '设备名称', name: 's_sbmc', index: 's_sbmc', width: 70, align: 'left', sortable: true },
+               { label: '设备编号', name: 's_sbbh', index: 's_sbbh', width: 110, align: 'left', sortable: true },
+               { label: '设备型号', name: 's_sbxh', index: 's_sbxh', width: 110, align: 'left', sortable: true },
+               {
+                   label: '上次更换时间', name: 's_scghsj', index: 's_scghsj', width: 110, align: 'left', sortable: true,
+                   formatter: function (cellvalue, options, rowObject) {
+                       return formatDate(cellvalue, 'yyyy-MM-dd');
+                   }
+
+               },
+               { label: '更换周期', name: 's_ghzq', index: 's_ghzq', width: 70, align: 'left', sortable: true },
+               { label: '保养时长', name: 's_bysc', index: 's_bysc', width: 70, align: 'left', sortable: true },
+               {
+                   label: '保养级别', name: 's_ghl', index: 's_ghl', width: 70, align: 'left', sortable: true,
+                   formatter: function (cellvalue, options, rowObject) {
+                       if (cellvalue == '2') {
+                           return "二级保养";
+                       }
+                       if (cellvalue == '3') {
+                           return "三级保养";
+                       }
+                       return "";
+                   }
+               },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            sortname: '',
+            sortorder: 'asc',
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            },
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id)
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/OA/MFG_WCY/STGridPageListJson")?keywords=" + escape(GetJqGridRowValue("#gridTable", "id")),
+                    datatype: "json",
+                    colModel: [
+                        { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                        {
+                            label: '登记时间', name: '登记时间', index: '登记时间', width: 0, align: 'left', sortable: false
+                        }, {
+                            label: '保养时间', name: '保养时间', index: '保养时间', width: 0, align: 'left', sortable: false
+                        },
+                        { label: '参与人员', name: '参与人员', index: '参与人员', width: 0, align: 'left', sortable: false, },
+                          { label: '经理审核', name: '经理审核', index: '经理审核', width: 0, align: 'left', sortable: false, },
+
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    rownumbers: true,
+                    pager: "",
+                    height: 500,
+                    rowNum: 100,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true
+                });
+            }
+        });
+    }
+
+    //新增
+    function btn_ejadd() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var s_ghl = GetJqGridRowValue("#gridTable", "s_ghl");
+        var sds = "";
+        if (s_ghl == "二级保养") {
+            sds = "2";
+        }
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/MFG_WCY/OA_FromSL?s_ghl=" + sds + "&sid=" + KeyValue;
+            openDialog(url, "Form", "新增", 1770, 700, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //编辑
+    function btn_ejedit() {
+        var sds = "";
+        var s_ghl = GetJqGridRowValue("#gridTable", "s_ghl");
+        if (s_ghl == "二级保养") {
+            sds = "2";
+        }
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/MFG_WCY/OA_FromSL?KeyValue=" + KeyValue + "&s_ghl=" + sds;
+            openDialog(url, "Form", "编辑", 1770, 700, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //详情
+    function btn_xq() {
+        var sds = "";
+        var s_ghl = GetJqGridRowValue("#gridTable", "s_ghl");
+        if (s_ghl == "二级保养") {
+            sds = "2";
+        }
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/MFG_WCY/OA_FromSLX?KeyValue=" + KeyValue + "&s_ghl=" + sds;
+            Dialog(url, "Detail", "编辑", 1770, 700, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_sc() {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/MFG_WCY/SDDelete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //新增
+    function btn_add() {
+        var url = "/OA/MFG_WCY/Form";
+        openDialog(url, "Form", "新增", 770, 400, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/MFG_WCY/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 400, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }   
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/MFG_WCY/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/MFG_WCY/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 820, 200, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/MFG_WCY/GridPageListJson")?keywords=" + escape(keywords), page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

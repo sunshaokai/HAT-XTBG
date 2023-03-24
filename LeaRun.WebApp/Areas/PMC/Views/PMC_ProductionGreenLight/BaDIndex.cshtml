@@ -1,0 +1,61 @@
+﻿@{
+    ViewBag.Title = "8D实时页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<style type="text/css">
+    #fid {
+        position: absolute;
+        height: 100%;
+        width: 100%;
+    }
+
+    #fid {
+        width: 90%;
+        overflow: auto;
+        margin: 0 auto;
+    }
+</style>
+
+
+
+<script type="text/javascript">
+        @*var txt = '@ViewData["Text"]'*@
+    $(function () {
+        Bind();
+    })
+    function Bind() {
+        AjaxJson("/PMC/PMC_ProductionGreenLight/HtmlShow8D", {}, function (data) {
+            debugger
+            $("#fid").append(data.Message + '');
+        });
+    }
+    //搜索
+    function btn_Search() {
+
+        var keyvalue = $("#keywords").val();
+        $("#fid").html("");
+        AjaxJson("/PMC/PMC_ProductionGreenLight/HtmlShow8D", { keyvalue: keyvalue }, function (data) {
+            debugger
+            $("#fid").append('<div class="input-group" style="width:350px;margin-left:20px;margin-top:20px"> <input id="keywords" type="text" class="form-control" placeholder="关键字"><input type="hidden" id="AbcCatalog" /><span class="input-group-btn"> <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">  <i class="fa fa-search"></i> </button> </span></div><br />' + data.Message + '');
+        });
+
+    }
+</script>
+<body style="overflow-y:scroll;">
+    <div id="fid">
+        <div class="input-group" style="width:350px;margin-left:20px;margin-top:20px">
+            <input id="keywords" type="text" class="form-control" placeholder="关键字">
+            <input type="hidden" id="AbcCatalog" />
+            <span class="input-group-btn">
+                <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                    <i class="fa fa-search"></i>
+                </button>
+            </span>
+        </div><br />
+
+
+
+    </div>
+
+</body>

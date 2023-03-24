@@ -1,0 +1,56 @@
+@{
+    ViewBag.Title = "项目计划信息";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+        });
+    })
+    //加载表格
+    var pageIndex = 1;
+    var pagetotal = 1;
+    var Category = 1;
+    function GetGrid() {
+        var $grid = $("#groupgrid tbody");
+        $grid.html('');
+        AjaxJson("/ExampleModule/Email/DeskGridPageList", { Category: Category, pageIndex: pageIndex, pageSize: 50 }, function (Data) {
+            $grid.html(Data.rows);
+        });
+        $(".groupgrid tr").hover(function () {
+            if (!$(this).hasClass('group_tr') && !$(this).hasClass('active')) {
+                $(this).addClass("tdhover");
+            }
+        }, function () {
+            $(this).removeClass("tdhover");
+        });
+    }
+    //查看邮件
+    function LookEmail(EmailId) {
+        $("#" + EmailId + "").attr("src", "../../Content/Images/Icon16/email_open.png")
+        $("#td" + EmailId + "").attr("title", "已读")
+        Loading(true);
+        //top.$.dialog({
+        //    id: "LookEmail", width: 800, height: 500, lock: true, max: false, resize: false, extendDrag: true,
+        //    title: "查看邮件",
+        //    content: 'url:' + RootPath() + '/ExampleModule/Email/LookEmail?EmailId=' + EmailId,
+        //    button: [
+        //        {
+        //            name: '关 闭'
+        //        }
+        //    ]
+        //});
+        var url = "/ExampleModule/Email/LookEmail?EmailId=" + EmailId;
+        Dialog(url, "LookEmail", "查看邮件", 800, 500);
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div style="margin-left: 10px; margin-right: 10px;">
+        <table id="groupgrid" class="groupgrid" style="width: 100%">
+            <tbody></tbody>
+        </table>
+    </div>
+</div>

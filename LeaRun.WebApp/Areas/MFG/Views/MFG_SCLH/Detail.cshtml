@@ -1,0 +1,577 @@
+@{
+    ViewBag.Title = "MFG_SCLH[MFG_SCLH]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var createdate = GetQuery('createdate');//主键
+    $(function () {
+        var d = new Date(createdate);
+
+        $("#jrpc").html(d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日");
+        $("#jrts").html(d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日");
+        d = d.setDate(d.getDate() - 1);
+        d = new Date(d);
+        $("#zrpc").html(d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日");
+        $("#zrts").html(d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日");
+
+        BindDropItem("select[name='gx0']", "工序", "工序");
+        BindDropItem("select[name='gx100']", "工序", "工序");
+        InitControl();
+    })
+    var i = 1;
+    var k = 1;
+    function addcjf() {
+        $("#hynr").append('<tr id="hynr' + i + '">' +
+          '<td class="formValue"><input id="[' + i + '].wo' + '" name ="wo' + i + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + i + '].pc' + '" name ="pc' + i + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"> <select id="[' + i + '].gx" name ="gx' + i + '" class="txtselect"   readonly="readonly"></select></td>' +
+          '<td class="formValue"><input type="color" id="[' + i + '].color' + '" name ="color' + i + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + i + '].scxap' + '" name ="scxap' + i + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + i + '].sccpybc' + '" name ="sccpybc' + i + '" maxlength=500 type="text" class="txt"   readonly="readonly"/></td>' +
+          '<td class="formValue"><input id="[' + i + '].yqsl' + '" name ="yqsl' + i + '" maxlength=50 type="text" class="txt" value="0"   readonly="readonly"/></td>' +
+          '<td class="formValue"><input id="[' + i + '].pbl' + '" name ="pbl' + i + '" maxlength=50 type="text" class="txt" value="0"  readonly="readonly" /></td>' +
+        '<td class="formValue"><input id="[' + i + '].wipyjkc' + '" name ="wipyjkc' + i + '" maxlength=50 type="text" class="txt" value="0" readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + i + '].js' + '" name ="js' + i + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + i + '].zrr' + '" name ="zrr' + i + '" maxlength=50 type="text" class="txt"   readonly="readonly"/></td>' +
+          '<td class="formValue"><input id="[' + i + '].zrdate' + '" name ="zrdate' + i + '" maxlength=50 type="text" class="txt" onclick=\"WdatePicker({ dateFmt: \'yyyy-MM-dd\' })\"   readonly="readonly"/></td>' +
+                                     '</tr>');
+        BindDropItem("select[name='gx" + i + "']", "工序", "工序");
+        i++;
+    }
+    function addcjfaq() {
+        $("#bcsx").append('<tr id="bcsx' + k + '">' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + k + '].nr' + '" name ="nr' + k + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + k + '].zrrR' + '" name ="zrrR' + k + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + k + '].zrdateR' + '" name ="zrdateR' + k + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + k + '].zxjg' + '" name ="zxjg' + k + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                        '</td>' +
+
+                                     '</tr>');
+        k++;
+    }
+
+    function setScqk() {
+        AjaxJson("/MFG/MFG_SCLH/SetSgqk", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjf();
+                }
+                var wo = $("input[name = 'wo" + j + "']");
+                if (wo.attr('id')) {
+                    var value = $.trim(data[j].wo).replace("&nbsp;", "");
+                    wo.val(value);
+                }
+                var pc = $("input[name = 'pc" + j + "']");
+                if (pc.attr('id')) {
+                    var value = $.trim(data[j].pc).replace("&nbsp;", "");
+                    pc.val(value);
+                }
+                var gx = $("select[name = 'gx" + j + "']");
+                if (gx.attr('id')) {
+                    var value = $.trim(data[j].gx).replace("&nbsp;", "");
+                    gx.val(value);
+                }
+                var color = $("input[name = 'color" + j + "']");
+                if (color.attr('id')) {
+                    var value = $.trim(data[j].color).replace("&nbsp;", "");
+                    color.val(value);
+                }
+                var pbl = $("input[name = 'pbl" + j + "']");
+                if (pbl.attr('id')) {
+                    var value = $.trim(data[j].pbl).replace("&nbsp;", "");
+                    pbl.val(value);
+                }
+                var scxap = $("input[name = 'scxap" + j + "']");
+                if (scxap.attr('id')) {
+                    var value = $.trim(data[j].scxap).replace("&nbsp;", "");
+                    scxap.val(value);
+                }
+                var sccpybc = $("input[name = 'sccpybc" + j + "']");
+                if (sccpybc.attr('id')) {
+                    var value = $.trim(data[j].sccpybc).replace("&nbsp;", "");
+                    sccpybc.val(value);
+                }
+                var yqsl = $("input[name = 'yqsl" + j + "']");
+                if (yqsl.attr('id')) {
+                    var value = $.trim(data[j].yqsl).replace("&nbsp;", "");
+                    yqsl.val(value);
+                }
+                var wipyjkc = $("input[name = 'wipyjkc" + j + "']");
+                if (wipyjkc.attr('id')) {
+                    var value = $.trim(data[j].wipyjkc).replace("&nbsp;", "");
+                    wipyjkc.val(value);
+                }
+                var sjsl = $("input[name = 'sjsl" + j + "']");
+                if (sjsl.attr('id')) {
+                    var value = $.trim(data[j].sjsl).replace("&nbsp;", "");
+                    sjsl.val(value);
+                }
+                var sjwipkc = $("input[name = 'sjwipkc" + j + "']");
+                if (sjwipkc.attr('id')) {
+                    var value = $.trim(data[j].sjwipkc).replace("&nbsp;", "");
+                    sjwipkc.val(value);
+                }
+                var cy = $("input[name = 'cy" + j + "']");
+                if (cy.attr('id')) {
+                    var value = $.trim(data[j].cy).replace("&nbsp;", "");
+                    cy.val(value);
+                }
+                var js = $("input[name = 'js" + j + "']");
+                if (js.attr('id')) {
+                    var value = $.trim(data[j].js).replace("&nbsp;", "");
+                    js.val(value);
+                }
+                var zrr = $("input[name = 'zrr" + j + "']");
+                if (zrr.attr('id')) {
+                    var value = $.trim(data[j].zrr).replace("&nbsp;", "");
+                    zrr.val(value);
+                }
+                var zrdate = $("input[name = 'zrdate" + j + "']");
+                if (zrdate.attr('id')) {
+                    var value = $.trim(formatDate(data[j].zrdate, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    zrdate.val(value);
+                }
+            });
+
+        });
+    }
+    function SetAqqk() {
+        AjaxJson("/MFG/MFG_SCLH/SetAqqk", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjfaq();
+                }
+                var nr = $("input[name = 'nr" + j + "']");
+                if (nr.attr('id')) {
+                    var value = $.trim(data[j].nr).replace("&nbsp;", "");
+                    nr.val(value);
+                }
+                var zrrR = $("input[name = 'zrrR" + j + "']");
+                if (zrrR.attr('id')) {
+                    var value = $.trim(data[j].zrrR).replace("&nbsp;", "");
+                    zrrR.val(value);
+                }
+                var zrdateR = $("input[name = 'zrdateR" + j + "']");
+                if (zrdateR.attr('id')) {
+                    var value = $.trim(formatDate(data[j].zrdateR, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    zrdateR.val(value);
+                }
+                var zxjg = $("input[name = 'zxjg" + j + "']");
+                if (zxjg.attr('id')) {
+                    var value = $.trim(data[j].zxjg).replace("&nbsp;", "");
+                    zxjg.val(value);
+                }
+            });
+
+        });
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MFG/MFG_SCLH/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+                setScqk();
+                SetAqqk();
+
+                AjaxJson("/MFG/MFG_SCLH/SetFormNew", { createdate: createdate }, function (data) {
+                    setScqkNew(data.rows);
+                    SetAqqkNew(data.rows);
+                });
+            });
+        }
+    }
+
+    var iNew = 101;
+    var kNew = 101;
+    function addcjfNew() {
+        $("#hynrNew").append('<tr id="hynrNew' + iNew + '">' +
+          '<td class="formValue"><input id="[' + iNew + '].wo' + '" name ="wo' + iNew + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].pc' + '" name ="pc' + iNew + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"> <select id="[' + iNew + '].gx" name ="gx' + iNew + '" class="txtselect"   readonly="readonly"></select></td>' +
+          '<td class="formValue"><input type="color" id="[' + iNew + '].color' + '" name ="color' + iNew + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].scxap' + '" name ="scxap' + iNew + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].sccpybc' + '" name ="sccpybc' + iNew + '" maxlength=500 type="text" class="txt"   readonly="readonly"/></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].yqsl' + '" name ="yqsl' + iNew + '" maxlength=50 type="text" class="txt" value="0"   readonly="readonly"/></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].pbl' + '" name ="pbl' + iNew + '" maxlength=50 type="text" class="txt" value="0"  readonly="readonly" /></td>' +
+        '<td class="formValue"><input id="[' + iNew + '].wipyjkc' + '" name ="wipyjkc' + iNew + '" maxlength=50 type="text" class="txt" value="0" readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].sjsl' + '" name ="sjsl' + iNew + '" maxlength=50 type="text" class="txt" value="0" readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].sjwipkc' + '" name ="sjwipkc' + iNew + '" maxlength=50 type="text" class="txt" value="0"  readonly="readonly"/></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].cy' + '" name ="cy' + iNew + '" maxlength=50 type="text" class="txt" value="0"  readonly="readonly"/></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].js' + '" name ="js' + iNew + '" maxlength=50 type="text" class="txt"  readonly="readonly" /></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].zrr' + '" name ="zrr' + iNew + '" maxlength=50 type="text" class="txt"   readonly="readonly"/></td>' +
+          '<td class="formValue"><input id="[' + iNew + '].zrdate' + '" name ="zrdate' + iNew + '" maxlength=50 type="text" class="txt" onclick=\"WdatePicker({ dateFmt: \'yyyy-MM-dd\' })\"   readonly="readonly"/></td>' +
+                                     '</tr>');
+        BindDropItem("select[name='gx" + iNew + "']", "工序", "工序");
+        iNew++;
+    }
+    function addcjfaqNew() {
+        $("#bcsxNew").append('<tr id="bcsxNew' + kNew + '">' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + kNew + '].nr' + '" name ="nr' + kNew + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + kNew + '].zrrR' + '" name ="zrrR' + kNew + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + kNew + '].zrdateR' + '" name ="zrdateR' + kNew + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + kNew + '].zxjg' + '" name ="zxjg' + kNew + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                     '</tr>');
+        kNew++;
+    }
+
+    function setScqkNew(OldKeyValue) {
+        AjaxJson("/MFG/MFG_SCLH/SetSgqk", { KeyValue: OldKeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjfNew();
+                }
+                var wo = $("input[name = 'wo" + (j+100) + "']");
+                if (wo.attr('id')) {
+                    var value = $.trim(data[j].wo).replace("&nbsp;", "");
+                    wo.val(value);
+                }
+                var pc = $("input[name = 'pc" + (j + 100) + "']");
+                if (pc.attr('id')) {
+                    var value = $.trim(data[j].pc).replace("&nbsp;", "");
+                    pc.val(value);
+                }
+                var gx = $("select[name = 'gx" + (j + 100) + "']");
+                if (gx.attr('id')) {
+                    var value = $.trim(data[j].gx).replace("&nbsp;", "");
+                    gx.val(value);
+                }
+                var color = $("input[name = 'color" + (j + 100) + "']");
+                if (color.attr('id')) {
+                    var value = $.trim(data[j].color).replace("&nbsp;", "");
+                    color.val(value);
+                }
+                var pbl = $("input[name = 'pbl" + (j + 100) + "']");
+                if (pbl.attr('id')) {
+                    var value = $.trim(data[j].pbl).replace("&nbsp;", "");
+                    pbl.val(value);
+                }
+                var scxap = $("input[name = 'scxap" + (j + 100) + "']");
+                if (scxap.attr('id')) {
+                    var value = $.trim(data[j].scxap).replace("&nbsp;", "");
+                    scxap.val(value);
+                }
+                var sccpybc = $("input[name = 'sccpybc" + (j + 100) + "']");
+                if (sccpybc.attr('id')) {
+                    var value = $.trim(data[j].sccpybc).replace("&nbsp;", "");
+                    sccpybc.val(value);
+                }
+                var yqsl = $("input[name = 'yqsl" + (j + 100) + "']");
+                if (yqsl.attr('id')) {
+                    var value = $.trim(data[j].yqsl).replace("&nbsp;", "");
+                    yqsl.val(value);
+                }
+                var wipyjkc = $("input[name = 'wipyjkc" + (j + 100) + "']");
+                if (wipyjkc.attr('id')) {
+                    var value = $.trim(data[j].wipyjkc).replace("&nbsp;", "");
+                    wipyjkc.val(value);
+                }
+                var sjsl = $("input[name = 'sjsl" + (j + 100) + "']");
+                if (sjsl.attr('id')) {
+                    var value = $.trim(data[j].sjsl).replace("&nbsp;", "");
+                    sjsl.val(value);
+                }
+                var sjwipkc = $("input[name = 'sjwipkc" + (j + 100) + "']");
+                if (sjwipkc.attr('id')) {
+                    var value = $.trim(data[j].sjwipkc).replace("&nbsp;", "");
+                    sjwipkc.val(value);
+                }
+                var cy = $("input[name = 'cy" + (j + 100) + "']");
+                if (cy.attr('id')) {
+                    var value = $.trim(data[j].cy).replace("&nbsp;", "");
+                    cy.val(value);
+                }
+                var js = $("input[name = 'js" + (j + 100) + "']");
+                if (js.attr('id')) {
+                    var value = $.trim(data[j].js).replace("&nbsp;", "");
+                    js.val(value);
+                }
+                var zrr = $("input[name = 'zrr" + (j + 100) + "']");
+                if (zrr.attr('id')) {
+                    var value = $.trim(data[j].zrr).replace("&nbsp;", "");
+                    zrr.val(value);
+                }
+                var zrdate = $("input[name = 'zrdate" + (j + 100) + "']");
+                if (zrdate.attr('id')) {
+                    var value = $.trim(formatDate(data[j].zrdate, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    zrdate.val(value);
+                }
+            });
+
+        });
+    }
+    function SetAqqkNew(OldKeyValue) {
+        AjaxJson("/MFG/MFG_SCLH/SetAqqk", { KeyValue: OldKeyValue }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjfaqNew();
+                }
+                var nr = $("input[name = 'nr" + (j + 100) + "']");
+                if (nr.attr('id')) {
+                    var value = $.trim(data[j].nr).replace("&nbsp;", "");
+                    nr.val(value);
+                }
+                var zrrR = $("input[name = 'zrrR" + (j + 100) + "']");
+                if (zrrR.attr('id')) {
+                    var value = $.trim(data[j].zrrR).replace("&nbsp;", "");
+                    zrrR.val(value);
+                }
+                var zrdateR = $("input[name = 'zrdateR" + (j + 100) + "']");
+                if (zrdateR.attr('id')) {
+                    var value = $.trim(formatDate(data[j].zrdateR, 'yyyy-MM-dd')).replace("&nbsp;", "");
+                    zrdateR.val(value);
+                }
+                var zxjg = $("input[name = 'zxjg" + (j + 100) + "']");
+                if (zxjg.attr('id')) {
+                    var value = $.trim(data[j].zxjg).replace("&nbsp;", "");
+                    zxjg.val(value);
+                }
+            });
+
+        });
+    }
+</script>
+<style>
+
+    .form .formTitle {
+    background: #caefc1;
+    text-align: right;
+    border-top: 1px solid #040404;
+    border-left: 1px solid #151414;
+    border-bottom: 1px solid #101010;
+    padding: 0px;
+    margin: 0px;
+    height: 24px;
+    white-space: nowrap;
+    font-weight: normal;
+    padding-right: 15px;
+    padding-left: 5px;
+    width: 90px;
+}
+    .form .formValue {
+    padding: 0px;
+    width: auto;
+    height: 24px;
+    border: 1px solid #0c0c0c;
+    text-align: left;
+    padding-right: 2px;
+    background-color: #fff;
+}
+</style>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <td style="color:red;font-weight:bold;text-align:left;font-size:20px" colspan="4"><span id="zrpc" style="font-size:20px"></span>排产计划执行结果</td>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                <table class="form" id="hynrNew" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:left;width:8%">工单</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">件码</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">工序</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">色标</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">设备安排</th>
+                        <th class='formTitle ' style="text-align:left;width:20%">排产内容</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">要求生产数量</th>
+                        <th class='formTitle ' style="text-align:left;width:3%;color:red">排产率</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">预计WIP库存</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">实际生产数量</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">实际WIP库存</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">差异</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">解释</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">责任人</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">日期</th>
+                    </tr>
+                    <tr id="hynrNew100">
+                        <td class="formValue">
+                            <input id="[100].wo" name="wo100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].pc" name="pc100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <select id="[100].gx" name="gx100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].color" name="color100" maxlength=50 type="color" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].scxap" name="scxap100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].sccpybc" name="sccpybc100" maxlength=500 type="text" class="txt" datacol="yes" err="排产内容" checkexpession="NotNull" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].yqsl" name="yqsl100" maxlength=50 type="text" class="txt" value="0" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].pbl" name="pbl100" maxlength=50 type="text" class="txt" value="0" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].wipyjkc" name="wipyjkc100" maxlength=50 type="text" class="txt" value="0" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].sjsl" name="sjsl100" maxlength=50 type="text" class="txt" value="0" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].sjwipkc" name="sjwipkc100" maxlength=50 type="text" class="txt" value="0" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].cy" name="cy100" maxlength=50 type="text" class="txt" value="0" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].js" name="js100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].zrr" name="zrr100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].zrdate" name="zrdate100" maxlength=50 type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" readonly="readonly" />
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td style="color:red;font-weight:bold;text-align:left;font-size:20px" colspan="4"><span id="zrts" style="font-size:20px"></span>特殊要求事项执行结果</td>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                <table class="form" id="bcsxNew" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:left;width:50%">内容</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">责任人</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">日期</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">执行结果</th>
+                    </tr>
+                    <tr id="bcsxNew100">
+                        <td class="formValue">
+                            <input id="[100].nr" name="nr100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].zrrR" name="zrrR100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].zrdateR" name="zrdateR100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[100].zxjg" name="zxjg100" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td style="color:red;font-weight:bold;text-align:left;background-color:brown;width:100%" colspan="4"></td>
+        </tr>
+
+        <tr>
+            <td style="color:red;font-weight:bold;text-align:left;font-size:20px" colspan="4"><span id="jrpc" style="font-size:20px"></span>排产计划</td>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                <table class="form" id="hynr" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:left;width:8%">工单</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">件码</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">工序</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">色标</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">设备安排</th>
+                        <th class='formTitle ' style="text-align:left;width:20%">排产内容</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">要求生产数量</th>
+                        <th class='formTitle ' style="text-align:left;width:3%;color:red">排产率</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">预计WIP库存</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">解释</th>
+                        <th class='formTitle ' style="text-align:left;width:5%">责任人</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">日期</th>
+                    </tr>
+                    <tr id="hynr0">
+                        <td class="formValue">
+                            <input id="[0].wo" name="wo0" maxlength=50 type="text" class="txt"  readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].pc" name="pc0" maxlength=50 type="text" class="txt"  readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <select id="[0].gx" name="gx0" maxlength=50 type="text" class="txt"  readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].color" name="color0" maxlength=50 type="color" class="txt"  readonly="readonly"/>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].scxap" name="scxap0" maxlength=50 type="text" class="txt"  readonly="readonly"/>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].sccpybc" name="sccpybc0" maxlength=500 type="text" class="txt" datacol="yes" err="排产内容" checkexpession="NotNull" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].yqsl" name="yqsl0" maxlength=50 type="text" class="txt" value="0" readonly="readonly" />
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].pbl" name="pbl0" maxlength=50 type="text" class="txt" value="0"  readonly="readonly"/>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].wipyjkc" name="wipyjkc0" maxlength=50 type="text" class="txt" value="0"  readonly="readonly"/>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].js" name="js0" maxlength=50 type="text" class="txt" readonly="readonly"/>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].zrr" name="zrr0" maxlength=50 type="text" class="txt" readonly="readonly"/>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].zrdate" name="zrdate0" maxlength=50 type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"  readonly="readonly"/>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td style="color:red;font-weight:bold;text-align:left;font-size:20px" colspan="4"><span id="jrts" style="font-size:20px"></span>特殊要求事项</td>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                <table class="form" id="bcsx" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:left;width:50%">内容</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">责任人</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">日期</th>
+                        <th class='formTitle ' style="text-align:left;width:10%">执行结果</th>
+                    </tr>
+                    <tr id="bcsx0">
+                        <td class="formValue">
+                            <input id="[0].nr" name="nr0" maxlength=50 type="text" class="txt" readonly="readonly"/>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].zrrR" name="zrrR0" maxlength=50 type="text" class="txt" readonly="readonly"/>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].zrdateR" name="zrdateR0" maxlength=50 type="text" class="txt"  readonly="readonly"/>
+                        </td>
+                        <td class="formValue">
+                            <input id="[0].zxjg" name="zxjg0" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

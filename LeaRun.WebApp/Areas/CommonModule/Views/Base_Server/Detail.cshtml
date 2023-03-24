@@ -1,0 +1,55 @@
+@model LeaRun.Entity.Base_Server
+@{
+    ViewBag.Title = "Base_Server[服务器数据]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue =  '@Model.id';
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/CommonModule/Base_Server/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>服务器IP：</th>
+            <td class='formValue' colspan="3">
+                <label id="serverip" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>数据类型：</th>
+            <td class='formValue'>
+                <label id="dbtype" />
+            </td>
+            <th class='formTitle required'>数据名称：</th>
+            <td class='formValue'>
+                <label id="servername" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>账户：</th>
+            <td class='formValue'>
+                <label id="username" />
+            </td>
+            <th class='formTitle required'>密码：</th>
+            <td class='formValue'>
+                <label id="pwd" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="remake" style="height:100px;" class="txt" readonly="readonly"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

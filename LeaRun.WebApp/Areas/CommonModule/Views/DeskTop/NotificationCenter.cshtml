@@ -1,0 +1,110 @@
+﻿@{
+    ViewBag.Title = "通知中心";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        $("#messageid").parents("body").css("background", "#fff");
+        InitData();
+    });
+
+    function InitData() {
+        LoadMessage("messageid");
+        setTimeout("InitData();", 2000);
+    }
+
+    //通知
+    function LoadMessage(id) {
+        AjaxJsonHttpRequest("/CommonModule/DeskTop/DisplayMessage", { count: 100 }, function (data) {
+            $("#" + id).html('');
+            for (var i = 0; i < data.rows.length; i++) {
+                //if (i % 2 == 0) {
+                //    $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px; background-color: #eee;\">" + (i + 1) + "、" + data.rows[i].bt + "<img src=\"/Content/Images/Icon16/new.png\" style=\"padding-bottom: 3px; vertical-align: middle; margin-left: 10px;\" /></div>");
+                //} else {
+                //    $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px;\">" + (i + 1) + "、" + data.rows[i].bt + "<img src=\"/Content/Images/Icon16/new.png\" style=\"padding-bottom: 3px; vertical-align: middle; margin-left: 10px;\" /></div>");
+                //}
+
+                html = '<li title=\"\" style=\"cursor:pointer\"><div class="col1"><div class="cont"><div class="cont-col1"><div class="label label-sm label-success"><i class="fa fa-bell-o"></i></div></div><div class="cont-col2"><div class="desc">' + data.rows[i].bt + '</div></div></div></div><div class="col2"><div class="date">' + data.rows[i].RDT.substring(0, 10) + '</div></div></li>';
+
+                $("#" + id).append(html);
+            }
+        });
+    }
+
+    //查看邮件
+    function LookEmail(path) {
+        lcDialog(path, "LookEmail", "查看邮件", 800, 500, function () {
+            AjaxJson("/CommonModule/DeskTop/DealMessageReaded", { emailDoc: path }, function () { });
+        });
+    }
+    //查看通知
+    function LookInformation(path) {
+        lcDialog(path, "LookInformation", "查看通知", 800, 500, function () {
+            AjaxJson("/CommonModule/DeskTop/DealMessageReaded", { emailDoc: path }, function () { });
+        });
+    }
+    //处理申请流程
+    function DealApply(path) {
+        lcDialog(path, "DealApply", "查看审批", 800, 500, function () {
+            AjaxJson("/CommonModule/DeskTop/DealMessageReaded", { emailDoc: path }, function () { });
+        });
+    }
+    //查看月计划
+    function LookPlanMonth(path) {
+        lcDialog(path, "LookPlanMonth", "月计划任务汇报明细", 900, 500, function () {
+            AjaxJson("/CommonModule/DeskTop/DealMessageReaded", { emailDoc: path }, function () { });
+        });
+    }
+    //查看整改通知
+    function LookZgtz(path) {
+        lcDialog(path, "LookZgtz", "整改通知明细", 900, 600, function () {
+            AjaxJson("/CommonModule/DeskTop/DealMessageReaded", { emailDoc: path }, function () { });
+        });
+    }
+    //查看整改回执
+    function LookZghz(path) {
+        lcDialog(path, "LookZghz", "整改回执明细", 900, 600, function () {
+            AjaxJson("/CommonModule/DeskTop/DealMessageReaded", { emailDoc: path }, function () { });
+        });
+    }
+    //查看审批通知
+    function LookExamine(path) {
+        openDialog(path, "LookExamine", "文件审批", 980, 600, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+</script>
+<style>
+    a{
+        text-decoration:none;
+        color:#82949a;
+    }
+    a:hover {
+        text-decoration: none;
+        color:rgb(54, 198, 211);
+    }
+    a:visited {
+        text-decoration: none;
+        color:rgb(54, 198, 211);
+    }
+    a:active {
+        text-decoration: none;
+        color:rgb(54, 198, 211);
+    }
+    a:focus {
+        text-decoration: none;
+        color:rgb(54, 198, 211);
+    }
+</style>
+
+@*<div class="layoutPanel layout-center">
+    <div class="box">
+        <div>
+            <div id="messageid" class="box-content" style="overflow: auto; height: 280px; width: 98%;">
+            </div>
+        </div>
+    </div>
+</div>*@
+<div class="scroller" style="height:300px;" data-always-visible="1" data-rail-visible1="0" data-handle-color="#D7DCE2">
+    <ul class="feeds" id="messageid"></ul>
+</div>

@@ -1,0 +1,459 @@
+﻿
+<!DOCTYPE html>
+<!--[if IE 8]> <html class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html>
+<!--<![endif]-->
+<head>
+    <title>综合行政平台</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome-animation.min.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-switch/css/bootstrap-switch.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Scripts/bootstrap-tour/bootstrap-tour.css" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <link href="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2-bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/morris/morris.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.css" rel="stylesheet" type="text/css" />
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="~/Content/Metronic/global/css/components.css" rel="stylesheet" id="style_components" type="text/css" />
+    <link href="~/Content/Metronic/global/css/plugins.min.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- BEGIN PAGE LEVEL STYLES -->
+    @*
+        <link href="~/Content/Metronic/apps/css/todo-2.min.css" rel="stylesheet" type="text/css" />
+        <link href="~/Content/Metronic/pages/css/profile.min.css" rel="stylesheet" type="text/css" />*@
+    <!-- END PAGE LEVEL STYLES -->
+    <!-- BEGIN THEME LAYOUT STYLES -->
+    <link href="~/Content/Metronic/layouts/layout2/css/layout.css" rel="stylesheet" type="text/css" />
+    <!--<link href="~/Content/Metronic/layouts/layout2/css/themes/grey.css" rel="stylesheet" type="text/css" id="style_color" />-->
+    <link href="~/Content/Metronic/layouts/layout2/css/themes/blue.css" rel="stylesheet" type="text/css" id="style_color" />
+    <link href="~/Content/Metronic/layouts/layout2/css/custom.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME LAYOUT STYLES -->
+    <link rel="shortcut icon" href="~/Content/Metronic/Custom/images/favicon.ico" />
+
+    @*
+        <link href="~/Content/Styles/learunui-startmenu.css" rel="stylesheet" />
+        <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />*@
+    <link href="~/Content/Metronic/Custom/jqgrid/ui.jqgrid.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/Custom/StyleSheetCustom.css" rel="stylesheet" type="text/css" />
+    <style>
+        .theme-panel .tour {
+            top: 10px;
+            right: 2px;
+            height: 40px;
+            width: 40px;
+            border-radius: 50% !important;
+            cursor: pointer;
+            position: absolute;
+            text-align: center;
+            background-color: #fff;
+        }
+
+            .theme-panel .tour i {
+                position: relative;
+                top: 12px;
+                font-size: 20px;
+                color: #9fb3ca;
+            }
+
+        .popover-title {
+            background-color: #17C4BB;
+            color: #fff;
+            border-bottom: 0px solid #ebebeb;
+            border-radius: 0;
+        }
+    </style>
+</head>
+
+<body class="page-container-bg-solid" style="position:absolute!important;top:0;left:0;right:0;bottom:0;overflow-y:auto;">
+    <div class="page-container">
+        <div class="page-content-wrapper">
+            <div class="page-content" style="margin-left:0!important;padding:10px;">
+                <div class="row" >
+                    <div class="col-xs-2">
+                        <div class="input-icon right">
+                            <select id="keywordsyear" class="form-control"></select>
+                        </div>
+                    </div>
+                    <div class="col-xs-2">
+                        <div class="input-icon right">
+                            <select id="keywordsmounth" class="form-control"></select>
+                        </div>
+                    </div>
+                    
+                    <div class="col-xs-2">
+                        <div class="input-group">
+                            <select id="keywordstype" class="form-control"></select>
+                            <span class="input-group-btn">
+                                <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top:10px">
+                    <div class="col-md-6">
+                        <div class="todo-ui">
+                            <div class="todo-content">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light " id="kpitb">
+                                            <div class="portlet-body" style="margin:0 auto;">
+                                                <div id="echarts_bar30" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="todo-ui">
+                            <div class="todo-content">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light " id="kpitb">
+                                            <div class="portlet-body" style="margin:0 auto;">
+                                                <div id="echarts_bar31" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="todo-ui">
+                            <div class="todo-content">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light " id="kpitb">
+                                            <div class="portlet-body" style="margin:0 auto;">
+                                                <div id="echarts_bar32" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="todo-ui">
+                            <div class="todo-content">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light " id="kpitb">
+                                            <div class="portlet-body" style="margin:0 auto;">
+                                                <div id="echarts_bar33" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+              
+                  
+                        <div class="col-xs-2">
+                            <div class="input-group">
+                                <select id="jichuang" class="form-control"></select>
+                                <span class="input-group-btn">
+                                    <button id="btnSearch" onclick="btn_Searchxxx()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </span>
+                            </div>
+                        </div>
+                
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="todo-ui">
+                                <div class="todo-content">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="portlet light " id="kpitb">
+                                                <div class="portlet-body" style="margin:0 auto;">
+                                                    <div id="echarts_bar34" style="height:382px;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        </div>
+
+                 
+
+
+                    </div>
+            </div>
+        </div>
+    </div>
+    <!-- END CONTAINER -->
+    <!--[if lt IE 9]>
+    <script src="~/Content/Metronic/global/plugins/respond.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/excanvas.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/ie8.fix.min.js"></script>
+    <![endif]-->
+    <!-- BEGIN CORE PLUGINS -->
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/js.cookie.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-slimscroll/jquery.slimscroll.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.blockui.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js" type="text/javascript"></script>
+    <script src="~/Content/Scripts/bootstrap-tour/bootstrap-tour.js" type="text/javascript"></script>
+    <!-- END CORE PLUGINS -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <script src="~/Content/Metronic/Custom/jqgrid/i18n/grid.locale-cn.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/Custom/jqgrid/jquery.jqGrid.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.sparkline.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/jquery.validate.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/additional-methods.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/select2/js/select2.full.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/moment.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/morris/morris.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/morris/raphael-min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.waypoints.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.counterup.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/amcharts.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/serial.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/pie.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/radar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/light.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/patterns.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/chalk.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/ammap.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/maps/js/worldLow.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amstockcharts/amstock.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/horizontal-timeline/horizontal-timeline.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.resize.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.categories.min.js" type="text/javascript"></script>
+
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-gl.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-ecStat.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-dataTool.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-bmap.min.js"></script>
+    <script src="~/Content/Scripts/echarts/echartsNew/echarts-simplex.js"></script>
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL SCRIPTS -->
+    <script src="~/Content/Metronic/global/scripts/app.js" type="text/javascript"></script>
+    <!-- END THEME GLOBAL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <script src="~/Content/Metronic/apps/scripts/todo-2.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/pages/scripts/profile.min.js" type="text/javascript"></script>
+    <!--<script src="~/Content/Metronic/pages/scripts/charts-amcharts.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/pages/scripts/charts-echarts.js" type="text/javascript"></script>-->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/layouts/layout2/scripts/layout.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/layout2/scripts/demo.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-sidebar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-nav.min.js" type="text/javascript"></script>
+    <!-- END THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/Scripts/scrollbar/scrollbar.js"></script>
+    <script src="~/Content/Scripts/Index.js"></script>
+    <script src="~/Content/Scripts/echart-framework.js"></script>
+
+    <script>
+        var datas = new Array();
+        function Lietr (title, subtext, data, iCount) {
+            datas[iCount] = MyECharts.ChartDataFormate.FormatGroupData(data, 'line');
+            var option = {
+                title: {
+                    text: title || '',
+                    subtext: subtext || ''
+                },
+                legend: {
+                    data: datas[iCount].legend,
+                    y: 'bottom'
+                },
+                tooltip: {
+                    show: true,
+                    trigger: 'axis',//是否将所有的提示框整合到一起
+                    formatter: function (data) {
+                        debugger
+                        var res = data[0].name + '号<br/>'
+                        for (var i = 0, length = datas[iCount].series.length; i < length; i++) {
+                            res += datas[iCount].series[i].name + '：'
+                                + datas[iCount].series[i].data[datas[iCount].category.indexOf(data[0].name)] + '<br/>';
+                        }
+                        res += datas[iCount].series[1].otherA[datas[iCount].category.indexOf(data[0].name)] + '<br/>';
+                        //return data[0].name + '</br>目标合格率：' + data[0].tqrate + '</br>实际合格率：' + data[0].aqrate + '</br>反馈内容：' + data[0].OtherA;
+                        return res;
+                    },
+                    position: function (point, params, dom, rect, size) {
+                        //其中point为当前鼠标的位置，size中有两个属性：viewSize和contentSize，分别为外层div和tooltip提示框的大小
+                        var x = point[0];//
+                        var y = point[1];
+                        var viewWidth = size.viewSize[0];
+                        var viewHeight = size.viewSize[1];
+                        var boxWidth = size.contentSize[0];
+                        var boxHeight = size.contentSize[1];
+                        var posX = 0;//x坐标位置
+                        var posY = 0;//y坐标位置
+
+                        if (x < boxWidth) {//左边放不开
+                            posX = 5;
+                        } else {//左边放的下
+                            posX = x - boxWidth;
+                        }
+
+                        if (y < boxHeight) {//上边放不开
+                            posY = 5;
+                        } else {//上边放得下
+                            posY = y - boxHeight;
+                        }
+
+                        return [posX, posY];
+
+                    }
+                },
+                toolbox: {
+                    show: true,
+                    feature: {
+                        mark: { show: true },
+                        dataView: { show: true, readOnly: false },
+                        magicType: { show: true, type: ['line', 'bar'] },
+                        restore: { show: true },
+                        saveAsImage: { show: true }
+                    }
+                },
+                xAxis: [
+                {
+                    type: 'category',
+                    data: datas[iCount].category,
+                    boundaryGap: false,//是否在竖线上显示
+                    //显示网格线
+                    splitLine:{
+                        show:true
+                    }
+                }
+                ],
+                yAxis: [
+                {
+                    type: 'value'
+                }
+                ],
+                series: datas[iCount].series
+            };
+            return option;
+        }
+        var keywordsyear = "";
+        var keywordsmounth = "";
+        var keywordstype = "";
+        var jichuang = "";
+        $(function () {
+            $.jgrid.defaults.styleUI = "Bootstrap";
+            var myDate = new Date();
+            BindDropItem("#keywordsyear", "年度",  "==年份==" );
+            BindDropItem("#keywordsmounth", "月度", "==月份==");
+            BindDropItem("#keywordstype", "效率资源分类", "==分类==");
+            BinDingItemsJsonToQuery("#jichuang", "==选择==", "机床");
+            $("#jichuang").val("五轴（巨浪）");
+           
+            $("#keywordsyear").val(myDate.getFullYear());
+            $("#keywordsmounth").val(myDate.getMonth()+1);
+            $("#keywordstype").val("CW");
+            keywordsyear = $("#keywordsyear").val();
+            keywordsmounth = $("#keywordsmounth").val();
+            keywordstype = $("#keywordstype").val();
+            jichuang = $("#Jichuang").val;
+           
+            LoadChart();
+        });
+        function LoadChart()
+        {
+            GetCommonViewChart("/OA/OA_ZYGL/", "echarts_bar30", 1, 'GetSCXViewEChartData', '生产线合格率曲线图', '%');
+            GetCommonViewChart("/OA/OA_ZYGL/", "echarts_bar31", 2, 'GetSCXLViewEChartData', '生产线生产效率曲线图', '%');
+            GetCommonViewChart("/OA/OA_ZYGL/", "echarts_bar32", 3, 'GetJHWCViewEChartData', '生产线计划完成效率曲线图', '%');
+            GetCommonViewChart("/OA/OA_ZYGL/", "echarts_bar33", 4, 'GetSBSYXViewEChartData', '生产线设备使用效率曲线图', '%');
+            
+            //GetCommonViewChart("/OA/OA_ZYGL/", "echarts_bar34", 5, 'GetSBYXViewEChartData', '生产设备有效使用率曲线图', '%', jichuang);
+        }
+
+        //下拉框
+        function BinDingItemsJsonToQuery(ControlId, Memo, queryName) {
+            debugger
+            $(ControlId).html("");
+            if (!IsNullOrEmpty(Memo)) {
+                $(ControlId).append("<option value=''>" + Memo + "</option>");
+            }
+            AjaxJson('/OA/OA_ZYGL/BinDingItemsJsonToQuery', {  }, function (data) {
+                debugger
+                for (var i = 0; i < data.length; i++) {
+                    $(ControlId).append($("<option></option>").html(data[i].value));
+                }
+                Loading(false);
+            });
+        }
+
+
+
+        //搜索
+        function btn_Search() {
+            keywordsyear = $("#keywordsyear").val();
+            keywordsmounth = $("#keywordsmounth").val();
+            keywordstype = $("#keywordstype").val();
+            jichuang = $("#jichuang").val();
+            debugger
+            $.jgrid.defaults.styleUI = "Bootstrap";
+            LoadChart();
+        }
+
+
+        function LoadChartxxx() {
+
+            GetCommonViewChart("/OA/OA_ZYGL/", "echarts_bar34", 5, 'GetSBYXViewEChartData', '生产设备有效使用率曲线图', '%', jichuang);
+        }
+
+
+        //搜索
+        function btn_Searchxxx() {
+     
+            jichuang = $("#jichuang").val();
+            debugger
+            $.jgrid.defaults.styleUI = "Bootstrap";
+            LoadChartxxx();
+        }
+
+
+
+        function GetCommonViewChart(DZ,controlId, iCount, controlMenthod,title,unit,jichuang) {
+            AjaxJson(DZ + controlMenthod, { keywordsyear: keywordsyear, keywordsmounth: keywordsmounth, keywordstype: keywordstype, jichuang: jichuang }, function (data) {
+                var opt1 = Lietr(keywordsyear + '年' + keywordsmounth + '月' + keywordstype + title, unit, data, iCount);
+                MyECharts.RenderChart(opt1, controlId);
+            });
+        }
+    </script>
+</body>
+</html>

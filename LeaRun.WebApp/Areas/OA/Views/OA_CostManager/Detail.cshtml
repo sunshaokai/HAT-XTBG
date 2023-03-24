@@ -1,0 +1,67 @@
+@{
+    ViewBag.Title = "OA_CostManager[费用管理]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_CostManager/SetFormNew", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['PayDate'] = formatDate(data['PayDate'], 'yyyy-MM-dd');
+                data['InsuranceEndDate'] = formatDate(data['InsuranceEndDate'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+          
+            <th class='formTitle '>车牌号：</th>
+            <td class='formValue'>
+                <label id="LicensePlateNumName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>费用名称：</th>
+            <td class='formValue'>
+                <label id="CostNameNew" />
+            </td>
+            <th class='formTitle '>交费日期：</th>
+            <td class='formValue'>
+                <label id="PayDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>交费金额：</th>
+            <td class='formValue'>
+                <label id="PayAmount" />
+            </td>
+            <th class='formTitle '>收费单位：</th>
+            <td class='formValue'>
+                <label id="ReceiveDepart" />
+            </td>
+        </tr>
+        <tr>
+           
+            <th class='formTitle '>经手人：</th>
+            <td class='formValue'>
+                <label id="PlayPerson"/>
+            </td>
+            <th class='formTitle '>保险到期日期：</th>
+            <td class='formValue'><label id="InsuranceEndDate" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>用车事由：</th>
+            <td class='formValue' colspan="3">
+                <label id="Remark" />
+            </td>
+        </tr>
+    </table>
+</form>

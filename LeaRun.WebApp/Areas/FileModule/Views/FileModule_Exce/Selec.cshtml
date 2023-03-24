@@ -1,0 +1,199 @@
+﻿@{
+    ViewBag.Title = "资料上传查看";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var Nams = "";
+    var avg = 0;
+    var groupName =
+    $(function () {
+        BindDropItem("#groups", "组别", "==请选择==");
+
+        $("#groups").change(function () {
+            groupName = $(this).find("option:selected").text()
+        })
+    })
+
+    function btn_Search() {
+        if ($("#groups").val() == "") {
+            tipDialog("组别不能为空！", 3, "-1");
+            return false;
+        }
+
+        $(".table_content").remove();
+        $("#row1").empty();
+        $("#row2").empty();
+        $("#row3").empty();
+        AjaxJson("/FileModule/FileModule_Exce/CreateMain", { groupId: $("#groups").val() }, function (data) {
+            debugger;
+            if (data.Code == 0) {
+                $("#row1").append("<td style='height:45px;width:800px;background-color:red' align='center'> <strong style='color:yellow'>暂无数据！</strong></td>");
+                return;
+            }
+            $("#row1").append("<td colspan='" + data.Code + 1 + "' style='height:45px;width:100%;background-color:red' align='center'> <strong style='color:yellow'>" + groupName + "</strong></td>");
+            $("#row2").append("<td style='text-align:center;line-height:45px; height:45px; width:150px;'>设备名称</td>" + data.Message);
+            $("#row3").append(" <td style='text-align:center;line-height:45px;height:45px; width:150px;'>设备操作相关课程</td><td style='text-align:center;line-height:45px;height:45px;' colspan='" + data.Code + "'>基础课程代号</td>");
+            AjaxJson("/FileModule/FileModule_Exce/CreateContent", { groupId: $("#groups").val() }, function (data) {
+                debugger;
+                $("#table_main").append(data.Message);
+            });
+        });
+        //$.ajax({
+        //    type: "POST",
+        //    dataType: "json",
+        //    url: "/FileModule/FileModule_Exce/CreateMain?groupId=" + $("#groups").val() + "&rnd=" + new Date().getTime(),
+        //    success: function (data) {
+        //        if (data.Code == 0) {
+        //            $("#row1").append("<td style='height:45px;width:100%;background-color:red' align='center'> <strong style='color:yellow'>暂无数据！</strong></td>");
+        //            return;
+        //        }
+        //        alert(data.Message);
+        //        $("#row1").append("<td colspan='" + data.Code + 1 + "' style='height:45px;width:100%;background-color:red' align='center'> <strong style='color:yellow'>" + groupName + "</strong></td>");
+        //        $("#row2").append("<td style='text-align:center;line-height:45px; height:45px; width:150px;'>设备名称</td>" + data.Message);
+        //        $("#row3").append(" <td style='text-align:center;line-height:45px;height:45px; width:150px;'>设备操作相关课程</td><td style='text-align:center;line-height:45px;height:45px;' colspan='" + data.Code + "'>基础课程代号</td>");
+        //        $.ajax({
+        //            type: "POST",
+        //            dataType: "json",
+        //            url: "/FileModule/FileModule_Exce/CreateContent?groupId=" + $("#groups").val() + "&rnd=" + new Date().getTime(),
+        //            success: function (data) {
+        //                ("#table_main").append(data.Message);
+        //            }
+        //        });
+        //    }
+        //});
+
+        //$(".qkb").remove();
+        //$("#tbs").html("");
+        //$("#sbmc").html("");
+        //$("#kc").html("");
+
+        //AjaxJson("/FileModule/FileModule_Exce/SBMC", { groupId: $("#groups").val() }, function (row) {
+        //    debugger
+
+        //    if (row.Code <= 0) {
+        //        $("#tbs").append("<td  height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>暂无数据！</strong></td>");
+        //        return false;
+        //    }
+        //    var st = row.Code * 1 - 1;
+        //    var sum = row.Code * 1 + 1;
+
+
+
+        //    $("#tbs").append("<td colspan='" + sum + "' height='21' class='xl72' style='height:45px;width:389pt;background-color:red' align='center'> <strong style='color:yellow'>" + groupName + "</strong></td>");
+        //    $("#sbmc").append("<td colspan='1'  height='20' class='xl66' style='height:30.0pt'>设备名称</td>" + row.Message);
+        //    $("#kc").append(" <td height='20'  class='xl66' style='height:30.0pt'>设备操作相关课程</td><td height='20' colspan='" + st + "' class='xl66' style='height:30.0pt'>基础课程代号</td>");
+        //    AjaxJson("/FileModule/FileModule_Exce/SBCZKC", { num: $("#groups").val(), coun: row.Code, Name: $("#name").val(), JB: $("#opit").val() }, function (two) {
+        //        avg = row.Code;
+        //        $("#Sbcz").append(two.Message)
+
+        //    });
+        //    debugger
+        //    if ($(".mz130").html() != "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "0").html($(".mz130").html())
+        //        }
+        //    } else {
+        //    }
+        //    if ($(".mz131").html() != "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "1").html($(".mz131").html())
+        //        }
+        //    } else {
+
+        //    }
+        //    if ($(".mz132").html() != "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "2").html($(".mz132").html())
+        //        }
+        //    } else {
+        //    }
+        //    if ($(".mz133").html() != "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "3").html($(".mz133").html())
+        //        }
+        //    } else {
+        //    }
+        //    if ($(".mz134").html() != "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "4").html($(".mz134").html())
+        //        }
+        //    } else {
+        //    }
+        //    if ($(".mz135").html() != "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "5").html($(".mz135").html())
+        //        }
+        //    } else {
+        //    }
+        //    if ($(".mz136").html() != "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "6").html($(".mz136").html())
+        //        }
+        //    } else {
+        //    }
+        //    if ($(".mz137").html() != "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "7").html($(".mz137").html())
+        //        }
+        //    } else {
+        //    }
+        //    if ($(".mz138").html() != "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "8").html($(".mz138").html())
+        //        }
+        //    } else {
+        //    }
+        //    if ($(".mz139").html() == "--") {
+        //        for (var i = 0; i < 13; i++) {
+        //            $(".mz" + i + "9").html($(".mz139").html());
+        //        }
+        //    } else {
+        //    }
+        //});
+    }
+
+</script>
+
+<form action="#" id="form1" class="">
+
+    <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+        <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+            <div class="portlet-body">
+                <div class="row">
+                    <div class="col-xs-6">
+                    </div>
+                    <div class="col-xs-2">
+                        <span style="color:red; font-size:16px">选择组别、查询当前上传的资料</span>
+                    </div>
+                    <div class="col-xs-2">
+                        <select id="groups" typeof="text" class="form-control"></select>
+                    </div>
+                    <div class="col-xs-2">
+                        <div class="input-group">
+                            <span class="input-group-btn">
+                                <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                    @*<table align='center' border='1' cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse; table-layout:fixed; margin-left:5px; margin-top:10px' id="Sbcz">
+                            <tr height='21' width='400' id='tbs'></tr>
+                            <tr height='24' style='text-align:center' id='sbmc'> </tr>
+                            <tr height='24' style='text-align:center' id='kc'>  </tr>
+                        </table>*@
+
+                    <table id="table_main" cellspacing="0" cellpadding="0" border="1" style="background-color:white;">
+                        <tr id="row1"></tr>
+                        <tr id="row2"></tr>
+                        <tr id="row3"></tr>
+                    </table>
+                    <div id="gridPager"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</form>

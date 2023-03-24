@@ -1,0 +1,97 @@
+﻿@{
+    ViewBag.Title = "生产情况实时反馈";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var SonKeyValue = GetQuery('SonKeyValue');//主键
+    $(function () {
+        BindDropItem("#sfwc", "是否", "==请选择==");
+        var loadMessage = "@ViewData["loadMessage"]";
+        if (loadMessage != "") {
+            $("#fkContent").html(loadMessage);
+        }
+    })
+    function InoState() {
+        if ($("#Seatr").val() == "0") {
+            alert("请选择处理结果");
+            return false;
+        }
+        var ue = UE.getEditor('fkContent');
+        var fk = ue.getContent();//编辑器的带格式的内容
+        var sfwc = $("#sfwc").val();
+        AjaxJson("/MFG/MFG_JBMK/UpdateFK", {
+            KeyValue: KeyValue,
+            SonKeyValue: SonKeyValue,
+            sfwc: sfwc,
+            fk: fk
+        }, function (data) {
+            alert(data.Message);
+            window.top.opener = null;
+            window.top.open('', '_self');
+            window.top.close();
+        });
+    }
+  
+
+</script>
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+<style>
+  
+</style>
+<form action="#" id="formc" class="">
+    <!--加载进度条-->
+    <div id="loading_background" class="loading_background" style="display: none;"></div>
+    <div id="loading" onclick="Loading(false);" style="position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; z-index: 15000; overflow: hidden;display: none;">
+        <div class="sk-spinner sk-spinner-rotating-plane" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+        </div>
+
+    </div>
+    <table class="gridtable" align="center">
+       <tr>
+           <th class='formTitle '>是否完成：</th>
+           <td class='formValue'>
+               <select id="sfwc" class="txtselect" datacol="yes" err="是否完成" checkexpession="NotNull"></select>
+           </td>
+       </tr>
+         <tr>
+            <th>异常内容</th>
+        </tr>
+        <tr>
+            <td>
+                <textarea id="fkContent" style="width:100%;height:450px;"></textarea>
+            </td>
+        </tr>
+    </table>
+    <br>
+    <div style="text-align:center">
+        <input type="button" style="width:70px;height:30px;" value="提 交" onclick="InoState()" />
+    </div>
+</form>
+<script type="text/javascript">
+    var editor = new baidu.editor.ui.Editor({
+        UEDITOR_HOME_URL: '/Content/Scripts/ueditor/',//配置编辑器路径
+        iframeCssUrl: '/Content/Scripts/ueditor/themes/iframe.css',//样式路径
+        initialContent: '',//初始化编辑器内容
+        autoHeightEnabled: true,//高度自动增长
+        minFrameHeight: 1000//最小高度
+    });
+    editor.render('fkContent');
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+

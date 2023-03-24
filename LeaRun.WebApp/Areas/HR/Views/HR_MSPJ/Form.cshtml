@@ -1,0 +1,187 @@
+@{
+    ViewBag.Title = "HR_MSPJ[HR_MSPJ]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+       
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_MSPJ/SetForm", { KeyValue: KeyValue }, function (data) {
+                data["Starttime"] = formatDate(data["Starttime"], 'yyyy-MM-dd');
+                data['RSdate'] = formatDate(data['RSdate'], 'yyyy-MM-dd');
+                data['ZGdate'] = formatDate(data['ZGdate'], 'yyyy-MM-dd');
+                data['FSdate'] = formatDate(data['FSdate'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+
+        alert(na);
+        var postData = GetWebControls("#form1");
+        postData['RSms'] = 0;
+        postData['ZGms'] = 0;
+        postData['FSms'] = 0;
+        AjaxJson("/HR/HR_MSPJ/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>姓名：</th>
+            <td class='formValue'>
+                <input id="Name" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>面试岗位：</th>
+            <td class='formValue'>
+                <input id="ApDepartment" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>面试日期：</th>
+            <td class='formValue'>
+                <input id="Starttime" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" datacol="yes" err="面试日期" checkexpession="NotNull" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>来源：</th>
+            <td class='formValue' colspan="5">
+                <select id="Source" maxlength=50 type="text" class="txt"></select>
+            </td>
+        </tr>
+        <tr>
+            <th colspan="6"  height="30px">人事部面试部分</th>
+        </tr>
+        <tr>
+            <th class='formTitle '>求职态度：</th>
+            <td class='formValue'>
+                <input id="Jobattitude" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>教育背景：</th>
+            <td class='formValue'>
+                <input id="RSeducation" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>薪资要求：</th>
+            <td class='formValue'>
+                <input id="Salary" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>评分：</th>
+            <td class='formValue' colspan="5">
+                <input id="RSscore" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>人事部综合性评价：</th>
+            <td class='formValue' colspan="5">
+                <textarea id="RSevaluate" maxlength=50 type="text" class="txt" style="width:100%;height:100px;" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>人才录用意见：</th>
+            <td class='formValue'>
+                <input id="RSOpinion" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>签字：</th>
+            <td class='formValue'>
+                <input id="RSsign" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>日期：</th>
+            <td class='formValue'>
+                <input id="RSdate" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th colspan="6"  height="30px">用人部门面试部分</th>
+        </tr>
+        <tr>
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue' colspan="2">
+                <input id="Costcenter" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>评分：</th>
+            <td class='formValue' colspan="2">
+                <input id="ZGscore" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>用人部门综合评价：</th>
+            <td class='formValue' colspan="5">
+                <textarea id="ZGevaluate" maxlength=50 type="text" class="txt" style="width:100%;height:100px;" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>人才录用意见：</th>
+            <td class='formValue'>
+                <input id="ZGOpinion" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>签字：</th>
+            <td class='formValue'>
+                <input id="ZGsign" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>日期：</th>
+            <td class='formValue'>
+                <input id="ZGdate" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>总分：</th>
+            <td class='formValue' colspan="5">
+                <input id="Totalscore" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th colspan="6"  height="30px">复试评价及拟用意见</th>
+        </tr>
+        <tr>
+            <th class='formTitle '>复试综合评价：</th>
+            <td class='formValue' colspan="5">
+                <textarea id="FSevaluate" maxlength=50 type="text" class="txt" style="width:100%;height:100px;" readonly="readonly"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>根据人事及用人部门意见：拟：</th>
+            <td class='formValue' colspan="5">
+                <input id="FSOpinion" maxlength=2000 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>适合部门：</th>
+            <td class='formValue'>
+                <input id="Fitdepartment" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>适合岗位：</th>
+            <td class='formValue'>
+                <input id="Fitpost" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>成本中心：</th>
+            <td class='formValue'>
+                <input id="FScostcenter" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>签字：</th>
+            <td class='formValue' colspan="2">
+                <input id="FSsign" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>日期：</th>
+            <td class='formValue' colspan="2">
+                <input id="FSdate" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+    </table>
+</form>

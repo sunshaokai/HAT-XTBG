@@ -1,0 +1,281 @@
+﻿@{
+    ViewBag.Title = "交接班界面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var SonKeyValue = GetQuery('SonKeyValue');//主键
+    var year = GetQuery('year');
+    var ofer = GetQuery('ofer');
+    $(function () {
+        BindDropItem("select[name='gongxu0']", "工序", "工序");
+        InitControl();
+    });
+    var i = 1;
+    function addcjf()
+    {
+        $("#cnqk").append('<tr id="tr' + i + '">' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].rynr' + '" name ="rynr' + i + '"  readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+
+                                        '</td>' +
+                                            '<td class="formValue"> <select id="[' + i + '].gongxu" readonly="readonly"  name ="gongxu' + i + '" class="txtselect" ></select></td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].shebei' + '" name ="shebei' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].partcode' + '" name ="partcode' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                           '<td class="formValue">' +
+                                        '    <input id="[' + i + '].gzxh' + '" name ="gzxh' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].djxh' + '" name ="djxh' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].jjxh' + '" name ="jjxh' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                          '<td class="formValue">' +
+                                        '    <input id="[' + i + '].yjs' + '" name ="yjs' + i + '" readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].jgd' + '" name ="jgd' + i + '"  readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].mbl' + '" name ="mbl' + i + '"  readonly="readonly"  maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].sfwcs' + '" name ="sfwcs' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                     
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].wcl' + '" name ="wcl' + i + '" maxlength=50 type="text" class="txt"  onblur="SetCL(\'mbl' + i + '\',\'wcl' + i + '\',\'wwcl' + i + '\');" />' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].wwcl' + '" name ="wwcl' + i + '" maxlength=50 type="text" class="txt"  readonly="readonly"/>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].xtwcl' + '" name ="xtwcl' + i + '" maxlength=50 type="text" class="txt"  readonly="readonly"/>' +
+                                        '</td>' +
+                                           '<td class="formValue">' +
+                                        '    <input id="[' + i + '].sfwcf' + '" name ="sfwcf' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                     '</tr>');
+        BindDropItem("select[name='gongxu" + i + "']", "工序", "工序");
+        i++;
+    }
+    function SetCL(mbl, wcl,wwcl) {
+        var mblParam = $("input[name='" + mbl + "']").val();
+        var wclParam = $("input[name='" + wcl + "']").val();
+        $("input[name='" + wwcl + "']").val(parseInt(wclParam) - parseInt(mblParam));
+    }
+   
+    function setScqk() {
+        AjaxJson("/MFG/MFG_JBMKSub/SetSgqk", { KeyValue: SonKeyValue, year: year, ofer: ofer }, function (data) {
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjf();
+                }
+                var rynr = $("input[name = 'rynr" + j + "']");
+                if (rynr.attr('id')) {
+                    var value = $.trim(data[j].rynr).replace("&nbsp;", "");
+                    rynr.val(value);
+                }
+                var gongxu = $("select[name = 'gongxu" + j + "']");
+                if (gongxu.attr('id')) {
+                    var value = $.trim(data[j].gongxu).replace("&nbsp;", "");
+                    gongxu.val(value);
+                }
+                var shebei = $("input[name = 'shebei" + j + "']");
+                if (shebei.attr('id')) {
+                    var value = $.trim(data[j].shebei).replace("&nbsp;", "");
+                    shebei.val(value);
+                }
+                var partcode = $("input[name = 'partcode" + j + "']");
+                if (partcode.attr('id')) {
+                    var value = $.trim(data[j].partcode).replace("&nbsp;", "");
+                    partcode.val(value);
+                }
+                var gzxh = $("input[name = 'gzxh" + j + "']");
+                if (gzxh.attr('id')) {
+                    var value = $.trim(data[j].gzxh).replace("&nbsp;", "");
+                    gzxh.val(value);
+                }
+                var djxh = $("input[name = 'djxh" + j + "']");
+                if (djxh.attr('id')) {
+                    var value = $.trim(data[j].djxh).replace("&nbsp;", "");
+                    djxh.val(value);
+                }
+                var jjxh = $("input[name = 'jjxh" + j + "']");
+                if (jjxh.attr('id')) {
+                    var value = $.trim(data[j].jjxh).replace("&nbsp;", "");
+                    jjxh.val(value);
+                }
+                var yjs = $("input[name = 'yjs" + j + "']");
+                if (yjs.attr('id')) {
+                    var value = $.trim(data[j].yjs).replace("&nbsp;", "");
+                    yjs.val(value);
+                }
+                var jgd = $("input[name = 'jgd" + j + "']");
+                if (jgd.attr('id')) {
+                    var value = $.trim(data[j].jgd).replace("&nbsp;", "");
+                    jgd.val(value);
+                }
+                var mbl = $("input[name = 'mbl" + j + "']");
+                if (mbl.attr('id')) {
+                    var value = $.trim(data[j].mbl).replace("&nbsp;", "");
+                    mbl.val(value);
+                }
+                var sfwcs = $("input[name = 'sfwcs" + j + "']");
+                if (sfwcs.attr('id')) {
+                    var value = $.trim(data[j].sfwcs).replace("&nbsp;", "");
+                    sfwcs.val(value);
+                }
+                var sfwcf = $("input[name = 'sfwcf" + j + "']");
+                if (sfwcf.attr('id')) {
+                    var value = $.trim(data[j].sfwcf).replace("&nbsp;", "");
+                    sfwcf.val(value);
+                }
+                var wcl = $("input[name = 'wcl" + j + "']");
+                if (wcl.attr('id')) {
+                    var value = $.trim(data[j].wcl).replace("&nbsp;", "");
+                    wcl.val(value);
+                }
+                var wwcl = $("input[name = 'wwcl" + j + "']");
+                if (wwcl.attr('id')) {
+                    var value = $.trim(data[j].wwcl).replace("&nbsp;", "");
+                    wwcl.val(value);
+                }
+                var wwcl = $("input[name = 'xtwcl" + j + "']");
+                if (wwcl.attr('id')) {
+                    var value = $.trim(data[j].xtwcl).replace("&nbsp;", "");
+                    wwcl.val(value);
+                }
+            });
+        });
+    }
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MFG/MFG_JBMKSub/SetForm", { KeyValue: SonKeyValue }, function (data) {
+                SetWebControls(data);
+                setScqk();
+            });
+        }
+    }
+
+   
+    function InoState() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        
+        AjaxJson("/MFG/MFG_JBMK/SubmitFormResult?KeyValue=" + KeyValue + "&SonKeyValue=" + SonKeyValue, postData, function (data) {
+            alert(data.Message);
+            window.top.opener = null;
+            window.top.open('', '_self');
+            window.top.close();
+        });
+    }
+</script>
+<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <!--基本信息-->
+    <div id="basic" class="tabPanel">
+        <table class="form">
+            <tr>
+                <th class='formTitle '>产能事项：</th>
+                <td class='formValue' colspan="3" style="padding:0;margin:0">
+                    <table class="form" id="cnqk" style="border:hidden">
+                        <tr>
+                            <th class='formTitle ' style="text-align:center;width:20%">人员</th>
+                            <th class='formTitle ' style="text-align:center;width:10%">工序</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">设备</th>
+                            <th class='formTitle ' style="text-align:center;width:10%">件码</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">工装序号</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">刀具序号</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">检具序号</th>
+                            <th class='formTitle ' style="text-align:center;width:20%">样板数</th>
+                            <th class='formTitle ' style="text-align:center;width:15%">加工单</th>
+                            <th class='formTitle ' style="text-align:center;width:5%">目标量</th>
+                            <th class='formTitle ' style="text-align:center;width:5%">是否完成（填是/否）</th>
+                            <th class='formTitle ' style="text-align:center;width:5%">完成量</th>
+                            <th class='formTitle ' style="text-align:center;width:5%">差异</th>
+                            <th class='formTitle ' style="text-align:center;width:10%">系统判断完成量</th>
+                            <th class='formTitle ' style="text-align:center;width:15%">备注</th>
+                      
+                        </tr>
+                        <tr id="traq0">
+                            <td class="formValue">
+                                <input id="[0].rynr" name="rynr0" maxlength=50 type="text" class="txt" readonly="readonly" datacol="yes" err="产能事项内容" checkexpession="NotNull"/>
+                               
+                            </td>
+                            <td class="formValue">
+                                <select id="[0].gongxu" name="gongxu0" maxlength=50 type="text" class="txt" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].shebei" name="shebei0" maxlength=50 type="text" class="txt" datacol="yes" err="设备内容" checkexpession="NotNull" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].partcode" name="partcode0" maxlength=50 type="text" class="txt" datacol="yes" err="件码内容" checkexpession="NotNull" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].gzxh" name="gzxh0" maxlength=50 type="text" class="txt"  readonly="readonly" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].djxh" name="djxh0" maxlength=50 type="text" class="txt"  readonly="readonly" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].jjxh" name="jjxh0" maxlength=50 type="text" class="txt"  readonly="readonly" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].yjs" name="yjs0" maxlength=50 type="text" class="txt"  readonly="readonly" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].jgd" name="jgd0" maxlength=50 type="text" class="txt" readonly="readonly" datacol="yes" err="加工单内容" checkexpession="NotNull" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].mbl" name="mbl0" maxlength=50 type="text" class="txt" readonly="readonly" datacol="yes" err="目标量内容" checkexpession="NotNull" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].sfwcs" name="sfwcs0" maxlength=50 type="text" class="txt" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].wcl" name="wcl0" maxlength=50 type="text" class="txt" datacol="yes" err="完成量内容" checkexpession="NotNull" onblur="SetCL('mbl0','wcl0','wwcl0');" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].wwcl" name="wwcl0" maxlength=50 type="text" class="txt" datacol="yes" err="未完成量内容" checkexpession="NotNull" readonly="readonly"/>
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].xtwcl" name="xtwcl0" maxlength=50 type="text" class="txt" datacol="yes" err="系统完成量" checkexpession="NotNull" readonly="readonly" />
+                            </td>
+                            <td class="formValue">
+                                <input id="[0].sfwcf" name="sfwcf0" maxlength=50 type="text" class="txt" />
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <br>
+        <div style="text-align:center">
+            <input type="button" style="width:70px;height:30px;" value="提 交" onclick="InoState()" />
+        </div>
+    </div>
+</form>

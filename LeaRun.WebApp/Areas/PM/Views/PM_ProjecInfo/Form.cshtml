@@ -1,0 +1,220 @@
+﻿@{
+    ViewBag.Title = "项目信息表》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindCombobox();
+        InitControl();
+    });
+
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#CompanyName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#CompanyId").val(item.id);
+                    $('#CompanyName').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+        })
+        BindDropItem("#pcategory", "pcategory", "==请选择==");
+        BindDropItem("#structurecategory", "structurecategory", "==请选择==");
+
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#DepartmentId").html("");
+        $("#DepartmentId").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#CompanyId").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#DepartmentId").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    };
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_ProjecInfo/SetProjectForm", { KeyValue: KeyValue }, function (data) {
+                data['planbegintime'] = formatDate(data['planbegintime'], 'yyyy-MM-dd');
+                data['planendtime'] = formatDate(data['planendtime'], 'yyyy-MM-dd');
+                data['actualbegintime'] = formatDate(data['actualbegintime'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                BindDepartment();
+                $("#DepartmentId").val(data.DepartmentId);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/PM_ProjecInfo/SubmitPJForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //function selectCustomer() {
+    //    //var url = "/PM/PM_gcjc/SelectCustomer";
+    //    var url = "/PM/PM_CustomerInfo/index";
+    //    openDialog(url, "SelectCustomer", "乙方选择", 700, 457, function (iframe) {
+    //        iframe.AcceptClick();
+    //        $("#prowner").val($("#cjfid").val());
+
+    //    });
+    //}
+    function selectCustomer() {
+        var url = "/PM/PM_CustomerInfo/index";
+        VisitorModule("9bbc2675-21cf-4cc7-b1b6-8ac4ee09ecca");
+        openDialog(url, "SelectCustomer", "建设单位选择", 700, 457, function (iframe, w_index) {
+
+            //var KeyValue = top.$.dialog.list['SelectCustomer'].content.GetJqGridRowValue("#gridTable", "cname");
+            //var cid = top.$.dialog.list['SelectCustomer'].content.GetJqGridRowValue("#gridTable", "cid");
+            var KeyValue = iframe.GetJqGridRowValue("#gridTable", "cname");
+            var cid = iframe.GetJqGridRowValue("#gridTable", "cid");
+            if (IsChecked(KeyValue)) {
+                $("#prowner").val(cid);
+                $("#cjfname").val(KeyValue);
+                //top.$.dialog.list['SelectCustomer'].close();
+                _closeDialog(w_index);
+                SetLeave("9bbc2675-21cf-4cc7-b1b6-8ac4ee09ecca");
+                VisitorModule("f26a64be-e9e7-48c9-bd10-320c9c7f6227");
+            }
+
+        }, function (w_index) {
+            SetLeave("9bbc2675-21cf-4cc7-b1b6-8ac4ee09ecca");
+            VisitorModule("f26a64be-e9e7-48c9-bd10-320c9c7f6227");
+            //top.$.dialog.list['SelectCustomer'].close();
+            _closeDialog(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>项目名称：</th>
+            <td class='formValue'>
+                <input id="pname" maxlength=50 type="text" class="txt" datacol="yes" err="项目名称" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>项目编号：</th>
+            <td class='formValue'>
+                <input id="pcode" maxlength=50 type="text" class="txt" datacol="yes" err="项目编号" checkexpession="NotNull" value="@ViewBag.pcode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>建设单位：</th>
+            <td class='formValue'>
+                <input id="prowner" type="hidden" />
+                <input id="cjfid" type="hidden" />
+                <input id="cjfname" type="text" class="txt icontree" readonly="readonly" onclick="selectCustomer()" datacol="yes" err="建设单位" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>工程类别：</th>
+            <td class='formValue'>
+                <select id="pcategory" class="txtselect" datacol="yes" err="工程类别" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>结构类型：</th>
+            <td class='formValue'>
+                <select id="structurecategory" class="txtselect" datacol="yes" err="结构类型" checkexpession="NotNull"></select>
+            </td>
+
+            <th class='formTitle'>建筑面积：</th>
+            <td class='formValue'>
+                <input id="parea" maxlength=20 type="text" class="txt" datacol="yes" err="建筑面积" checkexpession="DoubleOrNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>用地面积：</th>
+            <td class='formValue'>
+                <input id="landarea" maxlength=20 type="text" class="txt" datacol="yes" err="用地面积" checkexpession="DoubleOrNull" />
+            </td>
+
+            <th class='formTitle'>容积率：</th>
+            <td class='formValue'>
+                <input id="floorarearatio" maxlength=20 type="text" class="txt" datacol="yes" err="容积率" checkexpession="DoubleOrNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>工程造价：</th>
+            <td class='formValue'>
+                <input id="pcost" maxlength=20 type="text" class="txt" datacol="yes" err="工程造价" checkexpession="DoubleOrNull" />
+            </td>
+
+            <th class='formTitle required'>工程地点：</th>
+            <td class='formValue'>
+                <input id="plocation" maxlength=50 type="text" class="txt" datacol="yes" err="工程地点" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>计划开工时间：</th>
+            <td class="formValue">
+                <input id="planbegintime" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+            <th class='formTitle'>计划竣工时间：</th>
+            <td class='formValue'>
+                <input id="planendtime" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>实际开工时间：</th>
+            <td class='formValue'>
+                <input id="actualbegintime" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+            <th class='formTitle required'>项目经理：</th>
+            <td class='formValue'>
+                <input id="pmanager" maxlength=50 type="text" class="txt" datacol="yes" err="项目经理" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle required">所属公司：</th>
+            <td class="formValue">
+                <input id="CompanyId" type="hidden" />
+                <input id="CompanyName" type="text" class="txt icontree" datacol="yes" err="所在公司" checkexpession="NotNull" />
+            </td>
+            <th class="formTitle  required">所属部门：</th>
+            <td class="formValue">
+                <select id="DepartmentId" class="txtselect" datacol="yes" err="所在部门" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>项目经度：</th>
+            <td class='formValue'>
+                <input id="longitude" maxlength=10 type="text" class="txt" />
+            </td>
+            <th class='formTitle'>项目纬度：</th>
+            <td class='formValue'>
+                <input id="latitude" maxlength=10 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>项目概况：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="pintroduce" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>备注：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="remark" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

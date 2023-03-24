@@ -1,0 +1,285 @@
+@{
+    ViewBag.Title = "项目计划信息";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_Plan/GridPageListJson")",
+            datatype: "json",
+            height: $(window).height() - 102,
+            autowidth: true,
+            colModel: [
+                    { label: 'ID', name: 'planid', index: 'planid', align: 'left', hidden: true, key: true },
+                    { label: '项目ID', name: 'ptid', index: 'ptid', width: 100, align: 'left', sortable: true, hidden: true },
+                    { label: '项目名称', name: 'pname', index: 'pname', width: 300, align: 'left', sortable: true },
+                    {
+                        label: '导入状态', name: 'dlzt', index: 'dlzt', width: 100, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            switch (cellvalue) {
+                                case 0:
+                                    return "未导入";
+                                default:
+                                    return "已导入";
+                            }
+                        }
+                    },
+                    /*
+                    {
+                        label: '计划状态', name: 'status', index: 'status', width: 100, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            switch (cellvalue) {
+                                case 0:
+                                    return "未审批";
+                                case 1:
+                                    return "已审批";
+                                case 2:
+                                    return "审批中";
+                                default:
+                                    return "未知";
+                            }
+                        }
+                    },
+                    */
+                    {
+                        label: '计划状态', name: 'wfsta', index: 'wfsta', width: 100, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            switch (cellvalue) {
+                                case 1:
+                                    return "已审批";
+                                case 0:
+                                    return "审批中";
+                                default:
+                                    return "未审批";
+                            }
+                        }
+                    },
+                    { label: '流程实例id', name: 'oid', index: 'oid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '计划版本', name: 'version', index: 'version', width: 100, align: 'left', sortable: true },
+                    { label: '版本说明', name: 'versionremark', index: 'versionremark', hidden: true },
+                    {
+                        label: '创建时间', name: 'createdate', index: 'createdate', width: 100, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '创建人', name: 'createusername', index: 'createusername', align: 'left', sortable: true },
+                    { label: 'workid', name: 'workid', index: 'workid', align: 'left', hidden: true },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            shrinkToFit: true,
+            rownumbers: true,
+            gridview: true,
+            onSelectRow: function (rowid, wfsta) {
+                var ismark = GetJqGridRowValue("#gridTable", "wfsta");
+                var workid = GetJqGridRowValue("#gridTable", "workid");
+                if (ismark === '未审批') {
+                    $("#lcsp").show();
+                }
+                else {
+                    $("#lcsp").hide();
+                }
+                if (!IsNullOrEmpty(workid)) {
+                    $("#spgc").show();
+                }
+                else {
+                    $("#spgc").hide();
+                }
+
+            },
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+
+
+
+    //计划编制
+    function btn_add() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "planid");
+        var wfsta = GetJqGridRowValue("#gridTable", "wfsta");
+        if (IsChecked(KeyValue)) {
+            if (wfsta == '未审批') {
+                var url = "../../Plan/Gantt.aspx?pid=" + KeyValue;
+                var tabid = 'Imain_11';
+                if (top.document.getElementById("tabs_" + tabid) != null) { //如果导入计划界面已经打开
+                    var _tabid = "tabs_" + tabid;
+                    top.RemoveDiv(_tabid.substr(5));
+                }
+                AddTabMenu(tabid, url, '导入计划', "house.png", 'true');
+            } else {
+                tipDialog('计划已审批！', 4, 'warning');
+            }
+            //var url = "/PM/PM_Plan/Form?id=" + KeyValue
+            //FullDialog(url, "Form", "新增项目信息");
+        }
+    }
+
+    //详细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "planid");
+        var ismark = GetJqGridRowValue("#gridTable", "wfsta");
+        if (IsChecked(KeyValue)) {
+            var url = "../../Plan/GanttView.aspx?pid=" + KeyValue;
+            var tabid = 'Imain_view';
+            if (top.document.getElementById("tabs_" + tabid) != null) { //如果查看计划界面已经打开
+                var _tabid = "tabs_" + tabid;
+                top.RemoveDiv(_tabid.substr(5));
+            }
+            AddTabMenu(tabid, url, '查看计划', "house.png", 'true');
+        }
+    }
+
+    //历史版本
+    function btn_history() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        //var ismark = GetJqGridRowValue("#gridTable", "wfsta");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_Plan/History?KeyValue=" + KeyValue;
+            Dialog(url, "History", "历史版本", 650, 350);
+        }
+    }
+
+    //版本调整，添加计划新版本
+    function btn_add_version() {
+        var ptid = GetJqGridRowValue("#gridTable", "ptid");
+        var ismark = GetJqGridRowValue("#gridTable", "wfsta");
+        var planid = GetJqGridRowValue("#gridTable", "planid");
+        if (IsChecked(planid)) {
+            if (ismark == '已审批') {
+                var url = "/PM/PM_Plan/Form?ptid=" + ptid + "&planid=" + planid;
+                openDialog(url, "Form", "版本调整", 500, 160, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            } else {
+                tipDialog('计划未审批，无法调整版本！', 4, 'warning');
+            }
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        alert('删除按钮')
+        //var KeyValue = GetJqGridRowValue("#gridTable", "ptid");
+        //if (IsDelData(KeyValue)) {
+        //    var delparm = 'KeyValue=' + KeyValue;
+        //    delConfig('/PM/PM_Plan/Delete', delparm, KeyValue.split(",").length);
+        //}
+    }
+    //function btn_examine() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "planid");
+    //    var wfsta = GetJqGridRowValue("#gridTable", "wfsta");
+    //    if (IsDelData(KeyValue)) {
+    //        url = "/WF/MyFlow.aspx?FK_Flow=004&planid=" + KeyValue
+    //        FullDialog(url, "workflowForm", "总计划审批");
+    //        //var delparm = "KeyValue=" + KeyValue + "&wfsta=" + wfsta + "";
+    //        //examineConfig('/PM/PM_Plan/Examine', delparm, KeyValue.split(",").length);
+    //    }
+    //}
+
+    //提交审批
+    function btn_LCSubmit(FlowID) {
+        @*var evt = window.event || arguments.callee.caller.arguments[0]; // 获取event对象
+        var buttonId = $(evt.srcElement || evt.target).attr("ids") || $(evt.srcElement || evt.target).parent().parent().attr("ids");
+        var taskId = GetJqGridRowValue("#gridTable", "planid");
+        if (!IsChecked(taskId)) return;
+        AjaxJson("/Utility/ExcuteFlow", { taskId: taskId, buttonId: buttonId, executyType: 1 }, function (data) {
+            tipDialog(data[1], 5, data[0]);
+        })*@
+        var ptid = GetJqGridRowValue("#gridTable", "ptid");
+        var ismark = GetJqGridRowValue("#gridTable", "wfsta");
+        var planid = GetJqGridRowValue("#gridTable", "planid");
+        var pname = GetJqGridRowValue("#gridTable", "pname");
+        var version = GetJqGridRowValue("#gridTable", "version");
+        var versionremark = GetJqGridRowValue("#gridTable", "versionremark");
+        var createusername = GetJqGridRowValue("#gridTable", "createusername");
+        if (IsChecked(planid) && !IsNullOrEmpty(FlowID)) {
+            if (ismark === '未审批') {
+                //var url = "/WF/MyFlow.aspx?FK_Flow=" + FlowID + "&planid=" + planid + "&planurl=" + encodeURIComponent("/Plan/GanttView.aspx?pid=" + planid);
+                var url = "/WF/MyFlow.aspx?FK_Flow=" + FlowID + "&planid=" + planid + "&ptid=" + ptid + "&pname=" + pname + "&version=" + version + "&versionremark=" + versionremark + "&CreateUserName=" + createusername + "&planurl=" + encodeURIComponent("/Plan/GanttView.aspx?pid=" + planid);
+                //top.$.dialog({
+                //    id: "WorkflowPlanForm",
+                //    width: 900,
+                //    height: 500,
+                //    max: true,
+                //    min: false,
+                //    lock: true,
+                //    title: "总计划审批",
+                //    resize: false,
+                //    extendDrag: true,
+                //    content: 'url:' + RootPath() + url,
+                //    ok: false,
+                //    cancelVal: "关闭",
+                //    cancel: function () {
+                //        windowload();
+                //        top.frames["WorkflowPlanForm"].frameElement.api.close();
+                //        return false;
+                //    }
+                //});
+                lcDialog(url, "WorkflowPlanForm", "总计划审批", 900, 600, function () {
+                    windowload();
+                });
+
+            } else if (ismark === '已审批') {
+                tipDialog('该计划已审批！', 4, 'warning');
+                return;
+            } else if (ismark === '审批中') {
+                tipDialog('该计划审批中！', 4, 'warning');
+                return;
+            }
+        }
+    }
+
+
+    //跟踪
+    function btn_LCTrack(FlowID) {
+        //var taskid = GetJqGridRowValue("#gridTable", "planid");
+        //if (IsChecked(taskid)) {
+        //    var url = "/WorkflowModule/WF_Instance/FlowTrack?taskid=" + taskid;
+        //    Dialog(url, "Track", "流程跟踪", 650, 400);
+        //}
+        //http://localhost:8077/WF/WorkOpt/OneWork/Track.aspx?FK_Flow=139&FK_Node=&WorkID=112
+
+
+        // var ptid = GetJqGridRowValue("#gridTable", "ptid");
+        //var ismark = GetJqGridRowValue("#gridTable", "wfsta");
+        var planid = GetJqGridRowValue("#gridTable", "planid");
+        var workid = GetJqGridRowValue("#gridTable", "workid");
+        if (IsChecked(planid)) {
+            if (!IsNullOrEmpty(workid) && !IsNullOrEmpty(FlowID)) {
+                var url = "/WF/WorkOpt/OneWork/Track.aspx?FK_Flow=" + FlowID + "&WorkID=" + workid;
+                FullDialog(url, "WorkflowPlanTrack", "总计划审批");
+            }
+        }
+
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <!--工具栏-->
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

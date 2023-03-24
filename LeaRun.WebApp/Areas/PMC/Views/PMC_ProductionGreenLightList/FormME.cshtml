@@ -1,0 +1,127 @@
+@{
+    ViewBag.Title = "PMC_ProductionGreenLightList[新生产绿灯]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PMC/PMC_ProductionGreenLightList/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PMC/PMC_ProductionGreenLightList/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>销售单号：</th>
+            <td class='formValue'>
+                <input id="salesord" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+
+            <th class='formTitle required'>件码：</th>
+            <td class='formValue'>
+                <input id="itemnum" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>工序：</th>
+            <td class='formValue'>
+                <input id="process" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+
+            <th class='formTitle required'>工序描述：</th>
+            <td class='formValue'>
+                <input id="processdesc" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="tooling" name="tooling" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                    <label for="tooling" style="vertical-align: middle;padding-left:20px">刀具</label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+            <th class='formTitle'>刀具绿灯问题：</th>
+            <td class='formValue'>
+                <input id="toolingremark" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="fixture" name="fixture" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                    <label for="fixture" style="vertical-align: middle;padding-left:20px">工装夹具</label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+            <th class='formTitle'>工装夹具绿灯问题：</th>
+            <td class='formValue'>
+                <input id="fixtureremark" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="sop" name="sop" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                    <label for="sop" style="vertical-align: middle;padding-left:20px">SOP</label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+            <th class='formTitle'>SOP绿灯问题：</th>
+            <td class='formValue'>
+                <input id="sopremark" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="pfmea" name="pfmea" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                    <label for="pfmea" style="vertical-align: middle;padding-left:20px">PFMEA</label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+            <th class='formTitle'>PFMEA绿灯问题：</th>
+            <td class='formValue'>
+                <input id="pfmearemark" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input id="procedures" name="procedures" type="checkbox" checked="checked" style="vertical-align: middle;" />
+                    <label for="procedures" style="vertical-align: middle;padding-left:20px">程序</label>
+                    &nbsp;&nbsp;
+                </span>
+            </td>
+            <th class='formTitle'>程序绿灯问题：</th>
+            <td class='formValue'>
+                <input id="proceduresremark" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

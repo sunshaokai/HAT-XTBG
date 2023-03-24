@@ -1,0 +1,329 @@
+@{
+    ViewBag.Title = "OA_YJZHB[OA_YJZHB]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('swjbid');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    var userid = GetQuery('userid');
+    var username = GetQuery('username');
+    $(function () {
+        BindDropItem("#state", "事务状态", "==请选择==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_SWJB/SetForm", { KeyValue: KeyValue }, function (data) {
+                //data['jbsj'] = formatDate(data['jbsj'], 'yyyy-MM-dd hh:mm:ss');
+                data['jssj'] = formatDate(data['jssj'], 'yyyy-MM-dd hh:mm:ss');
+                $("#RWJD").text(data["RWJD"]);
+                $("#RWJDX").attr("style", "width:" + data["RWJDX"] + "px");
+                SetWebControls(data);
+                SetSubFrom();
+                GetFile(KeyValue);
+            });
+        }
+    }
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["userid"] = userid;
+        postData["username"] = username; 
+        AjaxJson("/OA/OA_SWJB/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                + "&KeyValue=" + encodeURIComponent(KeyValue)
+
+                + "&hetongUrl=" + encodeURIComponent("/OA/OA_SWJB/Detail?KeyValue=" + KeyValue);
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        });
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1"); 
+        postData["userid"] = userid; 
+        postData["username"] = username;
+        postData["RWJD"] = 0;
+        AjaxJson("/OA/OA_SWJB/SubmitxmslForm?KeyValue=" + KeyValue + "&RWJD=" + $("#RWJD").text() + "&RWJDX=" + widthBar, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_SWJB/SetXxslsubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                aswfknrcjf();
+                var swkssj = $("input[name = 'swkssj" + j + "']");
+                if (swkssj.attr('id')) {
+                    data[j].swkssj = formatDate(data[j].swkssj, 'yyyy-MM-dd hh:mm:ss');
+                    var value = $.trim(data[j].swkssj).replace("&nbsp;", "");
+                    swkssj.val(value);
+                }
+                var swfksj = $("input[name = 'swfksj" + j + "']");
+                if (swfksj.attr('id')) {
+                    data[j].swfksj = formatDate(data[j].swfksj, 'yyyy-MM-dd hh:mm:ss');
+                    var value = $.trim(data[j].swfksj).replace("&nbsp;", "");
+                    swfksj.val(value);
+                }
+                var swfknr = $("input[name = 'swfknr" + j + "']");
+                if (swfknr.attr('id')) {
+                    var value = $.trim(data[j].swfknr).replace("&nbsp;", "");
+                    swfknr.val(value);
+                }
+                var isjxz = $("input[name = 'isjxz" + j + "']");
+                if (isjxz.attr('id')) {
+                    var value = $.trim(data[j].isjxz).replace("&nbsp;", "");
+                    isjxz.val(value);
+                }
+                var fkuserid = $("input[name = 'fkuserid" + j + "']");
+                if (fkuserid.attr('id')) {
+                    var value = $.trim(data[j].fkuserid).replace("&nbsp;", "");
+                    fkuserid.val(value);
+                }
+                var fkusername = $("input[name = 'fkusername" + j + "']");
+                if (fkusername.attr('id')) {
+                    var value = $.trim(data[j].fkusername).replace("&nbsp;", "");
+                    fkusername.val(value);
+                }
+            });
+        });
+    }
+    var i = 0;
+
+    function aswfknrcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+            '<td class="formValue">' +
+                                        '     <input id="[' + i + '].swkssj" type="text" name ="swkssj' + i + '" class="txt Wdate" readonly="readonly"/>' +
+                                        '</td>' +
+                                        '<td class="formValue">' +
+                                        '     <input id="[' + i + '].swfksj" type="text" name ="swfksj' + i + '" class="txt Wdate" readonly="readonly"/>' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        '    <input id="[' + i + '].swfknr' + '" name ="swfknr' + i + '" maxlength=50 type="text" class="txt"  />' +
+                                        '</td>' +
+                                            '<td class="formValue">' +
+                                          '    <input id="[' + i + '].isjxz' + '" name ="isjxz' + i + '" maxlength=50 type="hidden" />' +
+                                          '    <input id="[' + i + '].fkuserid' + '" name ="fkuserid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].fkusername' + '" name ="fkusername' + i + '" maxlength=50 type="text" datacol="yes" err="反馈人" checkexpession="NotNull" class="txt" readonly="readonly"/>' +
+                                        '</td>' +
+                                     '</tr>');
+        i++;
+    }
+
+</script>
+
+
+<head>
+    <style>
+        .scale_panel {
+            color: #999;
+            width: 200px;
+            position: absolute;
+            line-height: 18px;
+            left: 60px;
+            top: -0px;
+        }
+            .scale_panel .r {
+                float: right;
+            }
+
+        .scale span {
+            background: url(images/scroll.gif) no-repeat;
+            width: 8px;
+            height: 16px;
+            position: absolute;
+            left: -2px;
+            top: -5px;
+            cursor: pointer;
+        }
+
+        .scale {
+            background-repeat: repeat-x;
+            background-position: 0 100%;
+            background-color: #E4E4E4;
+            border-left: 1px #83BBD9 solid;
+            width: 200px;
+            height: 3px;
+            position: relative;
+            font-size: 0px;
+            border-radius: 3px;
+        }
+
+            .scale div {
+                background-repeat: repeat-x;
+                background-color: #3BE3FF;
+                width: 0px;
+                position: absolute;
+                height: 3px;
+                width: 0;
+                left: 0;
+                bottom: 0;
+            }
+
+        .lanren {
+            font-size: 15px;
+            line-height: 30px;
+            position: relative;
+            height: 30px;
+            list-style: none;
+        }
+    </style>
+    
+</head>
+    <form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>交办指定人员：</th>
+            <td class='formValue' colspan="3">
+                <input id="userid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="username" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>任务标题：</th>
+            <td class='formValue' colspan="3">
+                <input id="title" maxlength=200 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            @*<th class='formTitle required'>开始时间：</th>
+        <td class='formValue'>
+            <input id="jbsj" maxlength=23 type="text" readonly="readonly" class="txt Wdate"/>
+        </td>*@
+    <th class='formTitle required'>预期时间(Minutes)：</th>
+    <td class='formValue'>
+    <input id="yqsj" maxlength=23 type="text" class="txt" readonly="readonly" />
+    </td>
+    <th class='formTitle required'>交期：</th>
+    <td class='formValue'>
+    <input id="jssj" maxlength=23 type="text" readonly="readonly" class="txt Wdate" />
+    </td>
+    </tr>
+    <tr>
+    <th class='formTitle required'>紧急程度：</th>
+    <td class='formValue' colspan="2">
+    <select id="jjcd" class="txt" disabled></select>
+    </td>
+    <td class='formValue' colspan="1" style="float:right;">        <label for="Isemails" hidden="hidden">修改数据是否发送Eamil</label>
+    <input type="checkbox" name="Isemails" disabled checked="checked" id="Isemails" />
+    </td>
+    </tr>
+    <tr>
+    <th class='formTitle required'>事务状态：</th>
+    <td class='formValue' colspan="3">
+    <select id="state" class="txt" disabled></select>
+    </td>
+    </tr>
+    <tr>
+    <th class='formTitle required'>交办内容：</th>
+    <td class='formValue' colspan="3">
+    <textarea id="jbnr" class="txt" readonly="readonly" style="height:100px"></textarea>   </td>
+        </tr>
+  <tr>
+      <th class='formTitle required'>
+          任务进度
+      </th>
+      <td class='lanren' colspan="3">
+          <span id="RWJD">0%</span>
+                <div class="scale_panel">
+                    <span class="r">100</span>0
+                    <div class="scale" id="bar">
+                        <div id="RWJDX"></div>
+                        <span id="btn"></span>
+                    </div>
+                </div>
+          <script>
+              var widthBar = 0;
+            var scale = function (btn, bar, RWJD) {
+                this.btn = document.getElementById(btn);
+                this.bar = document.getElementById(bar);
+                this.RWJD = document.getElementById(RWJD);
+                this.step = this.bar.getElementsByTagName("div")[0];
+                this.init();
+            };
+            scale.prototype = {
+                init: function () {
+                    var f = this, g = document, b = window, m = Math;
+                    f.btn.onmousedown = function (e) {
+                        var x = (e || b.event).clientX;
+                        var l = this.offsetLeft;
+                        var max = f.bar.offsetWidth - this.offsetWidth;
+                        g.onmousemove = function (e) {
+                            var thisX = (e || b.event).clientX;
+                            var to = m.min(max, m.max(-2, l + (thisX - x)));
+                            f.btn.style.left = to + 'px';
+                            f.ondrag(m.round(m.max(0, to / max) * 100), to);
+                            b.getSelection ? b.getSelection().removeAllRanges() : g.selection.empty();
+                        };
+                        g.onmouseup = new Function('this.onmousemove=null');
+                    };
+                },
+                ondrag: function (pos, x) {
+                    widthBar = x;
+                    this.step.style.width = Math.max(0, x) + 'px';
+                    this.RWJD.innerHTML = pos + '%';
+                }
+            }
+            new scale('btn', 'bar', 'RWJD');
+          </script>
+          </td>
+      </tr>
+            <tr>
+                <td colspan="4">
+                    <div>
+                        <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                            <tr>
+                                <td style="width: 60px;">
+                                    <label>附 件：</label>
+                                </td>
+                                <td>
+                                    <div id="FileUpList"></div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td style="color:red;">信息反馈</td>
+            </tr>
+            <tr>
+                <td colspan="4">
+                    <table>
+                        <tr>
+                            <td class='formValue' colspan="4" style="padding:0;margin:0">
+                                <table class="form" id="tm" style="border:hidden">
+                                    <tr>
+                                        <th class='formTitle ' style="text-align:center;">开始时间</th>
+                                        <th class='formTitle ' style="text-align:center;">结束时间</th>
+                                        <th class='formTitle ' style="text-align:center;">反馈内容</th>
+                                        <th class='formTitle ' style="text-align:center;">反馈人</th>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </form>

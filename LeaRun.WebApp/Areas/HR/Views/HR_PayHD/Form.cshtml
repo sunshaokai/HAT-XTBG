@@ -1,0 +1,1018 @@
+@{
+    ViewBag.Title = "HR_PayHD[HR_PayHD]》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#Accumulationfund", "公积金", "==请选择==");
+        BindDropItem("#WorkingPlace", "工作地点", "==请选择==");
+        BindDropItem("#ComputerEquipment", "电脑配备", "==请选择==");
+        BindDropItem("#Annualperformance", "年度绩效奖金", "==请选择==");
+        BindDropItem("#Contractperiod", "合同期限", "==请选择==");
+        BindDropItem("#ProbationPeriod", "试用期期限", "==请选择==");
+        SpecialControl()
+        $('#xzycth').hide();
+        AjaxJson("/HR/HR_PayHD/GridPageJsonNewXZname", { keywords: KeyValue }, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                if (data.rows[i].accumulationfund == "缴纳") {
+                    $('#xzycth').show();
+
+                } else {
+                    $('#xzycth').hide();
+                }
+            }
+        });
+        AjaxJson("/HR/HR_PayHD/xzName", {}, function (datae) {
+
+            debugger
+            for (var i = 0; i < datae.rows.length; i++) {
+                $("#NameID").val(datae.rows[i].mainid);
+                $("#Name").append("<option>" + datae.rows[i].name + "</option>");
+                $("#Position").val(datae.rows[i].position);
+                $("#Reportsto").val(datae.rows[i].zgsign);
+                $("#Costcenter").val(datae.rows[i].costcenter);
+                $("#Department").val(datae.rows[i].departmentname);
+                $("#DepartmentID").val(datae.rows[i].departmentid);
+                $("#ReportstoID").val(datae.rows[i].zgsignid);
+                $("#Dateofentry").val(formatDate(datae.rows[i].arrivaldate, 'yyyy-MM-dd'));
+
+            }
+        });
+        InitControl();
+    })
+    function selectInfo() {
+        var name = $("#Name").val();
+        AjaxJson("/HR/HR_PayHD/xzName", {}, function (datae) {
+            for (var i = 0; i < datae.rows.length; i++) {
+                if (name == datae.rows[i].name) {
+                    $("#Position").val(datae.rows[i].position);
+                    $("#Reportsto").val(datae.rows[i].zgsign);
+                    $("#Department").val(datae.rows[i].departmentname);
+                    $("#Costcenter").val(datae.rows[i].costcenter);
+                    $("#DepartmentID").val(datae.rows[i].departmentid);
+                    $("#ReportstoID").val(datae.rows[i].zgsignid);
+                    $("#Dateofentry").val(formatDate(datae.rows[i].arrivaldate, 'yyyy-MM-dd'));
+
+
+                }
+            }
+        });
+    }
+
+    //function selectInfo1() {
+    //    debugger
+    //    var name = $("#Name").val();
+    //    if (name != "") {
+    //        AjaxJson("/HR/HR_PayHD/xzNames", { name: name }, function (data) {
+    //            debugger
+    //            if ($("#Depid").val() == "1") {
+    //                $("#Department").val(data.rows[0].departmentname);
+    //                $("#Costcenter").val(data.rows[0].costcenter);
+    //            }
+    //            if ($("#Depid").val() == "2") {
+    //                $("#Department").val(data.rows[0].jrdepartmentname);
+    //                $("#Costcenter").val(data.rows[0].jrcostcenter);
+    //            }
+
+    //        });
+    //    }
+
+    //}
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_PayHD/SetForm", { KeyValue: KeyValue }, function (data) {
+                data["Dateofentry"] = formatDate(data["Dateofentry"], 'yyyy-MM-dd');
+                SetWebControlsNew(data);
+
+            });
+        } else {
+            selectInfo();
+        }
+        var rules = {
+            Typeofsalary: {
+                required: true
+            },
+            MIN: {
+                required: true
+            },
+            MID: {
+                required: true
+            },
+            MAX: {
+                required: true
+            },
+            Background: {
+                required: true
+            },
+            experience: {
+                required: true
+            },
+            levelp: {
+                required: true
+            },
+            demand: {
+                required: true
+            },
+            urgent: {
+                required: true
+            },
+            Evaluationscore: {
+                required: true
+            },
+            Basepay: {
+                required: true
+            },
+            Meritpay: {
+                required: true
+            },
+            Dutyallowance: {
+                required: true
+            },
+            Varioussubsidies: {
+                required: true
+            },
+            Basepayz: {
+                required: true
+            },
+            Meritpayz: {
+                required: true
+            },
+            Dutyallowancez: {
+                required: true
+            },
+            Varioussubsidiesz: {
+                required: true
+            },
+            annualsalary: {
+                required: true
+            },
+            Accumulationfund: {
+                required: true
+            },
+            Contractperiod: {
+                required: true
+            },
+            ZG: {
+                required: true
+            },
+        };
+        handleValidation(rules);
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData['HRSP'] = '';
+        postData['ZG'] = null;
+        postData['CEOName'] = null;
+        AjaxJson("/HR/HR_PayHD/SubmitxmslForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=ApproverID&NameControl=Approver&FrameName=Form";
+        openDialog(url, "UserSelect", "审批人", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name);
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+    function selectName2() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=ZGID&NameControl=ZG&FrameName=Form";
+        openDialog(url, "UserSelect", "审批人", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name);
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //function selectName2() {
+    //    var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=ZGID&NameControl=ZG&FrameName=Form";
+    //    openDialog(url, "UserSelect", "审批人", 700, 500, function (iframe) {
+    //        var w_index = top.layer.getFrameIndex(window.name);
+    //        iframe.AcceptClick(w_index);
+    //    });
+    //}
+    function selectName3() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=ReportstoID&NameControl=Reportsto&FrameName=Form&DepartmentIdControl=DepartmentID&DepartmentNameControl=Department&DepartmentCodeControl=Costcenter&DepartmentIdControl=jrDepartmentID&DepartmentNameControl=jrDepartmentName&DepartmentCodeControl=jrCostcenter";
+        openDialog(url, "UserSelect", "选择主管", 700, 500, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    //职位等级选择
+    function selectList() {
+        var url = "/OA/OA_ZWDJ/ZWDxzzw";
+        openDialog(url, "ZWDxzzw", "职位等级选择", 700, 557, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function HRSign(det) {
+        var dr = det;
+        if (dr != null && dr != "") {
+            $("#Approver").val("孙少凯");
+        }
+    }
+    //公积金
+    function Trialresults(trial) {
+        var der = $(trial).val();
+        if (der == "缴纳") {
+            $('#xzycth').show();
+        } else {
+            $('#xzycth').hide();
+        }
+    }
+    //特殊控件
+    function SpecialControl() {
+        //分数
+        $("input[name='Background']").TouchSpin({
+            max: 4,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+        $("input[name='experience']").TouchSpin({
+            max: 8,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+        $("input[name='levelp']").TouchSpin({
+            max: 4,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+        $("input[name='demand']").TouchSpin({
+            max: 5,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+        $("input[name='urgent']").TouchSpin({
+            max: 3,
+            min: 0,
+            step: 1,
+            postfix: '分'
+        });
+    }
+    function ZFS(a, b, c, d, e) {
+        debugger
+        var a = $(a).val(); b = $(b).val(); b; c = $(c).val(); d = $(d).val(); e = $(e).val();
+        var r = parseInt(a) + parseInt(b) + parseInt(c) + parseInt(d) + parseInt(e);
+
+        var Posit = $("#Positionname").val();
+        if (Posit == "实习生") {
+            $('#Evaluationscore').val("N/A");
+            $("#annualsalary").val("0");
+            $("#txt_xc").html("实 习 期 薪 酬");
+            $("#Sptxt").html("实习生、合同期限（约XX月）至正式取得毕业证");
+        }
+        else {
+            $('#Evaluationscore').val(parseInt(r));
+        }
+    }
+
+    function SYGZ(a, b, c, d) {
+        var a = $(a).val(); b = $(b).val(); b; c = $(c).val(); d = $(d).val();
+        $('#Pretaxmonthly').val(parseInt(a) + parseInt(b) + parseInt(c) + parseInt(d));
+    }
+    function ZZGZ(a, b, c, d) {
+        var a = $(a).val(); b = $(b).val(); b; c = $(c).val(); d = $(d).val();
+        $('#Pretaxmonthlyz').val(parseInt(a) + parseInt(b) + parseInt(c) + parseInt(d));
+        $("#Basenumber").val(parseInt(a) + parseInt(b) + parseInt(c) + parseInt(d));
+    }
+</script>
+<style>
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1300px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    .timeline1-body-alerttitle {
+        font-size: 16px;
+    }
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">新进人员薪酬核定审批表</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">基 础 信 息</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            所属公司
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Acompany" type="text" class="form-control" value="汉捷机械部件" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            入职日期
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Dateofentry" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            姓名
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <input id="NameID" maxlength=50 type="text" hidden="hidden" />
+                                        <select id="Name" maxlength=50 type="text" class="form-control" onchange="selectInfo()"></select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            直属主管
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="ReportstoID" maxlength=50 type="text" hidden="hidden" />
+                                            <input id="Reportsto" maxlength=50 type="text" class="form-control" onclick="selectName3()" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            部门
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="DepartmentID" type="text" hidden="hidden" readonly="readonly" />
+                                            <input id="Department" type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            成本中心
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Costcenter" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            岗位
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Position" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            薪酬类型
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Typeofsalary" name="Typeofsalary" maxlength=50 type="text" class="form-control" onclick="selectList()" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            职位名称
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Positionname" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            职位等级
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Positiontype" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            工作地点
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <select id="WorkingPlace" name="WorkingPlace" maxlength=50 type="text" class="form-control" onchange="Trialresults('#WorkingPlace')"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            电脑配备
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <select id="ComputerEquipment" name="ComputerEquipment" maxlength=50 type="text" class="form-control" onchange="Trialresults('#ComputerEquipment')"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">薪 酬 范 围（元）</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            MIN
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="MIN" name="MIN" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            MID
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="MID" name="MID" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            MAX
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="MAX" name="MAD" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                @*<div class="timeline1-item">
+                        <div class="timeline1-badge">
+                            <div class="timeline1-icon">
+                            </div>
+                        </div>
+                        <div class="timeline1-body">
+                            <div class="timeline1-body-arrow"> </div>
+                            <div class="timeline1-body-head">
+                                <div class="timeline1-body-head-caption">
+                                    <span class="timeline1-body-alerttitle font-blue-madison">薪 酬 评 价 因 素</span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="timeline1-body-content">
+                                <div class="row">
+                                    <div class="col-xs-12" style="padding-right:0;">
+                                        <label class="control-label" style="color:red">
+                                            学历背景：大专以下（1分）；大专&自考本科（2分）；全日制本科（3分）；本科以上&双学位（4分）<br>工作经验：无工作经验（0分）；有工作经验，但与岗位要求不对口（1分）；有工作经验，与岗位要求相似或一致（3分）；<br>有其他行业制造类有其他行业制造类外资公司的工作经验(+1分)；有汽车行业的机械制造类外资公司的工作经验(+3分)；<br>专业水平：专业对口(+2分)，专业不对口(+0分)；但无实操经验(1分)；具有实操经验不足1年(2分)；具有实操经验3年以下(3分)；<br>具有实操经验超过5年(4分)；<br>外部市场供需：供需平衡(1分)；资源有限(3分)；稀缺人才(5分)；<br>岗位紧急程度：普通(1分)；中等(2分)；紧急(3分)；
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-xs-3" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                学历背景
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="Background" name="Background" maxlength=50 type="text" value="0" class="form-control" onchange="ZFS('#Background', '#experience', '#levelp', '#demand', '#urgent')" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-3" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                工作经验
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="experience" name="experience" maxlength=50 type="text" value="0" class="form-control" onchange="ZFS('#Background', '#experience', '#levelp', '#demand', '#urgent')" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-3" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                专业水平
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="levelp" name="levelp" maxlength=50 type="text" class="form-control" value="0" onchange="ZFS('#Background', '#experience', '#levelp', '#demand', '#urgent')" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-3" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                外部市场供署
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="demand" name="demand" maxlength=50 type="text" class="form-control" value="0" onchange="ZFS('#Background', '#experience', '#levelp', '#demand', '#urgent')" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-xs-4" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                岗位紧急程度
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="urgent" name="urgent" maxlength=50 type="text" value="0" class="form-control" onchange="ZFS('#Background', '#experience', '#levelp', '#demand', '#urgent')" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-4" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                评价得分说明
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <input id="PJDF" maxlength=50 type="text" class="form-control" value="评价分值区间：4~24" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-4" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                评价得分
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="Evaluationscore" name="Evaluationscore" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>*@
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison" id="txt_xc">试 用 期 薪 酬</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            基本工资
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Basepay" name="Basepay" maxlength=50 type="text" value="0" class="form-control" onchange="SYGZ('#Basepay', '#Meritpay', '#Dutyallowance', '#Varioussubsidies')" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            绩效工资
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Meritpay" name="Meritpay" maxlength=50 type="text" value="0" class="form-control" onchange="SYGZ('#Basepay', '#Meritpay', '#Dutyallowance', '#Varioussubsidies')" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            职务津贴
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Dutyallowance" name="Dutyallowance" maxlength=50 value="0" type="text" class="form-control" onchange="SYGZ('#Basepay', '#Meritpay', '#Dutyallowance', '#Varioussubsidies')" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            各项补贴
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Varioussubsidies" name="Varioussubsidies" maxlength=50 type="text" value="0" class="form-control" onchange="SYGZ('#Basepay', '#Meritpay', '#Dutyallowance', '#Varioussubsidies')" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            税前月合计
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Pretaxmonthly" name="Pretaxmonthly" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">正 式 薪 酬</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            基本工资
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Basepayz" name="Basepayz" maxlength=50 type="text" class="form-control" value="0" onchange="ZZGZ('#Basepayz', '#Meritpayz', '#Dutyallowancez', '#Varioussubsidiesz')" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            绩效工资
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Meritpayz" name="Meritpayz" maxlength=50 type="text" class="form-control" value="0" onchange="ZZGZ('#Basepayz', '#Meritpayz', '#Dutyallowancez', '#Varioussubsidiesz')" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            职务津贴
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Dutyallowancez" name="Dutyallowancez" maxlength=50 type="text" class="form-control" value="0" onchange="ZZGZ('#Basepayz', '#Meritpayz', '#Dutyallowancez', '#Varioussubsidiesz')" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            各项补贴
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Varioussubsidiesz" name="Varioussubsidiesz" maxlength=50 type="text" class="form-control" value="0" onchange="ZZGZ('#Basepayz', '#Meritpayz', '#Dutyallowancez', '#Varioussubsidiesz')" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            税前月合计
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="Pretaxmonthlyz" name="Pretaxmonthlyz" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison"></span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            工作制
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <select id="Workingsystem" name="Workingsystem" maxlength=50 type="text" class="form-control">
+                                                <option>==请选择==</option>
+                                                <option>标准工作制，周末双休</option>
+                                                <option>不定时工作制</option>
+                                                <option>N/A</option>
+                                            </select>
+                                            @*<input id="Workingsystem" name="Workingsystem" maxlength=50 type="text" class="form-control" value="标准工作制，周末双休" readonly="readonly" />*@
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            税前年薪
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="annualsalary" name="annualsalary" maxlength=50 type="text" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            社保
+                                        </label>
+                                        <select id="socialsecurity" name="socialsecurity" maxlength=50 type="text" class="form-control">
+                                            <option>按国家规定缴纳</option>
+                                            <option>不缴纳社保（实习及劳务聘用人员）</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            年度绩效奖金
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <select id="Annualperformance" name="Annualperformance" maxlength=50 type="text" class="form-control" onchange="Trialresults('#Annualperformance')"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-xs-4" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                公积金
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <select id="Accumulationfund" name="Accumulationfund" maxlength=50 type="text" class="form-control" onchange="Trialresults('#Accumulationfund')"></select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-4" style="padding-right:0;" id="xzycth">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                以基数：(元)缴纳
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <input id="Basenumber" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-3" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                <span id="Sptxt">合同期限</span>
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <select id="Contractperiod" name="Contractperiod" maxlength=50 type="text" class="form-control" onchange="HRSign('#Basepay')"></select>
+                                                @*<input id="Contractperiod" name="Contractperiod" maxlength=50 type="text" class="form-control" onchange="HRSign('#Basepay')" />*@
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-4" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                <span id="Sptxt">试用期限</span>
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <div class="input-icon right">
+                                                <i class="fa"></i>
+                                                <select id="ProbationPeriod" name="ProbationPeriod" maxlength=50 type="text" class="form-control" onchange="Trialresults('#ProbationPeriod')"></select>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="timeline1-item">
+                        <div class="timeline1-badge">
+                            <div class="timeline1-icon">
+                            </div>
+                        </div>
+                        <div class="timeline1-body">
+                            <div class="timeline1-body-arrow"> </div>
+                            <div class="timeline1-body-head">
+                                <div class="timeline1-body-head-caption">
+                                    <span class="timeline1-body-alerttitle font-blue-madison">审批栏</span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="timeline1-body-content">
+                                <div class="row">
+                                    <div class="col-xs-4" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                HR部门
+                                                <span class="required" aria-required="true"> * </span>
+                                            </label>
+                                            <input id="ApproverID" maxlength=50 type="text" hidden="hidden" />
+                                            <input id="Approver" maxlength=50 type="text" class="form-control" value="孙少凯" onclick="selectName()" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-4" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                用人部门负责人
+                                            </label>
+                                            <input id="ZGID" maxlength=50 type="text" hidden="hidden" />
+                                            <input id="ZG" maxlength=50 type="text" class="form-control" onclick="selectName2()" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-4" style="padding-right:0;">
+                                        <div class="form-group">
+                                            <label class="control-label">
+                                                核准
+                                            </label>
+                                            <input id="CEOName" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="timeline1-item">
+                        <div class="timeline1-badge">
+                            <div class="timeline1-icon">
+                            </div>
+                        </div>
+                        <div class="timeline1-body">
+                            <div class="timeline1-body-arrow"> </div>
+                            <div class="timeline1-body-head">
+                                <div class="timeline1-body-head-caption">
+                                    <span class="timeline1-body-alerttitle font-blue-madison">操作</span>
+                                </div>
+                                <div class="timeline1-body-head-actions"> </div>
+                            </div>
+                            <hr>
+                            <div class="timeline1-body-content">
+                                <div class="row">
+                                    <button id="submitBtn" type="submit" class="btn green" style="width:96px;margin-right:10px;">确认</button>
+                                    <button type="button" class="btn default" style="width:96px;" onclick="closeDialog()">返回</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

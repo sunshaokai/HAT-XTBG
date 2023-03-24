@@ -1,0 +1,268 @@
+﻿@{
+    ViewBag.Title = "模块管理》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        LoadParent();
+        InitControl();
+    })
+    //加载上级模块
+    function LoadParent() {
+        $("#ParentName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "200px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#ParentId").val(item.id);
+                    $('#ParentName').val(item.text);
+                },
+                url: "@Url.Content("~/CommonModule/Module/TreeJson")"
+            };
+            $("#comboBoxTree" + objId).treeview(itemtree);
+            //移除Id上级元素
+            $("#comboBoxTree" + objId + "_" + GetQuery('KeyValue').replace(/-/g, '_')).parent('li').remove();
+        })
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+
+            getAjax("/CommonModule/Module/SetFormControl", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                var data = eval("(" + data + ")");
+                if (data.CommonBtn != null) {
+                    if (data.CommonBtn.split('')[0] == '1') {
+                        $("#Add").prop("checked", true);
+                    }
+                    if (data.CommonBtn.split('')[1] == '1') {
+                        $("#Edit").prop("checked", true);
+                    }
+                    if (data.CommonBtn.split('')[2] == '1') {
+                        $("#Detail").prop("checked", true);
+                    }
+                    if (data.CommonBtn.split('')[3] == '1') {
+                        $("#Delete").prop("checked", true);
+                    }
+                }
+                SetWebControls(data);
+            });
+        } else {
+            //显示顺序
+            AjaxJson("/CommonModule/Module/SortCode", {}, function (Data) {
+                $("#SortCode").val(Data);
+            })
+            $("#ParentId").val(GetQuery('ModuleId'));
+            $("#ParentName").val(GetQuery('ModuleName'));
+        }
+        AjaxJson("/OA/OA_information/setdata", {}, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#SystemType").append("<option value='" + data.rows[i].systemnumber + "'>" + data.rows[i].systemname + "</option>");
+            }
+
+        });
+
+        
+
+
+        
+    }
+    //保存事件
+    /*
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            AjaxJson("/CommonModule/Module/SubmitForm?KeyValue=" + GetQuery('KeyValue'), postData, function (data) {
+                tipDialog(data.Message, 2, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+    */
+    //
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        Loading(true, "正在提交数据...");
+        window.setTimeout(function () {
+            var postData = GetWebControls("#form1");
+            var defaultBtn = "";    //base_module中字段,用来定义默认的四个按钮，为0则不存在或要被删除，1则添加
+            var button = "";        //传给后台的按钮信息
+            if ($('#Add').is(':checked')) {
+                button += "1-add-新增-Form|";
+                defaultBtn += "1";
+            } else {
+                button += "0-add-新增-Form|";
+                defaultBtn += "0";
+            }
+
+            if ($('#Edit').is(':checked')) {
+                button += "1-edit-编辑-Form|";
+                defaultBtn += "1";
+            } else {
+                button += "0-edit-编辑-Form|";
+                defaultBtn += "0";
+            }
+
+            if ($('#Detail').is(':checked')) {
+                button += "1-detail-详情-Detail|";
+                defaultBtn += "1";
+            } else {
+                button += "0-detail-详情-Detail|";
+                defaultBtn += "0";
+            }
+
+            //删除
+            if ($('#Delete').is(':checked')) {
+                button += "1-delete-删除-Delete";
+                defaultBtn += "1";
+            } else {
+                button += "0-delete-删除-Delete";
+                defaultBtn += "0";
+            }
+            postData['CommonBtn'] = defaultBtn;
+            
+            AjaxJson("/CommonModule/Module/SubmitFormNew?KeyValue=" + GetQuery('KeyValue') + "&url=" + $("#CommonUrl").val() + "&button=" + button, postData, function (data) {
+                tipDialog(data.Message, 2, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }, 200);
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class="formTitle required">模块编码：
+            </th>
+            <td class="formValue">
+                <input id="Code" type="text" class="txt" datacol="yes" err="模块编码" checkexpession="NotNull" />
+            </td>
+            <th class="formTitle required">模块名称：
+            </th>
+            <td class="formValue">
+                <input id="FullName" type="text" class="txt" datacol="yes" err="模块名称" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">上级模块：
+            </th>
+            <td class="formValue">
+                <input id="ParentId" type="hidden" />
+                <input id="ParentName" type="text" class="txt icontree" />
+            </td>
+            <th class="formTitle">模块分类：
+            </th>
+            <td class="formValue">
+                <select id="Category" class="txtselect">
+                    <option value="目录">目录</option>
+                    <option value="页面">页面</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">Icon图标：
+            </th>
+            <td class="formValue">
+                <input id="Icon" type="text" class="txt" />
+            </td>
+            <th class="formTitle">连接目标：</th>
+            <td class="formValue">
+                <select id="Target" class="txtselect">
+                    <option value="iframe">iframe</option>
+                    <option value="click">click</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">所属系统：</th>
+            <td class="formValue">
+                <select  id="SystemType" class="txt">
+                </select>
+            </td>
+            <th class="formTitle required">级别层次：</th>
+            <td class="formValue">
+                <input id="Level" type="text" onkeyup="IsNumber(this.id)" class="txt" datacol="yes" err="级别层次" checkexpession="Num" />
+            </td>
+        </tr>
+        <tr>
+           
+            <th class="formTitle">显示顺序：</th>
+            <td class="formValue">
+                <input id="SortCode" type="text" onkeyup="IsNumber(this.id)" class="txt" datacol="yes" err="显示顺序" checkexpession="Num" />
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">选项：</th>
+            <td class="formValue" colspan="3">
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="Authority" />
+                    <label for="Authority">访问权限</label>
+                </span>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="DataScope" />
+                    <label for="DataScope">数据范围</label>
+                </span>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="AllowView" />
+                    <label for="AllowView">动态视图</label>
+                </span>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="AllowButton" />
+                    <label for="AllowButton">动态按钮</label>
+                </span>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="AllowForm" />
+                    <label for="AllowForm">动态表单</label>
+                </span>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="Isexpand" />
+                    <label for="Isexpand">展开</label>
+                </span>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" checked="checked" id="Enabled" />
+                    <label for="Enabled">有效</label>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">访问地址：
+            </th>
+            <td class="formValue" colspan="3">
+                <input id="Location" type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class="formTitle">说明：
+            </th>
+            <td class="formValue" colspan="3">
+                <textarea id="Remark" name="Description" maxlength="200" class="txtArea" rows="5"></textarea>
+            </td>
+        </tr>
+
+        
+
+        <tr id="addBtn">
+            <th class="formTitle">按钮选择：</th>
+            <td class="formValue" colspan="3">
+                    <input type="checkbox" name="checkbox" id="Add" />
+                    <label for="Add">新增</label>
+                    <input type="checkbox" name="checkbox" id="Edit" />
+                    <label for="Edit">编辑</label>
+                    <input type="checkbox" name="checkbox" id="Detail" />
+                    <label for="Detail">明细</label>
+                    <input type="checkbox" name="checkbox" id="Delete" />
+                    <label for="Delete">删除</label>
+                    <input id="CommonUrl" type="text" class="txt" style="width:300px;background-color:#eae1e1" />
+            </td>
+        </tr>
+        <tr></tr>
+    </table>
+</form>

@@ -1,0 +1,99 @@
+@{
+    ViewBag.Title = "HR_YGZS[员工证书管理]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#zclb", "职称类别", "==请选择==");
+        BindDropItem("#zcjb", "职称级别", "==请选择==");
+        uploadify();
+        InitControl();
+        
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_YGZS/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['zcjssj'] = formatDate(data['zcjssj'], 'yyyy-MM-dd');
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_YGZS/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=userid&NameControl=username&FrameName=Form";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>选择员工：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="username" maxlength=50 type="text" class="txt"  onclick="selectName()" readonly="readonly"  datacol="yes" err="选择员工" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle required'>职称名称：</th>
+            <td class='formValue'>
+                <input id="zcmc" maxlength=50 type="text" class="txt"   datacol="yes" err="职位名称" checkexpession="NotNull" />
+            </td>
+          
+        </tr>
+        
+        <tr>
+            <th class='formTitle required'>职称证书号码：</th>
+<td class='formValue'>
+    <input id="zczshm" maxlength=50 type="text" class="txt"  datacol="yes" err="职称证书号码" checkexpession="NotNull"/>
+</td>
+            <th class='formTitle required'>职称类别：</th>
+            <td class='formValue'>
+                <select id="zclb" class="txt" datacol="yes" err="职称类别" checkexpession="NotNull"></select>
+            </td>
+           
+        </tr>
+        <tr>
+            <th class='formTitle required'>职称级别：</th>
+            <td class='formValue'>
+                <select id="zcjb" class="txt" datacol="yes" err="职称级别" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>职称晋升时间：</th>
+            <td class='formValue'>
+                <input id="zcjssj" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"  datacol="yes" err="职称晋升时间" checkexpession="NotNull" class="txt Wdate" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">证书附件：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

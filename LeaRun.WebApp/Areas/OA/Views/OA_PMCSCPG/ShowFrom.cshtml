@@ -1,0 +1,63 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var gdh = GetQuery('gdh');
+    var cpxh = GetQuery('cpxh');
+    $(function () {
+        $("#jm").val(cpxh);
+        $("#jgd").val(gdh);
+    })
+ 
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_PMCSCPG/ADDSubmitForm?产品型号=" + cpxh + "&工单号=" + gdh, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>产品件码：</th>
+            <td class='formValue'>
+                <input id="jm" maxlength=50 type="text" class="txt" datacol="yes" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>工单号：</th>
+            <td class='formValue'>
+                <input id="jgd" maxlength=50 type="text" class="txt" datacol="yes" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>前缀：</th>
+            <td class='formValue'>
+                <input id="qz" maxlength=50 type="text" class="txt" datacol="yes"  checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>后缀：</th>
+            <td class='formValue'>
+                <input id="hz" maxlength=50 type="text" class="txt" datacol="yes"  checkexpession="NotNull" />
+            </td>
+        </tr>
+        @*<tr>
+            <th class='formTitle required'>料盘号：</th>
+            <td class='formValue'>
+                <input id="lph" maxlength=50 type="text" class="txt" datacol="yes"  checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>时间：</th>
+            <td class='formValue'>
+                <input id="addtime" type="text" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="申购时间" />
+            </td>
+        </tr>*@
+      
+    </table>
+</form>

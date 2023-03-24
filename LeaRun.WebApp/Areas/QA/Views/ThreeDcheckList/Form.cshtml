@@ -1,0 +1,170 @@
+﻿@{
+    ViewBag.Title = "OA_checkbll[三维扫描]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+
+    debugger
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/MFG/SBwrongController/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        
+        AjaxJson("/MFG/SBwrongController/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+
+
+
+
+
+
+
+
+
+
+</script>
+<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+  
+    
+        <!--基本信息-->
+        <div id="basic" class="tabPanel">
+            <table class="form">
+                <tr>
+          
+                    <th class='formTitle '>报告编号：</th>
+                    <td class='formValue'>
+                        <input id="报告编号"  name="报告编号"   maxlength=50 type="text" class="txt"  datacol="yes" err="报告编号" checkexpession="NotNull"    />
+                    </td>
+                    <th class='formTitle '>检测项目：</th>
+                    <td class='formValue'>
+                        <input id="检测项目"  name="检测项目"   maxlength=50 type="text" class="txt"   datacol="yes" err="检测项目" checkexpession="NotNull"  />
+                    </td>
+               
+                    <th class='formTitle '>检测日期：</th>
+                    <td class='formValue'>
+
+                        <input id="检测日期" type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="检测日期" checkexpession="NotNull" />
+                        @*<input id="检测日期" name="检测日期" maxlength=50 type="text" class="txt" datacol="yes" err="检测日期" checkexpession="NotNull" />*@
+                    </td>
+                 </tr>
+
+
+
+
+                <tr>
+
+                    <th class='formTitle '>送检单位：</th>
+                    <td class='formValue'>
+                        <input id="送检单位" name="送检单位" maxlength=50 type="text" class="txt" datacol="yes" err="送检单位" checkexpession="NotNull" />
+                    </td>
+                    <th class='formTitle '>客户零件号：</th>
+                    <td class='formValue'>
+                        <input id="客户零件号" name="客户零件号" maxlength=50 type="text" class="txt" datacol="yes" err="客户零件号" checkexpession="NotNull" />
+                    </td>
+
+                    <th class='formTitle '>客户：</th>
+                    <td class='formValue'>
+                        <input id="客户" name="客户" maxlength=50 type="text" class="txt" datacol="yes" err="客户" checkexpession="NotNull" />
+                    </td>
+                </tr>
+
+
+
+                <tr>
+                    <th class='formTitle '>销售订单号：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="销售订单号" name="销售订单号" maxlength=50 type="text" class="txt"datacol="yes" err="销售订单号" checkexpession="NotNull" />
+
+                    <th class='formTitle '>送检批号：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="送检批号" name="送检批号" maxlength=50 type="text" class="txt"datacol="yes" err="送检批号" checkexpession="NotNull" />
+                    </td>
+                </tr>
+                <tr>
+                    <th class='formTitle '>工单号：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="工单号"  name="工单号"   maxlength=50 type="text" class="txt"datacol="yes" err="工单号" checkexpession="NotNull" />
+                    </td>
+                  
+                    <th class='formTitle '>零件名称：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="零件名称" name="零件名称" maxlength=50 type="text" class="txt" datacol="yes" err="零件名称" checkexpession="NotNull" />
+                    </td>
+
+                </tr>
+                <tr>
+                    <th class='formTitle '>零件号：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="零件号" maxlength=50 type="text" class="txt"datacol="yes" err="零件号" checkexpession="NotNull" />
+                    </td>
+                    <th class='formTitle '>送检人：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="送检人"   name="送检人"      maxlength=50 type="text" class="txt" datacol="yes" err="送检人" checkexpession="NotNull" />
+                    </td>
+                                  
+                </tr>
+
+
+
+                <tr>
+
+                    <th class='formTitle '>检验员：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="检验员" name="检验员" maxlength=50 type="text" class="txt" />
+                    </td>
+
+                    <th class='formTitle '>检验结论：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="检验结论" name="检验结论" maxlength=50 type="text" class="txt" />
+                    </td>
+
+                </tr>
+                <tr>
+                   
+                 
+
+                    <th class='formTitle '>备注：</th>
+                    <td class='formValue' colspan="2">
+                        <input id="备注" name="备注" maxlength=50 type="text" class="txt" />
+                    </td>
+                </tr>
+
+
+            </table> 
+        </div>
+</form>

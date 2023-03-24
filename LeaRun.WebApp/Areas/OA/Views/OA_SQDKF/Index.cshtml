@@ -1,0 +1,201 @@
+﻿@{
+    ViewBag.Title = "OA_SQDKF[OA_SQDKF]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+
+        BindDropItem("#AWtlx", "软件处理问题", "==请选择==");
+        BindDropItem("#ISST", "工作申请完成度", "==请选择==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_SQDKF/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '申请单号', name: 'apn', index: 'apn', width: 100, align: 'left', sortable: true },
+                    { label: '申请日期', name: 'apdate', index: 'apdate', width: 100, align: 'left', sortable: true },
+                    { label: '申请人', name: 'apt', index: 'apt', width: 70, align: 'left', sortable: true },
+
+                    { label: '申请部门', name: 'apd', index: 'apd', width: 80, align: 'left', sortable: true },
+                    { label: '问题类型', name: 'awtlx', index: 'awtlx', width: 100, align: 'left', sortable: true },
+                    { label: '问题标题', name: 'apdpt', index: 'apdpt', width: 200, align: 'left', sortable: true },
+                    {
+                        label: '已耗时', name: 'sh', index: 'sh', width: 80, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowobject) {
+
+                            return cellvalue + "H";
+                        }
+                    },
+                     {
+                         label: '处理人', name: 'aclr', index: 'aclr', width: 70, align: 'left', sortable: true,
+                         formatter: function (cellvalue, options, rowobject) {
+
+                             return "<span style='color:red'>" + cellvalue + "</span>";
+                         }
+                     },
+                    {
+                        label: '状态', name: 'state', index: 'state', width: 50, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowobject) {
+                            if (cellvalue == "已完成") {
+                                return "<span style='color:blue'>" + cellvalue + "</span>";
+                            }
+                            return "<span style='color:red'>" + cellvalue + "</span>";
+                        }
+                    },
+                     { label: '交期', name: 'ajhjss', index: 'ajhjss', width: 100, align: 'left', sortable: true },
+                     {
+                         label: '操作', name: 'sy', index: 'sy', width: 70, align: 'left', sortable: true,
+                         formatter: function (cellvalue, options, rowobject) {
+                             debugger
+                             return '<a onclick="btn_selec(\'' + rowobject.id + '\')">' + "查看详细" + "</a>";
+                         }
+                     },
+                    { label: '创建时间', name: 'createdate', index: 'createdate', width: 80, align: 'left', sortable: true, hidden: true },
+                    { label: '创建用户主键', name: 'createuserid', index: 'createuserid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '创建用户', name: 'createusername', index: 'createusername', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '修改时间', name: 'modifydate', index: 'modifydate', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '修改用户主键', name: 'modifyuserid', index: 'modifyuserid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '修改用户', name: 'modifyusername', index: 'modifyusername', width: 0, align: 'left', sortable: true, hidden: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_SQDKF/Form";
+        FullopenDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_SQDKF/Form?KeyValue=" + KeyValue;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_SQDKF/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_SQDKF/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+
+    //查看详情
+    function btn_selec(id) {
+        if (IsChecked(id)) {
+            var url = "/OA/OA_SQDKF/SelectUp?KeyValue=" + id;
+            FullDialog(url, "Detail", "查看详细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#Apn").val();
+        var AWtlx = $("#AWtlx").val();
+        var ISST = $("#ISST").val();
+        var useyear = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_SQDKF/GridPageListJson")?keywords=" + escape(keywords) + "&AWtlx=" + AWtlx + "&ISST=" + ISST + "&useyear=" + useyear + "&playear=" + playear , page: 1
+        }).trigger('reloadGrid');
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //指派
+    function btn_ZP() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/OA/OA_SQDKF/ZPBInd", { KeyValue: KeyValue }, function (data) {
+                var url = "/OA/OA_SWJB/Form?KeyValue=" + data.Message;
+                openDialog(url, "Form", "编辑", 770, 495, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            });
+        }
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-1">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-1">
+                    <select id="ISST" type="text" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <select id="AWtlx" type="text" class="form-control"></select>
+                </div>
+                <div class="col-xs-1" id="dicsss">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="useyear" type="text" class="form-control" placeholder="开始时间" value="" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+                <div class="col-xs-1" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="playear" type="text" class="form-control" placeholder="结束时间" value="" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="Apn" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

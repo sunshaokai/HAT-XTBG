@@ -1,0 +1,132 @@
+﻿@{
+    ViewBag.Title = "OFIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_Resume/GridPageJsonNew")" ,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                   { label: '主键', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '姓名', name: 'realname', index: 'realname', width: 0, align: 'left', sortable: true },
+                { label: '性别', name: 'gender', index: 'gender', width: 0, align: 'left', sortable: true },
+                { label: '年龄', name: 'age', index: 'age', width: 0, align: 'left', sortable: true },
+                { label: '简历类型', name: 'resumetype', index: 'resumetype', width: 0, align: 'left', sortable: true },
+                { label: '应聘职位', name: 'jobapplication', index: 'jobapplication', width: 0, align: 'left', sortable: true },
+                { label: '期望工作地址', name: 'workingplace', index: 'workingplace', width: 0, align: 'left', sortable: true },
+                { label: '期望薪资', name: 'salaryexpectation', index: 'salaryexpectation', width: 0, align: 'left', sortable: true },
+                { label: '现职位', name: 'presentposition', index: 'presentposition', width: 0, align: 'left', sortable: true },
+                { label: '工作经验', name: 'workexperience', index: 'workexperience', width: 0, align: 'left', sortable: true },
+                { label: '手机', name: 'mobile', index: 'mobile', width: 0, align: 'left', sortable: true },
+                { label: '电子邮件', name: 'email', index: 'email', width: 0, align: 'left', sortable: true },
+                { label: '现居住地', name: 'currentresidence', index: 'currentresidence', width: 0, align: 'left', sortable: true },
+                { label: '现工作单位', name: 'existingunit', index: 'existingunit', width: 0, align: 'left', sortable: true },
+                { label: '最高学历', name: 'education', index: 'education', width: 0, align: 'left', sortable: true },
+                { label: '学校名称', name: 'graduateschool', index: 'graduateschool', width: 0, align: 'left', sortable: true },
+                { label: '专业', name: 'professional', index: 'professional', width: 0, align: 'left', sortable: true },
+                {
+                    label: '下载日期', name: 'downloaddate', index: 'downloaddate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }, hidden: true
+                },
+                   { label: '负责人邮箱', name: 'leaderemail', index: 'leaderemail', width: 0, align: 'left', sortable: true, hidden: true },
+                {
+                    label: '邮箱通知', name: 'isemail', index: 'isemail', width: 0, align: '', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == 1)
+                            return "<font color='blue'>已通知</font>";
+                        else
+                            return "<font color='red'>未通知</font>";
+                    }
+                },
+                {
+                    label: '面试通知', name: 'isinterview', index: 'isinterview', width: 0, align: '', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (cellvalue == 1)
+                            return "<font color='blue'>已通知</font>";
+                        else
+                            return "<font color='red'>未通知</font>";
+                    }
+                },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            multiselect: true,
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //发送给部门主管
+    function btn_sendToLeader() {
+        debugger;
+        var isemail = GetJqGridRowValue("#gridTable", "isemail");
+        if (isemail.indexOf("已通知") > 0)
+        {
+            tipDialog("选中数据存在已经通知过的邮件，请核实后在发送，避免重复发送!", 5, -1);
+            return;
+        }
+        var id = GetJqGridRowValue("#gridTable", "id");
+        var leaderemail = GetJqGridRowValue("#gridTable", "leaderemail");
+        AjaxJson("/HR/HR_Resume/SendToLeader", { id: id, leaderemail: leaderemail }, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            windowload();
+        });
+    }
+    //导入
+    function btn_import() {
+        openDialog("/CommonModule/ExcelImport/ExcelImportDialog", "ExcelImportDialog", "简历信息导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+            closeDialog();
+        });
+    }
+    //筛选简历
+    function btn_sx() {
+        debugger
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_Resume/SHowSx")", page: 1
+        }).trigger('reloadGrid');
+        windowload();
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+  
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,211 @@
+﻿@{
+    ViewBag.Title = "OfIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OfficeSupplies/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '申请单号', name: 'bgrequestno', index: 'bgrequestno', width: 0, align: 'left', sortable: true },
+                    { label: '申请日期', name: 'bgtime', index: 'bgtime', width: 0, align: 'left', sortable: true },
+                    { label: '申请人', name: 'bgname', index: 'bgname', width: 0, align: 'left', sortable: true },
+                    { label: '需求部门', name: 'bgdemand', index: 'bgdemand', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '成本中心', name: 'bgcostcenter', index: 'bgcostcenter', width: 0, align: 'left', sortable: true
+                    },
+                    { label: '月度预算', name: 'bgmonthlybudget', index: 'bgmonthlybudget', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '进度', name: 'zgstate', index: 'zgstate', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == '1') {
+                                return '<span style="color:blue">同意</span>';
+                            } else if (cellvalue == '0') {
+                                return '<span style="color:red">驳回</span>';
+                            } else if (cellvalue == '-1') {
+                                return '<span style="color:red">已提交</span>';
+                            } else if (cellvalue == '-2') {
+                                return '<span style="color:red">暂存</span>';
+                            } else {
+                                return '审批中';
+                            }
+                        }
+                    }
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        debugger
+        var url = "/OA/OfficeSupplies/OfForm";
+        openDialogThreeBtn(url, "Form", "申请", 1100, 650, '保存', '关闭', '保存并发起', function (iframe) {
+            iframe.AcceptOrSubmit();
+        }, function (iframe) {
+            iframe.AcceptClick();
+        });
+        //FullopenDialog(url, "Form", "申请", function (iframe) {
+        //    iframe.AcceptClick();
+        //});
+    }
+
+
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OfficeSupplies/OffDelete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OfficeSupplies/OfForm?KeyValue=" + KeyValue;
+            openDialogThreeBtn(url, "Form", "编辑", 1100, 650, '暂存', '关闭', '暂存并提交', function (iframe) {
+                iframe.AcceptOrSubmit();
+            }, function (iframe) {
+                iframe.AcceptClick();
+            });
+            //FullopenDialog(url, "Form", "编辑", function (iframe) {
+            //    iframe.AcceptClick();
+            //});
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OfficeSupplies/Isfrom?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    // 发送至人事
+    function btn_ofutrom() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            $.ajax({
+                url: "/OA/OfficeSupplies/GetRsFr",
+                type: "post",
+                data: {
+                    id: KeyValue
+                },
+                success: function (data) {
+                    alert(data.msg)
+                },
+                error: function (data) {
+                    alert(data.msg)
+                }
+            })
+        }
+    }
+    //核准明细
+    function btn_bzmx() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OfficeSupplies/ismxFrom?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //主管核准
+    function btn_edit5() {
+        var id = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(id)) {
+            var url = "http://localhost:8083/OA/OfficeSupplies/OfZGForm?KeyValue=" + id;
+            window.open(url);
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OfficeSupplies/GridPageJsonNew")?keywords=" + keywords + "&Year=" + dateWork + "&playear=" + playear, page: 1
+        }).trigger('reloadGrid');
+    }
+    //导出Excel
+    function btn_excel() {
+        var dateWork = $("#useyear").val();
+        var keywords = $("#keywords").val();
+        var playear = $("#playear").val();
+        window.location.href = "/OA/OfficeSupplies/ExportExcel?keywords=" + keywords + "&dateWork=" + dateWork + "&playear="+playear;
+    }
+
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsss">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="useyear" type="text" class="form-control" placeholder="开始时间" value="" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+                        
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <input id="playear" type="text" class="form-control" placeholder="结束时间" value="" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+
+                    </div>
+                </div>
+              
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="请输入员工姓名">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+@{
+    ViewBag.Title = "PM_PlanMonth》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_PlanMonth/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle'>planname：</th>
+            <td class='formValue'>
+                <label id="planname" />
+            </td>
+            <th class='formTitle'>zjhid：</th>
+            <td class='formValue'>
+                <label id="zjhid" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>status：</th>
+            <td class='formValue'>
+                <label id="status" />
+            </td>
+            <th class='formTitle'>planmonth：</th>
+            <td class='formValue'>
+                <label id="planmonth" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>version：</th>
+            <td class='formValue'>
+                <label id="version" />
+            </td>
+            <th class='formTitle'>versionremark：</th>
+            <td class='formValue'>
+                <label id="versionremark" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>DeleteMark：</th>
+            <td class='formValue'>
+                <label id="DeleteMark" />
+            </td>
+            <th class='formTitle'>CreateDate：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>CreateUserId：</th>
+            <td class='formValue'>
+                <label id="CreateUserId" />
+            </td>
+            <th class='formTitle'>CreateUserName：</th>
+            <td class='formValue'>
+                <label id="CreateUserName" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>ModifyDate：</th>
+            <td class='formValue'>
+                <label id="ModifyDate" />
+            </td>
+            <th class='formTitle'>ModifyUserId：</th>
+            <td class='formValue'>
+                <label id="ModifyUserId" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>ModifyUserName：</th>
+            <td class='formValue'>
+                <label id="ModifyUserName" />
+            </td>
+        </tr>
+    </table>
+</form>

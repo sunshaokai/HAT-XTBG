@@ -1,0 +1,56 @@
+﻿@{
+    ViewBag.Title = "选择分类";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var SelectedId, SelectedName, ParentNodes;
+    //初始化
+    $(function () {
+        GetScopeDepartmentTree();
+    });
+    //保存事件
+    function AcceptClick(w_index) {
+        if (SelectedId == null) {
+            tipDialog('请选择分类！', 2, 'warning');
+        }
+        else {
+            var id = GetQuery('id');
+            var name = GetQuery('name');
+            var parentid = GetQuery('parentid');
+            var wid = GetIframeIndex(w_index);
+            top.frames[wid].document.getElementById(id).value = SelectedId;
+            top.frames[wid].document.getElementById(name).value = SelectedName;
+            top.frames[wid].document.getElementById(parentid).value = ParentNodes;
+            closeDialog();
+        }
+    }
+
+    /*加载部门树=====================================*/
+    function GetScopeDepartmentTree() {
+        var itemtree = {
+            onnodeclick: function (item) {
+                if (item.hasChildren == false) {
+                    SelectedId = item.id;
+                    SelectedName = item.text;
+                    ParentNodes = item.parentnodes;
+                } else {
+                    tipDialog('请选择分类！', 2, 'warning');
+                }
+            },
+            url: "@Url.Content("~/CommonModule/DataDictionary/DetailJson")?Code=月汇报分类"
+        };
+        $("#ConditionInstall").treeview(itemtree);
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <td>
+                <div id="ConditionInstall">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

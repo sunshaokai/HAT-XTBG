@@ -1,0 +1,94 @@
+[Version]
+Signature="$CHICAGO$"
+AdvancedINF=2.5
+
+[DefaultInstall]
+CopyFiles=install.files,hcnetsdk.files
+RegisterOCXs=RegisterFiles
+AddReg=AddToRegistry
+
+[RInstallApplicationFiles]
+CopyFiles=install.files,hcnetsdk.files
+RegisterOCXs=RegisterFiles
+AddReg=AddToRegistry
+
+[DefaultUninstall]
+Delfiles=install.files,hcnetsdk.files
+UnRegisterOCXs=RegisterFiles
+
+[DestinationDirs]
+install.files=11,NetVideoActiveX23
+hcnetsdk.files=11,NetVideoActiveX23\HCNetSDKCom
+
+[SourceDisksNames]
+1=NetVideoActiveX23.cab,NetVideoActiveX23.cab,0
+
+[SourceDisksFiles]
+NetVideoActiveX23.inf = 1
+NetVideoActiveX23.ocx = 1
+ShowRemConfig.dll = 1
+RemConfigRes_ENG.dll = 1
+RemConfigRes_CHI.dll = 1
+HCNetSDK.dll = 1
+HCCore.dll = 1
+PlayCtrl.dll = 1
+SuperRender.dll = 1
+D3DX9_43.dll = 1
+AudioRender.dll = 1
+gdiplus.dll = 1
+msvcr90.dll = 1
+AnalyzeData.dll = 1,HCNetSDKCom
+AudioIntercom.dll = 1,HCNetSDKCom
+HCAlarm.dll = 1,HCNetSDKCom
+HCCoreDevCfg.dll = 1,HCNetSDKCom
+HCDisplay.dll = 1,HCNetSDKCom
+HCGeneralCfgMgr.dll = 1,HCNetSDKCom
+HCIndustry.dll = 1,HCNetSDKCom
+HCPlayBack.dll = 1,HCNetSDKCom
+HCPreview.dll = 1,HCNetSDKCom
+HCVoiceTalk.dll = 1,HCNetSDKCom
+libiconv2.dll = 1,HCNetSDKCom
+OpenAL32.dll = 1,HCNetSDKCom
+SystemTransform.dll = 1,HCNetSDKCom
+StreamTransClient.dll = 1,HCNetSDKCom
+
+[install.files]
+NetVideoActiveX23.ocx
+ShowRemConfig.dll
+RemConfigRes_ENG.dll
+RemConfigRes_CHI.dll
+HCNetSDK.dll
+HCCore.dll
+PlayCtrl.dll
+SuperRender.dll
+D3DX9_43.dll
+AudioRender.dll
+gdiplus.dll
+msvcr90.dll
+
+[hcnetsdk.files]
+AnalyzeData.dll
+AudioIntercom.dll
+HCAlarm.dll
+HCCoreDevCfg.dll
+HCDisplay.dll
+HCGeneralCfgMgr.dll
+HCIndustry.dll
+HCPlayBack.dll
+HCPreview.dll
+HCVoiceTalk.dll
+libiconv2.dll
+OpenAL32.dll
+SystemTransform.dll
+StreamTransClient.dll
+msvcr90.dll
+
+[NetVideoActiveX23.ocx]
+file-win32-x86=thiscab
+RegisterServer=yes
+clsid={CAFCF48D-8E34-4490-8154-026191D73924}
+FileVersion=2,3,23,9
+
+
+[RegisterFiles]
+%11%\NetVideoActiveX23\NetVideoActiveX23.ocx

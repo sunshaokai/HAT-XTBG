@@ -1,0 +1,135 @@
+@{
+    ViewBag.Title = "引入成本科目";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 55);
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_CostItemTemplate/GridPageJson")",
+            datatype: "json",
+            height: $(window).height() - 55,
+            autowidth: true,
+            colModel: [
+                    { label: '成本科目模板ID', name: 'citid', index: 'citid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '模板名称', name: 'citname', index: 'citname', width: 150, align: 'left', sortable: true },
+                    //{ label: '模板文件路径', name: 'citurl', index: 'citurl', width: 0, align: 'left', sortable: true },
+                    //{ label: '上传人ID', name: 'userid', index: 'userid', width: 0, align: 'left', sortable: true },
+                    //{ label: '入库时间', name: 'databasetime', index: 'databasetime', width: 0, align: 'left', sortable: true },
+                    //{ label: '删除标志', name: 'DeleteMark', index: 'DeleteMark', width: 0, align: 'left', sortable: true },
+                    { label: '创建时间', name: 'CreateDate', index: 'CreateDate', width: 100, align: 'left', sortable: true,formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');}
+                    },
+                    ///{ label: '创建用户主键', name: 'CreateUserId', index: 'CreateUserId', width: 0, align: 'left', sortable: true },
+                    { label: '创建用户', name: 'CreateUserName', index: 'CreateUserName', width: 100, align: 'left', sortable: true },
+                    //{ label: '修改时间', name: 'ModifyDate', index: 'ModifyDate', width: 0, align: 'left', sortable: true },
+                    //{ label: '修改用户主键', name: 'ModifyUserId', index: 'ModifyUserId', width: 0, align: 'left', sortable: true },
+                    //{ label: '修改用户', name: 'ModifyUserName', index: 'ModifyUserName', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            sortname: 'citname',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_CostItemTemplate/Form1"
+        openDialog(url, "CostItemTemplateForm1", "新增成本科目模板", 400, 200, function (iframe) {
+            iframe.AcceptClick();
+            
+        });
+    }
+    //编辑2
+    function btn_add2(key) {    
+        //var KeyValue = GetJqGridRowValue("#gridTable", "citid");
+        //if (IsChecked(KeyValue)) {
+        var url = "/PM/PM_CostItemTemplate/Form?KeyValue=" + key;
+        openDialog(url, "CostItemTemplateForm", "编辑成本科目模板", 900, 600, function (iframe) {
+            iframe.AcceptClick();
+        });
+        //}
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "citid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_CostItemTemplate/Form?KeyValue=" + KeyValue;
+            openDialog(url, "CostItemTemplateForm", "编辑成本科目模板", 900, 600, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "citid");
+        
+        if (IsDelData(KeyValue)) {           
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/PM/PM_CostItemTemplate/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "citid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_CostItemTemplate/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "CostItemTemplateDetail", "成本科目模板明细", 900, 600);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //保存事件
+    function AcceptClick() {
+        //if (!CheckDataValid('#form1')) {
+        //    return false;
+        //}
+        //var postData = GetWebControls("#form1");
+        var postData;
+        var citid = GetJqGridRowValue("#gridTable", "citid");
+        AjaxJson("/PM/PM_CostItem/ImportSave?citid=" + citid + "&ptid=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    @*<div class="tools_bar" style="border-top: none; margin-bottom: 0px;">
+        <div class="PartialButton">
+            @Html.Partial("_PartialButton")
+        </div>
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>关键字：</th>
+                <td>
+                    <input id="keywords" type="text" class="txt" style="width: 200px" />
+                </td>
+                <td>
+                    <input id="btnSearch" type="button" class="btnSearch" value="搜 索" onclick="btn_Search()" />
+                </td>
+            </tr>
+        </table>
+    </div>*@
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

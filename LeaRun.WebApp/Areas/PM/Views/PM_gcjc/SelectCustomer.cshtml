@@ -1,0 +1,59 @@
+@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var ppid = GetQuery('KeyValue');//主键
+    var taskid = GetQuery('id');//任务id
+    $(function () {
+        GetGrid();
+    })
+
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_CustomerInfo/GridPageJson")",
+            datatype: "json",
+            height: 400,
+            autowidth: true,
+            colModel: [
+                    { label: '参建方ID', name: 'cid', index: 'cid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '参建方名称', name: 'cname', index: 'cname', width: 0, align: 'left', sortable: true },
+                    { label: '参建方编码', name: 'ccode', index: 'ccode', width: 0, align: 'left', sortable: true },
+                    { label: '参建方类别', name: 'ccategory', index: 'ccategory', width: 0, align: 'left', sortable: true }, ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var KeyValue = GetJqGridRowValue("#gridTable", "cname");
+        var cid = GetJqGridRowValue("#gridTable", "cid");
+        if (IsChecked(KeyValue)) {
+            //top.frames["Form"].document.getElementById("cjfid").value = cid;
+            //top.frames["Form"].document.getElementById("cjfname").value = KeyValue;
+
+            //var body = top.layer.getChildFrame('body', w_index);
+            //body.find('#cjfid').val(cid);
+            //body.find('#cjfname').val(KeyValue);
+            var wid = GetIframeIndex(w_index);
+            top.frames[wid].document.getElementById("cjfid").value = cid;
+            top.frames[wid].document.getElementById("cjfname").value = KeyValue;
+            closeDialog();
+        }
+    }
+</script>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style="width:900px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>

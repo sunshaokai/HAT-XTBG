@@ -1,0 +1,77 @@
+@{
+    ViewBag.Title = "ISS_Softwarerenewal[ISS_Softwarerenewal]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/ISS/ISS_Softwarerenewal/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['lastrenewal'] = formatDate(data['lastrenewal'], 'yyyy-MM-dd');
+                //data['NowRenewal'] = formatDate(data['NowRenewal'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/ISS/ISS_Softwarerenewal/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>项目名：</th>
+            <td class='formValue'>
+                <input id="Project" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>数量：</th>
+            <td class='formValue'>
+                <input id="Number" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>上次续费日期：</th>
+            <td class='formValue'>
+                <input id="LastRenewal" maxlength=23 type="text"  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="txt Wdate" datacol="yes" err="上次续费时间" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle '>周期（月）：</th>
+            <td class='formValue'>
+                <input id="Cycle" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>维护公司：</th>
+            <td class='formValue'>
+                <input id="Maintenancecompany" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>联系人姓名：</th>
+            <td class='formValue'>
+                <input id="Name" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>联系人电话：</th>
+            <td class='formValue'>
+                <input id="Phone" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>金额：</th>
+            <td class='formValue'>
+                <input id="Money" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+    </table>
+</form>

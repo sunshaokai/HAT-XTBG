@@ -1,0 +1,51 @@
+﻿@{
+    Layout = "~/Views/Shared/_ProductsIndexLeft.cshtml";
+}
+
+
+
+<script type="text/javascript">
+    var category = GetQuery("id");
+    $(function () {
+        switch (category) {
+            case "1":
+                category = "制造设备";
+                break;
+            case "2":
+                category = "实验设备";
+                break;
+            case "3":
+                category = "检测仪器";
+                break;
+            default:
+                break;
+        }
+       
+        $("#companytitleid").text(category);
+        AjaxJson("/OA/OA_InformationPublish/GetCategoryProduct", { Category: category }, function (data) {
+            $(".ul-li-list1").html('');
+            var html = "";
+            $.each(data.rows, function (i) {
+                html += "<li class=\"list-item1\"><div class=\"p_pic\"><a href=\"ProductDetail?id=" + data.rows[i].informationid + "\"><img src='" + data.rows[i].picpath.substr(1, data.rows[i].picpath.length - 1) + "' /></a></div>";
+                html += "<div class=\"p_name\"><a href=\"ProductDetail?id=" + data.rows[i].informationid + "\">" + data.rows[i].subject + "</a></div> </li>";
+            });
+            $(".ul-li-list1").append(html);
+        });
+    });
+</script>
+
+<div class="new_con">
+    <div class="face">
+        <ul class="clearfix ul-li-list1"></ul>
+    </div>
+
+    <div class="blank10"></div>
+
+    <!-- panel -->
+ 
+
+    <div class="blank20"></div>
+</div>
+
+
+

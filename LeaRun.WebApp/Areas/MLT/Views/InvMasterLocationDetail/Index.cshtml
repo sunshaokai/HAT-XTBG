@@ -1,0 +1,129 @@
+@{
+    ViewBag.Title = "InvMasterLocationDetail[InvMasterLocationDetail]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/MLT/InvMasterLocationDetail/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '物料号', name: 'itemnum', index: 'itemnum', width: 0, align: 'left', sortable: true },
+                    { label: '现存数量-库存主记录', name: 'qtyonhand', index: 'qtyonhand', width: 0, align: 'left', sortable: true },
+                    { label: '现存数量-库存明细', name: 'qtyonhand1', index: 'qtyonhand1', width: 0, align: 'left', sortable: true },
+                    { label: '库位', name: 'location', index: 'location', width: 0, align: 'left', sortable: true },
+                    { label: '批序号', name: 'lotserial', index: 'lotserial', width: 0, align: 'left', sortable: true },
+                    { label: '状态', name: 'invstatus', index: 'invstatus', width: 0, align: 'left', sortable: true },
+                    { label: '生成日期', name: 'datecreated', index: 'datecreated', width: 0, align: 'left', sortable: true },
+                    { label: '涂油日期', name: '涂油日期', index: '涂油日期', width: 0, align: 'left', sortable: true },
+                    { label: '失效天数', name: '失效天数', index: '失效天数', width: 0, align: 'left', sortable: true },
+                     { label: '是否显示', name: '是否关闭', index: '是否关闭', width: 0, align: 'left', sortable: true },
+                        { label: '已包装', name: '已包装', index: '已包装', width: 0, align: 'left', sortable: true },
+                       { label: '备注', name: '备注', index: '备注', width: 0, align: 'left', sortable: true },
+                          { label: 'QA涂油抽检备注', name: 'qa涂油抽检', index: 'qa涂油抽检', width: 0, align: 'left', sortable: true },
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '涂油日期',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/MLT/InvMasterLocationDetail/Form";
+        openDialog(url, "Form", "新增", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/MLT/InvMasterLocationDetail/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/MLT/InvMasterLocationDetail/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/MLT/InvMasterLocationDetail/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 820, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    function btn_qacj() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/MLT/InvMasterLocationDetail/QAfrom?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "QA编辑", 770, 295, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/MLT/InvMasterLocationDetail/GridPageListJson")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

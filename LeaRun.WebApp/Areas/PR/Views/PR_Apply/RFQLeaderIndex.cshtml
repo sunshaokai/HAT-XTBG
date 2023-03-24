@@ -1,0 +1,289 @@
+﻿
+<html>
+<head>
+    <title>报价申请审核</title>
+
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <script src="~/Content/Metronic/global/plugins/fancybox/lib/jquery-1.9.0.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js"></script>
+
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+</head>
+
+<body>
+    <style>
+        span {
+            width: 150px !important;
+        }
+
+        .list-group-item {
+            position: relative;
+            display: block;
+            padding: 10px 15px;
+            margin-bottom: -1px;
+            background-color: #fff;
+            border: 2px solid #428BCA;
+        }
+
+        .input-group[class*=col-] {
+            padding-left: 10px;
+            padding-right: 10px;
+            float: left;
+        }
+
+        .bs-callout {
+            border-left-width: 5px;
+            padding: 20px;
+            margin: 10px;
+            border: 1px solid #eee;
+            border-radius: 3px;
+            border-left-color: #ce4844;
+        }
+    </style>
+
+
+
+    <div class="container">
+
+        <div style="height:20px"></div>
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3>报价申请审核&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:red">当前页面为主管审核页面</span></h3>
+            </div>
+            <div class="panel-body">
+                <div style="margin:10px;">
+                    <div class="row">
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请单号</span>
+                            <input id="RFQNumber" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请部门</span>
+                            <input id="DeptApply" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                    </div>
+                    <div style="height:10px"></div>
+                    <div class="row">
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请人</span>
+                            <input id="PersonApply" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请类别</span>
+                            <input id="CategoryApply" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                    </div>
+                    <div style="height:10px"></div>
+                    <div class="row">
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">采购</span>
+                            <input id="Buyer" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">申请时间</span>
+                            <input id="Date" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                    </div>
+                    <div style="height:10px"></div>
+                    <div class="row">
+                        <div class="col-md-6 input-group">
+                            <span class="input-group-addon">总额</span>
+                            <input id="Sum" type="text" class="form-control" readonly="readonly" />
+                        </div>
+                    </div>
+                    <div style="height:10px"></div>
+
+                </div>
+                <ul id="group" class="list-group" style="margin:10px;">
+                    <li style="display:none" class="list-group-item list-group-item-success">
+
+                        <h4>&nbsp;采购项目</h4>
+                        <table border="1" style="border-collapse:collapse;border-spacing:0; border:1px solid #FFFFFF;width:100%;">
+                            <tr id="temp_itemtr" style="background:#50aca2;color: #fff;border-bottom-width: 0;  text-align: center; height: 2.2rem;">
+                                <td>物料编号</td>
+                                <td><span style="color:red">注意描述不清采购有权拒收</span><br/>描述</td>
+                                <td>数量 </td>
+                                <td>单位 </td>
+                                <td>交期 </td>
+                                <td>受益部门 </td>
+                                <td>成本中心 </td>
+                                <td>费用代码 </td>
+                                <td>检索科目 </td>
+                                <td>科目号 </td>
+                                <td>项目号 </td>
+                                <td>备注 </td>
+                                <td>申请原因</td>
+                                <td>不做的后果</td>
+                            </tr>
+
+                        </table>
+                        <hr style="border:none;border:2px solid #b6ff00" />
+                        <h5>询价信息</h5>
+                        <table border="1" style="border-collapse:collapse;border-spacing:0; border:1px solid #FFFFFF;width:100%;">
+                            <tr id="temp_inquirytr" style="background:#4B9ADE;color: #fff;border-bottom-width: 0;  text-align: center; height: 2.2rem;">
+                                <td>供应商</td>
+                                <td>采购数量</td>
+                                <td>采购单位</td>
+                                <td>单价</td>
+                                <td>金额</td>
+                                <td>税率</td>
+                                <td>税金</td>
+                                <td>总额</td>
+                                <td>付款条件</td>
+                                <td>说明</td>
+                                <td>最优选择</td>
+                            </tr>
+
+                        </table>
+                    </li>
+
+                </ul>
+
+
+
+                <h3>同意备注或拒绝原因</h3>
+                <textarea id="reason" class="form-control" style="height:50px;margin-bottom:20px"></textarea>
+                <div style="text-align:center">
+                    <button id="disAgree" class="btn btn-info btn-lg">驳 回</button>
+                    <button id="agree" class="btn btn-info btn-lg">同 意</button>
+                </div>
+
+
+            </div>
+        </div>
+
+    </div>
+
+    <div id="msg" style="margin:20px;">
+        <h2></h2>
+    </div>
+
+    <script>
+        var id = GetQuery("id");
+        //var progress = GetQuery("progress");
+        var ceo = GetQuery("ceo");
+        var sum = 0;
+        //applyitem 表
+        //type 为 控件类型 0为编辑框，1为日期控件
+        var applyItem = [
+            { name: "PartNum", desc: "物料编号", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "PartDesc", desc: "描述", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "RequireNum", desc: "数量", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "Unit", desc: "单位", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "SubmitDate", desc: "交期", type: 1, checkexpession: "NotNull", value: "empty" },
+            { name: "ForDept", desc: "受益部门", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "CostCenter", desc: "成本中心", type: 0, checkexpession: "NotNull", value: "costCenter" },
+            { name: "CostCode", desc: "费用代码", type: 0, checkexpession: "NotNull", value: "costCode" },
+            { name: "CheckSubject", desc: "检索科目", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "SubjectNum", desc: "科目号", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "ProjectNum", desc: "项目号", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "Note", desc: "备注", type: 0, checkexpession: "", value: "empty" },
+            { name: "ReasonApply", desc: "申请原因", type: 0, checkexpession: "NotNull", value: "empty" },
+            { name: "Consequence", desc: "不做的后果", type: 0, checkexpession: "NotNull", value: "empty" }
+        ];
+
+        $(function () {
+            //$("#group").append(addItem());
+            AjaxJson("/PR/PR_Apply/RFQGetAllInfoById", { id: id, progress: "1" }, function (data) {
+                debugger;
+                //验证当前进度是否正确
+                //if (data.master.Progress != 1) {
+                //    $(".container").hide();
+                //    $("#msg").find("h2").text("该单您已经处理过,单号:" + data.master.PRNumber + "。有问题请联系ISS部门");
+                //}
+
+                SetWebControls(data.master);
+                $("#Date").val(formatDate(data.master.Date, "yyyy-MM-dd"));
+
+                for (var i = 0; i < data.items.length; i++) {
+                    if (data.items[i].Progress == 2) {
+                        return;
+                    }
+                    $("#group").append(addItem(data.items[i]));
+                }
+
+
+            });
+            $("#Sum").val(sum);
+
+        });
+
+        function addItem(item) {
+            var html = '<li class="list-group-item list-group-item-success" id="li_' + item.ID+ '">';
+            html += '<h4 style="font-weight:bold;color:#50ACA2">&nbsp;采购项目</h4>';
+            html += '<table border="1" style="border-collapse:collapse;border-spacing:0; border:1px solid #FFFFFF;width:100%;">';
+            html += $('#temp_itemtr').prop('outerHTML');
+            html += '<tr style="background: #e5efeb; text-align: center;height: 2.2rem;">';
+            for (var i = 0; i < applyItem.length; i++) {
+                html += '<td name="'+ applyItem[i].name +'">';
+                var itemValue = item[applyItem[i].name];
+                if (itemValue != null) {
+                    html += itemValue;
+                } else {
+                    html += '';
+                }
+                //html += item[applyItem[i].name];
+                html += '</td>';
+            }
+
+            html += '</tr>';
+            html += '</table>';
+
+            //询价表
+
+            //html += '<h5 style="font-weight:bold;color:#4B9ADE">&nbsp;询价信息</h5>';
+            //html += '<table id="'+ item['ID'] + '" border="1" style="border-collapse:collapse;border-spacing:0; border:1px solid #FFFFFF;width:100%;">';
+            //html += $("#temp_inquirytr").prop('outerHTML');
+
+            //html += '</table>';
+            html += '<div style="height:10px"></div>';
+            html += '<div>';
+            html += '</div><div style="height:30px"></div>';
+            html += '</li>';
+            return html;
+        }
+
+        //同意
+        $("#agree").on("click", function () {
+            //var progress = parseInt(GetQuery("progress")) + 1;
+            AjaxJson("/PR/PR_Apply/FRQSumbitAgree", { id: GetQuery('id'), reason: $.trim($("#reason").val()), ceo: GetQuery("ceo") }, function (data) {
+                if (data.Success == 1) {
+                    $(".container").hide();
+                    $("#msg").find("h2").text(data.Message);
+                } else {
+                    $(".container").hide();
+                    $("#msg").find("h2").text(data.Message);
+                }
+            });
+
+        });
+
+        //拒绝
+        $("#disAgree").on("click", function () {
+            AjaxJson("/PR/PR_Apply/SumbitNotAgree", { id: GetQuery('id'), reason: $.trim($("#reason").val()) }, function (data) {
+                if (data.Success == 1) {
+                    $(".container").hide();
+                    $("#msg").find("h2").text(data.Message);
+                } else {
+                    $(".container").hide();
+                    $("#msg").find("h2").text(data.Message);
+                }
+            });
+
+        });
+
+        function callBack(data) {
+            if (data.Success == 1) {
+                $(".container").hide();
+                $("#msg").find("h2").text("提交成功,单号:" + data.PRNumber + "。有问题请联系ISS部门");
+            } else {
+                $(".container").hide();
+                $("#msg").find("h2").text("提交失败,请联系ISS部门");
+            }
+        }
+
+    </script>
+
+</body>
+</html>
+

@@ -1,0 +1,127 @@
+//=====================================================================================
+// All Rights Reserved , Copyright @ kyle.sun 2016
+// Software Developers @ kyle.sun 2016
+//=====================================================================================
+
+using LeaRun.DataAccess.Attributes;
+using LeaRun.Utilities;
+using System;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Text;
+
+namespace LeaRun.Entity
+{
+    /// <summary>
+    /// OA_OfficeSupplySQ[办公用品申购]
+    /// <author>
+    ///		<name>kyle.sun</name>
+    ///		<date>2016.04.01 11:13</date>
+    /// </author>
+    /// </summary>
+    [Description("OA_OfficeSupplySQ[办公用品申购]")]
+    [PrimaryKey("OSId")]
+    public class OA_OfficeSupplySQ : BaseEntity
+    {
+        #region 获取/设置 字段值
+        /// <summary>
+        /// 办公用品编号
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("办公用品编号")]
+        public string OSId { get; set; }
+        /// <summary>
+        /// 货号
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("货号")]
+        public string OSHh { get; set; }
+        /// <summary>
+        /// 自编码
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("自编码")]
+        public string OSCode { get; set; }
+        /// <summary>
+        /// 商品名称
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("商品名称")]
+        public string Commodity { get; set; }
+        /// <summary>
+        /// 单位
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("单位")]
+        public string Unit { get; set; }
+        /// <summary>
+        /// 数量
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("数量")]
+        public decimal? Amount { get; set; }
+        /// <summary>
+        /// 单价
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("单价")]
+        public decimal? UnitPrice { get; set; }
+        /// <summary>
+        /// 金额
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("金额")]
+        public decimal? Money { get; set; }
+        /// <summary>
+        /// 备注
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("备注")]
+        public string Remark { get; set; }
+        /// <summary>
+        /// mainid
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("mainid")]
+        public string mainid { get; set; }
+        /// <summary>
+        /// 序号
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("序号")]
+        public int idx { get; set; }
+        /// <summary>
+        /// 创建人
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("创建人")]
+        public string CreateUserId { get; set; }
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("创建时间")]
+        public DateTime? CreateDate { get; set; }
+        #endregion
+
+        #region 扩展操作
+        /// <summary>
+        /// 新增调用
+        /// </summary>
+        public override void Create()
+        {
+            this.OSId = CommonHelper.GetGuid;
+            this.CreateDate = DateTime.Now;
+            this.CreateUserId = ManageProvider.Provider.Current().UserId;
+                    }
+        /// <summary>
+        /// 编辑调用
+        /// </summary>
+        /// <param name="KeyValue"></param>
+        public override void Modify(string KeyValue)
+        {
+            this.OSId = KeyValue;
+                                            }
+        #endregion
+    }
+}

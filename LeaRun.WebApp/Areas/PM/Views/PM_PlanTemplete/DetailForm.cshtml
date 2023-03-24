@@ -1,0 +1,204 @@
+@{
+    ViewBag.Title = "成本科目模板管理》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--jqgrid表格组件start-->
+<script src="/Content/Scripts/jqgrid/jquery-ui-custom.min.js"></script>
+<script src="/Content/Scripts/jqgrid/grid.locale-cn.js"></script>
+<link href="/Content/Scripts/jqgrid/css/jqgrid.css" rel="stylesheet" />
+<script src="/Content/Scripts/jqgrid/jqGrid.js"></script>
+<!--表格组件end-->
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FolderId = "6e05dbee-6c28-45ba-a014-7c9e6d58aa90", FolderName = "", IsPublic = "0";
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_PlanTemplete/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        if (FieldExist("citname", 'PM_CostItemTemplate', 'citid', '模板名称') == 1) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/PM/PM_CostItemTemplate/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_PlanTemplete/TreeGridListJson")?id=" + KeyValue,
+            datatype: "json",
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "orderid",
+            height: $(window).height() - 100,
+            autowidth: true,
+            colModel: [
+
+                    { label: '科目ID', name: 'did', index: 'did', width: 0, align: 'left', hidden: true, key: true }, //, hidden: true
+                    { label: '科目模板ID', name: 'citid', index: 'citid', width: 0, align: 'left', hidden: true },
+                    { label: '科目编码', name: 'citcode', index: 'citcode', width: 100, align: 'left' },
+                    { label: '科目名称', name: 'citname', index: 'citname', width: 300, align: 'left' },
+                    { label: '排序', name: 'orderid', index: 'orderid', width: 0, align: 'left', hidden: true },
+            ],
+            pager: "false",
+            rownumbers: true,
+            shrinkToFit: true,
+            //gridview: true,
+            rowNum: 100000,
+            treeReader: {
+                parent_id_field: "parentid",
+                level_field: "level",
+                leaf_field: "isleaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            },
+        });
+        //columnModelData("#gridTable");
+    }
+
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "did");
+        if (IsDelData(KeyValue)) {
+            var sel_id = $("#gridTable").getGridParam('selrow');
+            var index = $("#gridTable").jqGrid('getInd', sel_id);
+
+
+            var grid = $("#gridTable");
+            if (grid.getNodeChildren(grid.jqGrid('getLocalRow', KeyValue)).length > 0) {
+                tipDialog('该节点下有子节点无法删除！', 4, 'warning');
+                return;
+            }
+            var delparm = 'KeyValue=' + KeyValue;
+            var record = $("#gridTable").jqGrid('getGridParam', 'records');
+            delConfirm('/PM/PM_CostItemTemplate_d/Delete', delparm, "确实要删除么？");
+        }
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "did");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_CostItemTemplate_d/Form?KeyValue=" + KeyValue;
+            openDialog(url, "PM_CostItemTemplate_dForm", "编辑科目", 650, 200, function (iframe) {
+                iframe.AcceptClick();
+                windowload();
+            });
+        }
+    }
+
+    //上传文件
+    function btn_import() {
+        //var url = "/ExampleModule/Document/Uploadify?FolderId=" + FolderId;
+        var url = "/PM/PM_PlanTemplete/Uploadify?FolderId=" + FolderId;
+        openDialog(url, "Uploadify", "上传文件", 500, 350, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        }, function () {
+            windowload();
+        });
+    }
+    //计算文件大小函数(保留两位小数),Size为字节大小
+    function CountFileSize(Size) {
+        var m_strSize = "";
+        var FactSize = 0;
+        FactSize = Size;
+        if (FactSize < 1024.00)
+            m_strSize = FactSize + " 字节";
+        else if (FactSize >= 1024.00 && FactSize < 1048576)
+            m_strSize = (FactSize / 1024.00) + " KB";
+        else if (FactSize >= 1048576 && FactSize < 1073741824)
+            m_strSize = (FactSize / 1024.00 / 1024.00) + " MB";
+        else if (FactSize >= 1073741824)
+            m_strSize = (FactSize / 1024.00 / 1024.00 / 1024.00) + " GB";
+        return m_strSize;
+    }
+    $(document).ready(function () {
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 85);
+        })
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+    });
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>模板名称：</th>
+            <td class='formValue'>
+                <input id="citname" maxlength=50 type="text" class="txt required" datacol="yes" err="模板名称" checkexpession="NotNull" onblur="FieldExist(this.id, 'PM_CostItemTemplate', 'citid', '模板名称')" />
+            </td>            
+        </tr>
+    </table>
+</form>
+
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;height:28px;">
+        <table border="0" class="form-find" style="height:25px;">
+            <tr>
+                <th>
+
+                    科目列表：
+
+                    <button id="button1" class="btnSearch1">1</button>
+                    <button id="button2" class="btnSearch1">2</button>
+                    <button id="button3" class="btnSearch1">3</button>
+                    <button id="button4" class="btnSearch1">4</button>
+                    <button id="button5" class="btnSearch1">5</button>
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <input id="Button1" type="button" value="导入" onclick="btn_import()" class="btnSearch1" />
+                    @*<input id="Button2" type="button" value="导出" onclick="btn_derive()" class="btnSearch1" />*@
+                    <input id="Button4" type="button" value="编辑" onclick="btn_edit()" class="btnSearch1" />
+                    <input id="Button3" type="button" value="删除" onclick="btn_delete()" class="btnSearch1" />
+
+
+
+
+
+
+                </th>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+        @*<div id="gridPager"></div>*@
+    </div>
+</div>

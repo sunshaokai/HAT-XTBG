@@ -1,0 +1,78 @@
+@{
+    ViewBag.Title = "用车申请》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');
+    $(function () {
+        //流程窗口        
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!IsNullOrEmpty(KeyValue)) {
+            AjaxJson("/OA/OA_ApplicationCar/SetApplicationCarForm", { KeyValue: KeyValue }, function (data) {
+                debugger
+                data['ApplicationStartDate'] = formatDate(data['ApplicationStartDate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['ApplicationEndDate'] = formatDate(data['ApplicationEndDate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>标题：</th>
+            <td class='formValue'>
+                <label id="Title" />
+            </td>
+            <th class='formTitle '>用车开始时间：</th>
+            <td class='formValue'>
+                <label id="ApplicationStartDate" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>用车结束时间：</th>
+            <td class='formValue'>
+                <label id="ApplicationEndDate" />
+            </td>
+            <th class='formTitle '>所属公司：</th>
+            <td class='formValue'>
+                <label id="CompanyName" />
+            </td>
+        </tr>
+       
+        <tr>
+
+            <th class='formTitle '>所属部门：</th>
+            <td class='formValue'>
+                <label id="departmentname" />
+            </td>
+
+            <th class='formTitle '>创建时间：</th>
+            <td class='formValue'>
+                <label id="CreateDate" />
+            </td>
+        </tr>
+      
+        <tr>
+            <th class='formTitle '>用车事由：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="CarCause" style="height:100px;" class="txt" readonly="readonly" datacol="yes" err="用车事由" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="Remarks" style="height:100px;" class="txt" readonly="readonly" datacol="yes" err="用车事由" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+       
+    </table>
+</form>

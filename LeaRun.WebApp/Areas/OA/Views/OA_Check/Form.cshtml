@@ -1,0 +1,164 @@
+﻿@{
+    ViewBag.Title = "OA_checkbll[进料检验清单]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_Check/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['录入日期'] = formatDate(data['录入日期'], 'yyyy-MM-dd hh:mm');
+                SetWebControls(data);
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+
+        AjaxJson("/OA/OA_Check/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<style>
+    button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 5px 0px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 18px;
+    }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <!--基本信息-->
+    <div id="basic" class="tabPanel">
+        <table class="form">
+            <tr>
+                <th class='formTitle required'>年：</th>
+                <td class='formValue'>
+                    <input id="年" name="年" maxlength=50 type="text" class="txt" datacol="yes" err="年" checkexpession="NotNull" />
+                </td>
+                <th class='formTitle required'>月：</th>
+                <td class='formValue'>
+                    <input id="月" name="月" maxlength=50 type="text" class="txt" datacol="yes" err="月" checkexpession="NotNull" />
+                </td>
+                <th class='formTitle required'>日：</th>
+                <td class='formValue'>
+                    <input id="日" name="日" maxlength=50 type="text" class="txt" datacol="yes" err="日" checkexpession="NotNull" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle required'>客户：</th>
+                <td class='formValue'>
+                    <input id="客户" name="客户" maxlength=50 type="text" class="txt" datacol="yes" err="客户" checkexpession="NotNull" />
+                </td>
+                <th class='formTitle required'>供应商名称：</th>
+                <td class='formValue'>
+                    <input id="供应商名称" name="供应商名称" maxlength=50 type="text" class="txt" datacol="yes" err="供应商名称" checkexpession="NotNull" />
+                </td>
+                <th class='formTitle required'>采购订单号：</th>
+                <td class='formValue'>
+                    <input id="采购订单号" name="采购订单号" maxlength=50 type="text" class="txt" datacol="yes" err="采购订单号" checkexpession="NotNull" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle required'>销售订单_项目号：</th>
+                <td class='formValue' >
+                    <input id="销售订单_项目号" name="销售订单_项目号" maxlength=50 type="text" class="txt" datacol="yes" err="销售订单_项目号" checkexpession="NotNull" />
+                <th class='formTitle required'>批号：</th>
+                <td class='formValue'>
+                    <input id="批号" name="批号" maxlength=50 type="text" class="txt" datacol="yes" err="批号" checkexpession="NotNull" />
+                </td>
+                <th class='formTitle required'>零件名称：</th>
+                <td class='formValue'>
+                    <input id="零件名称" name="零件名称" maxlength=50 type="text" class="txt" datacol="yes" err="零件名称" checkexpession="NotNull" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle required'>零件型号：</th>
+                <td class='formValue'>
+                    <input id="零件型号" name="零件型号" maxlength=50 type="text" class="txt" datacol="yes" err="零件型号" checkexpession="NotNull" />
+                </td>
+                <th class='formTitle required'>交检数量：</th>
+                <td class='formValue'>
+                    <input id="交检数量" maxlength=50 type="text" class="txt" datacol="yes" err="交检数量" checkexpession="NotNull" />
+                </td>
+                <th class='formTitle required'>抽检数量：</th>
+                <td class='formValue'>
+                    <input id="抽检数量" name="抽检数量" maxlength=50 type="text" class="txt" datacol="yes" err="抽检数量" checkexpession="NotNull" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle required'>不合格数量：</th>
+                <td class='formValue'>
+                    <input id="不合格数量" name="不合格数量" maxlength=50 type="text" class="txt" />
+                </td>
+                <th class='formTitle required'>缺陷类型：</th>
+                <td class='formValue'>
+                    <input id="缺陷类型" name="缺陷类型" maxlength=50 type="text" class="txt" />
+                </td>
+                <th class='formTitle required'>检验员：</th>
+                <td class='formValue'>
+                    <input id="检验员" name="检验员" maxlength=50 type="text" class="txt" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle required'>检验结论：</th>
+                <td class='formValue'>
+                    <input id="检验结论" name="检验结论" maxlength=50 type="text" class="txt" />
+                </td>
+                <th class='formTitle required'>处置结果：</th>
+                <td class='formValue'>
+                    <input id="处置结果" name="处置结果" maxlength=50 type="text" class="txt" datacol="yes" err="处置结果" checkexpession="NotNull" />
+                </td>
+                <th class='formTitle required'>评审人员：</th>
+                <td class='formValue'>
+                    <input id="评审人员" name="评审人员" maxlength=50 type="text" class="txt" datacol="yes" err="评审人员" checkexpession="NotNull" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle required'>退货数量：</th>
+                <td class='formValue'>
+                    <input id="退货数量" name="退货数量" maxlength=50 type="text" class="txt" />
+                </td>
+                <th class='formTitle required'>供方报告：</th>
+                <td class='formValue'>
+                    <input id="供方报告" name="供方报告" maxlength=50 type="text" class="txt" />
+                </td>
+
+                <th class='formTitle required'>备注：</th>
+                <td class='formValue'>
+                    <input id="备注" name="备注" maxlength=50 type="text" class="txt" />
+                </td>
+            </tr>
+            <tr>
+                <th class='formTitle required'>录入日期：</th>
+                <td class='formValue'>
+                    <input id="录入日期" name="录入日期" maxlength=23 type="text" onchange="onblurcount()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm' })" class="txt Wdate" />
+                </td>
+                <th class='formTitle required'>不合格问题描述：</th>
+                <td class='formValue' colspan="3">
+                    <input id="不合格问题描述" name="不合格问题描述" maxlength=150 type="text" class="txt" />
+                </td>
+            </tr>
+        </table>
+    </div>
+</form>

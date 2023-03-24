@@ -1,0 +1,103 @@
+@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#year", "年度", "==请选择==");
+        BindDropItem("#month", "月度", "==请选择==");
+        $("#year").val((new Date).getFullYear());
+        $("#month").val((new Date).getMonth()+1);
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_YGJX/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/HR/HR_YGJX/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var year = $("#year").val();
+        var month = $("#month").val();
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=userid&NameControl=username&FrameName=Form";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+            AjaxJson("/HR/HR_YGJX/GetYGJXData?userid=" + $("#userid").val() + "&year=" + year + "&month=" + month, {}, function (data) {
+                if (data.rows.length != 0) {
+                    tipDialog("该员工" + year + "年" + month + "月已经存在绩效数据，请勿重复录入！", 3, -1);
+                    $("#userid").val('');
+                    $("#username").val('');
+                }
+            });
+           
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>选择员工：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=50 type="text" class="txt" hidden="hidden" />
+                <input id="username" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="选择员工" checkexpession="NotNull"/>
+            </td>
+           <th class='formTitle '></th>
+            <td class='formValue'></td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>年份：</th>
+            <td class='formValue'>
+                <select id="year" class="txt" datacol="yes" err="年份" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle required'>月份：</th>
+            <td class='formValue'>
+                <select id="month" class="txt" datacol="yes" err="月份" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>加分：</th>
+            <td class='formValue'>
+                <input id="addf" maxlength=9 type="text" class="txt" datacol="yes" err="加分" checkexpession="Num" value="0"/>
+            </td>
+            <th class='formTitle '></th>
+            <td class='formValue'></td>
+        </tr>
+        <tr>
+            <th class='formTitle '>加分原因：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="addyy" class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>减分：</th>
+            <td class='formValue'>
+                <input id="offf" maxlength=9 type="text" class="txt" datacol="yes" err="减分" checkexpession="Num" value="0"/>
+            </td>
+            <th class='formTitle '></th>
+            <td class='formValue'></td>
+        </tr>
+        <tr>
+            <th class='formTitle '>减分原因：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="offyy" class="txt" style="height:100px"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

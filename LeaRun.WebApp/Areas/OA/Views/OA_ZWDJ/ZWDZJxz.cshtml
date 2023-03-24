@@ -1,0 +1,98 @@
+﻿@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        GetGrid();
+    })
+    var KeyValue = GetGrid('KeyValue');
+    $(function () {
+        BindDropItem("#type", "PostCategory", "==请选择==");
+        InitControl();
+    })
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_ZWDJ/GridPageListJson")",
+            datatype: "json",
+            height: 380,
+            autowidth: true,
+            colModel: [
+                   { label: '', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                   { label: '类型', name: 'type', index: 'type', width: 0, align: 'left', sortable: true, hidden: true },
+                 { label: '类型', name: 'typename', index: 'typename', width: 0, align: 'left', sortable: true },
+                    { label: '类型说明', name: 'typeremark', index: 'typeremark', width: 0, align: 'left', sortable: true },
+                    { label: '职级', name: 'zj', index: 'zj', width: 0, align: 'left', sortable: true },
+                    { label: '职位', name: 'zw', index: 'zw', width: 0, align: 'left', sortable: true },
+                    { label: '薪酬类型', name: 'xctype', index: 'xctype', width: 0, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            sortname: 'type',
+            sortorder: 'asc',
+            rowNum: 10,
+            rowList: [10, 20, 50, 100, 500, 1000],
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+    //保存事件
+    function AcceptClick(w_index) {
+
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var id = GetJqGridRowValue("#gridTable", "id");
+        var type = GetJqGridRowValue("#gridTable", "type");
+        var typeremark = GetJqGridRowValue("#gridTable", "typeremark");
+        var zj = GetJqGridRowValue("#gridTable", "zj");
+        var zw = GetJqGridRowValue("#gridTable", "zw");
+        var xctype = GetJqGridRowValue("#gridTable", "xctype");
+
+
+        if (IsChecked(id)) {
+            var wid = GetIframeIndex(w_index);
+            top.frames[wid].document.getElementById("Position").value = zj;
+            closeDialog();
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var type = $("#type").val();
+      
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_ZWDJ/GridPageListJson")?keywords=" + keywords + "&type=" + type , page: 1
+        }).trigger('reloadGrid');
+    }
+
+</script>
+<div id="message" style="display: none"></div>
+<table class="form">
+    <tr>
+        <th class='formTitle '>类型：</th>
+        <td class='formValue'>
+            <select id="type" class="txt" />
+        </td>
+        <td>
+            <div class="input-group">
+                <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                <span class="input-group-btn">
+                    <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </span>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<div class="layoutPanel layout-center">
+    <div id="grid_List" style="width:700px;">
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>
+

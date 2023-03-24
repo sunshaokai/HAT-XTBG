@@ -1,0 +1,232 @@
+@{
+    ViewBag.Title = "工程检查表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindProject();
+        BindDropItem("#pctype", "pctype", "==检查类别==");
+        BindDropItem("#result", "result", "==检查结果==");
+        GetGrid();
+        $(window).resize(jqGridHeight);
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_gcjc/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '检查ID', name: 'pcid', index: 'pcid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: 'zgguid', name: 'zgguid', index: 'zgguid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: 'hzguid', name: 'hzguid', index: 'hzguid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: 'fcguid', name: 'fcguid', index: 'fcguid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '检查单号', name: 'checklistid', index: 'checklistid', width: 0, align: 'left', sortable: true },
+                    { label: '项目名称', name: 'projectname', index: 'projectname', width: 0, align: 'left', sortable: true },
+                    { label: '检查类别', name: 'pctype', index: 'pctype', width: 0, align: 'left', sortable: true },
+                    { label: '受检单位', name: 'customername', index: 'customername', width: 0, align: 'left', sortable: true },
+                    { label: '检查结果', name: 'result', index: 'result', width: 0, align: 'left', sortable: true },
+                    { label: '检查人', name: 'realname', index: 'realname', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '检查日期', name: 'pctime', index: 'pctime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/PM/PM_gcjc/Form"
+        openDialog(url, "Form", "新增工程检查", 770, 395, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "pcid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_gcjc/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑工程检查", 770, 395, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "pcid");
+        var zgguid = GetJqGridRowValue("#gridTable", "zgguid");
+        var hzguid = GetJqGridRowValue("#gridTable", "hzguid");
+        var fcguid = GetJqGridRowValue("#gridTable", "fcguid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfirm('/PM/PM_gcjc/DeleteForm?KeyValue=' + KeyValue + '&zgguid=' + zgguid + '&hzguid=' + hzguid + '&fcguid=' + fcguid + '', delparm, "警告：删除工程检查单将一并删除与此关联的整改单、整改回执、整改复查单！");
+            //delConfig('/PM/PM_gcjc/DeleteZgtz?KeyValue=' + KeyValue + '&zgguid=' + zgguid + '&hzguid=' + hzguid + '&fcguid=' + fcguid + '', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "pcid");
+        if (IsChecked(KeyValue)) {
+            var url = "/PM/PM_gcjc/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "工程检查明细", 870, 595);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        var ptid = $("#projectid").val();
+        var pctype = $("#pctype").val();
+        var result = $("#result").val();
+        var riqi1 = $('#riqi1').val().replace("年", "-").replace("月", "-").replace("日", "");
+        var riqi2 = $('#riqi2').val().replace("年", "-").replace("月", "-").replace("日", "");
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/PM/PM_gcjc/GridPageListJson")?keywords=" + escape(keywords)
+                                                                 + "&ptid=" + escape(ptid)
+                                                                 + "&pctype=" + escape(pctype)
+                                                                 + "&result=" + escape(result)
+                                                                 + "&riqi1=" + escape(riqi1)
+                                                                 + "&riqi2=" + escape(riqi2), page: 1
+    }).trigger('reloadGrid');
+    }
+    //下拉框绑定项目
+    function BindProject() {
+        $("#projectid").html("");
+        $("#projectid").append("<option value=''>==项目==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#projectid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#projectid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+            $("#projectid").change(function () {
+                btn_Search();
+            });
+        });
+    };
+
+</script>
+<!--
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0;">
+        <div class="PartialButton">
+            Html.Partial("_PartialButton")
+        </div>
+    </div>
+    <div id="grid_List">
+        <div class="bottomline QueryArea" style="margin: 1px; margin-top: 0px; margin-bottom: 0px;min-width:1345px;">
+            <table border="0" class="form-find" style="height: 45px;">
+                <tr>
+                    <th>
+                        关键字：
+                    </th>
+                    <td class="formValue">
+                        <input id="keywords" type="text" class="txt" style="width:100px" />
+                    </td>
+                    <th>
+                        项目：
+                    </th>
+                    <td class="formValue">
+                        <select id="projectid" class="txtselect" datacol="yes" style="width:150px; height:25px;"></select>
+
+                    </td>
+                    <th class="formTitle">检查日期：</th>
+                    <td class="formValue">
+                        <input id="riqi1" type="text" class="txt Wdate" onfocus="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />至<input id="riqi2" type="text" class="txt Wdate" onfocus="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />
+                    </td>
+                </tr>
+                <tr>
+                    <th>
+                        检查类别：
+                    </th>
+                    <td class="formValue">
+                        <select id="pctype" class="txtselect" datacol="yes" style="width:107px; height:25px;"></select>
+                    </td>
+                    <th>
+                        检查结果：
+                    </th>
+                    <td class="formValue">
+                        <select id="result" class="txtselect" datacol="yes" style="width:150px; height:25px;"></select>
+                    </td>
+                    <td class="formValue">
+                        <input id="query" type="button" value="查询" onclick="btn_Search()" class="btnSearch1" style="width:60px;margin-left:10px;margin-bottom:2px;"/>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <table id="gridTable"></table>
+        <div id="gridPager"></div>
+    </div>
+</div>
+-->
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:1100px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">工程检查</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-2">
+                    <select id="projectid" class="form-control" datacol="yes"></select>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="riqi1" type="text" class="form-control" placeholder="检查日期（起始）" onclick="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="riqi2" type="text" class="form-control" placeholder="检查日期（结束）" onclick="WdatePicker({dateFmt:'yyyy年MM月dd日'})" />
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <select id="pctype" class="form-control" datacol="yes"></select>
+                </div>
+                <div class="col-xs-2">
+                    <select id="result" class="form-control" datacol="yes"></select>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:170px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

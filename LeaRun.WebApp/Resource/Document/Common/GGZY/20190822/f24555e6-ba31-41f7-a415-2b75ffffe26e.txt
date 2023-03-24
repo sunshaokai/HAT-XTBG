@@ -1,0 +1,43 @@
+declare @startDate date
+declare @endDate date
+set @startDate ='2019-06-26'
+SET @endDate = '2019-07-25'
+declare @MonthDays int
+		set @MonthDays = DATEDIFF(DAY,@startDate,@endDate)
+		set @MonthDays -= (select count(*) from S_SelectionDate where HrTime >=@startDate and HrTime < @endDate)
+select xh,Email,DepartmentName, RealName,xctype,EntryTime,
+jxts=case when workingtime='不定时工作时间'and dylz is  not  null and dylz <>'' then  ((gzts-rzq-lzh)-sjts) when workingtime='不定时工作时间' then gzts  else ((gzts-rzq-lzh)-sjts) end, gzts,
+kcts=(rzq+lzh)
+,sjts,bjts,
+cbts
+,case when PositiveTime>=@startDate and PositiveTime<=@endDate then PositiveTime else '' end as PositiveTime ,REPLACE( zzts,'0','') as zzts,dylz,rzq,lzh,sjss,bjss,jbss,zbcs,wbcs,
+dbbz=(zbcs*10+wbcs*15)   
+,ps,zm,fd,jj,IdentityCardNumber,HousingFund,ownEmail,BankCard
+  from (
+	select  xh= row_number() OVER(ORDER BY RealName DESC), Email , DepartmentName ,RealName,xctype,EntryTime= CONVERT(varchar(100), EntryTime, 23) ,
+	gzts= (select (DATEDIFF ( dd , @startDate , @endDate )+1-count(HrTime)) from S_SelectionDate  where 1=1 and State!='法定休息日' and( HrTime>=@startDate and HrTime <@endDate)
+) , 
+sjts=(select TOP 1 value from [dbo].[GetQJTSDatas] (@startDate  ,@endDate ,'事假',ba.Code,8)),
+bjts=(select TOP 1 value from [dbo].[GetQJTSDatas] (@startDate  ,@endDate ,'病假',ba.Code,8)),
+cbts=case when workingtime='不定时工作时间' and isnull((CONVERT(varchar(100), TurnoverTime, 23)),'') is  not  null and isnull((CONVERT(varchar(100), TurnoverTime, 23)),'') <>''then ( select top 1 value from  [dbo].[GetCBTSDatas](@startDate  ,@endDate,ba.Code,EntryTime,TurnoverTime ))
+ when workingtime='不定时工作时间' then(select (DATEDIFF ( dd , @startDate , @endDate )+1-count(HrTime)) from S_SelectionDate  where 1=1 and( HrTime>=@startDate and HrTime <@endDate)
+) else ( select top 1 value from  [dbo].[GetCBTSDatas](@startDate  ,@endDate,ba.Code,EntryTime,TurnoverTime )) end,
+PositiveTime = case when ba.State='正式' then CONVERT(varchar(100), PositiveTime, 23) else '' end ,
+zzts=(case when PositiveTime<=@startDate and PositiveTime<=@endDate then '' when PositiveTime>=@startDate and PositiveTime<=@endDate and ba.State='正式' then datediff(dd,PositiveTime,@endDate)+1-(select count(*) from S_SelectionDate where HrTime>=PositiveTime and HrTime<=@endDate and State='休息日') else '' end), 
+dylz= isnull((CONVERT(varchar(100), TurnoverTime, 23)),''), 
+rzq= case when (select DATEDIFF(DAY,@startDate,EntryTime)-(select count(*) from S_SelectionDate where HrTime>=@startDate and HrTime<=EntryTime and State='休息日'))>=0 then (select DATEDIFF(DAY,@startDate,EntryTime)-(select count(*) from S_SelectionDate where HrTime>=@startDate and HrTime<=EntryTime and State='休息日')) else '0' end,
+lzh= case when((select DATEDIFF(DAY,(CONVERT(varchar(100),TurnoverTime , 23)),@endDate)+1-(select count(*) from S_SelectionDate where HrTime>=(CONVERT(varchar(100), TurnoverTime, 23))  and HrTime<=@endDate and State='休息日' )))>=0 then (select DATEDIFF(DAY,(CONVERT(varchar(100),TurnoverTime , 23)),@endDate)+1-(select count(*) from S_SelectionDate where HrTime>=(CONVERT(varchar(100), TurnoverTime, 23)) and State='休息日' and HrTime<=@endDate)) else '0' end,
+sjss=(select TOP 1 value from [dbo].[GetQJTSDatas] (@startDate  ,@endDate ,'事假',ba.Code,1)),
+bjss=(select TOP 1 value from [dbo].[GetQJTSDatas] (@startDate  ,@endDate ,'病假',ba.Code,1)),
+jbss=isnull((select sum(ITEM12) from [10.2.50.27].FlowProd.[dbo].[ART00441551347556306ITEM57] ins where ins.ITEM2=ba.Code  and ITEM5>=@startDate and  ITEM5<=@endDate),0),
+zbcs=(select TOP 1 value from [dbo].[GetDBCSDatas] (@startDate, @endDate, '中班', ba.Code)),
+wbcs=(select TOP 1 value from [dbo].[GetDBCSDatas] (@startDate, @endDate, '晚班', ba.Code)),
+ps=(select TOP 1 value from [dbo].[GetJBDatas] (@startDate, @endDate , '平时加班', ba.Code)),
+zm=(select TOP 1 value from [dbo].[GetJBDatas] (@startDate, @endDate , '周末加班', ba.Code)),
+fd=(select TOP 1 value from [dbo].[GetJBDatas] (@startDate, @endDate , '法定加班', ba.Code)),
+workingtime,
+jj=isnull((select  max(Bonus) as jj from HR_Bonus hr where hr.Date>=@startDate and hr.Date<=@endDate and hr.Code=ba.Code ),0)
+, IdentityCardNumber,HousingFund,ownEmail,bankcard
+from Base_User ba
+WHERE 1=1 and UserId<>'admin'and RealName<>'保安' and RealName<>'唐宁   Base USA'  and ( TurnoverTime>=@startDate or TurnoverTime is null and State!='已离职' ) and State!='放弃入职' and EntryTime<=@endDate
+) as t 

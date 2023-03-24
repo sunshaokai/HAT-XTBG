@@ -1,0 +1,624 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>欢迎使用</title>
+    <!--框架必需start-->
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <link href="~/Content/Styles/learunui-accordion.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--框架必需end-->
+    <!--第三方统计图start-->
+ <script src="~/Content/Scripts/Highcharts-4.2.5/js/highcharts.js"></script>
+<script src="~/Content/Scripts/Highcharts-4.2.5/js/highcharts-3d.js"></script>
+<script src="~/Content/Scripts/highchart-framework.js"></script>
+<script src="~/Content/Scripts/Highcharts-4.2.5/js/modules/exporting.js"></script>
+    <!--第三方统计图end-->
+    <!-- 日历控件 -->
+    <link href="~/Content/Scripts/jalendar/style/documentation.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/jalendar/style/jalendar.css" rel="stylesheet" />
+    @*<script src="~/Content/Scripts/jalendar/js/jquery-1.10.2.min.js"></script>*@
+    <script src="~/Content/Scripts/jalendar/js/jalendar.js"></script>
+    <script src="~/Content/Scripts/fullcanlendarjs/fullcal/fullcalendar.js"></script>
+    <script src="~/Content/Scripts/layer/layer.js"></script>
+    <script src="~/Content/Scripts/jalendar/js/JQHashtable.js"></script>
+
+    <script>
+      
+        $(function () {
+            demo1();
+            demo2();
+            LodaChartDataB();
+            LoadRC("myId3");
+            $('#myId3').jalendar({ lang: 'ZN' });
+           // $('div.day.this-month.today').click();
+            InitData();
+        });
+
+        function demo1() {
+            $('#container').highcharts({
+                chart: {
+                    type: 'column'
+                },
+                credits: {
+                    enabled: false
+                },
+                title: {
+                    text: '每月审批数量统计'
+                },
+                xAxis: {
+                    type: 'category',
+                    labels: {
+                        rotation: -45,
+                        style: {
+                            fontSize: '13px',
+                            fontFamily: 'Verdana, sans-serif'
+                        }
+                    }
+                },
+                yAxis: {
+                    min: 0,
+                    title: {
+                        text: '数量'
+                    }
+                },
+                legend: {
+                    enabled: false
+                },
+                tooltip: {
+                    pointFormat: '数量: <b>{point.y:.1f} 件</b>'
+                },
+                series: [{
+                    name: 'Population',
+                    data: [
+                        ['一月', 23.7],
+                        ['二月', 16.1],
+                        ['三月', 14.2],
+                        ['四月', 14.0],
+                        ['五月', 12.5],
+                        ['六月', 12.1],
+                        ['七月', 11.8],
+                        ['八月', 11.7],
+                        ['九月', 11.1],
+                        ['十月', 11.1],
+                        ['十一月', 10.5],
+                        ['十二月', 10.4]
+                    ],
+                    dataLabels: {
+                        enabled: true,
+                        rotation: -90,
+                        color: '#FFFFFF',
+                        align: 'right',
+                        format: '{point.y:.1f}', // one decimal
+                        y: 10, // 10 pixels down from the top
+                        style: {
+                            fontSize: '13px',
+                            fontFamily: 'Verdana, sans-serif'
+                        }
+                    }
+                }]
+            });
+        }
+        function demo2() {
+            $('#container1').highcharts({
+                title: {
+                    text: '部门请假统计图表'
+                },
+                credits: {
+                    enabled: false
+                },
+                xAxis: {
+                    categories: ['一月', '二月', '三月', '四月', '五月']
+                },
+                yAxis: {
+                    min: 0,
+                    title: {
+                        text: '请假次数'
+                    }
+                },
+                labels: {
+                    items: [{
+                        html: '请假次数',
+                        style: {
+                            left: '100px',
+                            top: '18px',
+                            color: (Highcharts.theme && Highcharts.theme.textColor) || 'black'
+                        }
+                    }]
+                },
+                series: [{
+                    type: 'column',
+                    name: '软件研发部',
+                    data: [3, 2, 1, 3, 4]
+                }, {
+                    type: 'column',
+                    name: '人事部',
+                    data: [2, 3, 5, 7, 6]
+                }, {
+                    type: 'column',
+                    name: '综合管理部',
+                    data: [4, 3, 3, 9, 0]
+                }, {
+                    type: 'spline',
+                    name: '平均值',
+                    data: [3, 2.67, 3, 6.33, 3.33],
+                    marker: {
+                        lineWidth: 2,
+                        lineColor: Highcharts.getOptions().colors[3],
+                        fillColor: 'white'
+                    }
+                }, {
+                    type: 'pie',
+                    name: '请假次数',
+                    data: [{
+                        name: '软件研发部',
+                        y: 13,
+                        color: Highcharts.getOptions().colors[0] // Jane's color
+                    }, {
+                        name: '人事部',
+                        y: 23,
+                        color: Highcharts.getOptions().colors[1] // John's color
+                    }, {
+                        name: '综合管理部',
+                        y: 19,
+                        color: Highcharts.getOptions().colors[2] // Joe's color
+                    }],
+                    center: [100, 80],
+                    size: 100,
+                    showInLegend: false,
+                    dataLabels: {
+                        enabled: false
+                    }
+                }]
+            });
+        }
+
+        function InitData()
+        {
+            // LodaChartData();
+          
+            LoadInformationPubish(1, "newid1");
+            LoadInformationPubish(2, "newid2");
+            LoadInformationPubish(3, "newid3");
+            LoadInformationPubish(4, "newid4");
+            LoadMessage("messageid");
+
+            //LoadInformationPubish(2, "notice");
+            tabs.set("nav", "menu_con");//执行
+            tabs.set("news", "new_con");//执行
+           
+            setTimeout("InitData();", 2000);
+        }
+
+        function cutstr(str, len) {
+            //var str_length = 0;
+            //var str_len = 0;
+            //str_cut = new String();
+            //str_len = str.length;
+            //for (var i = 0; i < str_len; i++) {
+            //    a = str.charAt(i);
+            //    str_length++;
+            //    if (escape(a).length > 4) {
+            //        //中文字符的长度经编码之后大于4
+            //        str_length++;
+            //    }
+            //    str_cut = str_cut.concat(a);
+            //    if (str_length >= len) {
+            //        str_cut = str_cut.concat("...");
+            //        return str_cut;
+            //    }
+            //}
+            ////如果给定字符串小于指定长度，则返回源字符串；
+            //if (str_length < len) {
+            //    return str;
+            //}
+            return str;
+        }
+        //信息发布
+        function LoadInformationPubish(newsType, id) {
+            
+            AjaxJsonHttpRequest("/OA/OA_InformationPublish/GetNewsInformation", { NewsType: newsType, count: 10 }, function (data) {
+                $("#" + id).html('');
+                for (var i = 0; i < data.rows.length; i++) {
+                    if (i <= 2) {
+                        if (i % 2 == 0) {
+                            $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px; background-color: #eee; color: #e66d15\"><a title=" + data.rows[i].subject + " href=\"javascript:void(0);\" style=\"color: #e66d15\" onclick=\"btn_detail('" + data.rows[i].informationid + "'); return false;\" >" + (i + 1) + "、" + cutstr(data.rows[i].subject, 43) + "</a><img src=\"/Content/Images/hot.gif\" style=\"padding-bottom: 3px; vertical-align: middle; margin-left: 10px;\" /><div style=\"float: right\">" + data.rows[i].publishdate.substring(0, 10) + "&nbsp;</div></div>");
+                        } else {
+                            $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px; color: #e66d15\"><a style=\"color: #e66d15\" title=" + data.rows[i].subject + " href=\"javascript:void(0);\" onclick=\"btn_detail('" + data.rows[i].informationid + "'); return false;\">" + (i + 1) + "、" + cutstr(data.rows[i].subject, 43) + "</a><img src=\"/Content/Images/hot.gif\" style=\"padding-bottom: 3px; vertical-align: middle; margin-left: 10px;\" /><div style=\"float: right\">" + data.rows[i].publishdate.substring(0, 10) + "&nbsp;</div></div>");
+                        }
+
+                    } else {
+                        if (i % 2 == 0) {
+                            $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px; background-color: #eee; \"><a title=" + data.rows[i].subject + " href=\"javascript:void(0);\" onclick=\"btn_detail('" + data.rows[i].informationid + "'); return false;\" >" + (i + 1) + "、" + cutstr(data.rows[i].subject, 43) + "</a><div style=\"float: right\">" + data.rows[i].publishdate.substring(0, 10) + "&nbsp;</div></div>");
+                        } else {
+                            $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px; \"><a title=" + data.rows[i].subject + " href=\"javascript:void(0);\" onclick=\"btn_detail('" + data.rows[i].informationid + "'); return false;\" >" + (i + 1) + "、" + cutstr(data.rows[i].subject, 43) + "</a><div style=\"float: right\">" + data.rows[i].publishdate.substring(0, 10) + "&nbsp;</div></div>");
+                        }
+                    }
+                }
+
+
+            });
+        }
+        //日程
+        function LoadRC(id) {
+            AjaxJson("/OA/OA_Schedule/GetScheduleAllInfo", { type: "show", isDepart: '3' }, function (value) {
+                var listData = value;
+
+                var listJsonArr = listData;
+                for (var i = 0; i < listJsonArr.length; i++) {
+                    $("#" + id).append("<div class=\"added-event\" data-date=" + listJsonArr[i].DateFormatCreate + " data-time=" + listJsonArr[i].DateFormatCreate + listJsonArr[i].IsDepart + " data-title=" + listJsonArr[i].Title + "></div>");
+                }
+
+               
+            });
+        }
+        //通知
+        function LoadMessage(id) {
+           
+            AjaxJsonHttpRequest("/CommonModule/DeskTop/DisplayMessage", { count: 100 }, function (data) {
+                $("#" + id).html('');
+                for (var i = 0; i < data.rows.length; i++) {
+                    if (i <= 2) {
+                        if (i % 2 == 0) {
+                            $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px; background-color: #eee;\">" + (i + 1) + "、" + data.rows[i].bt + "<img src=\"/Content/Images/hot.gif\" style=\"padding-bottom: 3px; vertical-align: middle; margin-left: 10px;\" /></div>");
+                        } else {
+                            $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px;\">" + (i + 1) + "、" + data.rows[i].bt + "<img src=\"/Content/Images/hot.gif\" style=\"padding-bottom: 3px; vertical-align: middle; margin-left: 10px;\" /></div>");
+                        }
+                    }
+                    else {
+                        if (i % 2 == 0) {
+                            $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px; background-color: #eee; \">" + (i + 1) + "、" + data.rows[i].bt + "</div>");
+                        } else {
+                            $("#" + id).append("<div style=\"padding-left: 5px; cursor: pointer; line-height: 25px; \">" + (i + 1) + "、" + data.rows[i].bt + "</div>");
+                        }
+                    }
+                    
+                }
+
+
+            });
+           
+        }
+        //通知附带
+            //查看邮件
+        function LookEmail(path) {
+            top.$.dialog({
+                id: "LookEmail",
+                width: 800, height: 500,
+                max: false,
+                lock: true,
+                title: "查看邮件",
+                resize: false,
+                extendDrag: true,
+                content: 'url:' + path,
+                ok: false,
+                cancelVal: "关闭",
+                cancel: function () {
+                    AjaxJson("/CommonModule/DeskTop/DealMessageReaded", { emailDoc: path }, function () { });
+                }
+            });
+            //top.$.dialog({
+            //    id: "LookEmail", width: 800, height: 500, lock: true, max: false, resize: false, extendDrag: true,
+            //    title: "查看邮件",
+            //    content: 'url:' + path,
+            //    button: [
+            //        {
+            //            name: '关 闭'
+            //        }
+            //    ]
+            //});
+        }
+            //查看通知
+        function LookInformation(path) {
+            top.$.dialog({
+                id: "LookInformation",
+                width: 800, height: 500,
+                max :false,
+                lock: true,
+                title: "查看通知",
+                resize: false,
+                extendDrag: true,
+                content: 'url:' + path,
+                ok: false,
+                cancelVal: "关闭",
+                cancel: function () {
+                    AjaxJson("/CommonModule/DeskTop/DealMessageReaded", { emailDoc: path }, function () { });
+                }
+            });
+
+            //top.$.dialog({
+            //    id: "LookInformation", width: 800, height: 500, lock: true, max: false, resize: false, extendDrag: true,
+            //    title: "查看通知",
+            //    content: 'url:' + path,
+            //    button: [
+            //        {
+            //            name: '关 闭'
+            //        }
+            //    ]
+            //});
+        }
+            //处理申请流程
+        function DealApply(path) {
+            top.$.dialog({
+                id: "DealApply",
+                width: 800, height: 500,
+                max: false,
+                lock: true,
+                title: "查看审批",
+                resize: false,
+                extendDrag: true,
+                content: 'url:' + path,
+                ok: false,
+                cancelVal: "关闭",
+                cancel: function () {
+                    AjaxJson("/CommonModule/DeskTop/DealMessageReaded", { emailDoc: path }, function () { });
+                }
+            });
+            //top.$.dialog({
+            //    id: "DealApply", width: 800, height: 500, lock: true, max: false, resize: false, extendDrag: true,
+            //    title: "查看审批",
+            //    content: 'url:' + path,
+            //    button: [
+            //        {
+            //            name: '关 闭'
+            //        }
+            //    ]
+            //});
+        }
+        //审批比例饼图
+        function LodaChartDataB() {
+            var serdata = [];
+            var flow = "收文审批|177,发文审批|165,会议审批|166,用车审批|167,费用审批|178,办公用品申请|180,办公用品领用|181,资产审批|179";
+            AjaxJson("/oa/oa_wftask/FlowCompleteListJsonCount", { flowNo: flow }, function (data) {
+                for (var i = 0; i < data.rows.length; i++) {
+                    var op = [data.rows[i].name, parseInt(data.rows[i].count)];
+                    serdata.push(op);
+                }
+
+            });
+            var chart = new Highcharts.Chart({
+                chart: {
+                    renderTo: 'piecontainer',
+                    plotBackgroundColor: null,
+                    plotBorderWidth: null,
+                    defaultSeriesType: 'pie'
+                },
+                title: {
+                    text: ''
+                },
+                exporting: {
+                    enabled: false
+                },
+                credits: {
+                    enabled: false
+                },
+                tooltip: {
+                    formatter: function () {
+                        return '<b>' + this.point.name + '</b>: ' + this.percentage + ' %';
+                    }
+                },
+                plotOptions: {
+                    pie: {
+                        allowPointSelect: true, //点击切换
+                        cursor: 'pointer',
+                        dataLabels: {
+                            enabled: true,
+                            formatter: function () {
+                                return '<b>' + this.point.name + '</b>: ' + this.percentage + ' %';
+                            }
+                        },
+                        showInLegend: true
+                    }
+                },
+                series: [
+                    {
+                        data: serdata
+                        //    [
+                        //    ['用车审批', 20],
+                        //    ['会务审批', 20],
+                        //    ['发文审批', 20],
+                        //    ['收文审批', 20],
+                        //    ['费用审批', 20]
+                        //]
+                    }
+                ]
+            });
+        }
+
+        function NewTabchange(e) {
+            $(e).parent().find('div').removeClass("actived");
+            $(e).addClass("actived");
+        }
+
+        //明细
+        function btn_detail(keyvalue) {
+            if (IsChecked(keyvalue)) {
+                var url = "/OA/OA_InformationPublish/Detail?KeyValue=" + keyvalue;
+                Dialog(url, "Detail", "明细", 1000, 700, function (iframe) { });
+            }
+        }
+
+        function OpenWindowClick() {
+            var url = "/Workflow/Task/TodoDeskList";
+            Dialog(url, "Detail", "待办", 1000, 700, function (iframe) { });
+            // OpenWindow(url, "待办", 1000, 700);
+        }
+
+        function NewTabchange(e) {
+            $(e).parent().find('div').removeClass("actived");
+            $(e).addClass("actived");
+        }
+        //用于tab切换的
+        var tabs = function () {
+            function tag(name, elem) {
+                return $('#' + name + '>div');
+                //return (elem || document).getElementsByTagName(name);
+            }
+            //获得相应ID的元素
+            function id(name) {
+                return document.getElementById(name);
+            }
+
+            return {
+                set: function (elemId, tabId) {
+                    //var elem = $("#nav div");
+                    var elem = tag(elemId, id(elemId));
+                    var tabs = tag(tabId, id(tabId));
+                    //var tabs = $("#menu_con div");
+                    var listNum = elem.length;
+                    var tabNum = tabs.length;
+                    for (var i = 0; i < listNum; i++) {
+                        elem[i].onclick = (function (i) {
+                            return function () {
+                                NewTabchange(elem[i]);
+                                for (var j = 0; j < tabNum; j++) {
+                                    if (i == j) {
+                                        tabs[j].style.display = "block";
+                                    }
+                                    else {
+                                        tabs[j].style.display = "none";
+                                    }
+                                }
+                            }
+                        })(i)
+                    }
+                }
+            }
+        }();
+
+       
+    </script>
+</head>
+<body>
+    <div style="margin: 0px auto;">
+        <table style="width: 100%;">
+         
+            <tr>
+               
+                <td valign="top" style="width: 70%;">
+                    <div class="box">
+                        <div class="bd" style="border: none;">
+                            <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+                                <div style="float: left">
+                                        <img src="~/Content/Images/Icon16/flag_new.png" alt="" width="20" height="20" style="padding-bottom: 3px; vertical-align: middle;"/>
+                                        审批数量
+                                    </div>
+                              
+                            </div>
+                        </div>
+                        <div id="new_con">
+                            <div id="container" style="width:99%;height:295px"></div>
+                        </div>
+                    </div>
+                </td>
+                
+                <td valign="top" style="width: 29%;" align="center">
+                    <div class="box">
+                        <div class="bd" style="border: none;">
+                            <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+                                <div style="float: left">
+                                    <img src="~/Content/Images/Icon16/new.png" alt="" width="20" height="20" style="padding-bottom: 3px; vertical-align: middle;" />
+                                    日程
+                                </div>
+                            </div>
+                        </div>
+                        <div class="box-content" style="height: 280px; width: 100%;">
+                            <div id="myId3" class="jalendar">
+                                @*<div class="added-event" data-date="13/4/2016" data-time="13/4/2016" data-title="今天要处理推送消息"></div>*@
+                            </div>
+                        </div>
+                    </div>
+                </td>
+               
+            </tr>
+
+            <tr>
+                <td valign="top" style="width: 70%;">
+                    <div class="box">
+                        <div class="bd" style="border: none;">
+                            <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+                                <div style="float: left">
+                                    <img src="~/Content/Images/Icon32/address_block.png" alt="" width="20" height="20" style="padding-bottom: 3px; vertical-align: middle;" />
+                                    请假统计
+                                </div>
+                               
+                            </div>
+                        </div>
+                        <div id="menu_con">
+                            <div id="container1" style="width:99%;height:310px"></div>
+                        </div>
+                    </div>
+                </td>
+              
+          
+                <td valign="top" style="width: 29%;">
+                    <div class="box">
+                        <div class="bd" style="border: none;">
+                            <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+                                <div style="float: left">
+                                    <img src="~/Content/Images/Icon32/chart_pie(2).png" alt="" width="20" height="20" style="padding-bottom: 3px; vertical-align: middle;" />
+                                    当月个人审批流程总计饼图
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="piecontainer" class="box-content" style="overflow: auto; height: 295px;">
+                        </div>
+
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td valign="top" style="width: 70%;">
+                    <div class="box">
+                        <div class="bd" style="border: none;">
+                            <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+                                <div style="float: left">
+                                    <img src="~/Content/Images/Icon16/award_star_gold_2.png" alt="" width="20" height="20" style="padding-bottom: 3px; vertical-align: middle;" />
+                                    最新通知
+                                </div>
+
+                            </div>
+                        </div>
+                        <div>
+                            <div id="messageid" class="box-content" style="overflow: auto; height: 280px; width: 98%;">
+                            </div>
+
+                        </div>
+                    </div>
+                </td>
+                <td valign="top" style="width: 29%;">
+                    <div class="box" style="height: 327px; ">
+                        <div class="bd" style="border: none;">
+                            <div class="tipstitle_title settingtable bold bd todayInfoPanelTab rightPanelTitle_normal">
+                                <div style="float: left">
+                                    <img src="~/Content/Images/Icon16/inbox_download.png" alt="" width="20" height="20" style="padding-bottom: 3px; vertical-align: middle;" />
+                                    下载
+                                </div>
+                                <div style="overflow: auto; height: 280px; width: 98%;">
+                                    &nbsp;
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </td>
+            </tr>
+
+        </table>
+
+        <style>
+            .grid tbody td {
+                padding-left: 3px;
+            }
+        </style>
+    </div>
+</body>
+</html>
+ 

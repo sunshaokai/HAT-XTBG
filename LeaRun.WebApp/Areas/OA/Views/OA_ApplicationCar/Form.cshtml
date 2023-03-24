@@ -1,0 +1,163 @@
+@{
+    ViewBag.Title = "用车申请》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var FlowID = GetQuery('FlowID');//流程ID
+    $(function () {
+        BindCombobox();
+        InitControl();
+    })
+    //初始化绑定下拉框
+    function BindCombobox() {
+        //加载公司
+        $("#CompanyName").focus(function () {
+            var objId = this.id;
+            comboBoxTree(objId, "150px");
+            var itemtree = {
+                onnodeclick: function (item) {
+                    $("#CompanyId").val(item.id);
+                    $('#CompanyName').val(item.text);
+                    //加载部门
+                    BindDepartment();
+                },
+                url: "@Url.Content("~/CommonModule/Company/TreeJson")"
+        };
+        $("#comboBoxTree" + objId).treeview(itemtree);
+        //车辆类型
+           
+    })
+    
+        BindDropItem("#VehicleModel", "VehicleModel", "==请选择==");
+    }
+    //部门下拉框
+    function BindDepartment() {
+        $("#DepartmentId").html("");
+        $("#DepartmentId").append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Department/ListJson", { CompanyId: $("#CompanyId").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#DepartmentId").append($("<option></option>").val(DataJson[i].departmentid).html(DataJson[i].fullname));
+            });
+        })
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_ApplicationCar/SetApplicationCarForm", { KeyValue: KeyValue }, function (data) {
+                data['ApplicationStartDate'] = formatDate(data['ApplicationStartDate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['ApplicationEndDate'] = formatDate(data['ApplicationEndDate'], 'yyyy-MM-dd  hh:mm:ss');
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd');
+             
+                SetWebControls(data);
+                BindDepartment(); $("#DepartmentId").val(data.DepartmentId);
+            });
+        } 
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_ApplicationCar/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    //保存并发起事件
+    function AcceptAndStartFlowClick(strUrl, strIs) {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_ApplicationCar/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            top.frames[tabiframeId()].windowload();//重新加载页面列表的数据
+           
+            var url = "/WF/MyFlow.aspx?FK_Flow=" + encodeURIComponent(FlowID)
+                   + "&KeyValue=" + encodeURIComponent(KeyValue)
+                   + "&YCSYJQJ=" + encodeURIComponent($('#CarCause').val())
+                   + "&QSSJ=" + encodeURIComponent($('#ApplicationStartDate').val())
+                   + "&ZZSJ=" + encodeURIComponent($('#ApplicationEndDate').val())
+                   + "&companyname=" + encodeURIComponent($('#CompanyName').val())
+                   + "&YCBM=" + encodeURIComponent($('#DepartmentId').text().substring(7, $('#DepartmentId').text().length))
+                   + "&YCRQ=" + encodeURIComponent($('#ApplicationStartDate').val())
+                   + "&createusername=" + encodeURIComponent($('#CreateUserName').val())
+                   + "&BZ=" + encodeURIComponent($('#Remarks').val())
+
+                   + "&hetongUrl=" + encodeURIComponent("/OA/OA_ApplicationCar/Detail");
+            if (strIs == "1") {
+                url += strUrl;
+            }
+            lcDialog(url, "WorkflowForm", "审批流程", 900, 600, function (iframe) {
+
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>标题：</th>
+            <td class='formValue'>
+                <input id="AcId" type="hidden" class="txt" />
+                <input id="Title"   type="text" class="txt" datacol="yes" err="标题" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>用车开始时间：</th>
+            <td class='formValue'>
+               
+                <input id="ApplicationStartDate" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" class="txt" datacol="yes" err="用车开始时间" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>用车结束时间：</th>
+            <td class='formValue'>
+                <input id="ApplicationEndDate" maxlength=23 type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd  HH:mm:ss' })" datacol="yes" err="用车结束时间" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>所在公司：</th>
+            <td class='formValue'>
+                <input id="CompanyId" maxlength=50 type="hidden" class="txt"   />
+                <input id="CompanyName" type="text" class="txt icontree" datacol="yes" err="所在公司" checkexpession="NotNull" />
+            </td>
+        </tr>
+       
+        <tr>
+          
+            <th class='formTitle required'>所在部门：</th>
+            <td class='formValue' >
+                <select id="DepartmentId" class="txt" datacol="yes" err="所在部门" checkexpession="NotNull"></select>
+                <input id="CreateUserId" type="hidden" class="txt" />
+                <input id="CreateUserName" maxlength=50 type="text" class="txt" style="display:none;" />
+                <input id="CreateDate" maxlength=23 type="text" class="txt" style="display:none;" />
+            </td>
+            <th class='formTitle '></th>
+            <td class='formValue'>
+              
+            </td>
+        </tr>
+       
+        <tr>
+            <th class='formTitle required'>用车事由：</th>
+            <td class='formValue' colspan="3">
+
+                <textarea id="CarCause"    style="height:100px;"    class="txt" datacol="yes" err="用车事由" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="Remarks" style="height:100px;" class="txt" datacol="yes" err="备注" ></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,43 @@
+@{
+    ViewBag.Title = "OA_Driver[OA_Driver]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_Driver/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['LZRQ'] = formatDate(data['LZRQ'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>驾驶员姓名：</th>
+            <td class='formValue'>
+                <label id="DriverName"/>
+            </td>
+            <th class='formTitle '>证号：</th>
+            <td class='formValue'>
+                <label id="DriverZH" />
+            </td>
+        </tr>
+         <tr>
+             <th class='formTitle '>领证日期：</th>
+             <td class='formValue'>
+                 <label id="LZRQ"/>
+             </td>
+             <th class='formTitle '>准驾车型：</th>
+             <td class='formValue'>
+                 <label id="ZJCX" />
+             </td>
+        </tr>
+       
+    </table>
+</form>

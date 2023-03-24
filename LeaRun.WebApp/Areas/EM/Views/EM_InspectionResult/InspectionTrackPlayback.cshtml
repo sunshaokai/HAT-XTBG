@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>轨迹回放</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!--框架必需start-->
+    <link href="~/Content/Styles/learunui-framework.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/jquery/jquery-1.8.2.min.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!--框架必需end-->
+    <!--日期组件start-->
+    <script src="~/Content/Scripts/datepicker/WdatePicker.js"></script>
+    <!--日期组件start-->
+    <!--树形组件start-->
+    <link href="~/Content/Scripts/tree/tree.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/tree/tree.js"></script>
+    <!--树形组件end-->
+    <!--布局组件start-->
+    <script src="~/Content/Scripts/layout/splitter.js"></script>
+    <!--布局组件end-->
+    <link href="~/Content/Scripts/lhgdialog/default.css" rel="stylesheet" />
+
+    <link href="~/Content/Scripts/leaflet/Leaflet/dist/leaflet.css" rel="stylesheet" />
+    <link href="~/Content/Scripts/leaflet/Leaflet/debug/css/mobile.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/leaflet/Leaflet/build/deps.js"></script>
+    <script src="~/Content/Scripts/leaflet/Leaflet/debug/leaflet-include.js"></script>
+    <script src="~/Content/Scripts/yz-hashTable.js"></script>
+    <!-- 进度条 -->
+    <link href="~/Content/Scripts/processtoolbar/css/control.css" rel="stylesheet" />
+    <script src="~/Content/Scripts/processtoolbar/js/jquery.easing.1.3.js"></script>
+    <script src="~/Content/Scripts/processtoolbar/js/stepBar.js"></script>
+   
+  
+
+
+    <script src="~/Content/Scripts/leaflet/Leaflet.MovingMarker-master/MovingMarker.js"></script>
+    <link href="~/Content/Scripts/leaflet/Leaflet.MovingMarker-master/examples/style.css" rel="stylesheet" />
+
+    <style>
+        .info {
+            width: 800px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mapleft" style="width:20%;float:left">
+        <div id="toolbars">
+            <div class="ui_buttons" style="text-align:left; background-color: #FFFFFF;border-top: 0; ">
+                <input id="startdate" maxlength=23 type="text" value="@LeaRun.Utilities.DateTimeHelper.GetToday("yyyy-MM")" onclick="WdatePicker({ dateFmt: 'yyyy-MM' })" class="txt " />
+                <input type="button" onclick="btn_Search();" class="green" style="width:auto" value="查询">
+            </div>
+        </div>
+        <div id="ItemsTree"></div>
+    </div>
+
+    <div id="map" style="width:80%;float:left"></div>
+    <script type="text/javascript">
+        var lcid = "", xjdpointx = "", xjdpointy = "", xjdicon = "", xjdname = "", parentid = "";
+        var barcelonePerpignanPauBordeauxMarseilleMonaco = [];
+
+        var map = new L.Map('map', { center: [0, 0], zoom: 10 });
+        var myLayerGroup = new L.LayerGroup();
+        var myLayerGroupPic = new L.LayerGroup();
+        var myLineGroupPic = new L.LayerGroup();
+        var markerhashtable = new HashTable();
+        var bounds;
+       
+        $(function () {
+           
+            btn_Search();
+            osmAttrib = '',
+               osm = L.tileLayer('', { maxZoom: 18, minZoom: 10, zoom: 15, attribution: osmAttrib });
+
+            map.addLayer(osm);
+
+            bounds = new L.LatLngBounds(
+                new L.LatLng(40.71222, -74.22655),//第一个参数是左下角x，第二个参数是左下角y
+                new L.LatLng(40.77394, -74.12544)//第一个参数是右上角x，第二个参数是右上角y
+                );
+
+            map.fitBounds(bounds);
+            //map添加单击事件
+            var popup = new L.popup();
+            function onMapClick(e) {
+                pointlat = e.latlng.lat.toFixed(5);
+                pointlng = e.latlng.lng.toFixed(5);
+
+                //popup
+
+                //         .setLatLng(e.latlng)
+
+                //         .setContent("You clicked the map at " + e.latlng.toString())
+
+                //         .openOn(map);
+
+
+            }
+            map.on('click', onMapClick);
+
+
+            L.control.scale().addTo(map);
+            $('.leaflet-control-attribution.leaflet-control a').attr('style', 'display:none');//去掉右下角的leaflet字样
+
+
+
+        })
+        var legend = L.control({ position: 'topright' });
+        legend.onAdd = function (map) {
+
+            var div = L.DomUtil.create('div', 'info');
+
+            div.innerHTML = "<div id=\"stepBar\" class=\"ui-stepBar-wrap\">"
+        + "<div class=\"ui-stepBar\">"
+        + "	<div class=\"ui-stepProcess\"></div>"
+        + "</div>"
+        + "<div class=\"ui-stepInfo-wrap\">"
+        + "	<table class=\"ui-stepLayout\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\">"
+        + "		<tr id='trid'>"
+        + "			<td class=\"ui-stepInfo\">"
+        + "				<a class=\"ui-stepSequence\">1</a>"
+        + "				<p class=\"ui-stepName\">A设备</p>"
+        + "			</td>"
+        + "			<td class=\"ui-stepInfo\">"
+        + "				<a class=\"ui-stepSequence\">2</a>"
+        + "				<p class=\"ui-stepName\">B设备</p>"
+        + "			</td>"
+        + "			<td class=\"ui-stepInfo\">"
+        + "				<a class=\"ui-stepSequence\">3</a>"
+        + "				<p class=\"ui-stepName\">C设备</p>"
+        + "			</td>"
+        + "			<td class=\"ui-stepInfo\">"
+        + "				<a class=\"ui-stepSequence\">4</a>"
+        + "				<p class=\"ui-stepName\">D设备</p>"
+        + "			</td>"
+        + "			<td class=\"ui-stepInfo\">"
+        + "				<a class=\"ui-stepSequence\">5</a>"
+        + "				<p class=\"ui-stepName\">E设备</p>"
+        + "			</td>"
+        + "			<td class=\"ui-stepInfo\">"
+        + "				<a class=\"ui-stepSequence\">6</a>"
+        + "				<p class=\"ui-stepName\">F设备</p>"
+        + "			</td>"
+        + "		</tr>"
+        + "	</table>"
+        + "</div>"
+        + "</div>";
+            return div;
+        };
+
+        legend.addTo(map);
+        //加载左边树
+        function GetTree(date) {
+            var itemtree = {
+                onnodeclick: function (item) {
+                    if (item.pointx != undefined) {
+                        parentid = item.parentnodes;
+                        KeyValue = item.id;
+                        lcid = item.lcid;
+                        xjdpointx = item.pointx;
+                        xjdpointy = item.pointy;
+                        xjdicon = item.Icon;
+                        xjdname = item.text;
+                        barcelonePerpignanPauBordeauxMarseilleMonaco = [];
+                        SetPictureLayer();
+                    }
+                  
+                },
+                url: "@Url.Content("~/EM/EM_InspectionResult/TreeJson")?startdate=" + date
+            };
+            $("#ItemsTree").treeview(itemtree);
+        }
+
+        function SetPictureLayer() {
+            if (map.hasLayer(myLayerGroupPic)) {
+                map.removeLayer(myLayerGroupPic);
+            }
+            myLayerGroupPic = new L.LayerGroup();
+            var imgurl = "";
+            AjaxJson("/CommonModule/Base_CommonAccessory/GetAccessoryCommon", { KeyValue: lcid }, function (data) {
+                if (data.CommonAccessory.length > 0) {
+                    imgurl = data.CommonAccessory[0].FilePath;
+                }
+            });
+
+            var overlay = new L.ImageOverlay(imgurl.substring(1, imgurl.length), bounds, {
+                opacity: 1,
+                interactive: true
+            });
+            myLayerGroupPic.addLayer(overlay);
+
+            map.addLayer(myLayerGroupPic);
+            mapMarker();
+
+        }
+        function mapMarker() {
+            var StartTime = $("#startdate").val();
+            if (map.hasLayer(myLayerGroup)) {
+                map.removeLayer(myLayerGroup);
+            }
+            myLayerGroup = new L.LayerGroup();
+            var deathIcon = L.icon({
+                iconUrl: '' + xjdicon + '',
+                iconSize: [36, 36],
+                iconAnchor: [18, 18],
+                popupAnchor: [0, -18],
+                labelAnchor: [14, 0] // as I want the label to appear 2px past the icon (18 + 2 - 6)
+            });
+          
+
+            var marker = new L.Marker(new L.LatLng(parseFloat(xjdpointx), parseFloat(xjdpointy)), {
+                icon: deathIcon,
+                title: xjdname
+            });
+            myLayerGroup.addLayer(marker);
+
+            //加载设备marker
+            AjaxJson("/EM/EM_InspectionResult/GetFpjhEquiment", { startdate: StartTime, xjdid: KeyValue }, function (DataJson) {
+                //添加带坐标的marker
+               for (var i = 0; i < DataJson.length; i++) {
+                    var name = DataJson[i].text;
+                    var x = DataJson[i].pointx;
+                    var y = DataJson[i].pointy;
+                    var key = DataJson[i].id;
+                    var deathIconsb = L.icon({
+                        iconUrl: '' + DataJson[i].Icon + '',
+                        iconSize: [36, 36],
+                        iconAnchor: [18, 18],
+                        popupAnchor: [0, -18],
+                        labelAnchor: [14, 0] // as I want the label to appear 2px past the icon (18 + 2 - 6)
+                    });
+                    var markersb = new L.Marker(new L.LatLng(parseFloat(x), parseFloat(y)), {
+                        icon: deathIconsb,
+                        title: key
+                    });
+
+                    myLayerGroup.addLayer(markersb);
+                    markersb.bindPopup(name).openPopup();
+                }
+            });
+            myLayerGroup.addTo(map);
+            loadbar();
+        }
+       
+        function loadbar()
+        {
+            if (map.hasLayer(myLineGroupPic)) {
+                map.removeLayer(myLineGroupPic);
+            }
+            myLineGroupPic = new L.LayerGroup();
+            $("#trid").html("");
+            barcelonePerpignanPauBordeauxMarseilleMonaco.push([parseFloat(xjdpointx), parseFloat(xjdpointy)]);
+            $("#trid").append("<td class=\"ui-stepInfo\" style=\"width: 144px;\">"
+                   + "<a class=\"ui-stepSequence judge-stepSequence-pre judge-stepSequence-pre-change\" style=\"padding: 8px 12px;\">" + 1 + "</a>"
+                   + "<p class=\"ui-stepName\">" + xjdname + "</p></td>");
+            AjaxJson("/EM/EM_InspectionResult/GetInspectionResultByPlan", { inspectionplanid: parentid, inspectionpointid: KeyValue }, function (data) {
+                for (var i = 0; i < data.rows.length; i++) {
+                    $("#trid").append("<td class=\"ui-stepInfo\" style=\"width: 144px;\">"
+                    +"<a class=\"ui-stepSequence judge-stepSequence-pre judge-stepSequence-pre-change\" style=\"padding: 8px 12px;\">"+(i+2)+"</a>"
+                    + "<p class=\"ui-stepName\">" + data.rows[i].equipmentname + "</p></td>");
+                    barcelonePerpignanPauBordeauxMarseilleMonaco.push([parseFloat(data.rows[i].equipmentx), parseFloat(data.rows[i].equipmenty)]);
+                }
+                $("#trid").append("<td class=\"ui-stepInfo\" style=\"width: 144px;\">"
+                 + "<a class=\"ui-stepSequence judge-stepSequence-pre judge-stepSequence-pre-change\" style=\"padding: 8px 12px;\">" + (data.rows.length+2) + "</a>"
+                 + "<p class=\"ui-stepName\">" + xjdname + "</p></td>");
+                stepBar.init("stepBar", {
+                    step: (data.rows.length + 2),
+                    change: true,
+                    animation: true
+                });
+            });
+           
+            barcelonePerpignanPauBordeauxMarseilleMonaco.push([parseFloat(xjdpointx), parseFloat(xjdpointy)]);
+            //var deathIconsb = L.icon({
+            //    iconUrl: '/Content/Scripts/leaflet/LeafletLabel/dist/images/death.png',
+            //    iconSize: [48, 48],
+            //    iconAnchor: [18, 18],
+            //    popupAnchor: [0, -36],
+            //    labelAnchor: [14, 0] // as I want the label to appear 2px past the icon (18 + 2 - 6)
+            //});
+            var marker5 = L.Marker.movingMarker(
+  barcelonePerpignanPauBordeauxMarseilleMonaco,
+  10000, { autostart: true}).addTo(myLineGroupPic);
+
+
+            marker5.addStation(1, 2000);
+            marker5.addStation(2, 2000);
+            marker5.addStation(3, 2000);
+            marker5.addStation(4, 2000);
+            marker5.addStation(5, 2000);
+
+            //L.polyline(barcelonePerpignanPauBordeauxMarseilleMonaco,
+            //    { color: 'green' }).addTo(myLineGroupPic);
+            myLineGroupPic.addTo(map);
+        }
+      
+        //搜索
+        function btn_Search() {
+            var StartTime = $("#statedate").val();
+            GetTree($("#startdate").val());
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,422 @@
+﻿@*@{
+    ViewBag.Title = "FsGFrom";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}*@
+
+<link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+<link href="~/Content/Metronic/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
+<link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css" />
+<link href="~/Content/Metronic/global/plugins/bootstrap-switch/css/bootstrap-switch.min.css" rel="stylesheet" type="text/css" />
+
+<script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+<script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+<script src="~/Content/Metronic/global/plugins/js.cookie.min.js" type="text/javascript"></script>
+
+
+
+<script src="~/Content/Metronic/layouts/layout2/scripts/layout.js" type="text/javascript"></script>
+<script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+<script src="~/Content/Scripts/learunui-framework.js"></script>
+<script src="~/Content/Scripts/scrollbar/scrollbar.js"></script>
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var agreeMsg = '';
+    var leaderName = '';
+    var i = 0;
+    var rsys = 0;
+    var arr3 = new Array();
+    $(function () {
+        AjaxJson("/OA/OfficeSupplies/GetCurrentInfoNew", { KeyValue: KeyValue }, function (data) {
+            userInfo = data.userInfo;
+            Maxid = data.SjId;
+        });
+        InitConter();
+
+
+        //得到一个对象实体
+        function InitConter() {
+            debugger
+            $.ajax({
+                url: "/OA/OfficeSupplies/GetOffFrom",
+                type: "post",
+                data: {
+                    KeyValue: GetQuery('KeyValue')
+                },
+                success: function (data) {
+
+                    for (var i = 0; i < data.length; i++) {
+                        $("#BGrequestNo").val(data[i].BGrequestNo);
+                        $("#BGTime").val(data[i].BGTime);
+                        $("#BGName").val(data[i].BGName);
+                        $("#BGdemand").val(data[i].BGdemand);
+                        $("#BGCostcenter").val(data[i].BGCostcenter);
+                        $("#BGMonthlybudget").val(data[i].BGMonthlybudget);
+                        $("#ZGbhyy").val(data[i].ZGbhyy);
+                        var stat = data[i].ZGState;
+
+                        if (stat == 1) {
+                            $("#leaderSelect").addClass("form-onswitch");
+                        }
+                    }
+                },
+                error: function (data) {
+                    alert("异常")
+                }
+            })
+            $.ajax({
+                url: "/OA/OfficeSupplies/GetPlayFrom",
+                type: "post",
+                data: {
+                    KeyValue: GetQuery('KeyValue')
+                },
+                success: function (data) {
+                    debugger
+                    var htmll = '<table><tr>\
+                     <th><label class="control-label">物品名称及规格描述</label></th>\
+                     <th><label class="control-label">数量</label></th>\
+                     <th><label class="control-label">单位</label></th>\
+                     <th><label class="control-label">申请原因</label></th>\
+                     <th><label class="control-label">人事预算</label></th>\
+                     </tr> ';
+                    for (var i = 0; i < data.length; i++) {
+                        htmll += '<tr id="td_id">\
+                     <td width="250"><input type="text" id="ItemName'+ i + '" name="ItemName" class="form-control" readonly="readonly" /></td>\
+                     <td width="250"><input type="text" id="Number'+ i + '" name="Number" class="form-control" readonly="readonly" /></td>\
+                     <td width="250"><input type="text" id="Company'+ i + '" name="Company" class="form-control" readonly="readonly" /></td>\
+                     <td width="250"><input type="text" id="Application'+ i + '" name="Application" class="form-control" readonly="readonly" /></td>\
+                     <td width="250" ><input type="text" id="Rsys' + i + '" name="Rsys" class="form-control"/></td>\
+                     </tr>';
+                        rsys = rsys + 1;
+                    }
+                    htmll += '</table>';
+                    $("#talId").append(htmll)
+                    for (var i = 0; i < data.length; i++) {
+                        $("#ItemName" + i).val(data[i].ItemName);
+                        $("#Number" + i).val(data[i].Number);
+                        $("#Company" + i).val(data[i].Company);
+                        $("#Application" + i).val(data[i].Application);
+                    }
+                },
+                error: function (data) {
+                    alert("异常")
+                }
+            })
+        }
+        //人事核准
+        $("#complete").click(function () {
+            debugger
+            for (var i = 0; i < rsys; i++) {
+                arr3[i] = $("#Rsys" + i).val();
+            }
+            $.ajax({
+                url: "/OA/OfficeSupplies/GetRsSBind",
+                type: "post",
+                data: {
+                    KeyValue: GetQuery('KeyValue'),
+                    RSyu: arr3.toString(),
+                },
+                success: function (data) {
+                    alert(data.msg);
+                }, error: function (data) {
+                    alert(data.msg);
+                }
+            })
+        });
+
+    });
+</script>
+
+
+
+
+    <style>
+        .bootstrap-select.btn-group .dropdown-menu li a span.text {
+            width: 100%;
+        }
+
+        .bootstrap-select.btn-group .dropdown-menu .text-muted {
+            float: right;
+        }
+
+        .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+            background-color: #659be0;
+            color: #FFFFFF;
+        }
+
+        .btn.btn-outline.blue-hoki:hover,
+        .btn.btn-outline.blue-hoki:focus {
+            border-color: #67809F;
+            color: #67809F;
+            background-color: inherit;
+        }
+
+        .btn.btn-outline.blue-hoki:active,
+        .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+        .btn.btn-outline.blue-hoki.active {
+            border-color: #67809F;
+            color: #FFFFFF;
+            background-color: #67809F;
+        }
+
+        .btn.btn-outline.blue:hover,
+        .btn.btn-outline.blue:focus {
+            border-color: #3598dc;
+            color: #3598dc;
+            background-color: inherit;
+        }
+
+        .btn.btn-outline.blue:active,
+        .btn.btn-outline.blue:active:hover,
+        .btn.btn-outline.blue:active:focus,
+        .btn.btn-outline.blue.active {
+            border-color: #3598dc;
+            color: #FFFFFF;
+            background-color: #3598dc;
+        }
+
+        .timeline1 .timeline1-body {
+            position: relative;
+            padding: 20px;
+            margin-top: 20px;
+            margin: 0 auto;
+            width: 1000px;
+            background-color: #f5f6fa;
+            -webkit-border-radius: 4px;
+            -moz-border-radius: 4px;
+            border-radius: 4px;
+        }
+
+        table.gridtable {
+            width: 100%;
+            font-family: verdana,arial,sans-serif;
+            font-size: 11px;
+            color: #333333;
+            border-width: 1px;
+            border-color: #666666;
+            border-collapse: collapse;
+        }
+
+            table.gridtable th {
+                border-width: 1px;
+                border-style: solid;
+                border-color: #666666;
+                background-color: #dedede;
+            }
+
+            table.gridtable td {
+                border-width: 1px;
+                padding: 8px;
+                border-style: solid;
+                border-color: #666666;
+                background-color: #ffffff;
+            }
+
+        .myselect i {
+            position: absolute;
+            left: 5px;
+            top: 3px;
+            width: 25px;
+            height: 25px;
+            border-radius: 20px;
+            background-color: #d2d2d2;
+            -webkit-transition: .1s linear;
+            transition: .1s linear;
+        }
+
+        .myselect {
+            float: left;
+            width: 60px;
+            position: relative;
+            height: 35px;
+            line-height: 22px;
+            min-width: 35px;
+            padding: 0 5px;
+            margin-top: 8px;
+            border: 1px solid #d2d2d2;
+            border-radius: 20px;
+            cursor: pointer;
+            background-color: #fff;
+            -webkit-transition: .1s linear;
+            transition: .1s linear;
+        }
+
+        .form-onswitch {
+            border-color: #5FB878;
+            background-color: #5FB878 !important;
+        }
+
+            .form-onswitch i {
+                left: 100% !important;
+                margin-left: -30px;
+                background-color: #fff !important;
+            }
+    </style>
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <h1 class="timeline1-body-alerttitle font-blue-madison">物品审核</h1>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr style="color:red">
+                        <div class="timeline1-body-content">
+
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            申请单号
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="BGrequestNo" name="BGrequestNo" type="text" class="form-control" placeholder="请输入申请单号" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-6" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            申请日期
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="BGTime" type="text" class="form-control" datacol="yes" err="申请日期" checkexpession="NotNull" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            申请人
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="BGName" name="BGName" type="text" class="form-control" placeholder="请输入姓名" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            需求部门
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="BGdemand" name="BGdemand" type="text" class="form-control" placeholder="请输入部门" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            成本中心
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="BGCostcenter" name="BGCostcenter" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            月度预算
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="BGMonthlybudget" name="BGMonthlybudget" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">申请单</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row" id="talId">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <table class="gridtable" @*style="margin:auto"*@>
+                                <tr>
+                                    <th>批准人</th>
+                                    <th>是否同意</th>
+                                    <th>原因</th>
+                                </tr>
+                                <tr>
+                                    <td>部门主管</td>
+                                    <td>
+                                        <div>
+                                            <div id="leaderSelect" name="leader" state="0" class="myselect">
+                                                <i></i>
+                                            </div>
+                                            <input id="ZGState" value="0" hidden="hidden" />
+                                            <h5 class="select-text"></h5>
+                                        </div>
+                                    <td>
+                                        <textarea id="ZGbhyy" class="form-control" readonly="readonly"></textarea>
+                                    </td>
+                                </tr>
+
+                            </table><br>
+                            <div style="text-align:center">
+                                <input type="button" style="width:70px;height:30px;" value="打 印" onclick="window.print()" />
+                                <input id="complete" type="button" style="width:70px;height:30px;" value="完 成" onclick="InoState()" />
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,266 @@
+@{
+    ViewBag.Title = "FileModule_pxjh[FileModule_pxjh]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var subgrid_table_id;
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/FileModule/FileModule_pxjh/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '编号', name: 'k_bh', index: 'k_bh', width: 0, align: 'left', sortable: true },
+                    { label: '申请部门', name: 'k_sqbm', index: 'k_sqbm', width: 0, align: 'left', sortable: true },
+                    { label: '申请人', name: 'k_sqr', index: 'k_sqr', width: 0, align: 'left', sortable: true },
+                    //{ label: '计划名称', name: 'p_pxkcmc', index: 'p_pxkcmc', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '开始时间', name: 'b_sqstatime', index: 'b_sqstatime', width: 0, align: 'left', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                        }
+                    },
+                    //{
+                    //    label: '①结束时间', name: 'b_sqendtime', index: 'b_sqendtime', width: 0, align: 'left', sortable: true,
+                    //    formatter: function (cellvalue, options, rowObject) {
+                    //        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    //    }
+                    //}, {
+                    //    label: '②开始时间', name: 'b_sqstatimeto', index: 'b_sqstatimeto', width: 0, align: 'left', sortable: true,
+                    //    formatter: function (cellvalue, options, rowObject) {
+                    //        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    //    }
+                    //},
+                    //{
+                    //    label: '②结束时间', name: 'b_sqendtimeto', index: 'b_sqendtimeto', width: 0, align: 'left', sortable: true,
+                    //    formatter: function (cellvalue, options, rowObject) {
+                    //        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    //    }
+                    //},
+                    { label: '部门审核', name: 'k_qz1', index: 'k_qz1', width: 0, align: 'left', sortable: true },
+                    { label: 'IP审核', name: 'k_qz2', index: 'k_qz2', width: 0, align: 'left', sortable: true },
+                    //{ label: 'ModifyDate', name: 'ModifyDate', index: 'ModifyDate', width: 0, align: 'left',sortable: true  },
+                    //{ label: 'ModifyUserId', name: 'ModifyUserId', index: 'ModifyUserId', width: 0, align: 'left',sortable: true  },
+                    //{ label: 'ModifyUserName', name: 'ModifyUserName', index: 'ModifyUserName', width: 0, align: 'left',sortable: true  },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            subGrid: true,
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            },
+            subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id);
+                var parentID = row_id;
+                shoid = parentID;
+                subgrid_table_id = subgrid_id + "_t";
+
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                tid = subgrid_table_id;
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "@Url.Content("~/FileModule/FileModule_pxjh/GridPageListJsonTo")?keywords=" + escape(parentID),
+                    datatype: "json",
+                    colModel: [
+                         { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: 'BId', name: 'bid', index: 'bid', width: 0, align: 'left', sortable: false, hidden: true },
+                    { label: '课程编号', name: 'p_pskc', index: 'p_pskc', width: 0, align: 'left', sortable: false, },
+                    { label: '课程名称', name: 'p_pxkcmc', index: 'p_pxkcmc', width: 0, align: 'left', sortable: false },
+                    {
+                        label: 'IP等级', name: 'p_ipdj', index: 'p_ipdj', width: 0, align: 'left', sortable: false,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == "1") {
+                                return "内部公开";
+                            } else if (cellvalue == "2") {
+                                return "授权访问";
+                            } else {
+                                return "机密资料";
+                            }
+                        }
+                    },
+                         { label: '文件后缀名', name: 'fileextensions', index: 'fileextensions', width: 0, align: 'left', sortable: true, hidden: true },
+                                { label: '文件路径', name: 'filepath', index: 'filepath', width: 0, align: 'left', sortable: true, hidden: true },
+                               { label: 'ttd', name: 'ttd', index: 'ttd', width: 0, align: 'left', sortable: true, hidden: true },
+                            { label: 'ccid', name: 'ccid', index: 'ccid', width: 0, align: 'left', sortable: true, hidden: true },
+
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: "all",
+                    loadonce: true,
+                    viewrecords: true,
+                    rownumbers: true,
+                    pager: "",
+                    height: 500,
+                    rowNum: 100,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true,
+                    subGrid: true,
+                    subGridRowExpanded: function (subgrid_id, row_id) {
+                        debugger;
+                        $("#" + tid).setSelection(row_id);
+                        var Salesid = row_id;
+                        //var KeyValue = GetJqGridRowValue("#gridTable", "ccid");
+                        var subgrid_table_id = subgrid_id + "_t";
+                        $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                        sjid = subgrid_table_id;
+                        var datas = $("#" + subgrid_table_id).jqGrid("getRowData");
+                        $("#" + subgrid_table_id).jqGrid({
+                            url: "@Url.Content("~/FileModule/FileModule_pxjh/GridPageListJsonTop")?keywords=" + escape(GetJqGridRowValue("#" + tid, "id")),
+                            datatype: "json",
+                            colModel: [
+                        { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: false, hidden: true },
+                         { label: '培训计划编号', name: 'k_bh', index: 'k_bh', width: 0, align: 'left', sortable: false, hidden: true },
+                          { label: '课程编号', name: 'p_pskc', index: 'p_pskc', width: 0, align: 'left', sortable: false, hidden: true },
+                          { label: '课程名称', name: 'p_pxkcms', index: 'p_pxkcms', width: 0, align: 'left', sortable: false, hidden: true },
+                        { label: '部门名称', name: 'b_bm', index: 'b_bm', width: 0, align: 'left', sortable: false, },
+                        { label: '工号', name: 'b_no', index: 'b_no', width: 0, align: 'left', sortable: false, },
+                        { label: '姓名', name: 'b_sxry', index: 'b_sxry', width: 0, align: 'left', sortable: false },
+
+                        {
+                            label: '状态', name: 'b_state', index: 'b_state', width: 0, align: 'left', sortable: false,
+                            formatter: function (cellvalue, options, rowObject) {
+                                if (cellvalue == "0") {
+                                    return "<span style='color:red'>未学习</span>";
+                                } else if (cellvalue == "1") {
+                                    return "<span style='color:blue'>已学习</span>";
+                                }
+                            }
+                        },
+                        { label: '考核得分', name: 'c_fs', index: 'c_fs', width: 0, align: 'left', sortable: false },
+
+
+                            ],
+                            width: "1000",
+                            rowNum: "all",
+                        });
+                    }
+                });
+            }
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
+    }
+    //新增
+    function btn_add() {
+        debugger
+        var url = "/FileModule/FileModule_pxjh/Form";
+        FullopenDialog(url, "Form", "新增", function (iframe) {
+            iframe.submitBtn.click();
+            //iframe.AcceptForm();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/FileModule/FileModule_pxjh/Form?KeyValue=" + KeyValue;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.submitBtn.click();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/FileModule/FileModule_pxjh/DeleteTo', delparm, KeyValue.split(",").length);
+        }
+    }
+    function btn_kao() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            openDialog("/FileModule/FileModule_pxjh/CjFrom?KeyValue=" + KeyValue, "CjFrom", "成绩录入", 600, 400, function (iframe) {
+                iframe.AcceptClick();
+            })
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/FileModule/FileModule_pxjh/Detail?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", 770, 300);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    function btn_fzry() {
+        var KeyValue = GetJqGridRowValue("#" + subgrid_table_id, "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/FileModule/FileModule_pxjh/FZRYBind", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }
+    }
+    //提交
+    function zgEmail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/FileModule/FileModule_pxjh/SelEmail", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                top.frames[tabiframeId()].windowload();
+                closeDialog();
+            });
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/FileModule/FileModule_pxjh/GridPageListJson")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

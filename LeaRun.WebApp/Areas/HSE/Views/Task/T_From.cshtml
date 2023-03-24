@@ -1,0 +1,527 @@
+﻿@{
+    ViewBag.Title = "T_From";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        $("#Button_Add").click(AddCC);
+        $("#X_RWBB").val("1.0");
+        InitControl();
+    })
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HSE/Task/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControlsNew(data);
+                //附件显示
+                GetFileForm(KeyValue);
+                SetCC();
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        debugger
+        var postData = GetWebControlsNew("#form1");
+        if (postData.X_Name=="") {
+            tipDialog("任务名称不能为空！", 3, -1);
+            return;
+        }
+        if (postData.X_Time == "") {
+            tipDialog("开始日期不能为空！", 3, -1);
+            return;
+        }
+        if (postData.X_Date == "") {
+            tipDialog("结束日期不能为空！", 3, -1);
+            return;
+        }
+        if (postData.X_XMFZR == "") {
+            tipDialog("任务负责人不能为空！", 3, -1);
+            return;
+        }
+        if (postData["[0].S_FZR"] == "") {
+            tipDialog("执行负责人不能为空！", 3, -1);
+            return;
+        }
+        if (postData["[0].S_Time"] == "") {
+            tipDialog("开始时间不能为空！", 3, -1);
+            return;
+        }
+        if (postData["[0].S_WCRQ"] == "") {
+            tipDialog("完成时间不能为空！", 3, -1);
+            return;
+        }
+        AjaxJson("/HSE/Task/SubmitFormNew?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function SetCC() {
+        AjaxJson("/HSE/Task/SetSubForm", { KeyValue: KeyValue }, function (data) {
+            debugger
+            $.each(data, function (j) {
+                if (j > 0) {
+                    AddCC();
+                }
+                debugger
+                var S_RWFL = $("input[name = 'S_RWFL" + j + "']");
+                if (S_RWFL.attr('id')) {
+                    var value = $.trim(data[j].s_rwfl).replace("&nbsp;", "");
+                    S_RWFL.val(value);
+                }
+                var S_RWNR = $("input[name = 'S_RWNR" + j + "']");
+                if (S_RWNR.attr('id')) {
+                    var value = $.trim(data[j].s_rwnr).replace("&nbsp;", "");
+                    S_RWNR.val(value);
+                } 
+                var S_FZR = $("input[name = 'S_FZR" + j + "']");
+                if (S_FZR.attr('id')) {
+                    var value = $.trim(data[j].s_fzr).replace("&nbsp;", "");
+                    S_FZR.val(value);
+                }
+                var S_XZR = $("input[name = 'S_XZR" + j + "']");
+                if (S_XZR.attr('id')) {
+                    var value = $.trim(data[j].s_xzr).replace("&nbsp;", "");
+                    S_XZR.val(value);
+                }
+                var S_KH = $("input[name = 'S_KH" + j + "']");
+                if (S_KH.attr('id')) {
+                    var value = $.trim(data[j].s_kh).replace("&nbsp;", "");
+                    S_KH.val(value);
+                }
+                var S_GQ = $("input[name = 'S_GQ" + j + "']");
+                if (S_GQ.attr('id')) {
+                    var value = $.trim(data[j].s_gq).replace("&nbsp;", "");
+                    S_GQ.val(value);
+                }
+                var S_time = $("input[name ='S_Time" + j + "']");
+                if (S_time.attr('id')) {
+                    var value = $.trim(data[j].s_time).replace("&nbsp;", "");
+                    S_time.val(value);
+                }
+                var S_WCRQ = $("input[name = 'S_WCRQ" + j + "']");
+                if (S_WCRQ.attr('id')) {
+                    var value = $.trim(data[j].s_wcrq).replace("&nbsp;", "");
+                    S_WCRQ.val(value);
+                }
+                var S_BHH = $("input[name = 'S_BHH" + j + "']");
+                if (S_BHH.attr('id')) {
+                    var value = $.trim(data[j].s_bhh).replace("&nbsp;", "");
+                    S_BHH.val(value);
+                }
+                var S_CBZX = $("input[name = 'S_CBZX" + j + "']");
+                if (S_CBZX.attr('id')) {
+                    var value = $.trim(data[j].s_cbzx).replace("&nbsp;", "");
+                    S_CBZX.val(value);
+                }
+                var S_State = $("select[name = 'S_State" + j + "']");
+                if (S_State.attr('id')) {
+                    var value = $.trim(data[j].sk_state).replace("&nbsp;", "");
+                    if (value!="") {
+                        S_State.val(value);
+                    } else {
+                        S_State.val("未完成");
+                    }
+                   
+                }
+            });
+        });
+    }
+    i = 1;
+    function AddCC() {
+        $("#CC").append('<div id="CC' + i + '" data-repeater-item class="mt-repeater-item">' +
+                            '<div class="row mt-repeater-row">' +
+                             '<div class="col-xs-2">' +
+                                    '<label class="control-label">编号<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="[' + i + '].S_BHH' + '" name="S_BHH' + i + '"  class="form-control" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">成本中心<span class="required" aria-required="true"> * </span></label>' +
+                                     '<input type="text" id="[' + i + '].S_CBZX' + '" name="S_CBZX' + i + '"  class="form-control" />' +
+                                '</div>' +
+                                '<div class="col-xs-4">' +
+                                    '<label class="control-label">任务分类<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="[' + i + '].S_RWFL' + '" name="S_RWFL' + i + '"  class="form-control" />' +
+                                '</div>' +
+                                  '<div class="col-xs-4">' +
+                                    '<label class="control-label">任务内容<span class="required" aria-required="true"> * </span></label>' +
+                                     '<input type="text" id="[' + i + '].S_RWNR' + '" name="S_RWNR' + i + '"  class="form-control" />' +
+                                '</div>' +
+                                    '<div class="col-xs-2">' +
+                                    '<label class="control-label">工期</label>' +
+                                     '<input type="text" id="[' + i + '].S_GQ' + '" name="S_GQ' + i + '"  class="form-control" readonly="readonly" />' +
+                                '</div>' +
+                                 '<div class="col-xs-2">' +
+                                    '<label class="control-label">开始日期<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="[' + i + '].S_Time' + '" name="S_Time' + i + '"  class="form-control"  onclick="time()" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">计划完成日期<span class="required" aria-required="true"> * </span></label>' +
+                                    '<input type="text" id="[' + i + '].S_WCRQ' + '" name="S_WCRQ' + i + '"  class="form-control" onclick="time()" onchange="Jhwc(' + i + ')" />' +
+                                '</div>' +
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">执行负责人<span class="required" aria-required="true"> * </span></label>' +
+                                  '<input type="text" id="[' + i + '].S_FZR' + '" name="S_FZR' + i + '"  class="form-control"  onclick="selectMultiName1('+i+')" />' +
+                                '</div>' +
+
+                                  '<div class="col-xs-2">' +
+                                    '<label class="control-label">协助人</label>' +
+                                  '<input type="text" id="[' + i + '].S_XZR' + '" name="S_XZR' + i + '"  class="form-control"  onclick="selectMultiName2(' + i + ')" />' +
+                                '</div>' +
+                                '<div class="col-xs-2">' +
+                                    '<label class="control-label">客户</label>' +
+                                  '<input type="text" id="[' + i + '].S_KH' + '" name="S_KH' + i + '"  class="form-control"  />' +
+                                '</div>' +
+                                '<div class="col-xs-1">' +
+                                    '<a href="javascript:DeleteCC(' + i + ');" data-repeater-delete class="btn btn-danger mt-repeater-delete" style="margin-top:23px;"><i class="fa fa-close"></i></a>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>');
+        var times = $("#X_Time").val();
+        var S_WCRQ = $("input[name = 'S_WCRQ" + i + "']");
+        S_WCRQ.val(times);
+        var stasa = $("#X_RWGQ").val();
+        i++;
+    }
+    function ShowDate() {
+       
+        var times = $("#X_Time").val();
+        var S_WCRQ = $("input[name = 'S_WCRQ" + 0 + "']");
+        S_WCRQ.val(times);
+    }
+   
+    function time()
+    {
+        WdatePicker({ dateFmt: 'yyyy-MM-dd' });
+    }
+    function DeleteCC(id) {
+        if (id == 0) return;
+        $("#CC" + id).remove();
+
+        arrobj = $("input[name^='ItemName']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].ItemName');
+            $(arrobj[j]).attr('name', 'ItemName' + j);
+        });
+        arrobj = $("input[name^='Number']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Number');
+            $(arrobj[j]).attr('name', 'Number' + j);
+        });
+        arrobj = $("input[name^='Company']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Company');
+            $(arrobj[j]).attr('name', 'Company' + j);
+        });
+        arrobj = $("input[name^='Application']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].Application');
+            $(arrobj[j]).attr('name', 'Application' + j);
+        });
+
+        i--;
+    }
+    //角色用户批量
+    function selectMultiName() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?NameControl=X_XMFZR";
+        openDialog(url, "UserMoreSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectMultiName1(g) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?NameControl=["+g+"].S_FZR";
+        openDialog(url, "UserMoreSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectMultiName2(g) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?NameControl=[" + g + "].S_XZR";
+        openDialog(url, "UserMoreSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function selectMultiName3(g) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?NameControl=[" + g + "].S_KH";
+        openDialog(url, "UserMoreSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function DataTime()
+    {
+        var s1 = $("#X_Date").val();
+        var s2 = $("#X_Time").val();
+        s1 = new Date(s1.replace(/-/g, "/"));
+        s2 = new Date(s2.replace(/-/g, "/"));
+        var days = s1.getTime() - s2.getTime();
+        var time = parseInt(days / (1000 * 60 * 60 * 24));
+        $("#X_RWGQ").val(time);
+    }
+    function Jhwc(j)
+    {
+        debugger
+        var s1 = $("input[name = 'S_WCRQ" + j + "']").val();
+        var s2 = $("input[name = 'S_Time" + j + "']").val();
+        s1 = new Date(s1.replace(/-/g, "/"));
+        s2 = new Date(s2.replace(/-/g, "/"));
+        var days = s1.getTime() - s2.getTime();
+        var time = parseInt(days / (1000 * 60 * 60 * 24));
+        $("input[name = 'S_GQ" + j + "']").val(time);
+    }
+</script>
+<style>
+    .bootstrap-select.btn-group .dropdown-menu li a span.text {
+        width: 100%;
+    }
+
+    .bootstrap-select.btn-group .dropdown-menu .text-muted {
+        float: right;
+    }
+
+    .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+        background-color: #659be0;
+        color: #FFFFFF;
+    }
+
+    .btn.btn-outline.blue-hoki:hover,
+    .btn.btn-outline.blue-hoki:focus {
+        border-color: #67809F;
+        color: #67809F;
+         background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue-hoki:active,
+    .btn.btn-outline.blue-hoki:active:hover, .btn.btn-outline.blue-hoki:active:focus,
+    .btn.btn-outline.blue-hoki.active {
+        border-color: #67809F;
+        color: #FFFFFF;
+          background-color: #f5f6fa;
+    }
+
+    .btn.btn-outline.blue:hover,
+    .btn.btn-outline.blue:focus {
+        border-color: #3598dc;
+        color: #3598dc;
+        background-color: inherit;
+    }
+
+    .btn.btn-outline.blue:active,
+    .btn.btn-outline.blue:active:hover,
+    .btn.btn-outline.blue:active:focus,
+    .btn.btn-outline.blue.active {
+        border-color: #3598dc;
+        color: #FFFFFF;
+        background-color: #3598dc;
+    }
+
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1400px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+</style>
+
+
+<div class="portlet light" style="min-width:500px;">
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <div class="timeline1-body-head-caption">
+                                    <span class="timeline1-body-alerttitle font-blue-madison">项目信息</span>
+                                    <span class="timeline1-body-time font-grey-cascade"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <hr style="color:red">
+                        <div class="timeline1-body-content">
+
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            <span class="required" aria-required="true"> * </span>
+                                            任务名称
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="X_Name" name="X_Name" type="text" class="form-control" placeholder="请输入项目名称" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            任务负责人
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="X_XMFZR" type="text" class="form-control" onclick="selectMultiName()" datacol="yes" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            任务版本
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="X_RWBB" name="X_RWBB" type="text"   class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+                               
+                            </div>
+                            <div class="row" style="margin-top:20px;">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            <span class="required" aria-required="true"> * </span>
+                                            开始时间
+                                        </label>
+                                        <div class="input-icon right">
+                                            <i class="fa"></i>
+                                            <input id="X_Time" name="X_Time" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control"  />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+                                            结束日期
+                                            <span class="required" aria-required="true"> * </span>
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="X_Date" name="X_Date" type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" class="form-control" onchange="DataTime()" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <div class="form-group">
+                                        <label class="control-label">
+
+                                            任务工期
+                                        </label>
+                                        <div class="input-icon right">
+                                            <input id="X_RWGQ" name="X_RWGQ" type="text" class="form-control" readonly="readonly" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">行动计划</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="form-group mt-repeater">
+                                    <div id="CC" data-repeater-list="group-c">
+                                        <div id="CC0" data-repeater-item class="mt-repeater-item">
+                                            <div class="row mt-repeater-row">
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">编号</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="[0].S_BHH" name="S_BHH0" class="form-control" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">成本中心</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="[0].S_CBZX" name="S_CBZX0" class="form-control" />
+                                                </div>
+                                                <div class="col-xs-4">
+                                                    <label class="control-label">任务分类</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="[0].S_RWFL" name="S_RWFL0" class="form-control" />
+                                                </div>
+                                                <div class="col-xs-4">
+                                                    <label class="control-label">任务内容</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="[0].S_RWNR" name="S_RWNR0" class="form-control"  />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">工期</label>
+                                                    <input type="text" id="[0].S_GQ" name="S_GQ0" class="form-control" readonly="readonly" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">开始日期</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input type="text" id="[0].S_Time" name="S_Time0" class="form-control" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">计划完成日期</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input id="[0].S_WCRQ" type="text" name="S_WCRQ0" class="form-control" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" onchange="Jhwc(0)" />
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">执行负责人</label>
+                                                    <span class="required" aria-required="true"> * </span>
+                                                    <input id="[0].S_FZR" type="text" name="S_FZR0" onclick="selectMultiName1(0)" class="form-control">
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">协助人</label>
+                                                    <input id="[0].S_XZR" type="text" name="S_XZR0" onclick="selectMultiName2(0)" class="form-control">
+                                                </div>
+                                                <div class="col-xs-2">
+                                                    <label class="control-label">客户</label>
+                                                    <input id="[0].S_KH" type="text" name="S_KH0"  class="form-control">
+                                                </div>
+                                                @*<div class="col-xs-2">
+                                                    <label class="control-label">状态</label>
+                                                    <select id="[0].S_State" type="text" name="S_State0" class="form-control" err="状态" datacol="yes" readonly="readonly">
+                                                        <option value="未完成">未完成</option>
+                                                        <option value="已完成">已完成</option>
+                                                    </select>
+
+
+                                                </div>*@
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <a id="Button_Add" href="javascript:;" data-repeater-create class="btn btn-info mt-repeater-add">
+                                        <i class="fa fa-plus"></i> 添加更多
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

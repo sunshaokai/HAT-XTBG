@@ -1,0 +1,170 @@
+@{
+    ViewBag.Title = "OA_XZSG[库存盘点]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#ckname", "仓库", "==仓库名称==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_LYWZ/GridPageListJsonKC")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '物品ID', name: 'itemid', index: 'itemid', width: 0, align: 'left', sortable: true, hidden: true,key:true },
+                   { label: 'cy', name: 'cy', index: 'cy', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '仓库名称', name: 'ckname', index: 'ckname', width: 70, align: 'left', sortable: true },
+                { label: '库位名称', name: 'kwname', index: 'kwname', width: 70, align: 'left', sortable: true },
+                { label: '物品分类', name: 'budgettypes', index: 'budgettypes', width: 70, align: 'left', sortable: true },
+                //{ label: '厂商', name: 'cs', index: 'cs', width: 70, align: 'left', sortable: true },
+                { label: '物品名称', name: 'itemname', index: 'itemname', width: 70, align: 'left', sortable: true },
+                //{ label: '拼音简称', name: 'spell', index: 'spell', width: 70, align: 'left', sortable: true },
+                //{ label: '规格型号', name: 'description', index: 'description', width: 70, align: 'left', sortable: true },
+                { label: '剩余数量', name: 'number', index: 'number', width: 70, align: 'left', sortable: true },
+                //{ label: '单位', name: 'unit', index: 'unit', width: 40, align: 'left', sortable: true },
+                { label: '安全库存', name: 'aqkc', index: 'aqkc', width: 40, align: 'left', sortable: true },
+                //{ label: '单价', name: 'price', index: 'price', width: 0, align: 'left', sortable: true, hidden: true },
+                {
+                    label: '消耗图', name: 'price', index: 'price', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+
+                        return "<a href='#' style='color:red' onclick='javascript:Gui(\"" + rowObject.itemid + "\");'>查看</a>&nbsp;&nbsp;&nbsp;<a href='#' style='color:red' onclick='javascript:GuiTo(\"" + rowObject.itemid + "\");'>历史剩余数量查看</a>";
+
+                    }
+                },
+            ],
+            pager: "#gridPager",
+            sortname: 'createdate',
+            sortorder: 'desc',
+            rownumbers: true,
+            rowNum: 100,
+            viewrecords: true,
+            rowList: [100, 150, 200, 250, 1000],
+            shrinkToFit: true,
+            gridview: true,
+            //loadComplete: function () {             
+            //    debugger;
+            //    //在表格加载完成后执行
+            //    var ids = $("#gridTable").jqGrid("getDataIDs");//获取所有行的id
+            //    var rowDatas = $("#gridTable").jqGrid("getRowData");//获取所有行的数据
+            //    for(var ii=0;ii < rowDatas.length;ii++){
+            //        var rowData = rowDatas[ii];					 
+            //        if (rowData.cy == 0) {
+            //            $("#" + rowData.itemid).css("background-color", "yellow");
+            //        }
+            //    }
+            //},
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+                debugger
+              
+                for (var i = 0; i < datas.length; i++) {
+                    if (datas[i].cy==0) {
+                        $("#" + datas[i].itemid).css("background-color", "yellow");
+                    }
+                    //if (datas[i].notcompletedcount == 0) {
+                    //    $("#" + datas[i].id).css("background-color", "#A7E0A7");
+                    //} else {
+                    //    $("#" + datas[i].id).css("background-color", "yellow");
+                    //}
+                }
+            },
+            //ondblClickRow: function (rowid, iRow, iCol, e) {
+            //    btn_detail();
+            //}
+        });
+    }
+    function addCellAttr(rowId, val, rawObject, cm, rdata) {
+        debugger
+        //if (rdata.颜色 == "红") {
+        if (rdata) {
+
+        }
+            return "style='background-color:red'";
+        //}
+        //if (rdata.颜色 == "黄") {
+        //    return "style='background-color:yellow'";
+        //}
+        //if (rdata.颜色 == "蓝") {
+        //    return "style='background-color:blue'";
+        //}
+        //if (rdata.颜色 == "绿") {
+        //    return "style='background-color:green'";
+        //}
+        //if (rdata.颜色 == "紫") {
+        //    return "style='background-color:purple'";
+        //}
+
+        //return "";
+
+    }
+    function Gui(KeyValue) {
+        //var KeyValue = GetJqGridRowValue("#gridTable", "mainid");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/LYWZS?KeyValue=" + KeyValue;
+            FullDialog(url, "Form", "消耗图", 770, 420, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    function GuiTo(KeyValue) {
+        //var KeyValue = GetJqGridRowValue("#gridTable", "mainid");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_PMCSCPG/LYWZSSR?KeyValue=" + KeyValue;
+            FullDialog(url, "Form", "十二周消耗图", 770, 420, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+    //搜索
+    function btn_Search() {
+        var ckname = $("#ckname").val();
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_LYWZ/GridPageListJsonKC")?keywords=" + keywords + "&ckname=" + ckname, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <select id="ckname" class="form-control"></select>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="userid" type="hidden" value="@LeaRun.Utilities.ManageProvider.Provider.Current().UserId" />
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

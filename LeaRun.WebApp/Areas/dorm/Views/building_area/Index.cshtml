@@ -1,0 +1,213 @@
+@{
+    ViewBag.Title = "building_area";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindLIList();
+        btn_loadssl(2, "溧阳");
+        $(window).resize(jqGridHeight);
+        tabiframeName();
+    })
+
+    function BindLIList() {
+        AjaxJson("/dorm/building_area/GetAreaList", {  }, function (data) {
+            $.each(data.rows, function (key, val) {
+                var li_str = '<li><a href="javascript:btn_loadssl(\'' + val.id + '\',\'' + val.name + '\')";>' + val.name + '</a></li>';
+                $(".dropdown-menu").append(li_str);
+            });
+        });
+    }
+    //新增区域
+    function btn_add() {
+        var url = "/dorm/building_area/Form";
+        openDialog(url, "Form", "新增区域", 300, 200, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //新增宿舍楼
+    function btn_addssl(areaid) {
+        var url = "/dorm/building_area/FormSSL?areaid=" + areaid;
+        openDialog(url, "Form", "新增宿舍楼", 300, 200, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑宿舍楼
+    function btn_updatessl(id) {
+        var url = "/dorm/building_area/FormSSL?id=" + id;
+        openDialog(url, "Form", "编辑宿舍楼", 300, 200, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //Load宿舍楼
+    function btn_loadssl(areaid, areaname) {
+        $(".mt-icon").html('');
+        $(".mt-icon").append('<h3 class="caption-subject font-hide bold uppercase">' + areaname + '</h3><a href="javascript:btn_addssl(\'' + areaid + '\')"><i class="icon-plus"></i> &nbsp; 新增宿舍楼</a>');
+
+        AjaxJson("/dorm/building_area/GetbuildingList?areaid=" + areaid, {}, function (data) {
+            $("#rowId").html('');
+            var div_str = '<div class="row">';
+            $.each(data.rows, function (key, val) {
+                div_str += '<div class="col-md-3">';
+                div_str+='<div class="mt-widget-1">';
+                div_str+='<div class="mt-img">';
+                div_str +='<img src="http://192.168.10.88/Content/dorm/avatar80_8.jpg" style="width: 100px; height: 100px" />';
+                div_str+='</div>';
+                div_str+='<div class="mt-body">';
+                div_str+='   <p class="mt-user-title" style="text-align:left">';
+                div_str += '       总房间数：<span style="color:red">' + val.zfjs+'</span>;';
+                div_str += '       总床位数：<span style="color:red">' + val.zcws + '</span>;';
+                div_str += '已使用床位数：<span style="color:red">' + val.ysycws + '</span>;';
+
+                div_str+='   </p>';
+               
+                div_str+='<div class="row">';
+                div_str+=' <div class="col-md-12">';
+                div_str+='   <div class="portlet box blue">';
+                div_str+='       <div class="portlet-title">';
+                div_str+='           <div class="caption">';
+                div_str += '          <a href="javascript:btn_updatessl(\'' + val.id + '\')" style="color:white;font-size: 18px;">      <i class="fa fa-comments"></i>' + val.name +'</a>--<a style="color:white;font-size: 18px;" href="javascript:btn_openroom(\'' + val.id + '\');">房间管理</a>';
+                div_str+='</div>';
+                div_str+='    <div class="tools">';
+                div_str += '    <a href="javascript:;" class="collapse" style="color:white" data-original-title="房间管理" title="房间管理"> </a>';
+                div_str += ' <a href="javascript:btn_addfloor(\'' + val.id + '\');" data-toggle="modal" class="config" data-original-title="新增" title="新增" ></a> ';
+                div_str += '<a href="javascript:;" class="reload" data-original-title="刷新" title="刷新"> </a>';
+                div_str +='  <a href="javascript:;" class="remove" data-original-title="关闭" title="关闭"> </a>';
+                div_str+='</div>';
+                div_str+='</div>';
+                div_str += ' <div class="portlet-body" style="display: block;">';
+                div_str += '<p class="mt-user-title" style="text-align:left">';
+                div_str += '入住率：<span style="color:red">' + val.rzl + '%</span><div class="progress progress-striped active">';
+                div_str += ' <div class="progress-bar progress-bar-warning" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: ' + val.rzl + '%">';
+                div_str += '<span class="sr-only"> 60% Complete (warning) </span>';
+                div_str += '</div>';
+                div_str += '</div>';
+                div_str += '</p>';
+                div_str+='     <div class="table-scrollable">';
+                div_str+='         <table class="table table-bordered table-hover">';
+                div_str+='             <thead>';
+                div_str+='                <tr>';
+                div_str+='                    <th style="text-align:center"> 楼层 </th>';
+                div_str+='                    <th style="text-align:center"> 房间总数 </th>';
+                div_str += '                    <th style="text-align:center"> 床位 </th>';
+                div_str+='                    <th style="text-align:center"> 操作 </th>';
+                div_str+='               </tr>';
+                div_str += '          </thead>';
+                div_str += '          <tbody id="tbody_' + val.id + '">';
+                $.each(val.floorList, function (k, v) {
+                    switch (k) {
+                        case 0:
+                            div_str += '            <tr class="active">';
+                            break;
+                        case 1:
+                            div_str += '            <tr class="success">';
+                            break;
+                        case 2:
+                            div_str += '            <tr class="warning">';
+                            break;
+                        case 3:
+                            div_str += '            <tr class="danger">';
+                            break;
+                        default:
+                    }
+                    div_str += '            <td> ' + v.name + ' </td>';
+                    div_str += '            <td> ' + v.roomList.length +' </td>';
+                    div_str += '             <td> ' + v.used + ' / ' + v.capacity + ' </td>';
+                    div_str += '            <td> <a href="javascript:btn_deletefloor('+v.id+')" >删除</a> </td>';
+                    div_str += '         </tr>';
+                });
+               
+                div_str+='  </tbody>';
+                div_str+='</table>';
+                div_str+='</div>';
+                div_str+='</div>';
+                div_str+='</div>';
+                div_str+='</div>';
+                div_str+='</div>';
+                div_str+='</div>';
+                div_str+='</div>';
+                div_str+='</div>';
+            });
+            div_str +='</div>';
+            $("#rowId").append(div_str);
+        });
+    }
+    //新增楼层
+    function btn_addfloor(buildingid) {
+        AjaxJson("/dorm/building_area/AddFloor?building_id=" + buildingid, {}, function (data) {
+            var div_str = '            <tr class="active">';
+            div_str += '            <td> '+data.rows.name+' </td>';
+            div_str += '            <td> 0 </td>';
+            div_str += '             <td> 0 / 0 </td>';
+            div_str += '             <td> <a href="javascript:btn_deletefloor(' + data.rows.id +')" >删除</a> </td>';
+            div_str += '         </tr>';
+            $("#tbody_" + buildingid).append(div_str);
+        });
+    }
+    //删除楼层
+    function btn_deletefloor(floorid) {
+        if (IsDelData(floorid)) {
+            confirmDialog("提示", "注：您确定要删除该楼层吗？", function (r) {
+                if (r) {
+                    Loading(true, "正在处理数据...");
+                    window.setTimeout(function () {
+                        AjaxJson("/dorm/building_area/DeleteFloor?id=" + floorid, {}, function (data) {
+                            tipDialog(data.Message, 3, data.Code);
+                            Replace();
+                        });
+                    }, 200);
+                }
+            });
+        }
+    }
+    //房间管理
+    function btn_openroom(buildingid) {
+        var url = "/dorm/building_area/FormRoom?buildingid=" + buildingid;
+        FullopenDialog(url, "Form", "房间管理", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;margin:10px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-lg-12 col-xs-12 col-sm-12">
+                    <div class="portlet light ">
+                        <div class="portlet-title">
+                            <div class="caption">
+                                <i class="icon-bubble font-dark hide"></i>
+
+                                <div class="mt-icon">
+                                    <h3 class="caption-subject font-hide bold uppercase">溧阳</h3>
+                                    <a href="javascript:btn_addssl(1)">
+                                        <i class="icon-plus"></i> &nbsp;新增宿舍楼
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="actions">
+                                <div class="btn-group">
+                                    <a class="btn green-haze btn-outline btn-circle btn-sm" href="javascript:;" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                        区域信息
+                                        <i class="fa fa-angle-down"></i>
+                                    </a>
+                                    <ul class="dropdown-menu pull-right">
+                                        <li>
+                                            <a href="javascript:btn_add()" style="color:red"> 新增区域</a>
+                                        </li>
+                                        <li class="divider"> </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="rowId" class="portlet-body">
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

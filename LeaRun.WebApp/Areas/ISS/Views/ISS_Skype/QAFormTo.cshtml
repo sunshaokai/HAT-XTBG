@@ -1,0 +1,98 @@
+﻿@{
+    ViewBag.Title = "表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/ISS/ISS_Skype/QASetFormTo", { KeyValue: KeyValue }, function (data) {
+                //附件显示
+                GetFileFormAuto(KeyValue + "-JYBG", "FileUpList");
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        SaveFile(KeyValue + "-JYBG");
+        AjaxJson("/ISS/ISS_Skype/QASubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectMoreName(userid, username, email) {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + escape(username) + "&EmailControl=" + email + "&FrameName=Form";
+        openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>件号：</th>
+            <td class='formValue'>
+                <input id="产品件码" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>工单号：</th>
+            <td class='formValue'>
+                <input id="工单号" maxlength=50 type="text" class="txt" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>日期：</th>
+            <td class='formValue'>
+                <input id="日期" maxlength=50 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" class="txt" />
+            </td>
+            <th class='formTitle '>结论：</th>
+            <td class='formValue'>
+                <select id="类型" maxlength=50 type="text" class="txt">
+                    <option>合格</option>
+                    <option>不合格</option>
+                </select>
+            </td>
+
+        </tr>
+         <tr>
+            <th class='formTitle '>人员：</th>
+            <td class='formValue' colspan="3">
+                   <input id="人员" maxlength=50 type="text" onclick="selectMoreName('', '人员', '');" class="txt" />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="备注" style="width:100%;height:100%;"></textarea>
+            </td>
+
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">检验报告上传：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+
+    </table>
+</form>

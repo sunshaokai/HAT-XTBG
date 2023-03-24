@@ -1,0 +1,111 @@
+@{
+    ViewBag.Title = "OA_YDHB[OA_YDHB]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        if (IsNullOrEmpty(KeyValue)) {
+            KeyValue = $("input[id$=_TB_KeyValue]", window.parent.document).val();
+        }
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!KeyValue) {
+            AjaxJson("/OA/OA_YDHB/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebLable(data);
+                SetSubFrom();
+            });
+        }
+    }
+    function SetSubFrom() {
+        AjaxJson("/OA/OA_YDHB/SetXxslsubForm", { KeyValue: KeyValue }, function (data) {
+            $.each(data, function (j) {
+                addcjf();
+
+                var parentid = $("input[name = 'parentid" + j + "']");
+                if (parentid.attr('id')) {
+                    var value = $.trim(data[j].parentid).replace("&nbsp;", "");
+                    parentid.val(value);
+                    parentid.attr("value", value);
+                }
+                var hbflid = $("input[name = 'hbflid" + j + "']");
+                if (hbflid.attr('id')) {
+                    var value = $.trim(data[j].hbflid).replace("&nbsp;", "");
+                    hbflid.val(value);
+                    hbflid.attr("value", value);
+                }
+                var hbfl = $("input[name = 'hbfl" + j + "']");
+                if (hbfl.attr('id')) {
+                    var value = $.trim(data[j].hbfl).replace("&nbsp;", "");
+                    hbfl.val(value);
+                    hbfl.attr("value", value);
+                }
+                var hbnr = $("textarea[name = 'hbnr" + j + "']");
+                if (hbnr.attr('id')) {
+                    var value = $.trim(data[j].hbnr).replace("&nbsp;", "");
+                    hbnr.val(value);
+                    hbnr.attr("value", value);
+                }
+                var Content = $("div[name = 'Content" + j + "']");
+                if (Content.attr('id')) {
+                    var value = $.trim(data[j].hbnr).replace("&nbsp;", "");
+                    Content.html(value);
+                }
+            });
+        });
+    }
+    var i = 0;
+ 
+    function addcjf() {
+        $("#tm").append('<tr id="tr' + i + '">' +
+                                           '<td class="formValue">' +
+                                             '    <input id="[' + i + '].parentid' + '" name ="parentid' + i + '"  type="hidden" />' +
+                                          '    <input id="[' + i + '].hbflid' + '" name ="hbflid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].hbfl' + '" name ="hbfl' + i + '" maxlength=50 type="text" class="txt" readonly="readonly" />' +
+                                        '</td>' +
+                                         '<td class="formValue">' +
+                                        
+        '  <div id="[' + i + '].Content' + '" name ="Content' + i + '"  ></div>' +
+                                        //'  <textarea id="[' + i + '].hbnr' + '" datacol="yes" err="汇报内容" checkexpession="NotNull" name ="hbnr' + i + '" class="txt"  ></textarea>' +
+                                        '</td>' +
+                                     '</tr>');
+     
+        i++;
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>汇报月份：</th>
+            <td class='formValue'>
+                <label id="hbyf" />
+            </td>
+            <th class='formTitle required'>责任领导：</th>
+            <td class='formValue'>
+                <label id="zrld" />
+            </td>
+            <th class='formTitle required'>责任科室：</th>
+            <td class='formValue'>
+                <label id="zrks" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="6">
+                <table style="width:100%;">
+                    <tr>
+                        <td class='formValue' colspan="4" style="padding:0;margin:0">
+                            <table class="form" id="tm" style="border:hidden">
+                                <tr>
+                                    <th class='formTitle ' style="text-align:center;">汇报分类</th>
+                                    <th class='formTitle ' style="text-align:center;">汇报内容</th>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

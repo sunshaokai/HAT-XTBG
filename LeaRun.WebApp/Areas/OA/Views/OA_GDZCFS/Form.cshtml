@@ -1,0 +1,61 @@
+@{
+    ViewBag.Title = "OA_GDZCFS[电脑周边资产]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_GDZCFS/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_GDZCFS/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectName(uid, uname, code, departmentid, departmentname, departmentcode, postname, mobile) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=" + uid + "&NameControl=" + uname + "&FrameName=Form&CodeControl=" + code + "&DepartmentIdControl=" + departmentid + "&DepartmentNameControl=" + departmentname + "&DepartmentCodeControl=" + departmentcode + "&PostNameControl=" + postname + "&MobileControl=" + mobile;
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>资产编号：</th>
+            <td class='formValue'>
+                <input id="zcbh" maxlength=50 type="text" class="txt" datacol="yes" err="资产编号" checkexpession="NotNull"  />
+            </td>
+            <th class='formTitle required'>设备名称：</th>
+            <td class='formValue'>
+                <input id="sbmc" maxlength=50 type="text" class="txt" datacol="yes" err="设备名称" checkexpession="NotNull"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>保管人：</th>
+            <td class='formValue' colspan="3">
+                <input id="bgrid" maxlength=36 type="hidden" class="txt" />
+                <input id="bgrname" maxlength=50 type="text" class="txt"  style="width:80%"  datacol="yes" err="保管人" checkexpession="NotNull"   />
+                <input id="btnBgr" type="button" onclick="selectName('bgrid', 'bgrname', '', '', '')" value="选择" />
+            </td>
+        </tr>
+    </table>
+</form>

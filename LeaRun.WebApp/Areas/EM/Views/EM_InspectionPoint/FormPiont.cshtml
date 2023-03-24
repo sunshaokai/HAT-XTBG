@@ -1,0 +1,168 @@
+﻿@{
+    ViewBag.Title = "EM_InspectionPoint[消防巡检-巡检点]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<!--新jqgrid表格组件start-->
+<link href="~/Content/Scripts/jqgrid/jquery-ui.min.css" rel="stylesheet" />
+<link href="~/Content/Scripts/jqgrid/css/ui.jqgrid.css" rel="stylesheet" />
+<script src="~/Content/Scripts/jqgrid/jquery-ui.min.js"></script>
+<script src="~/Content/Scripts/jqgrid/grid.locale-cn_new.js"></script>
+<script src="~/Content/Scripts/jqgrid/jquery.jqGrid.src.js"></script>
+<link href="~/Content/Scripts/lhgdialog/default.css" rel="stylesheet" />
+<!--新表格组件end-->
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var array = new Array({ isjl: "1", jlid: "schoolid", jlbuildtype: "0", jlparentidval: "0", index: "1" }, { isjl: "1", jlid: "buildingid", jlbuildtype: "1", jlparentidval: "", index: "2" }, { isjl: "0", jlid: "floorid", jlbuildtype: "2", jlparentidval: "", index: "3" });
+    $(function () {
+        BindCombobox();
+        //GetGrid();
+        var floorid = $("#floorid").val();
+        InitControl();
+    })
+    function BindCombobox() {
+        BindSelectGis(array[0], array);
+        BindCommon('inspectionpointdl', "4", "1", "1", "inspectionpointxl", "4", "2");//巡检点大类、巡检点小类
+    }
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/EM_InspectionPoint/SetForm", { KeyValue: KeyValue }, function (data) {
+
+                //给级联下拉框赋值，每一级有先后顺序。第一级无序赋值
+                $('#schoolid').val(data["schoolid"]);
+                BindSelectInit($('#schoolid').val(), array[1], array);
+                $('#buildingid').val(data["buildingid"]);
+                BindSelectInit($('#buildingid').val(), array[2], array);
+
+                $('#inspectionpointdl').val(data["inspectionpointdl"]);
+                BindCommon('inspectionpointxl', "4", "2", "0");
+                SetWebControls(data);
+
+            });
+        }
+    }
+
+    function BindSelectGis(sonArray, array) {
+        $("#" + sonArray.jlid).html("");
+        $("#" + sonArray.jlid).append("<option value='0'>==请选择==</option>");
+        AjaxJson("/EM/Gis_build/MapDropDownListJson2", { parentid: sonArray.jlparentidval, buildtype: sonArray.jlbuildtype }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#" + sonArray.jlid).append($("<option></option>").val(DataJson[i].id).html(DataJson[i].buildname));
+            });
+
+            $("#" + sonArray.jlid).change(function () {
+                if (sonArray.isjl == "1") {
+                    var idval = $("#" + sonArray.jlid).val();
+                    array[sonArray.index].jlparentidval = idval;
+                    BindSelectGis(array[sonArray.index], array);
+                }
+            });
+        });
+    }
+
+    function BindSelectInit(pid, sonArray, array) {
+        $("#" + sonArray.jlid).html("");
+        $("#" + sonArray.jlid).append("<option value='0'>==请选择==</option>");
+        AjaxJson("/EM/Gis_build/MapDropDownListJson2", { parentid: pid, buildtype: sonArray.jlbuildtype }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#" + sonArray.jlid).append($("<option></option>").val(DataJson[i].id).html(DataJson[i].buildname));
+            });
+
+            $("#" + sonArray.jlid).change(function () {
+                if (sonArray.isjl == "1") {
+                    var idval = $("#" + sonArray.jlid).val();
+                    array[sonArray.index].jlparentidval = idval;
+                    BindSelectGis(array[sonArray.index], array);
+                }
+            });
+        });
+    }
+    //id:控件id， stype 数据分类， slevel数据层级， isjl 是否级联， jlid级联控件id， jlstype级联数据分类， jlslevel级联层级， jlparentidval父级value
+    function BindCommon(id, stype, slevel, isjl, jlid, jlstype, jlslevel, jlparentidval) {
+        $("#" + id).html("");
+        $("#" + id).append("<option value=''>==请选择==</option>");
+        AjaxJson("/CommonModule/Base_SXZD/GetSelectData", { stype: stype, slevel: slevel, id: jlparentidval }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#" + id).append($("<option></option>").val(DataJson[i].id).html(DataJson[i].name));
+            });
+            if (isjl == "1") {
+                $("#" + id).change(function () {
+                    var idval = $("#" + id).val();
+                    BindCommon(jlid, jlstype, jlslevel, "0", "", "", "", idval);
+                });
+            }
+        })
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/EM/EM_InspectionPoint/SubmitFormTemp?KeyValue=" + KeyValue, postData, function (data) {
+            //var sbid = GetJqGridRowValue("#gridTable1", "id");
+            //AjaxJson("/EM/EM_Equipment/SubmitFormForXJD?KeyValue=" + data.Code, { sbid: sbid }, function (data) {
+
+            //});
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+  
+ 
+  
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>巡检点名称：</th>
+            <td class='formValue'>
+                <input id="id" maxlength=36 type="text" class="txt" hidden="hidden" />
+                <input id="inspectionpointname" maxlength=100 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle '>巡检点地址：</th>
+            <td class='formValue'>
+                <input id="inspectionpointaddress" maxlength=300 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>巡检点大类：</th>
+            <td class='formValue'>
+                <select id="inspectionpointdl" class="txtselect" datacol="yes" err="巡检点大类" checkexpession="NotNull"></select>
+            </td>
+
+            <th class='formTitle '>巡检点小类：</th>
+            <td class='formValue'>
+                <select id="inspectionpointxl" class="txtselect" datacol="yes" err="巡检点小类" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>园区：</th>
+            <td class='formValue'>
+                <select id="schoolid" class="txtselect" datacol="yes" err="校区" checkexpession="NotNull"></select>
+            </td>
+
+
+            <th class='formTitle required'>建筑物：</th>
+            <td class='formValue'>
+                <select id="buildingid" class="txtselect" datacol="yes" err="建筑物" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>楼层：</th>
+            <td class='formValue'>
+                <select id="floorid" class="txtselect" datacol="yes" err="楼层" checkexpession="NotNull"></select>
+            </td>
+
+            <th class='formTitle '></th>
+            <td class='formValue'>
+              
+            </td>
+        </tr>
+        
+       
+    </table>
+</form>

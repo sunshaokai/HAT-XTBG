@@ -1,0 +1,178 @@
+@{
+    ViewBag.Title = "OA_InformationPublish[OA_InformationPublish]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+   
+    $(function () {
+        BindDropItem("#Category", "公司网站产品分类", "==产品类别==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var Category = $("#Category").val();
+        var keywords = $("#keywords").val();
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_InformationPublish/GridPageJsonProducts")?keywords=" + escape(keywords) + "&Category=" + Category,
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                { label: '信息编号', name: 'informationid', index: 'informationid', width: 0, align: '', sortable: true, hidden: true },
+                { label: '信息主题', name: 'subject', index: 'subject', width: 600, align: '', sortable: true },
+                //{ label: '信息内容', name: 'content', index: 'content', width: 500, align: '', sortable: true },
+                //{ label: '附件', name: 'Attach', index: 'Attach', width: 0, align: '',sortable: true  },
+                //{ label: '附件路径', name: 'AttachPath', index: 'AttachPath', width: 0, align: '',sortable: true  },
+                //{ label: '信息类别', name: 'Category', index: 'Category', width: 0, align: '',sortable: true  },
+                { label: '发布人', name: 'publisher', index: 'publisher', width: 0, align: '', sortable: true },
+                { label: '发布部门', name: 'publishdepartmentname', index: 'publishdepartmentname', width: 0, align: '', sortable: true },
+                {
+                    label: '发布日期', name: 'publishdate', index: 'publishdate', width: 0, align: '',sortable: true  ,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    }
+                },
+                //{ label: '信息类型', name: 'NewsType', index: 'NewsType', width: 0, align: '',sortable: true  },
+                //{ label: '图片新闻的图片路径', name: 'PicturePath', index: 'PicturePath', width: 0, align: '',sortable: true  },
+                //{ label: '是否置顶', name: 'IsTop', index: 'IsTop', width: 0, align: '',sortable: true  },
+                //{ label: '浏览次数', name: 'VisitCount', index: 'VisitCount', width: 0, align: '',sortable: true  },
+               
+            ],
+            pager: "#gridPager",
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+    function WriteEmail() {
+        //Loading(true);
+        //top.$.dialog({
+        //    id: "WriteEmail", width: 800, height: 500, lock: true, max: false, resize: false, extendDrag: true,
+        //    title: "新增",
+        //    content: 'url:' + RootPath() + '/OA/OA_InformationPublish/Form?NewsType=' + newstype,
+        //    button: [
+        //        {
+        //            name: '发 布',
+        //            className: 'green',
+        //            callback: function () {
+        //                top.frames['WriteEmail'].SendEvent();
+        //                return false;
+        //            }
+        //        },
+        //        {
+        //            name: '关 闭'
+        //        }
+        //    ]
+        //});
+        var url = "/OA/OA_InformationPublish/FormNews";
+        FullopenDialog(url, "WriteEmail", "新增", function (iframe) {
+            iframe.SendEvent();
+        });
+    }
+
+    //新增
+    function btn_add() {
+        WriteEmail();
+        //var url = "/OA/OA_InformationPublish/Form?NewsType=" + newstype;
+        //openDialog(url, "Form", "新增", 770, 495, function (iframe) {
+        //    iframe.AcceptClick();
+        //});
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "informationid");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_InformationPublish/FormNews?KeyValue=" + KeyValue;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "informationid");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_InformationPublish/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "informationid");
+
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_InformationPublish/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 1000, 700);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var Category = $("#Category").val();
+        var keywords = $("#keywords").val();
+        var StartTime = $("#StartTime").val();
+        var EndTime = $("#EndTime").val() + " 23:59:59";
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_InformationPublish/GridPageJsonProducts")?keywords=" + escape(keywords) + "&Category=" + Category + "&StartTime=" + StartTime + "&EndTime=" + EndTime, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+       
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-8">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-icon right">
+                        <select id="Category" class="form-control"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="StartTime" type="text" class="form-control" placeholder="开始时间" value="@LeaRun.Utilities.DateTimeHelper.GetDate(-7)" onclick="var endDate = $dp.$('EndTime'); WdatePicker({ onpicked: function () { EndTime.focus(); }, maxDate: '#F{$dp.$D(\'EndTime\')}' })" />
+                    </div>
+                </div>
+                <div class="col-xs-4">
+                    <div class="input-icon right">
+                        <i class="fa fa-calendar font-green"></i>
+                        <input id="EndTime" type="text" class="form-control" placeholder="结束时间" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ minDate: '#F{$dp.$D(\'StartTime\')}' })" />
+                    </div>
+                </div>
+
+                <div class="col-xs-4">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:110px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

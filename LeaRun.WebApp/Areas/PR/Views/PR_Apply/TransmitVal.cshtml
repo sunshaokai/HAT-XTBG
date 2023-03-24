@@ -1,0 +1,36 @@
+﻿@{
+    ViewBag.Title = "TransmitVal";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script>
+    function GetQuery(key) {
+        var search = location.search.slice(1); //得到get方式提交的查询字符串
+        var arr = search.split("&");
+        for (var i = 0; i < arr.length; i++) {
+            var ar = arr[i].split("=");
+            if (ar[0] == key) {
+                if (decodeURI(ar[1]) == 'undefined') {
+                    return "";
+                } else {
+                    return decodeURI(ar[1]);
+                }
+            }
+        }
+        return "";
+    }
+    var value = '';
+    $(function () {
+        $("#val").focus();
+        $("#val").text(decodeURI(GetQuery("val")));
+    });
+    function GetValue() {
+        return $("#val").val();
+    }
+    //提交
+    function AcceptClick() {
+        closeDialog();
+    }
+
+</script>
+<textarea id="val" style="height:100px;width:300px;margin:10px;"></textarea>
+

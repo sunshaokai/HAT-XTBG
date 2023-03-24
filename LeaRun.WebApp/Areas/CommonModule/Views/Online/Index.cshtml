@@ -1,0 +1,336 @@
+@{
+    ViewBag.Title = "XFJL[下发记录监控表]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+@*<script src="http://code.jquery.com/jquery-1.4.1.min.js" type="text/javascript"></script>*@
+<script>
+    var rows = [];
+    var e = 0;
+
+    $(function () {
+        //初始化加载下拉框
+        AjaxJson("/CommonModule/Online/FindAllField", { 'name': $('#select3').find('option:selected').text(), 'library': 'MYOA_SqlServer', 'table': 'S_USER' }, function (Data) {
+            var dt1 = JSON.parse(Data.dt1);
+            var dt2 = JSON.parse(Data.dt2);
+            var dt3 = JSON.parse(Data.dt3);
+            if (dt1.length > 0) {
+                for (var i = 0; i < dt1.length; i++) {
+                    $('#select1').append('<option value="' + dt1[i].datadictionarydetailid + '">' + dt1[i].fullname + '</option>');
+                }
+            }
+            $.each(dt2, function (index, item) {
+                $('#select2').append('<option value="' + item.rolid + '">' + item.name + '</option>');
+            })
+            $.each(dt3, function (index, item) {
+                if (index == 1) {
+                    console.log(item)
+                }
+                $('#select11').append('<option value="' + item.departmentid + '">' + item.fullname + '</option>');
+            })  
+        })
+        loadGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+        $('#pz').click(function () {
+            rows.splice(0, rows.length);
+            jQuery("#gridTable").jqGrid("clearGridData");
+            var type = $('#select3').find('option:selected').text();
+            var correspondingTable = $('#select4').find('option:selected').val();
+            AjaxJson("/CommonModule/Online/FindAllFieldValue", { 'type': type, 'correspondingTable': correspondingTable }, function (Data) {
+                for (var i in Data) {
+                    var mainVal = ''; var mainText = ''; var childVal = ''; var childText = '';
+                    //$("#select1").find('option').each(function () {
+                    //    if ($(this).val() == Data[i].mainroleid) {
+                    //        mainVal = Data[i].mainroleid; mainText = $(this).text();
+                    //        return;
+                    //    }
+                    //});
+                    console.log(Data[i].mainroleid);
+                    $("#select1").find('option').each(function (index,element1) {
+                        $("#select11").find('option').each(function (index, element2) {
+                            if (($(element2).val() + '<==>' + $(element1).val())== Data[i].mainroleid) {
+                                console.log(element1);
+                                console.log(element2);
+                                mainVal = Data[i].mainroleid; mainText = $(element2).text() + '<==>' + $(element1).text();
+                                return;
+                            }
+                        });
+                        if ($(element1).val() == Data[i].mainroleid) {
+                            mainVal = Data[i].mainroleid; mainText = $(element1).text();
+                            return;
+                        }
+                    });
+                    $("#select2").find('option').each(function () {
+                        if ($(this).val() == Data[i].childroleid) {
+                            childVal = Data[i].childroleid; childText = $(this).text();
+                            return;
+                        }
+                    });
+                    rows.push({ mID: mainVal, mName: mainText, cID: childVal, cName: childText, newID: e++ });
+                    loadGrid();
+                }
+            })
+        });
+        $('#select4').change(selected4pub());
+
+        $('#zh').click(function () {
+            var data = $("#gridTable").jqGrid('getRowData');
+            for (var i = 0; i < data.length; i++) {
+                if (data[i].mID == $('#select1').find('option:selected').val() + '<==>' + $('#select11').find('option:selected').val() && data[i].cID == $('#select2').find('option:selected').val()) {
+                    alert("已有相同组合!");
+                    return;
+                }
+            }
+            rows.push({ 'mID': $('#select11').find('option:selected').val() + '<==>' + $('#select1').find('option:selected').val(), 'mName': $('#select11').find('option:selected').text() + '<==>' + $('#select1').find('option:selected').text(), 'cID': $('#select2').find('option:selected').val(), 'cName': $('#select2').find('option:selected').text(), 'newID': e++ });
+            loadGrid();
+        });
+
+        $('#uiqs').click(function () {
+            rows.splice(0, rows.length);
+            loadGrid();
+            jQuery("#gridTable").jqGrid("clearGridData");
+        });
+
+        $('#qs').click(function () {
+            var type = $('#select3').find('option:selected').text();
+            var correspondingTable = $('#select4').find('option:selected').val();
+            rows.splice(0, rows.length);
+            loadGrid();
+            jQuery("#gridTable").jqGrid("clearGridData");
+            AjaxJson("/CommonModule/Online/AllDel", { 'type': type, 'correspondingTable': correspondingTable }, function (Data) {
+                alert('已删除' + Data + '条');
+            })
+        })
+
+        $('#sc').click(function () {
+            var selectedRowIds =
+            $("#gridTable").jqGrid("getGridParam", "selarrrow");
+            var len = selectedRowIds.length;
+            for (var i = 0; i < len ; i++) {
+                var rowData = $("#gridTable").getRowData(selectedRowIds[0]);
+                var id = rowData.newID;
+                for (var k = 0; k < rows.length; k++) {
+                    if (id == rows[k].newID) {
+                        rows.splice(k, 1);
+                        break;
+                    }
+                }
+                console.log(rowData.mID);
+                console.log(rowData.cID);
+                AjaxJson('/CommonModule/Online/DelData', {mID:rowData.mID,cID:rowData.cID}, function (Data) {
+                })
+                $("#gridTable").jqGrid("delRowData", selectedRowIds[0]);
+            }
+            alert('删除成功');
+        });
+
+        $('#tj').click(function () {
+            var str = $('#select3').find('option:selected').text() + ";";
+            var data = $("#gridTable").jqGrid('getRowData');
+            //for (var i = 0; i < data.length; i++) {
+            //    str += data[i].mID + "," + data[i].cID + ";";
+            //}
+            str += $('#select11').val() + "<==>" + $('#select1').val() + "," + $('#select2').val()+";";
+            console.log(str);
+
+            var type = $('#select3').find('option:selected').text();
+            var correspondingTable = $('#select4').find('option:selected').val();
+            //var data = $("#gridTable").jqGrid('getRowData');
+            if ($('#select4').find('option:selected').text() == '==请选择==') {
+                alert('请选择子数据库');
+                return;
+            }
+            AjaxJson("/CommonModule/Online/FindAllFieldValue", { 'type': type, 'correspondingTable': correspondingTable }, function (Data) {
+                for (var i in Data) {
+                    var mainVal = ''; var mainText = ''; var childVal = ''; var childText = '';
+                    $("#select1").find('option').each(function (index,element1) {
+                        $("#select11").find('option').each(function (index,element2) {
+                            if ($(element2).val() + '<==>' + $(element1).val() == Data[i].mainroleid) {
+                                mainVal = Data[i].mainroleid; mainText = $(element2).text() + '<==>' + $(element1).text();
+                                return;
+                            }
+                        });
+                    });
+                    $("#select2").find('option').each(function () {
+                        if ($(this).val() == Data[i].childroleid) {
+                            childVal = Data[i].childroleid; childText = $(this).text();
+                            return;
+                        }
+                    });
+                    //for (var k = 0; k < data.length; k++) {
+                    if ($('#select11').val() + "<==>" + $('#select1').val() == mainVal && $('#select2').val() == childVal) {
+                            alert("数据库中已有" + mainText + "与" + childText + "的组合");
+                            return;
+                        }
+                    //}
+                }
+                AjaxJson("/CommonModule/Online/SaveGroup", { 'showData': str, 'library': $('#select4').find('option:selected').val() }, function (Data) {
+                    alert('已成功添加' + Data + '组');
+                })
+            })
+        });
+        var index = 0;
+        $('#select4show').change(function () {
+            if ($('#select4show').find('option:selected').val() == '1') {
+                $('#select4').find('option').each(function () {
+                    if ($(this).val() == '1') {
+                        $(this).attr('selected', 'selected');
+                    } else {
+                        $(this).removeAttr('selected');
+                    }
+                });
+            } else if ($('#select4show').find('option:selected').val() == '0') {
+                $('#select4').find('option').each(function () {
+                    if ($(this).val() == '0') {
+                        $(this).attr('selected', 'selected');
+                    } else {
+                        $(this).removeAttr('selected');
+                    }
+                });
+            }
+            selected4pub();
+        });
+    })
+    function selected4pub() {
+        var text = $('#select4').find('option:selected').text();
+        var table = "";
+        if (text == 'eFlow_SqlServer') {
+            table = 'Rol_GenInf '
+        } if (text == 'MYOANew_SqlServer') {
+            table = "S_Code where CodeGroup='1024'"
+        }
+        $('#select2').html("");
+        rows.splice(0, rows.length);
+        loadGrid();
+        jQuery("#gridTable").jqGrid("clearGridData");
+
+        AjaxJson("/CommonModule/Online/FindAllField", { 'name': $('#select3').find('option:selected').text(), 'library': text, 'table': table }, function (Data) {
+            var dt2 = JSON.parse(Data.dt2);
+            $.each(dt2, function (index, item) {
+                var array = [];
+                var arrayValue = [];
+                for (var k in item) {
+                    array.push(k);
+                    arrayValue.push(item[k]);
+                }
+                var id = array[0];
+                var value = array[1];
+                if (array.length > 1) {
+                    $('#select2').append('<option value="' + arrayValue[0] + '">' + arrayValue[1] + '</option>');
+                }
+            })
+        })
+    }
+
+    function addRowData(mainVal, mainText, childVal, childText) {
+        var id = $('#gridTable').jqGrid('getDataIDs');
+        var k = id.length;
+        if (!k) {
+            k = 0;
+        }
+        k = k + 1;
+        //要添加的jqgrid中的行数据
+        var dataRow = {
+            mID: mainVal, mName: mainText, cID: childVal, cName: childText
+        };
+
+        //使用addRowData方法把dataRow添加到表格中
+        $("#gridTable").jqGrid("addRowData", k, dataRow, "first");
+    }
+
+    function loadGrid() {
+        jQuery("#gridTable").jqGrid({
+            datatype: 'local',
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '主表ID', name: 'mID', index: 'mID', width: 0, align: 'left', sortable: true },
+                    { label: '主表字段', name: 'mName', index: 'mName', width: 0, align: 'left', sortable: true },
+                    { label: '子表ID', name: 'cID', index: 'cID', width: 0, align: 'left', sortable: true },
+                    { label: '字表字段', name: 'cName', index: 'cName', width: 0, align: 'left', sortable: true },
+                    { label: '隐藏的ID', name: 'newID', index: 'newID', width: 0, align: 'left', sortable: true, hidden: true },
+            ],
+            pager: "#gridPager",
+            sortname: 'createdate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            multiselect: true,
+            gridview: true,
+        });
+        var localData = { page: 1, total: 2, records: "2", rows: rows };
+        localData.rows = rows;
+        localData.records = rows.length;
+        localData.total = (rows.length % 2 == 0) ? (rows.length / 2) : (Math.floor(rows.length / 2) + 1);
+        var reader = {
+            root: function (obj) { return localData.rows; },
+            page: function (obj) { return localData.page; },
+            total: function (obj) { return localData.total; },
+            records: function (obj) { return localData.records; }, repeatitems: false
+        };
+        $("#gridTable").setGridParam({ data: localData.rows, reader: reader }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <div class="row" style="margin: 0 0 0 0;">
+                    <div class="btn-group btn-group-solid" style="margin-bottom:10px">
+  @*                    <input class="btn green-meadow" type="button" value="组合" id="zh">*@
+                        <input class="btn yellow" type="button" value="提交" id="tj">
+                        <input class="btn red-sunglo" type="button" value="删除" id="sc">
+@*                        <input class="btn blue-madison" type="button" value="界面全部删除" id="uiqs">*@
+                        @*<input class="btn green-meadow" type="button" value="全部删除" id="qs">*@
+                        <input class="btn yellow" type="button" value="显示已配置" id="pz">
+                    </div>
+                </div>
+            </div>
+      
+        <div class="portlet-body" style="text-align: center;">
+            <div class="row">
+                <div class="col-xs-1" style="padding-left: 16px;padding-top: 6px;">
+                    <p class="" style="font-family: cursive;font-size: 16px;font-weight:1000;color:red">类型</p>
+                </div>
+                <div class="col-xs-1">
+                    <select id="select3" class="form-control">
+                        <option selected>职位</option>
+                    </select>
+                </div>
+
+                <div class="col-xs-1" style="padding-left: 16px;padding-top: 6px;">
+                    <p class="" style="font-family: cursive;font-size: 16px;font-weight:1000;color:green">子库</p>
+                </div>
+                <div class="col-xs-2">
+                    <select id="select4" class="form-control" style="display:none">
+                        <option value="0">MYOA_SqlServer</option>
+                    </select>
+                    <select id="select4show" class="form-control">
+                        <option value="0">OA办公系统</option>
+                    </select>
+                </div>
+                <div class="col-xs-1" style="padding-left: 16px;padding-top: 6px;">
+                    <p class="" style="font-family: cursive;font-size: 16px;font-weight:1000;color:orangered">协同办公</p>
+                </div>
+                <div class="col-xs-1" style="margin-right: 0px;padding-left: 0px;">
+                    <select id="select11" class="form-control"></select>
+                </div>
+                <div class="col-xs-1" style="padding-left: 0px;border-left: none;margin-left: -16px;padding-right: 0px;">
+                    <select id="select1" class="form-control"></select>
+                </div>
+                <div class="col-xs-1" style="padding-left: 16px;padding-top: 6px;">
+                    <p class="" style="font-family: cursive;font-size: 16px;font-weight:1000;color:blue">子表</p>
+                </div>
+                <div class="col-xs-1">
+                    <select id="select2" class="form-control"></select>
+                </div>
+            </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

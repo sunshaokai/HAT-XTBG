@@ -1,0 +1,521 @@
+@{
+    ViewBag.Title = "HR_PayHD[HR_PayHD]》明细页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        AjaxJson("/HR/HR_PayHD/GridPageJsonNewXZname", { keywords: KeyValue }, function (data) {
+            for (var i = 0; i < data.rows.length; i++) {
+                if (data.rows[i].accumulationfund == "缴纳") {
+                    $('#xzycth').show();
+                    $('#Basenumber').show();
+                } else {
+                    $('#xzycth').hide();
+                    $('#Basenumber').hide();
+                }
+            }
+        });
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_PayHD/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data["Dateofentry"] = formatDate(data["Dateofentry"], 'yyyy-MM-dd');
+                SetWebControlsNew(data);
+            });
+        }
+    }
+</script>
+<style>
+    .timeline1 .timeline1-body {
+        position: relative;
+        padding: 20px;
+        margin-top: 20px;
+        margin: 0 auto;
+        width: 1300px;
+        background-color: #f5f6fa;
+        -webkit-border-radius: 4px;
+        -moz-border-radius: 4px;
+        border-radius: 4px;
+    }
+
+    .timeline1-body-alerttitle {
+        font-size: 16px;
+    }
+</style>
+<div class="portlet light" style="min-width:800px;">
+    <div class="portlet-title">
+        <div class="caption">
+            <i class="icon-note font-blue-madison"></i>
+            <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">新进人员薪酬核定审批表</span>
+            <span class="caption-helper hide"></span>
+        </div>
+    </div>
+    <div class="portlet-body">
+        <form action="#" id="form1" class="">
+            <div class="alert alert-danger display-hide">
+                <button class="close" data-close="alert"></button> 非常抱歉，表单内容有错误，请更正！
+            </div>
+            <div class="alert alert-success display-hide">
+                <button class="close" data-close="alert"></button> 表单验证通过!
+            </div>
+            <div class="timeline1">
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">基 础 信 息</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        所属公司
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Acompany" type="text" class="form-control" value="汉捷机械部件" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        入职日期
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Dateofentry" maxlength=23 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        姓名
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="NameID" maxlength=50 type="text" hidden="hidden" />
+                                    <input id="Name" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        直属主管
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Reportsto" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        部门
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Department" type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        成本中心
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Costcenter" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        岗位
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Position" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        薪酬类型
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Typeofsalary" maxlength=50 type="text" class="form-control" onclick="selectList()" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        职位名称
+                                    </label>
+                                    <input id="Positionname" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        职位等级
+                                    </label>
+                                    <input id="Positiontype" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">薪 酬 范 围（元）</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        MIN
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="MIN" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        MID
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="MID" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        MAX
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="MAX" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">薪 酬 评 价 因 素</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-12" style="padding-right:0;">
+                                    <label class="control-label" style="color:red">
+                                        学历背景：大专以下（1分）；大专&自考本科（2分）；全日制本科（3分）；本科以上&双学位（4分）<br>工作经验：无工作经验（0分）；有工作经验，但与岗位要求不对口（1分）；有工作经验，与岗位要求相似或一致（3分）；<br>有其他行业制造类有其他行业制造类外资公司的工作经验(+1分)；有汽车行业的机械制造类外资公司的工作经验(+3分)；<br>专业水平：专业对口(+2分)，专业不对口(+0分)；但无实操经验(1分)；具有实操经验不足1年(2分)；具有实操经验3年以下(3分)；<br>具有实操经验超过5年(4分)；<br>外部市场供需：供需平衡(1分)；资源有限(3分)；稀缺人才(5分)；<br>岗位紧急程度：普通(1分)；中等(2分)；紧急(3分)；
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        学历背景
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Background" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        工作经验
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="experience" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        专业水平
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="levelp" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        外部市场供署
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="demand" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        岗位紧急程度
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="urgent" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        评价得分说明
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="PJDF" maxlength=50 type="text" class="form-control" value="评价分值区间：4~24" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        评价得分
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Evaluationscore" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">试 用 期 薪 酬</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        基本工资
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Basepay" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        绩效工资
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Meritpay" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        职务津贴
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Dutyallowance" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        各项补贴
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Varioussubsidies" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        税前月合计
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Pretaxmonthly" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">正 式 薪 酬</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        基本工资
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Basepayz" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        绩效工资
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Meritpayz" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        职务津贴
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Dutyallowancez" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        各项补贴
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Varioussubsidiesz" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                    </div>
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        税前月合计
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Pretaxmonthlyz" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison"></span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        工作制
+                                    </label>
+                                    <input id="Workingsystem" maxlength=50 type="text" class="form-control" value="标准工作制，周末双休" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        税前年薪
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="annualsalary" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        社保
+                                    </label>
+                                    <input id="socialsecurity" maxlength=50 type="text" class="form-control" value="按国家规定缴纳" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-3" style="padding-right:0;">
+                                    <label class="control-label">
+                                        年度绩效奖金
+                                    </label>
+                                    <div class="input-icon right">
+                                        <input id="Annualperformance" maxlength=50 type="text" class="form-control" value="根据PDES评价核定" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        公积金
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Accumulationfund" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label" id="xzycth">
+                                        以基数：(元)缴纳
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Basenumber" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        合同期限
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Contractperiod" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="timeline1-item">
+                    <div class="timeline1-badge">
+                        <div class="timeline1-icon">
+                        </div>
+                    </div>
+                    <div class="timeline1-body">
+                        <div class="timeline1-body-arrow"> </div>
+                        <div class="timeline1-body-head">
+                            <div class="timeline1-body-head-caption">
+                                <span class="timeline1-body-alerttitle font-blue-madison">审批栏</span>
+                                <span class="timeline1-body-time font-grey-cascade"></span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="timeline1-body-content">
+                            <div class="row">
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        HR部门
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="Approver" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        用人部门负责人
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="ZG" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                                <div class="col-xs-4" style="padding-right:0;">
+                                    <label class="control-label">
+                                        核准
+                                        <span class="required" aria-required="true"> * </span>
+                                    </label>
+                                    <input id="CEOName" maxlength=50 type="text" class="form-control" readonly="readonly" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

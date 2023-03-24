@@ -1,0 +1,83 @@
+@{
+    ViewBag.Title = "DE_Drawing[DE_Drawing]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/DE_Drawing/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['starttime'] = formatDate(data['starttime'], 'yyyy-MM-dd');
+                data['endtime'] = formatDate(data['endtime'], 'yyyy-MM-dd');
+                SetWebLable(data);
+                GetFile(KeyValue);
+                GetFile(KeyValue+"-1");
+            });
+        }
+    }
+
+    function GetFile(Val) {
+        AjaxJson("/CommonModule/Base_CommonAccessory/GetAccessoryCommon", { KeyValue: Val }, function (data) {
+            //附件
+            var AccessoryJson = data.CommonAccessory;
+            $.each(AccessoryJson, function (i) {
+                //$("#FileUpList").append('<p style="padding-bottom: 5px;"><a href=\"javascript:btn_download(\'' + AccessoryJson[i].CommonAccessoryId + '\');\">' + AccessoryJson[i].FileName + ' (' + AccessoryJson[i].FileSize + ')</a></p>');
+                $("#FileUpList").append('<p style="padding-bottom: 5px;"><a href=\"' + getRealPath() + AccessoryJson[i].FilePath.split('~')[1] + '\">' + AccessoryJson[i].FileName + ' (' + AccessoryJson[i].FileSize + ')</a></p>');
+            });
+        });
+    }
+</script>
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+@*<script src="~/Content/Scripts/ueditor/ueditor.all.min.js"></script>*@
+
+<!--编辑器组件start-->
+@*<script src="~/Content/Scripts/ckeditor/ckeditor.js"></script>*@
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>图纸名称：</th>
+            <td class='formValue' >
+                <label id="name" />
+            </td>
+            <th class='formTitle '>开始时间：</th>
+            <td class='formValue'>
+                <label id="starttime" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>结束时间：</th>
+            <td class='formValue'>
+                <label id="endtime" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>

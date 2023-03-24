@@ -1,0 +1,196 @@
+@{
+    ViewBag.Title = "HR_Trial_examination[HR_Trial_examination]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/HR/HR_Trial_examination/GridPageJsonNew")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true, hidden: true  },
+                { label: '姓名', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                { label: '工号', name: 'eidno', index: 'eidno', width: 0, align: 'left', sortable: true },
+                { label: '部门', name: 'department', index: 'department', width: 0, align: 'left', sortable: true },
+                {
+                    label: '入职日期', name: 'probation', index: 'probation', width: 0, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '职位', name: 'position', index: 'position', width: 0, align: 'left', sortable: true },
+                { label: '最终结论', name: 'finalconclusion', index: 'finalconclusion', width: 0, align: 'left', sortable: true },
+                { label: '部门主管签名', name: 'departmentsign', index: 'departmentsign', width: 0, align: 'left', sortable: true },
+                { label: '人事主管签名', name: 'hrsign', index: 'hrsign', width: 0, align: 'left', sortable: true },
+                { label: 'CEO签名', name: 'gmsign', index: 'gmsign', width: 0, align: 'left', sortable: true },
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+         sortname: '',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        ondblClickRow: function (rowid, iRow, iCol, e) {
+            btn_detail();
+        }
+        });
+       
+    }
+    //提交
+    function btn_Submit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (KeyValue != "" && KeyValue != null) {
+            AjaxJson("/HR/HR_Trial_examination/Submit", { KeyValue: KeyValue }, function (data) {
+                if (data.strJson != 1) {
+                    tipDialog("已提交审核！", 3, 1);
+                    windowload();
+                } else {
+                    tipDialog("提交失败！", 3, -1);
+                }
+            });
+        } else {
+            alert("请选择一项");
+        }
+       
+    }
+  
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_Trial_examination/Form?KeyValue=" + KeyValue;
+            FullDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_Trial_examination/Detail?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+        
+    }
+    //主管评价
+    function btn_zgedit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var departmentsign = GetJqGridRowValue("#gridTable", "departmentsign");
+            if (departmentsign != "") {
+                tipDialog("已提交至人事，无法操作！", 3, -1);
+                return;
+            }
+            var url = "/HR/HR_Trial_examination/zgForm?KeyValue=" + KeyValue;
+            FullopenDialog(url, "zgForm", "主管评价", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //人事评价
+    function btn_rsedit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_Trial_examination/rsForm?KeyValue=" + KeyValue;
+            FullopenDialog(url, "rsForm", "人事评价", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+        //var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        //AjaxJson("/HR/HR_Trial_examination/HRsignature", { KeyValue: KeyValue }, function (data) {
+        //    if (data.strJson != 1) {
+        //        tipDialog("已签字！", 3, 1);
+        //        windowload();
+        //    } else {
+        //        tipDialog("操作失败！", 3, -1);
+        //    }
+        //});
+    }
+    //CEO审核
+    function btn_Sign() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            FullopenDialog("/HR/HR_Trial_examination/CEOCZ?KeyValue=" + KeyValue + "&isJa=2&isXt=1", 'CEOForm', 'CEO审核', function (iframe) {
+                iframe.InoState();
+                
+                windowload();
+            });
+        }
+        //AjaxJson("/HR/HR_Trial_examination/CEOsignature", { Keyvalue: Keyvalue }, function (data) {
+        //    if (data.strJson != 1) {
+        //        tipDialog("已同意！", 3, 1);
+        //        windowload();
+        //    } else {
+        //        tipDialog("操作失败！", 3, -1);
+        //    }
+        //});
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    function btn_SignNOT() {
+        var Keyvalue = GetJqGridRowValue("#gridTable", "id");
+        AjaxJson("/HR/HR_Trial_examination/CEOnotsignature", { Keyvalue: Keyvalue }, function (data) {
+            if (data.strJson != 1) {
+                tipDialog("已拒绝！", 3, 1);
+                windowload();
+            } else {
+                tipDialog("操作失败！", 3, -1);
+            }
+        });
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_Trial_examination/GridPageJsonNew")?keywords=" + keywords, page: 1
+    }).trigger('reloadGrid');
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

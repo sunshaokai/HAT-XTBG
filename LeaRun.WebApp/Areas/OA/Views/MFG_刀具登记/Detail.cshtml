@@ -1,0 +1,43 @@
+@{
+    ViewBag.Title = "OA_FirstSubject[OA_FirstSubject]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/MFG_刀具登记/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr> 
+            <th class='formTitle '>设备名称：</th>
+            <td class='formValue'>
+                <label id="sbm" />
+            </td>
+            <th class='formTitle '>设备编号：</th>
+            <td class='formValue'>
+                <label id="sbb" />
+            </td>
+        </tr>
+        <tr>            
+            <th class='formTitle '>登记日期：</th>
+            <td class='formValue'>
+                <label id="djrq" />
+            </td>
+            <th class='formTitle '>登记人：</th>
+            <td class='formValue'>
+                <label id="djr" />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

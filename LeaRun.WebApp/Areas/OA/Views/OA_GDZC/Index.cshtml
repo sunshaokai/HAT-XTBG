@@ -1,0 +1,181 @@
+@{
+    ViewBag.Title = "OA_GDZC[固定资产]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        BindDropItem("#useyear", "资产管理电脑年限", "==电脑年限==");
+        BindDropItem("#computertype", "电脑类型", "==选择类型==");
+        BindDropItem("#isbf", "TimeCard", "==是否报废==");
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+        url: "@Url.Content("~/OA/OA_GDZC/GridPageListJson")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '资产编号', name: 'assetnumber', index: 'assetnumber', width: 70, align: 'left', sortable: true },
+                { label: '电脑类型', name: 'computertype', index: 'computertype', width: 70, align: 'left', sortable: true },
+                { label: '计算机名', name: 'pcname', index: 'pcname', width: 90, align: 'left', sortable: true },
+                { label: '服务编号', name: 'servicenumber', index: 'servicenumber', width: 70, align: 'left', sortable: true },
+                { label: '快速服务代码', name: 'quickservice', index: 'quickservice', width: 100, align: 'left', sortable: true },
+                { label: '型号', name: 'version', index: 'version', width: 130, align: 'left', sortable: true },
+                { label: '处理器', name: 'processor', index: 'processor', width: 70, align: 'left', sortable: true, hidden: true },
+                { label: '内存', name: 'memory', index: 'memory', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '硬盘', name: 'harddisk', index: 'harddisk', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '操作系统', name: 'os', index: 'os', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: 'office软件', name: 'officesoftware', index: 'officesoftware', width: 0, align: 'left', sortable: true,hidden:true },
+                {
+                    label: '购买年月', name: 'tobuytime', index: 'tobuytime', width: 90, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '使用部门', name: 'userdepartment', index: 'userdepartment', width: 90, align: 'left', sortable: true },
+                { label: '保管人', name: 'keeper', index: 'keeper', width: 80, align: 'left', sortable: true },
+                { label: '专用备注', name: 'dedicatedcomment', index: 'dedicatedcomment', width: 90, align: 'left', sortable: true },
+                { label: '最后使用人', name: 'finaluser', index: 'finaluser', width: 70, align: 'left', sortable: true, hidden: true },
+                {
+                    label: '上网权限', name: 'accessauthority', index: 'accessauthority', width: 0, align: 'left', sortable: true, hidden: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                        if (rowObject.accessauthority == '0')
+                            return "不允许";
+                        else if (rowObject.accessauthority == '1') {
+                            return "允许";
+                        } else {
+                            return "不允许";
+                        }
+                    }
+                },
+                 {
+                     label: '是否报废', name: 'isbf', index: 'isbf', width: 70, align: 'left', sortable: true,
+                     formatter: function (cellvalue, options, rowObject) {
+                         if (rowObject.isbf == '0')
+                             return "否";
+                         else if (rowObject.isbf == '1') {
+                             return "<font color='red'>是</font>";
+                         } else {
+                             return "否";
+                         }
+                     }
+                 },
+                { label: '健康状况', name: 'health', index: 'health', width: 70, align: 'left', sortable: true },
+                { label: '备注', name: 'comment', index: 'comment', width: 0, align: 'left', sortable: true },
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+        sortname: 'createdate',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+        ondblClickRow: function (rowid, iRow, iCol, e) {
+            btn_detail();
+        }
+    });
+}
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_GDZC/Form"
+        openDialog(url, "Form", "新增", 770, 550, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_GDZC/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 550, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_GDZC/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_GDZC/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 500);
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var useyear = $("#useyear").val();
+        var keywords = $("#keywords").val();
+        var computertype = $("#computertype").val();
+        var isbf = $("#isbf").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_GDZC/GridPageListJson")?keywords=" + escape(keywords) + "&useyear=" + escape(useyear) + "&computertype=" + escape(computertype) + "&isbf=" + escape(isbf), page: 1
+    }).trigger('reloadGrid');
+    }
+
+    //导出Excel
+    function btn_derive() {
+        SetDeriveExcel("#gridTable", "固定资产信息");
+        openDialog("/CommonModule/ExcelImport/DeriveDialog", "DeriveDialog", "固定资产信息导出", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+</script>
+<!--工具栏-->
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <select id="computertype" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <select id="isbf" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <select id="useyear" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

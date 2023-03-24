@@ -1,0 +1,49 @@
+@{
+    ViewBag.Title = "MFG_QXY[MFG-切削液管理]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/MFG_QXY/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                data['scghsj'] = formatDate(data['scghsj'], 'yyyy-MM-dd');
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>设备名称：</th>
+            <td class='formValue' colspan="3">
+                <label id="sbmc" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>设备编号：</th>
+            <td class='formValue'>
+                <label id="sbbh" />
+            </td>
+            <th class='formTitle '>上次更换时间：</th>
+            <td class='formValue'>
+                <label id="scghsj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>更换周期：</th>
+            <td class='formValue'>
+                <label id="ghzq" />
+            </td>
+            <th class='formTitle '>更换量：</th>
+            <td class='formValue'>
+                <label id="ghl" />
+            </td>
+        </tr>
+       
+    </table>
+</form>

@@ -1,0 +1,8 @@
+
+1.关闭页面
+ window.top.opener = null;
+ window.top.open('', '_self');
+ window.top.close();
+
+2.多行改一行
+select RealName+Code+' ' from Base_User For XML PATH('input')

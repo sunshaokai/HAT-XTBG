@@ -1,0 +1,81 @@
+@{
+    ViewBag.Title = "HR_RYJT[人员借调费用]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/HR/HR_RYJT/SetRYJTForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>统计年份：</th>
+            <td class='formValue'>
+                <label id="Year" />
+            </td>
+            <th class='formTitle '>统计月份：</th>
+            <td class='formValue'>
+                <label id="Month" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>被借调成本中心：</th>
+            <td class='formValue'>
+                <label id="Code" />
+            </td>
+            <th class='formTitle '>借调成本中心：</th>
+            <td class='formValue'>
+                <label id="BorrowCode" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>被借调人：</th>
+            <td class='formValue'>
+                <label id="RealName" />
+            </td>
+            <th class='formTitle '>工作天数：</th>
+            <td class='formValue'>
+                <label id="WorkingDays" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>借调天数：</th>
+            <td class='formValue'>
+                <label id="SecondmentDays" />
+            </td>
+            <th class='formTitle '>应税工资：</th>
+            <td class='formValue'>
+                <label id="TaxableWages" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>社保(单位)：</th>
+            <td class='formValue'>
+                <label id="SocialSecurity" />
+            </td>
+            <th class='formTitle '>公积金(单位)：</th>
+            <td class='formValue'>
+                <label id="AccumulationFund" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>总额：</th>
+            <td class='formValue'>
+                <label id="Total" />
+            </td>
+            <th class='formTitle '>借调发生费用：</th>
+            <td class='formValue'>
+                <label id="LoanFee" />
+            </td>
+        </tr>
+    </table>
+</form>

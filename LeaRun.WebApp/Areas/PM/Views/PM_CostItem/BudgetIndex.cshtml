@@ -1,0 +1,305 @@
+@{
+    ViewBag.Title = "成本预算";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+
+}
+<script type="text/javascript">
+    var ptid="";
+    if (!!GetQuery('ptid')) {
+       ptid = GetQuery('ptid');
+    }
+    $(document).ready(function () {
+        GetGrid();
+        //BindProject();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 102);
+        });
+        //$("#button0").click(function(){
+        //    display(0);
+        //    //Expand();
+        //});
+
+        $("#button1").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 0);
+        });
+
+        $("#button2").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 1);
+        })
+        $("#button3").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 2);
+        })
+        $("#button4").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 3);
+        })
+        $("#button5").click(function () {
+            SetJqGridDisplayLevel("#gridTable", 4);
+        })
+
+        @*//下拉框绑定项目计划
+        function BindProject() {
+            $("#projectid").html("");
+            $("#projectid").append("<option value=''>==请选择==</option>");
+            AjaxJson("/PM/PM_CostItem/ProjectListJson", { ptid: $("#projectid").val() }, function (DataJson) {
+                $.each(DataJson, function (i) {
+                    $("#projectid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+                });
+                $("#projectid").change(function () {
+                    var ptid = $("#projectid").val();
+
+                    $("#gridTable").jqGrid('setGridParam', {
+                        url: "@Url.Content("~/PM/PM_CostItem/TreeGridListJson")?id=" + ptid,
+                    }).trigger('reloadGrid');
+
+
+                });
+            });
+        };*@
+
+        
+        @*if (!IsNullOrEmpty(ptid)) {
+            $("#gridTable").jqGrid('setGridParam', {
+                url: "@Url.Content("~/PM/PM_CostItem/TreeGridListJson")?id=" + ptid,
+            }).trigger('reloadGrid');
+        }*@
+        
+
+    });
+
+
+
+    //加载表格
+    function GetGrid() {
+        //var ptid = $("#projectid").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/PM/PM_CostItem/TreeGridListJson")?id=" + ptid,
+            datatype: "json",
+            treeGrid: true,
+            treeGridModel: "adjacency",
+            ExpandColClick: true,
+            ExpandColumn: "orderid",
+            height: $(window).height() - 102,
+            autowidth: true,
+            //cellEdit:  true,
+            colModel: [
+                    { label: '科目ID', name: 'piid', index: 'piid', width: 0, align: 'left', hidden: true, key: true }, //, hidden: true
+                    { label: '项目ID', name: 'ptid', index: 'ptid', width: 0, align: 'left', hidden: true },
+                    { label: '科目编码', name: 'picode', index: 'picode', width: 100, align: 'left' },
+                    { label: '科目名称', name: 'piname', index: 'piname', width: 300, align: 'left' },
+                    { label: '排序', name: 'orderid', index: 'orderid', width: 0, align: 'left', hidden: true },
+                    {
+                        label: '科目预算金额（元）', name: 'pibudget', index: 'pibudget', width: 0, align: 'right', formatter: "number",
+                        editable: true, editrules: { required: true, number: true, }, edittype: 'text',
+                        editoptions: {
+                            style: "text-align:right;",maxlength:"15", dataEvents: [{
+                                type: 'input', fn: function (e) {
+                                    var row = $(e.target).closest('tr.jqgrow');
+                                    var rowid = row.attr('id');
+                                    SetParentBudge(rowid);
+                                }
+                            }]
+                        }
+                    },
+            ],
+            pager: "false",
+            rownumbers: true,
+            shrinkToFit: true,
+            //gridview: true,
+            rowNum: 100000,
+            treeReader: {
+                parent_id_field: "parentid",
+                level_field: "level",
+                leaf_field: "isLeaf",
+                expanded_field: "expanded",
+                loaded: "loaded",
+                icon_field: "icon"
+            },
+            footerrow: true,
+            gridComplete: function () {
+                var rowNum = parseInt($(this).getGridParam("records"), 20);
+                if (rowNum > 0) {
+                    $(".ui-jqgrid-sdiv").show();
+                    //var pibudget = jQuery(this).getCol("pibudget", true, "sum");
+                    var pibudget = 0;
+                    var obj = $("#gridTable").jqGrid("getRowData");
+                    //console.log(obj);
+                    //alert(obj.length);
+                    $.each(obj, function (n, value) {
+                        var aaa = $("#gridTable").jqGrid('getLocalRow', value.piid)
+                        var parentnode = $("#gridTable").getNodeParent(aaa);
+                        //console.log(parentnode);
+                        if (parentnode === null) {
+                            //console.log(value.picode + value.pibudget);
+                            pibudget += parseFloat(value.pibudget);
+                        }
+                    });
+                    $(this).footerData("set", {
+                        piname: "合计", pibudget: pibudget
+                    });
+                }
+                else {
+                    $(".ui-jqgrid-sdiv").hide();
+                }
+            }, //底部合计
+
+            //toolbar: [true,"both"],
+        });
+    }
+
+    //编辑
+    function btn_edit() {
+        var grid = $("#gridTable");
+        var ids = grid.jqGrid('getDataIDs');
+
+        for (var i = ids.length - 1; i >= 0; i--) {
+            var isLeaf = GetJqGridValue("#gridTable", ids[i], "isLeaf");
+            if (isLeaf == "true") {
+                grid.jqGrid('editRow', ids[i]);
+            }
+        }
+
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+
+    //重算父节点科目成本
+    function SetParentBudge(rowid) {
+
+        //console.log(rowid);
+        var grid = $("#gridTable");
+        currentrow = grid.jqGrid('getLocalRow', rowid)
+        var parentnode = grid.getNodeParent(currentrow);
+        if (parentnode === null) {
+            return;
+        }
+
+        allchild = grid.getNodeChildren(parentnode);
+        //tcscore = grid.getCol("pibudget", true);
+        //console.log(tcscore);
+        var sumje = 0;
+        $.each(allchild, function (n, value) {
+            //console.log(value);
+            var onerow = getActualRowData(value.piid);
+            //console.log(onerow[6].replace(/\,/g, ""));
+            sumje += parseFloat(onerow[6].replace(/\,/g, ""));
+        });
+        grid.setCell(parentnode.piid, "pibudget", sumje);
+        //console.log(sumje.toString());
+        SetParentBudge(parentnode.piid);
+        //console.log(parentnode);
+    }
+
+
+    ///保存全部
+    function btn_save() {
+        var grid = $("#gridTable");
+        var ids = grid.jqGrid('getDataIDs');
+
+        ///校验全部字段
+        colmodel = grid.jqGrid('getGridParam', 'colModel');
+        for (var i = 0; i < ids.length; i++) {
+            //alert(ids.length);
+            var onerow = getActualRowData(ids[i])
+            //var isLeaf = GetJqGridValue("#gridTable", ids[i], "isLeaf");
+            if (onerow[9] === "false") {
+                continue;
+            }
+
+
+            for (var k = 1; k < onerow.length; k++) {
+                rs = $.jgrid.checkValues.call(grid[0], onerow[k], k);
+                if (rs[0] === false) {
+                    $("#" + $.jgrid.jqID(ids[i]) + "_" + colmodel[k].index).focus();
+                    tipDialog(rs[1], 2, rs[2]);
+                    return false;
+                }
+
+            }
+
+        }
+
+
+        //获取全部数据
+        var BuildFormJson = "";
+        for (var i = 0; i < ids.length; i++) {
+
+            var onerow = getActualRowData(ids[i]);
+
+            var onerowObject = {};
+            //for (var k = 1; k < onerow.length; k++) {
+            //rs = $.jgrid.checkValues.call(grid[0], onerow[k], k);
+            //if (rs[0] === false) {
+            //    $("#" + $.jgrid.jqID(ids[i]) + "_" + colmodel[k].index).focus();
+            //    tipDialog(rs[1], 2, rs[2]);
+            //    return false;
+            //}
+            //if (colmodel[k].index === undefined) {
+            //    continue;
+            //}
+            //temp_name = colmodel[k].index;
+            //onerowObject[temp_name] = onerow[k];
+            //}
+            onerowObject["piid"] = onerow[1];
+            onerowObject["pibudget"] = onerow[6];
+            //console.log(onerowObject);
+            if (BuildFormJson === "") {
+                BuildFormJson = JSON.stringify(onerowObject);
+            } else {
+                BuildFormJson += "," + JSON.stringify(onerowObject);
+            }
+
+        }
+        var postData = {};
+        postData["BuildFormJson"] = "[" + BuildFormJson + "]";
+        //console.log(postData);
+        AjaxJson("/PM/PM_CostItem/SaveBudget", postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            //KeyValue = data.OtherInfo;
+            @*grid.setGridParam({ url: "@Url.Content("~/PM/PM_AssessTemplate/GetTemplateDetailGridPageJson?atid=")" + KeyValue });*@
+            grid.trigger("reloadGrid"); //重新载入
+            return true;
+        });
+    }
+
+
+
+</script>
+<!--工具栏-->
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0;">
+
+        <div class="PartialButton">
+            <a id="修改" onclick="btn_edit()" class="tools_btn"><span><b style="background: url('../../Content/Images/Icon16/edit.gif') 50% 4px no-repeat;">修改</b></span></a>
+            <a id="保存" onclick="btn_save()" class="tools_btn"><span><b style="background: url('../../Content/Images/Icon16/save_data.png') 50% 4px no-repeat;">保存</b></span></a>
+        </div>
+
+        <table border="0" class="form-find" style="height: 45px;">
+            <tr>
+                <th>
+                    展开层级：
+                </th>
+                <td class="formValue">
+                    @*<select id="projectid" class="txtselect" datacol="yes" style="width:200px; height:25px;"></select>*@
+                    <span>
+                        @*展开层级：*@
+                        <button id="button1" class="btnSearch1">1</button>
+                        <button id="button2" class="btnSearch1">2</button>
+                        <button id="button3" class="btnSearch1">3</button>
+                        <button id="button4" class="btnSearch1">4</button>
+                        <button id="button5" class="btnSearch1">5</button>
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List">
+        <table id="gridTable"></table>
+    </div>
+</div>

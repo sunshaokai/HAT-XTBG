@@ -1,0 +1,178 @@
+@{
+    ViewBag.Title = "DE_Drawing[DE_Drawing]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/DE_Drawing/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '图纸名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '开始时间', name: 'starttime', index: 'starttime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd')
+                        }
+                    },
+                    {
+                        label: '结束时间', name: 'endtime', index: 'endtime', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd')
+                        }
+                    },
+                    //{ label: '是否盖量产章', name: 'state', index: 'state', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '是否归还', name: 'returnto', index: 'returnto', width: 60, align: '', sortable: true,
+                        formatter: function (cellvalue, options, rowObject) {
+                            if (cellvalue == 1)
+                                return "<font color='blue'>已归还</font>";
+                            else
+                                return "<font color='red'>未归还</font>";
+                        }
+                    },
+                    {
+                        label: '签章前文件', name: 'filename', index: 'filename', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                            return '<a onclick="btn_download(\'' + rowObject.id + '\')">' + cellvalue + "</a>";
+                        }
+                    },
+            {
+                label: '签章后文件', name: 'qzname', index: 'qzname', width: 0, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                    return '<a onclick="btn_download(\'' + rowObject.id + '-1\')">' + cellvalue + "</a>";
+                }
+            },
+
+
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: 'createdate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+    //新增
+    function btn_add() {
+        debugger
+        var url = "/OA/DE_Drawing/Form";
+        openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/DE_Drawing/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 770, 300, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    ////量产盖章
+    //function btn_editNew() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "id");
+    //    if (IsChecked(KeyValue)) {
+    //        var url = "/OA/DE_Drawing/FormNew?KeyValue=" + KeyValue;
+    //        openDialog(url, "Form", "签章", 770, 300, function (iframe) {
+    //            iframe.AcceptClick();
+    //        });
+    //    }
+    //}
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/DE_Drawing/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/DE_Drawing/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 770, 300);
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/DE_Drawing/GridPageListJson")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //下载
+    function btn_download(id) {
+        var KeyValue = id;
+        if (IsChecked(KeyValue)) {
+            var url = '/OA/DE_Drawing/Download?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+    ////设计人员审批
+    //function btn_Approval() {
+    //    var KeyValue = GetJqGridRowValue("#gridTable", "id");
+    //    if (IsChecked(KeyValue)) {
+    //        AjaxJson("/OA/DE_Drawing/SendToDE", { KeyValue: KeyValue }, function (data) {
+    //            tipDialog(data.Message, 3, data.Code);
+    //            windowload();
+    //        });
+    //    }
+    //}
+    //已归还
+    function btn_GH() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AjaxJson("/OA/DE_Drawing/Back", { KeyValue: KeyValue }, function (data) {
+                tipDialog(data.Message, 3, data.Code);
+                windowload();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <input type="hidden" id="AbcCatalog" />
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

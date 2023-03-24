@@ -1,0 +1,137 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        debugger
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/QA/InsideProcessCheck/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: '质检_内部过程检验id', name: '质检_内部过程检验id', index: '质检_内部过程检验id', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '检验日期', name: '检验日期', index: '检验日期', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '工单号', name: '工单号', index: '工单号', width: 0, align: 'left', sortable: true },
+                    { label: '订单数量', name: '订单数量', index: '订单数量', width: 0, align: 'left', sortable: true },
+                    { label: '零件号', name: '零件号', index: '零件号', width: 0, align: 'left', sortable: true },
+                    { label: '零件名称', name: '零件名称', index: '零件名称', width: 0, align: 'left', sortable: true },
+                    { label: '工序名称', name: '工序名称', index: '工序名称', width: 0, align: 'left', sortable: true },
+                    { label: '责任人', name: '责任人', index: '责任人', width: 0, align: 'left', sortable: true },
+                    { label: '首检送检时间', name: '首检送检时间', index: '首检送检时间', width: 0, align: 'left', sortable: true },
+                    { label: '首检结束时间', name: '首检结束时间', index: '首检结束时间', width: 0, align: 'left', sortable: true },
+                    { label: '成品数', name: '成品数', index: '成品数', width: 0, align: 'left', sortable: true },
+                    { label: '报废数', name: '报废数', index: '报废数', width: 0, align: 'left', sortable: true },
+                    { label: '入库数', name: '入库数', index: '入库数', width: 0, align: 'left', sortable: true },
+                    { label: '报废数', name: '报废数', index: '报废数', width: 0, align: 'left', sortable: true },
+                    { label: '检验结论', name: '检验结论', index: '检验结论', width: 0, align: 'left', sortable: true },
+                    { label: '缺陷类型', name: '缺陷类型', index: '缺陷类型', width: 0, align: 'left', sortable: true },
+                    { label: '不合格问题描述', name: '不合格问题描述', index: '不合格问题描述', width: 0, align: 'left', sortable: true },
+                    { label: '检验员', name: '检验员', index: '检验员', width: 0, align: 'left', sortable: true },
+                    { label: '处置结果', name: '处置结果', index: '处置结果', width: 0, align: 'left', sortable: true },
+                    { label: '是否有评审单', name: '是否有评审单', index: '是否有评审单', width: 0, align: 'left', sortable: true },
+                    { label: '备注', name: '备注', index: '备注', width: 0, align: 'left', sortable: true }
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '最新修改时间,记录时间',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true
+        });
+    }
+    //新增
+    function btn_add() {
+        var url = "/QA/InsideProcessCheck/Form";
+        FullopenDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "质检_内部过程检验id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/QA/InsideProcessCheck/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "质检_内部过程检验id");
+        if (IsChecked(KeyValue)) {
+            var url = "/QA/InsideProcessCheck/Form?KeyValue=" + KeyValue;
+            FullopenDialog(url, "Form", "编辑", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //导入
+    function btn_import() {
+        openDialog("/QA/InsideProcessCheck/ImportExcelDialog", "", "导入排班信息", 700, 500, function (iframe) {
+            iframe.AcceptClick();
+            windowload();
+        });
+    }
+
+    //导出
+    function btn_export() {
+        window.location.href = '/QA/InsideProcessCheck/ExportExcel';
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/QA/InsideProcessCheck/GridPageJsonNew")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" placeholder="质检日期">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

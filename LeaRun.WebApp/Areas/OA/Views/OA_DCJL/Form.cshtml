@@ -1,0 +1,64 @@
+@{
+    ViewBag.Title = "OA_DCJL[调查记录]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    var wjdcid = GetQuery('wjdcid');//主键
+    $(function () {
+        GetWJDCInfo();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_DCJL/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+
+    function GetWJDCInfo()
+    {
+        if (!!GetQuery('wjdcid')) {
+            AjaxJson("/OA/OA_DCJL/GetSelectData", { wjdcid: wjdcid }, function (data) {
+                var html = "<label><input name='result' type='radio' value='A' />" + data.rows[0]["selectrlone"] + "</label><br/>"
+                + "<label><input name='result' type='radio' value='B' />" + data.rows[0]["selectrltwo"] + "</label><br/>"
+                + "<label><input name='result' type='radio' value='C' />" + data.rows[0]["selectrlthree"] + "</label><br/>"
+                + "<label><input name='result' type='radio' value='D' />" + data.rows[0]["selectrlfour"] + "</label><br/>";
+                $("#radiotd").html(html);
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["username"] = '@ViewBag.username';
+        postData["userid"] = '@ViewBag.userid';
+        postData["wjid"] = wjdcid;
+        postData["result"] = $('input:radio:checked').val();
+        postData["state"] = "已答";
+
+        postData["djsj"] = formatDate((new Date()), 'yyyy-MM-dd hh:mm:ss');
+        AjaxJson("/OA/OA_DCJL/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>选择结果：</th>
+            <td class='formValue' id="radiotd">
+              
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,593 @@
+@{
+    ViewBag.Title = "PM_gcrz[工程日志]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindProject();
+        InitControl();
+        //uploadify();
+        $("#Button_Add").click(addcjf);
+        BindPlan();
+        BindTask();
+        if (IsNullOrEmpty(KeyValue)) {
+            $("#log").hide();
+        }
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_gcrz/SetgcrzForm", { KeyValue: KeyValue }, function (data) {
+                data['riqi'] = formatDate(data['riqi'], 'yyyy-MM-dd');
+                data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd hh:mm:ss');
+                data['ModifyDate'] = formatDate(data['ModifyDate'], 'yyyy-MM-dd hh:mm:ss');
+                //$.each(data['fujian'].rows, function (j) {
+                //$("#FileUpList").append('<p id=' + data['fujian'].rows[j].networkfileid + ' style="padding-bottom: 5px">' + data['fujian'].rows[j].filename + ' (' + data['fujian'].rows[j].filesize + 'K)' + ' 【文字说明： ' + data['fujian'].rows[j].filedetail + ' 】 <input type=\'hidden\' value=' + data['fujian'].rows[j].filename + ' name=\'subBoxedit\'/><a href=\"javascript:DeleteFileDataBase(\'' + data['fujian'].rows[j].networkfileid + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+                //});
+                SetWebControls(data);
+                setShiGong();
+            });
+        }
+        else {
+            $("#riqi").val(formatDate("@DateTime.Now.ToString()", 'yyyy-MM-dd'));
+        }
+    }
+    function DeleteFileDataBase(id) {
+        var Prompt = "您确实要永久性地删除此文件吗？";
+        if (IsDelData(id)) {
+            delConfirm1('/ExampleModule/Document/DeleteFile', { NetworkFileId: id }, Prompt);
+        }
+    }
+    function delConfirm1(url, parm, msg) {
+        confirmDialog("提示", msg, function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+                window.setTimeout(function () {
+                    AjaxJson(url, parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            $("#" + parm.NetworkFileId).remove();
+                        }
+                    });
+                }, 200);
+            }
+        });
+    }
+    //上传文件
+    var index_uploadify = 1;
+    var iMaxUpdateFileSize = 2048000;
+    @*
+    function uploadify() {
+        $("#uploadify").uploadify({
+            uploader: '/ExampleModule/Document/SubmitUploadify?ptid=' + $("#ptid").val() + '&FolderId=' + GetQuery('KeyValue'),
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加附件",
+            height: 26,
+            width: 80,
+            //uploadLimit: 5,
+            queueSizeLimit: 5,
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @{
+                LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+    }
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                $("#FileUpList").append('<p id=' + DataJson.NetworkFile.NetworkFileId + ' style="padding-bottom: 5px;">' + DataJson.NetworkFile.FileName + ' (' + DataJson.NetworkFile.FileSize + 'K)<input type=\'hidden\' value=' + DataJson.NetworkFile.NetworkFileId + ' name=\'subBox\'/><a href=\"javascript:DeleteFile(\'' + DataJson.NetworkFile.NetworkFileId + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" style="vertical-align:middle;width:14px;" /></a></p>');
+            }
+        });
+    }
+    *@
+    function uploadify() {
+        $("#uploadify").uploadify({
+            uploader: '/ExampleModule/Document/SubmitUploadify?ptid=' + $("#ptid").val() + '&FolderId=' + GetQuery('KeyValue'),
+            swf: '/Content/Scripts/uploadify/uploadify.swf',
+            buttonText: "添加附件",
+            height: 26,
+            width: 80,
+            queueSizeLimit: 5,
+            //fileTypeExts: '*.jpg;*.jpeg;*.gif;*.png;',//限制上传文件格式
+            fileSizeLimit: iMaxUpdateFileSize,
+            onFallback: function () {
+                alert("您未安装FLASH控件，无法上传！请安装FLASH控件后再试。");
+            },
+            @*@Html.Raw( ViewBag.formData)*@
+            @{
+                LeaRun.Business.Base_UserBll ubll = new LeaRun.Business.Base_UserBll();
+                @Html.Raw(ubll.CStoQ());
+            }
+            onUploadSuccess: function (file, data, response) {
+                var DataJson = JSON.parse(data);
+                var html = "";
+                html += '<tr id="' + DataJson.NetworkFile.NetworkFileId + '">';
+                @*
+                if (DataJson.NetworkFile.Icon == "new") {
+                    html += '<td style="width: 16px;"><img src="@Url.Content("~/Content/Images/Icon16/page_white.png")" /></td>';
+                } else {
+                    html += '<td style="width: 16px;"><img src="../../Content/Images/Icon16/file_extension_' + DataJson.NetworkFile.Icon + '.png"/></td>';
+                }
+                *@
+                html += '<td style="width:150px; white-space:nowrap;"><div id="divFileName">' + DataJson.NetworkFile.FileName + '</div></td>';
+                html += '<td style="width:60px; white-space:nowrap;">大小：' + DataJson.NetworkFile.FileSize + '<input type=\'hidden\' value=' + DataJson.NetworkFile.NetworkFileId + ' name=\'subBox\'/></td>';
+                if (DataJson.Status = 0) {
+                    //if (DataJson.Status > 0) {
+                    html += '<td title="上传成功" style="width: 26px;"><img src="@Url.Content("~/Content/Images/Icon16/accept.png")" /></td>';
+                } else {
+                    html += '<td style="width:300px; white-space:nowrap; padding-left:30px;" title="添加文字说明"><img src="@Url.Content("~/Content/Metronic/Custom/images/edit.png")" />&nbsp;<input name="imgDetail" maxlength=100 type="text" class="txt" datacol="yes" err="文字说明" checkexpession="NotNull" placeholder="请填写文字说明" /></td>';
+                    html += '<td style="width:26px; padding-left:50px;" title="删除"><a href=\"javascript:DeleteFile(\'' + DataJson.NetworkFile.NetworkFileId + '\');\"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" /></a></td>';
+
+                }
+                html += '</tr>';
+                $("#FileUpList").append(html);
+            }
+        });
+    }
+    function DeleteFile(id) {
+        $("#" + id).remove();
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+
+        var postData = GetWebControls("#form1");
+
+        /*
+        var id_group = "";
+        var _id_group = "";
+        var imgDetail_group = "";
+        $('input[name="subBox"]').each(function (i) {
+            id_group += "'" + $(this).val() + "'" + ",";
+        });
+        $('input[name="subBox"]').each(function (i) {
+            _id_group += $(this).val() + "*";
+        });
+        $('input[name="imgDetail"]').each(function (i) {
+            imgDetail_group += $(this).val() + "*";
+        });
+        postData["fujianid"] = id_group.substr(0, id_group.length - 1);
+        postData["_fujianid"] = _id_group.substr(0);
+        postData["fujianDetail"] = imgDetail_group.substr(0);
+        */
+
+        AjaxJson("/PM/PM_gcrz/SubmitgcrzForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function BindProject() {
+        $("#ptid").html("");
+        $("#ptid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/PM_ProjecInfo/ProjectListJson", { ptid: $("#ptid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#ptid").append($("<option></option>").val(DataJson[i].ptid).html(DataJson[i].pname));
+            });
+            if (DataJson.length == 1 && IsNullOrEmpty(KeyValue)) {
+                $("#ptid").val(DataJson[0].ptid);
+                //$("#log").hide();
+            }
+            $("#ptid").change(function () {
+                BindPlan();
+                BindTask();
+            });
+        });
+    };
+    function BindPlan() {
+        $("#planid").html("");
+        $("#planid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/task/PlanMonthListJson", { ptid: $("#ptid").val() }, function (DataJson) {
+            $.each(DataJson, function (i) {
+                $("#planid").append($("<option></option>").val(DataJson[i].planid).html(DataJson[i].planname));
+            });
+            $("#planid").change(function () {
+                BindTask();
+            });
+        });
+    };
+    function BindTask() {
+        $("#taskid").html("");
+        $("#taskid").append("<option value=''>==请选择==</option>");
+        AjaxJson("/PM/taskPlan/GridPageListJson", { pid: $("#planid").val() }, function (DataJson) {
+            $.each(DataJson.rows, function (i) {
+                $("#taskid").append($("<option></option>").val(DataJson.rows[i].ppid).html(DataJson.rows[i].name));
+            });
+        });
+    };
+    //任务汇报
+    function taskReport() {
+        AjaxJson("/PM/PM_PlanMonth/ReportFormListJson", { ppid: $("#taskid").val() }, function (DataJson) {
+            if (DataJson == "") {
+                tipDialog('您没有选中任何项,请您选中后再操作。', 4, 'warning');
+            } else {
+                var KeyValue = DataJson[0].ppid;
+                var id = DataJson[0].id;
+                var isLeaf = DataJson[0].isLeaf;
+                var zjhtaskid = DataJson[0].zjhtaskid;
+                var zjhppid = DataJson[0].zjhppid;
+                var url = "/PM/PM_PlanMonth/ReportForm?KeyValue=" + KeyValue + "&id=" + id + "&zjhtaskid=" + zjhtaskid + "&zjhppid=" + zjhppid;
+                openDialog(url, "_Form", "任务汇报", 900, 600, function (iframe) {
+                    iframe.AcceptClick();
+                });
+            }
+        });
+    };
+
+    //新增形象进度
+    function xxjdReport() {
+        var ptid = $("#ptid").val();
+        var url = "/PM/PM_xxjd/Form?ptid=" + ptid;
+        openDialog(url, "_Form", "新增形象进度", 700, 450, function (iframe) {
+            iframe.AcceptClick();
+        });
+    };
+
+    i = 1;
+    function selectCustomer(id) {
+
+        ptid = $("#ptid").val();
+        //选择项目时只显示该项目下的参建方，否则显示全部
+        if (!IsNullOrEmpty(ptid)) {
+
+            var url = "/PM/PM_ProjecInfo/PCIndex?KeyValue=" + ptid;
+            VisitorModule("f26a64be-e9e7-48c9-bd10-320c9c7f6227");
+            openDialog(url, "SelectCustomer", "参建方选择", 700, 457, function (iframe, w_index) {
+                //var KeyValue = top.$.dialog.list['SelectCustomer'].content.GetJqGridRowValue("#gridTable", "cname");
+                //var cid = top.$.dialog.list['SelectCustomer'].content.GetJqGridRowValue("#gridTable", "cid");
+                var KeyValue = iframe.GetJqGridRowValue("#gridTable", "cname");
+                var cid = iframe.GetJqGridRowValue("#gridTable", "cid");
+                if (IsChecked(KeyValue)) {
+                    //$("#[" + id + "].cjfid").val(cid);
+                    $("input[name='cjfid" + id + "']").val(cid);
+                    //$("#[" + id + "].cjfname").val(KeyValue);
+                    $("input[name='cjfname" + id + "']").val(KeyValue);
+                    //top.$.dialog.list['SelectCustomer'].close();
+                    _closeDialog(w_index);
+                    SetLeave("f26a64be-e9e7-48c9-bd10-320c9c7f6227");
+                    VisitorModule("91e757c2-1200-4bfd-896e-a813ba07db03");
+                }
+
+            }, function (w_index) {
+                SetLeave("f26a64be-e9e7-48c9-bd10-320c9c7f6227");
+                VisitorModule("91e757c2-1200-4bfd-896e-a813ba07db03");
+                //top.$.dialog.list['SelectCustomer'].close();
+                _closeDialog(w_index);
+            });
+            return;
+        }
+
+        var url = "/PM/PM_CustomerInfo/index";
+        VisitorModule("9bbc2675-21cf-4cc7-b1b6-8ac4ee09ecca");
+        openDialog(url, "SelectCustomer", "参建方选择", 700, 457, function (iframe, w_index) {
+
+            //var KeyValue = top.$.dialog.list['SelectCustomer'].content.GetJqGridRowValue("#gridTable", "cname");
+            //var cid = top.$.dialog.list['SelectCustomer'].content.GetJqGridRowValue("#gridTable", "cid");
+            var KeyValue = iframe.GetJqGridRowValue("#gridTable", "cname");
+            var cid = iframe.GetJqGridRowValue("#gridTable", "cid");
+            if (IsChecked(KeyValue)) {
+                //$("#[" + id + "].cjfid").val(cid);
+                $("input[name='cjfid" + id + "']").val(cid);
+                //$("#[" + id + "].cjfname").val(KeyValue);
+                $("input[name='cjfname" + id + "']").val(KeyValue);
+                //top.$.dialog.list['SelectCustomer'].close();
+                _closeDialog(w_index);
+                SetLeave("9bbc2675-21cf-4cc7-b1b6-8ac4ee09ecca");
+                VisitorModule("91e757c2-1200-4bfd-896e-a813ba07db03");
+            }
+
+        }, function (w_index) {
+            SetLeave("9bbc2675-21cf-4cc7-b1b6-8ac4ee09ecca");
+            VisitorModule("91e757c2-1200-4bfd-896e-a813ba07db03");
+            //top.$.dialog.list['SelectCustomer'].close();
+            _closeDialog(w_index);
+        });
+    }
+    function Deletecjf(id) {
+        if (id == 0) return;
+        $("#tr" + id).remove();
+
+        arrobj = $("input[name^='cjfid']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].cjfid');
+            $(arrobj[j]).attr('name', 'cjfid' + j);
+        });
+        arrobj = $("input[name^='cjfname']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].cjfname');
+            $(arrobj[j]).attr('name', 'cjfname' + j);
+        });
+        arrobj = $("textarea[name^='jindu']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('id', '[' + j + '].jindu');
+            $(arrobj[j]).attr('name', 'jindu' + j);
+        });
+        arrobj = $("input[name^='cjfname']");
+        arrobj.each(function (j) {
+            $(arrobj[j]).attr('onclick', "selectCustomer('" + j + "')");
+        });
+
+        i--;
+    }
+    function addcjf() {
+
+        $("#shigongqinkuang").append('<tr id="tr' + i + '">' +
+                                        '<td class="formValue">' +
+                                        '    <input id="[' + i + '].cjfid' + '" name ="cjfid' + i + '" maxlength=50 type="hidden" />' +
+                                        '    <input id="[' + i + '].cjfname' + '" name ="cjfname' + i + '" maxlength=50 type="text" class="txt icontree" readonly="readonly" onclick="selectCustomer(' + i + ')" datacol="yes" err="承包商" />' +
+                                        '</td>' +
+                                        '<td class="formValue"><textarea id="[' + i + '].jindu' + '" name ="jindu' + i + '" class="txtArea" rows="3" maxlength=500></textarea></td>' +
+                                        '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
+                                     '</tr>');
+        i++;
+    }
+    function setShiGong() {
+        AjaxJson("/PM/PM_gcrz/SetShiGongForm", { KeyValue: KeyValue }, function (data) {
+
+            $.each(data, function (j) {
+                if (j > 0) {
+                    addcjf();
+                }
+
+
+                var cjfid = $("input[name = 'cjfid" + j + "']");
+                if (cjfid.attr('id')) {
+                    var value = $.trim(data[j].cjfid).replace("&nbsp;", "");
+                    cjfid.val(value);
+                }
+                var cjfname = $("input[name = 'cjfname" + j + "']");
+                if (cjfname.attr('id')) {
+                    var value = $.trim(data[j].cjfname).replace("&nbsp;", "");
+                    cjfname.val(value);
+                }
+                var jindu = $("textarea[name = 'jindu" + j + "']");
+                if (jindu.attr('id')) {
+                    var value = $.trim(data[j].jindu).replace("&nbsp;", "");
+                    jindu.val(value);
+                }
+
+
+            });
+
+        });
+    }
+    function selectbrguanlirenName() {
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?FrameName=gcrzForm&IdControl=brguanlirenid&NameControl=brguanlirenName&UserNumControl=";
+        openDialog(url, "UserSelect", "本日现场管理人员选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+    function selectxmfuzherenName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?FrameName=gcrzForm&IdControl=xmfuzheren&NameControl=xmfuzherenName";
+        openDialog(url, "UserSelect", "项目负责人选择", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+
+</script>
+<style>
+    .form .formTitle {
+        width: 110px;
+    }
+
+    #divFileName {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        -o-text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    .uploadify-queue {
+        margin-top: 6px;
+    }
+
+    .uploadify-queue-item {
+        padding-top: 0px;
+        padding-bottom: 0px;
+        margin-top: 0px;
+        border-top: none;
+    }
+
+        .uploadify-queue-item .cancel a {
+            display: none;
+        }
+</style>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>项目名称：</th>
+            <td class='formValue'>
+                <select id="ptid" class="txtselect" datacol="no" err="所属项目" checkexpession="NotNull"></select><!--datacol="yes"-->
+            </td>
+            <th class='formTitle '>日期：</th>
+            <td class='formValue'>
+                <input id="riqi" type="text" class="txt Wdate" onclick="WdatePicker({ isShowClear: false, readOnly: true })" datacol="yes" err="日期" checkexpession="Date" /><!--onfocus="WdatePicker({ isShowClear: false, readOnly: true })"-->
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>天气：</th>
+            <td class='formValue'>
+                <input id="tianqi" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle '>气温：</th>
+            <td class='formValue'>
+                <input id="qiwen" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>本日现场管理人员：</th>
+            <td class='formValue'>
+                <input id="brguanlirenid" type="hidden" />
+                <input id="brguanlirenName" type="text" class="txt icontree" readonly="readonly" onclick="selectbrguanlirenName()" datacol="yes" err="本日现场管理人员" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>项目负责人：</th>
+            <td class='formValue'>
+                <input id="xmfuzheren" type="hidden" />
+                <input id="xmfuzherenName" type="text" class="txt icontree" readonly="readonly" onclick="selectxmfuzherenName()" datacol="yes" err="项目负责人" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>项目管理工作情况：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="xmglgzqk" class="txtArea" rows="5" maxlength=5000 datacol="yes" err="项目管理工作情况" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>月计划汇报：</th>
+            <td class='formValue' colspan="3" style="padding:0;margin:0">
+                <table class="form" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:center;width:40%">项目计划</th>
+                        <th class='formTitle ' style="text-align:center;width:50%">任务名称</th>
+                        <th class='formTitle ' style="text-align:center;width:10%">操作</th>
+                    </tr>
+                    <tr>
+                        <td class="formValue">
+                            <select id="planid" class="txtselect" datacol="yes" err="项目计划"></select>
+                        </td>
+                        <td class="formValue">
+                            <select id="taskid" class="txtselect" datacol="yes" err="任务名称"></select>
+                        </td>
+                        <td class="formValue" style="text-align:center;"><a id="Button_report" href="javascript:taskReport();"><img src="@Url.Content("~/Content/Metronic/Custom/images/edit.png")" title="" />&nbsp;汇报</a></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>形象进度管理：</th>
+            <td class='formValue' colspan="3">
+                <!--
+                <input id="uploadify" name="uploadify" type="file" />
+                <div id="FileUpList" style="padding-left:5px;">
+                </div>
+                -->
+                &nbsp;<a id="Button_xxjd" href="javascript:xxjdReport();"><img src="@Url.Content("~/Content/Metronic/Custom/images/pic.png")" title="" />&nbsp;新增形象进度</a>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>监理工作情况：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="jlgzqk" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>施工情况：</th>
+            <td class='formValue' colspan="3" style="padding:0;margin:0">
+                <table class="form" id="shigongqinkuang" style="border:hidden">
+                    <tr>
+                        <th class='formTitle ' style="text-align:center;width:30%">承包单位</th>
+                        <th class='formTitle ' style="text-align:center;width:67%">施工内容及进度</th>
+                        <th class='formTitle ' style="text-align:center;width:3%;padding:0"><a id="Button_Add" href="javascript:void(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" /></a></th>
+                    </tr>
+                    <tr id="tr0">
+                        <td class="formValue">
+                            <input id="[0].cjfid" name="cjfid0" maxlength=50 type="hidden" />
+                            <input id="[0].cjfname" name="cjfname0" maxlength=50 type="text" class="txt icontree" readonly="readonly" onclick="selectCustomer('0')" datacol="yes" err="承包商" />
+                        </td>
+                        <td class="formValue"><textarea id="[0].jindu" name="jindu0" class="txtArea" rows="3" maxlength=500></textarea></td>
+                        <td class="formValue" style="text-align:center;">@*<a id="Button_delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除" /></a>*@</td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle ' rowspan="6">质量管理：</th>
+            <th class='formTitle ' colspan="3" style="text-align:left;">质量管理发现内容和存在问题：</th>
+
+        </tr>
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="zlgl_wenti" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+
+        <tr>
+            <th class='formTitle ' colspan="3" style="text-align:left;">质量管理与监理、施工方协调情况：</th>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="zlgl_xietiao" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle ' colspan="3" style="text-align:left;">质量管理问题处理结果：</th>
+        </tr>
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="zlgl_jieguo" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle ' rowspan="6">安全管理：</th>
+            <th class='formTitle ' colspan="3" style="text-align:left;">安全管理安全检查发现的问题：</th>
+
+        </tr>
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="aqgl_wenti" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle ' colspan="3" style="text-align:left;">安全管理与监理、施工方协调情况：</th>
+
+        </tr>
+
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="aqgl_xietiao" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+
+        </tr>
+
+        <tr>
+            <th class='formTitle ' colspan="3" style="text-align:left;">安全管理问题处理结果：</th>
+        </tr>
+
+        <tr>
+            <td class='formValue' colspan="3">
+                <textarea id="aqgl_jieguo" class="txtArea" rows="5" maxlength=500></textarea>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle '>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="beizhu" class="txtArea" rows="3" maxlength=500></textarea>
+            </td>
+        </tr>
+        <tr id="log">
+            <td colspan="4" style="padding:0;margin:0">
+                <table class="form" style="border:hidden">
+                    <tr>
+                        <th class='formTitle '>记录日期：</th>
+                        <td class='formValue'>
+                            <input id="CreateDate" maxlength=23 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <th class='formTitle '>记录人：</th>
+                        <td class='formValue'>
+                            <input id="CreateUserId" type="hidden" />
+                            <input id="CreateUserName" maxlength=50 type="text" class="txt" readonly="readonly" />
+                        </td>
+                        <th class='formTitle '>更新日期：</th>
+                        <td class='formValue'>
+                            <input id="ModifyDate" maxlength=23 type="text" class="txt" readonly="readonly" />
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</form>

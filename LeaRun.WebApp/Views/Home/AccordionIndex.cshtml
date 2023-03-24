@@ -1,0 +1,1405 @@
+﻿
+<!DOCTYPE html>
+<!--[if IE 8]> <html class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html>
+<!--<![endif]-->
+<head>
+    <title>营智4D项目管理云平台</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <!--<link href="http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700&subset=all" rel="stylesheet" type="text/css" />-->
+    <link href="~/Content/Metronic/global/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/simple-line-icons/simple-line-icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-switch/css/bootstrap-switch.min.css" rel="stylesheet" type="text/css" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <link href="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/select2/css/select2-bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/bootstrap-daterangepicker/daterangepicker.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.css" rel="stylesheet" type="text/css" />
+    <!--
+    <link href="~/Content/Metronic/global/plugins/morris/morris.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/Metronic/global/plugins/jqvmap/jqvmap/jqvmap.css" rel="stylesheet" type="text/css" />
+    -->
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL STYLES -->
+    <link href="~/Content/Metronic/global/css/components.min.css" rel="stylesheet" id="style_components" type="text/css" />
+    <link href="~/Content/Metronic/global/css/plugins.min.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME GLOBAL STYLES -->
+    <!-- BEGIN THEME LAYOUT STYLES -->
+    <link href="~/Content/Metronic/layouts/layout2/css/layout.css" rel="stylesheet" type="text/css" />
+    <!--<link href="~/Content/Metronic/layouts/layout2/css/themes/grey.css" rel="stylesheet" type="text/css" id="style_color" />-->
+    <link href="~/Content/Metronic/layouts/layout2/css/themes/blue.css" rel="stylesheet" type="text/css" id="style_color" />
+    <link href="~/Content/Metronic/layouts/layout2/css/custom.css" rel="stylesheet" type="text/css" />
+    <!-- END THEME LAYOUT STYLES -->
+    <link rel="shortcut icon" href="~/Content/Metronic/Custom/images/favicon.ico" />
+
+    <link href="~/Content/Styles/learunui-startmenu.css" rel="stylesheet" />
+    <link href="~/Content/Metronic/Custom/StyleSheetCustom.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body class="page-header-fixed page-sidebar-closed-hide-logo page-container-bg-solid page-sidebar-fixed">
+    <div id="ajax-loader" style="cursor:progress;position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: #fff; z-index: 9996; overflow: hidden;">
+        <!--<img src="~/Content/Metronic/Custom/images/loading_blue.gif" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;" />
+        <div class="sk-spinner sk-spinner-cube-grid" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+            <div class="sk-cube"></div>
+        </div>
+        <div class="sk-spinner sk-spinner-rotating-plane" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+        </div>-->
+        <div class="sk-spinner sk-spinner-wave" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+            <div class="sk-rect1"></div>
+            <div class="sk-rect2"></div>
+            <div class="sk-rect3"></div>
+            <div class="sk-rect4"></div>
+            <div class="sk-rect5"></div>
+        </div>
+    </div>
+    <div class="modal fade bs-modal-sm" id="small" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-sm" style="margin:200px auto">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                    <h4 class="modal-title">提示</h4>
+                </div>
+                <div class="modal-body" style="font-size:14px;">
+                    <i class="glyphicon glyphicon-info-sign font-yellow-crusta" style="font-size:20px;top:4px;"></i>
+                    确认要退出系统?
+                 </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn green" data-dismiss="modal" onclick="Logout();">退出</button>
+                    <button type="button" class="btn default" data-dismiss="modal">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- BEGIN HEADER -->
+    <div class="page-header navbar navbar-fixed-top">
+        <!-- BEGIN HEADER INNER -->
+        <div class="page-header-inner ">
+            <!-- BEGIN LOGO -->
+            <div class="page-logo">
+                <a href="/Home/AccordionIndex">
+                    <img src="~/Content/Metronic/Custom/images/logo2.png" alt="logo" class="logo-default" style="margin-top:17px;"/>
+                </a>
+                <div class="menu-toggler sidebar-toggler">
+                    <!-- DOC: Remove the above "hide" to enable the sidebar toggler button on header -->
+                </div>
+            </div>
+            <!-- END LOGO -->
+            <!-- BEGIN RESPONSIVE MENU TOGGLER -->
+            <a href="javascript:;" class="menu-toggler responsive-toggler" data-toggle="collapse" data-target=".navbar-collapse"> </a>
+            <!-- END RESPONSIVE MENU TOGGLER -->
+            <!-- BEGIN PAGE ACTIONS -->
+            <!-- DOC: Remove "hide" class to enable the page header actions -->
+            <!--
+            <div class="page-actions">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-circle btn-outline red dropdown-toggle" data-toggle="dropdown">
+                        <i class="fa fa-plus"></i>&nbsp;
+                        <span class="hidden-sm hidden-xs">New&nbsp;</span>&nbsp;
+                        <i class="fa fa-angle-down"></i>
+                    </button>
+                    <ul class="dropdown-menu" role="menu">
+                        <li>
+                            <a href="javascript:;">
+                                <i class="icon-docs"></i> New Post
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:;">
+                                <i class="icon-tag"></i> New Comment
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:;">
+                                <i class="icon-share"></i> Share
+                            </a>
+                        </li>
+                        <li class="divider"> </li>
+                        <li>
+                            <a href="javascript:;">
+                                <i class="icon-flag"></i> Comments
+                                <span class="badge badge-success">4</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:;">
+                                <i class="icon-users"></i> Feedbacks
+                                <span class="badge badge-danger">2</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            -->
+            <!-- END PAGE ACTIONS -->
+            <!-- BEGIN PAGE TOP -->
+            <div class="page-top">
+                <!-- BEGIN HEADER SEARCH BOX -->
+                <!-- DOC: Apply "search-form-expanded" right after the "search-form" class to have half expanded search box -->
+                <!--<form class="search-form search-form-expanded" action="page_general_search_3.html" method="GET">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Search..." name="query">
+                        <span class="input-group-btn">
+                            <a href="javascript:;" class="btn submit">
+                                <i class="icon-magnifier"></i>
+                            </a>
+                        </span>
+                    </div>
+                </form>-->
+                <!-- END HEADER SEARCH BOX -->
+                <!-- BEGIN TOP NAVIGATION MENU -->
+                <div class="top-menu">
+                    <ul class="nav navbar-nav pull-right">
+                        <!-- BEGIN NOTIFICATION DROPDOWN -->
+                        <!-- DOC: Apply "dropdown-dark" class below "dropdown-extended" to change the dropdown styte -->
+                        <!-- DOC: Apply "dropdown-hoverable" class after below "dropdown" and remove data-toggle="dropdown" data-hover="dropdown" data-close-others="true" attributes to enable hover dropdown mode -->
+                        <!-- DOC: Remove "dropdown-hoverable" and add data-toggle="dropdown" data-hover="dropdown" data-close-others="true" attributes to the below A element with dropdown-toggle class -->
+                        <li class="dropdown dropdown-extended dropdown-notification" id="header_notification_bar" style="width:60px;">
+                            <a href="javascript:;" class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                <i class="icon-bell"></i>
+                                <span class="badge badge-default"> 7 </span>
+                            </a>
+                            <!--
+                            <ul class="dropdown-menu">
+                                <li class="external">
+                                    <h3>
+                                        <span class="bold">12 pending</span> notifications
+                                    </h3>
+                                    <a href="page_user_profile_1.html">view all</a>
+                                </li>
+                                <li>
+                                    <ul class="dropdown-menu-list scroller" style="height: 250px;" data-handle-color="#637283">
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="time">just now</span>
+                                                <span class="details">
+                                                    <span class="label label-sm label-icon label-success">
+                                                        <i class="fa fa-plus"></i>
+                                                    </span> New user registered.
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="time">3 mins</span>
+                                                <span class="details">
+                                                    <span class="label label-sm label-icon label-danger">
+                                                        <i class="fa fa-bolt"></i>
+                                                    </span> Server #12 overloaded.
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="time">10 mins</span>
+                                                <span class="details">
+                                                    <span class="label label-sm label-icon label-warning">
+                                                        <i class="fa fa-bell-o"></i>
+                                                    </span> Server #2 not responding.
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="time">14 hrs</span>
+                                                <span class="details">
+                                                    <span class="label label-sm label-icon label-info">
+                                                        <i class="fa fa-bullhorn"></i>
+                                                    </span> Application error.
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="time">2 days</span>
+                                                <span class="details">
+                                                    <span class="label label-sm label-icon label-danger">
+                                                        <i class="fa fa-bolt"></i>
+                                                    </span> Database overloaded 68%.
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="time">3 days</span>
+                                                <span class="details">
+                                                    <span class="label label-sm label-icon label-danger">
+                                                        <i class="fa fa-bolt"></i>
+                                                    </span> A user IP blocked.
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="time">4 days</span>
+                                                <span class="details">
+                                                    <span class="label label-sm label-icon label-warning">
+                                                        <i class="fa fa-bell-o"></i>
+                                                    </span> Storage Server #4 not responding dfdfdfd.
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="time">5 days</span>
+                                                <span class="details">
+                                                    <span class="label label-sm label-icon label-info">
+                                                        <i class="fa fa-bullhorn"></i>
+                                                    </span> System Error.
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="time">9 days</span>
+                                                <span class="details">
+                                                    <span class="label label-sm label-icon label-danger">
+                                                        <i class="fa fa-bolt"></i>
+                                                    </span> Storage server failed.
+                                                </span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                            -->
+                        </li>
+                        <!-- END NOTIFICATION DROPDOWN -->
+                        <!-- BEGIN INBOX DROPDOWN -->
+                        <!-- DOC: Apply "dropdown-dark" class after below "dropdown-extended" to change the dropdown styte -->
+                        <li class="dropdown dropdown-extended dropdown-inbox" id="header_inbox_bar" style="width:60px;">
+                            <a href="javascript:;" class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                <i class="icon-envelope-open"></i>
+                                <span class="badge badge-default"> 4 </span>
+                            </a>
+                            <!--
+                            <ul class="dropdown-menu">
+                                <li class="external">
+                                    <h3>
+                                        You have
+                                        <span class="bold">7 New</span> Messages
+                                    </h3>
+                                    <a href="app_inbox.html">view all</a>
+                                </li>
+                                <li>
+                                    <ul class="dropdown-menu-list scroller" style="height: 275px;" data-handle-color="#637283">
+                                        <li>
+                                            <a href="#">
+                                                <span class="photo">
+                                                    <img src="~/Content/Metronic/layouts/layout3/img/avatar2.jpg" class="img-circle" alt="">
+                                                </span>
+                                                <span class="subject">
+                                                    <span class="from"> Lisa Wong </span>
+                                                    <span class="time">Just Now </span>
+                                                </span>
+                                                <span class="message"> Vivamus sed auctor nibh congue nibh. auctor nibh auctor nibh... </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <span class="photo">
+                                                    <img src="~/Content/Metronic/layouts/layout3/img/avatar3.jpg" class="img-circle" alt="">
+                                                </span>
+                                                <span class="subject">
+                                                    <span class="from"> Richard Doe </span>
+                                                    <span class="time">16 mins </span>
+                                                </span>
+                                                <span class="message"> Vivamus sed congue nibh auctor nibh congue nibh. auctor nibh auctor nibh... </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <span class="photo">
+                                                    <img src="~/Content/Metronic/layouts/layout3/img/avatar1.jpg" class="img-circle" alt="">
+                                                </span>
+                                                <span class="subject">
+                                                    <span class="from"> Bob Nilson </span>
+                                                    <span class="time">2 hrs </span>
+                                                </span>
+                                                <span class="message"> Vivamus sed nibh auctor nibh congue nibh. auctor nibh auctor nibh... </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <span class="photo">
+                                                    <img src="~/Content/Metronic/layouts/layout3/img/avatar2.jpg" class="img-circle" alt="">
+                                                </span>
+                                                <span class="subject">
+                                                    <span class="from"> Lisa Wong </span>
+                                                    <span class="time">40 mins </span>
+                                                </span>
+                                                <span class="message"> Vivamus sed auctor 40% nibh congue nibh... </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#">
+                                                <span class="photo">
+                                                    <img src="~/Content/Metronic/layouts/layout3/img/avatar3.jpg" class="img-circle" alt="">
+                                                </span>
+                                                <span class="subject">
+                                                    <span class="from"> Richard Doe </span>
+                                                    <span class="time">46 mins </span>
+                                                </span>
+                                                <span class="message"> Vivamus sed congue nibh auctor nibh congue nibh. auctor nibh auctor nibh... </span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                            -->
+                        </li>
+                        <!-- END INBOX DROPDOWN -->
+                        <!-- BEGIN TODO DROPDOWN -->
+                        <!-- DOC: Apply "dropdown-dark" class after below "dropdown-extended" to change the dropdown styte -->
+                        <li class="dropdown dropdown-extended dropdown-tasks" id="header_task_bar" style="width:60px;">
+                            <a href="javascript:;" class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                <i class="icon-calendar"></i>
+                                <span class="badge badge-default"> 3 </span>
+                            </a>
+                            <!--
+                            <ul class="dropdown-menu extended tasks">
+                                <li class="external">
+                                    <h3>
+                                        You have
+                                        <span class="bold">12 pending</span> tasks
+                                    </h3>
+                                    <a href="app_todo.html">view all</a>
+                                </li>
+                                <li>
+                                    <ul class="dropdown-menu-list scroller" style="height: 275px;" data-handle-color="#637283">
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="task">
+                                                    <span class="desc">New release v1.2 </span>
+                                                    <span class="percent">30%</span>
+                                                </span>
+                                                <span class="progress">
+                                                    <span style="width: 40%;" class="progress-bar progress-bar-success" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100">
+                                                        <span class="sr-only">40% Complete</span>
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="task">
+                                                    <span class="desc">Application deployment</span>
+                                                    <span class="percent">65%</span>
+                                                </span>
+                                                <span class="progress">
+                                                    <span style="width: 65%;" class="progress-bar progress-bar-danger" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100">
+                                                        <span class="sr-only">65% Complete</span>
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="task">
+                                                    <span class="desc">Mobile app release</span>
+                                                    <span class="percent">98%</span>
+                                                </span>
+                                                <span class="progress">
+                                                    <span style="width: 98%;" class="progress-bar progress-bar-success" aria-valuenow="98" aria-valuemin="0" aria-valuemax="100">
+                                                        <span class="sr-only">98% Complete</span>
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="task">
+                                                    <span class="desc">Database migration</span>
+                                                    <span class="percent">10%</span>
+                                                </span>
+                                                <span class="progress">
+                                                    <span style="width: 10%;" class="progress-bar progress-bar-warning" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100">
+                                                        <span class="sr-only">10% Complete</span>
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="task">
+                                                    <span class="desc">Web server upgrade</span>
+                                                    <span class="percent">58%</span>
+                                                </span>
+                                                <span class="progress">
+                                                    <span style="width: 58%;" class="progress-bar progress-bar-info" aria-valuenow="58" aria-valuemin="0" aria-valuemax="100">
+                                                        <span class="sr-only">58% Complete</span>
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="task">
+                                                    <span class="desc">Mobile development</span>
+                                                    <span class="percent">85%</span>
+                                                </span>
+                                                <span class="progress">
+                                                    <span style="width: 85%;" class="progress-bar progress-bar-success" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">
+                                                        <span class="sr-only">85% Complete</span>
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="javascript:;">
+                                                <span class="task">
+                                                    <span class="desc">New UI release</span>
+                                                    <span class="percent">38%</span>
+                                                </span>
+                                                <span class="progress progress-striped">
+                                                    <span style="width: 38%;" class="progress-bar progress-bar-important" aria-valuenow="18" aria-valuemin="0" aria-valuemax="100">
+                                                        <span class="sr-only">38% Complete</span>
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                            -->
+                        </li>
+                        <!-- END TODO DROPDOWN -->
+                        <!-- BEGIN USER LOGIN DROPDOWN -->
+                        <!-- DOC: Apply "dropdown-dark" class after below "dropdown-extended" to change the dropdown styte -->
+                        <li class="dropdown dropdown-user">
+                            <a href="javascript:;" class="dropdown-toggle" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
+                                <img alt="" class="img-circle" src="~/Content/Metronic/layouts/layout2/img/avatar2.jpg" />
+                                <span class="username username-hide-on-mobile"> @ViewBag.Account </span>
+                                <i class="fa fa-angle-down"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-default">
+                                <li>
+                                    <a href="#">
+                                        <i class="icon-user"></i> 我的资料
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <i class="icon-calendar"></i> 我的日程
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <i class="icon-rocket"></i> 我的任务
+                                        <span class="badge badge-success"> 7 </span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <i class="icon-envelope-open"></i> 收件箱
+                                        <span class="badge badge-danger"> 3 </span>
+                                    </a>
+                                </li>
+                                <li class="divider"> </li>
+                                <li>
+                                    <a data-toggle="modal" href="#small">
+                                        <i class="icon-power"></i> 退出系统
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <!-- END USER LOGIN DROPDOWN -->
+                        <!-- BEGIN QUICK SIDEBAR TOGGLER -->
+                        <!-- DOC: Apply "dropdown-dark" class after below "dropdown-extended" to change the dropdown styte -->
+                        <!--
+                        <li class="dropdown dropdown-extended quick-sidebar-toggler">
+                            <span class="sr-only">Toggle Quick Sidebar</span>
+                            <i class="icon-logout"></i>
+                        </li>
+                        -->
+                        <!-- END QUICK SIDEBAR TOGGLER -->
+                    </ul>
+                </div>
+                <!-- END TOP NAVIGATION MENU -->
+            </div>
+            <!-- END PAGE TOP -->
+        </div>
+        <!-- END HEADER INNER -->
+    </div>
+    <!-- END HEADER -->
+    <!-- BEGIN HEADER & CONTENT DIVIDER -->
+    <div class="clearfix"> </div>
+    <!-- END HEADER & CONTENT DIVIDER -->
+    <!-- BEGIN CONTAINER -->
+    <div class="page-container">
+        <!-- BEGIN SIDEBAR -->
+        <div class="page-sidebar-wrapper">
+            <!-- END SIDEBAR -->
+            <!-- DOC: Set data-auto-scroll="false" to disable the sidebar from auto scrolling/focusing -->
+            <!-- DOC: Change data-auto-speed="200" to adjust the sub menu slide up/down speed -->
+            <div class="page-sidebar navbar-collapse collapse">
+                <!-- BEGIN SIDEBAR MENU -->
+                <!-- DOC: Apply "page-sidebar-menu-light" class right after "page-sidebar-menu" to enable light sidebar menu style(without borders) -->
+                <!-- DOC: Apply "page-sidebar-menu-hover-submenu" class right after "page-sidebar-menu" to enable hoverable(hover vs accordion) sub menu mode -->
+                <!-- DOC: Apply "page-sidebar-menu-closed" class right after "page-sidebar-menu" to collapse("page-sidebar-closed" class must be applied to the body element) the sidebar sub menu mode -->
+                <!-- DOC: Set data-auto-scroll="false" to disable the sidebar from auto scrolling/focusing -->
+                <!-- DOC: Set data-keep-expand="true" to keep the submenues expanded -->
+                <!-- DOC: Set data-auto-speed="200" to adjust the sub menu slide up/down speed -->
+                <ul class="page-sidebar-menu  page-header-fixed page-sidebar-menu-compact" data-keep-expanded="false" data-auto-scroll="true" data-slide-speed="200">
+                </ul>
+                <!-- END SIDEBAR MENU -->
+            </div>
+            <!-- END SIDEBAR -->
+        </div>
+        <!-- END SIDEBAR -->
+        <!-- BEGIN CONTENT -->
+        <div class="page-content-wrapper">
+            <!-- BEGIN CONTENT BODY -->
+            <div class="page-content">
+                <div style="border-bottom:2px solid #26344B">
+                    <div class="og_prev"></div>
+                    <div class="og_next"></div>
+                    <div id="dww-menu" class="mod-tab">
+
+                        <div class="mod-hd" id="mod-hd" style="position:relative;left:0">
+                            <ul id="tabs_container" class="tab-nav" style="height:30px!important"></ul>
+                        </div>
+
+                        <input id="ModuleId" type="hidden" />
+                    </div>
+                    <div class="rightMenu">
+                        <ul>
+                            <li onclick="top.frames[tabiframeId()].Replace()"><i class="icon-reload" style="color:#56abe4;"></i>刷新当前</li>
+                            <li onclick="ThisCloseTab()"><i class="icon-close" style="color:#ea8010;"></i>关闭当前</li>
+                            <li onclick="AllcloseTab()"><i class="icon-close" style="color:#ea8010;"></i>全部关闭</li>
+                            <li onclick="othercloseTab()"><i class="icon-close" style="color:#ea8010;"></i>除此之外全部关闭</li>
+                            <li><i class="icon-power" style="color:#eb4f38;"></i>关闭菜单</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="ContentPannel"></div>
+            </div>
+            <!-- END CONTENT BODY -->
+        </div>
+        <!-- END CONTENT -->
+        <!-- BEGIN QUICK SIDEBAR -->
+        <a href="javascript:;" class="page-quick-sidebar-toggler">
+            <i class="icon-login"></i>
+        </a>
+        <div class="page-quick-sidebar-wrapper" data-close-on-body-click="false">
+            <div class="page-quick-sidebar">
+                <ul class="nav nav-tabs">
+                    <li class="active">
+                        <a href="javascript:;" data-target="#quick_sidebar_tab_1" data-toggle="tab">
+                            Users
+                            <span class="badge badge-danger">2</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="javascript:;" data-target="#quick_sidebar_tab_2" data-toggle="tab">
+                            Alerts
+                            <span class="badge badge-success">7</span>
+                        </a>
+                    </li>
+                    <li class="dropdown">
+                        <a href="javascript:;" class="dropdown-toggle" data-toggle="dropdown">
+                            More
+                            <i class="fa fa-angle-down"></i>
+                        </a>
+                        <ul class="dropdown-menu pull-right">
+                            <li>
+                                <a href="javascript:;" data-target="#quick_sidebar_tab_3" data-toggle="tab">
+                                    <i class="icon-bell"></i> Alerts
+                                </a>
+                            </li>
+                            <li>
+                                <a href="javascript:;" data-target="#quick_sidebar_tab_3" data-toggle="tab">
+                                    <i class="icon-info"></i> Notifications
+                                </a>
+                            </li>
+                            <li>
+                                <a href="javascript:;" data-target="#quick_sidebar_tab_3" data-toggle="tab">
+                                    <i class="icon-speech"></i> Activities
+                                </a>
+                            </li>
+                            <li class="divider"></li>
+                            <li>
+                                <a href="javascript:;" data-target="#quick_sidebar_tab_3" data-toggle="tab">
+                                    <i class="icon-settings"></i> Settings
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane active page-quick-sidebar-chat" id="quick_sidebar_tab_1">
+                        <div class="page-quick-sidebar-chat-users" data-rail-color="#ddd" data-wrapper-class="page-quick-sidebar-list">
+                            <h3 class="list-heading">Staff</h3>
+                            <ul class="media-list list-items">
+                                <li class="media">
+                                    <div class="media-status">
+                                        <span class="badge badge-success">8</span>
+                                    </div>
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar3.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Bob Nilson</h4>
+                                        <div class="media-heading-sub"> Project Manager </div>
+                                    </div>
+                                </li>
+                                <li class="media">
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar1.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Nick Larson</h4>
+                                        <div class="media-heading-sub"> Art Director </div>
+                                    </div>
+                                </li>
+                                <li class="media">
+                                    <div class="media-status">
+                                        <span class="badge badge-danger">3</span>
+                                    </div>
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar4.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Deon Hubert</h4>
+                                        <div class="media-heading-sub"> CTO </div>
+                                    </div>
+                                </li>
+                                <li class="media">
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar2.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Ella Wong</h4>
+                                        <div class="media-heading-sub"> CEO </div>
+                                    </div>
+                                </li>
+                            </ul>
+                            <h3 class="list-heading">Customers</h3>
+                            <ul class="media-list list-items">
+                                <li class="media">
+                                    <div class="media-status">
+                                        <span class="badge badge-warning">2</span>
+                                    </div>
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar6.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Lara Kunis</h4>
+                                        <div class="media-heading-sub"> CEO, Loop Inc </div>
+                                        <div class="media-heading-small"> Last seen 03:10 AM </div>
+                                    </div>
+                                </li>
+                                <li class="media">
+                                    <div class="media-status">
+                                        <span class="label label-sm label-success">new</span>
+                                    </div>
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar7.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Ernie Kyllonen</h4>
+                                        <div class="media-heading-sub">
+                                            Project Manager,
+                                            <br> SmartBizz PTL
+                                        </div>
+                                    </div>
+                                </li>
+                                <li class="media">
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar8.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Lisa Stone</h4>
+                                        <div class="media-heading-sub"> CTO, Keort Inc </div>
+                                        <div class="media-heading-small"> Last seen 13:10 PM </div>
+                                    </div>
+                                </li>
+                                <li class="media">
+                                    <div class="media-status">
+                                        <span class="badge badge-success">7</span>
+                                    </div>
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar9.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Deon Portalatin</h4>
+                                        <div class="media-heading-sub"> CFO, H&D LTD </div>
+                                    </div>
+                                </li>
+                                <li class="media">
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar10.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Irina Savikova</h4>
+                                        <div class="media-heading-sub"> CEO, Tizda Motors Inc </div>
+                                    </div>
+                                </li>
+                                <li class="media">
+                                    <div class="media-status">
+                                        <span class="badge badge-danger">4</span>
+                                    </div>
+                                    <img class="media-object" src="~/Content/Metronic/layouts/layout/img/avatar11.jpg" alt="...">
+                                    <div class="media-body">
+                                        <h4 class="media-heading">Maria Gomez</h4>
+                                        <div class="media-heading-sub"> Manager, Infomatic Inc </div>
+                                        <div class="media-heading-small"> Last seen 03:10 AM </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="page-quick-sidebar-item">
+                            <div class="page-quick-sidebar-chat-user">
+                                <div class="page-quick-sidebar-nav">
+                                    <a href="javascript:;" class="page-quick-sidebar-back-to-list">
+                                        <i class="icon-arrow-left"></i>Back
+                                    </a>
+                                </div>
+                                <div class="page-quick-sidebar-chat-user-messages">
+                                    <div class="post out">
+                                        <img class="avatar" alt="" src="~/Content/Metronic/layouts/layout/img/avatar3.jpg" />
+                                        <div class="message">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:;" class="name">Bob Nilson</a>
+                                            <span class="datetime">20:15</span>
+                                            <span class="body"> When could you send me the report ? </span>
+                                        </div>
+                                    </div>
+                                    <div class="post in">
+                                        <img class="avatar" alt="" src="~/Content/Metronic/layouts/layout/img/avatar2.jpg" />
+                                        <div class="message">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:;" class="name">Ella Wong</a>
+                                            <span class="datetime">20:15</span>
+                                            <span class="body"> Its almost done. I will be sending it shortly </span>
+                                        </div>
+                                    </div>
+                                    <div class="post out">
+                                        <img class="avatar" alt="" src="~/Content/Metronic/layouts/layout/img/avatar3.jpg" />
+                                        <div class="message">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:;" class="name">Bob Nilson</a>
+                                            <span class="datetime">20:15</span>
+                                            <span class="body"> Alright. Thanks! :) </span>
+                                        </div>
+                                    </div>
+                                    <div class="post in">
+                                        <img class="avatar" alt="" src="~/Content/Metronic/layouts/layout/img/avatar2.jpg" />
+                                        <div class="message">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:;" class="name">Ella Wong</a>
+                                            <span class="datetime">20:16</span>
+                                            <span class="body"> You are most welcome. Sorry for the delay. </span>
+                                        </div>
+                                    </div>
+                                    <div class="post out">
+                                        <img class="avatar" alt="" src="~/Content/Metronic/layouts/layout/img/avatar3.jpg" />
+                                        <div class="message">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:;" class="name">Bob Nilson</a>
+                                            <span class="datetime">20:17</span>
+                                            <span class="body"> No probs. Just take your time :) </span>
+                                        </div>
+                                    </div>
+                                    <div class="post in">
+                                        <img class="avatar" alt="" src="~/Content/Metronic/layouts/layout/img/avatar2.jpg" />
+                                        <div class="message">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:;" class="name">Ella Wong</a>
+                                            <span class="datetime">20:40</span>
+                                            <span class="body"> Alright. I just emailed it to you. </span>
+                                        </div>
+                                    </div>
+                                    <div class="post out">
+                                        <img class="avatar" alt="" src="~/Content/Metronic/layouts/layout/img/avatar3.jpg" />
+                                        <div class="message">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:;" class="name">Bob Nilson</a>
+                                            <span class="datetime">20:17</span>
+                                            <span class="body"> Great! Thanks. Will check it right away. </span>
+                                        </div>
+                                    </div>
+                                    <div class="post in">
+                                        <img class="avatar" alt="" src="~/Content/Metronic/layouts/layout/img/avatar2.jpg" />
+                                        <div class="message">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:;" class="name">Ella Wong</a>
+                                            <span class="datetime">20:40</span>
+                                            <span class="body"> Please let me know if you have any comment. </span>
+                                        </div>
+                                    </div>
+                                    <div class="post out">
+                                        <img class="avatar" alt="" src="~/Content/Metronic/layouts/layout/img/avatar3.jpg" />
+                                        <div class="message">
+                                            <span class="arrow"></span>
+                                            <a href="javascript:;" class="name">Bob Nilson</a>
+                                            <span class="datetime">20:17</span>
+                                            <span class="body"> Sure. I will check and buzz you if anything needs to be corrected. </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="page-quick-sidebar-chat-user-form">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" placeholder="Type a message here...">
+                                        <div class="input-group-btn">
+                                            <button type="button" class="btn green">
+                                                <i class="icon-paper-clip"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane page-quick-sidebar-alerts" id="quick_sidebar_tab_2">
+                        <div class="page-quick-sidebar-alerts-list">
+                            <h3 class="list-heading">General</h3>
+                            <ul class="feeds list-items">
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-info">
+                                                    <i class="fa fa-check"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc">
+                                                    You have 4 pending tasks.
+                                                    <span class="label label-sm label-warning ">
+                                                        Take action
+                                                        <i class="fa fa-share"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> Just now </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="javascript:;">
+                                        <div class="col1">
+                                            <div class="cont">
+                                                <div class="cont-col1">
+                                                    <div class="label label-sm label-success">
+                                                        <i class="fa fa-bar-chart-o"></i>
+                                                    </div>
+                                                </div>
+                                                <div class="cont-col2">
+                                                    <div class="desc"> Finance Report for year 2013 has been released. </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col2">
+                                            <div class="date"> 20 mins </div>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-danger">
+                                                    <i class="fa fa-user"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc"> You have 5 pending membership that requires a quick review. </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> 24 mins </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-info">
+                                                    <i class="fa fa-shopping-cart"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc">
+                                                    New order received with
+                                                    <span class="label label-sm label-success"> Reference Number: DR23923 </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> 30 mins </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-success">
+                                                    <i class="fa fa-user"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc"> You have 5 pending membership that requires a quick review. </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> 24 mins </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-info">
+                                                    <i class="fa fa-bell-o"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc">
+                                                    Web server hardware needs to be upgraded.
+                                                    <span class="label label-sm label-warning"> Overdue </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> 2 hours </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="javascript:;">
+                                        <div class="col1">
+                                            <div class="cont">
+                                                <div class="cont-col1">
+                                                    <div class="label label-sm label-default">
+                                                        <i class="fa fa-briefcase"></i>
+                                                    </div>
+                                                </div>
+                                                <div class="cont-col2">
+                                                    <div class="desc"> IPO Report for year 2013 has been released. </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col2">
+                                            <div class="date"> 20 mins </div>
+                                        </div>
+                                    </a>
+                                </li>
+                            </ul>
+                            <h3 class="list-heading">System</h3>
+                            <ul class="feeds list-items">
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-info">
+                                                    <i class="fa fa-check"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc">
+                                                    You have 4 pending tasks.
+                                                    <span class="label label-sm label-warning ">
+                                                        Take action
+                                                        <i class="fa fa-share"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> Just now </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="javascript:;">
+                                        <div class="col1">
+                                            <div class="cont">
+                                                <div class="cont-col1">
+                                                    <div class="label label-sm label-danger">
+                                                        <i class="fa fa-bar-chart-o"></i>
+                                                    </div>
+                                                </div>
+                                                <div class="cont-col2">
+                                                    <div class="desc"> Finance Report for year 2013 has been released. </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col2">
+                                            <div class="date"> 20 mins </div>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-default">
+                                                    <i class="fa fa-user"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc"> You have 5 pending membership that requires a quick review. </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> 24 mins </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-info">
+                                                    <i class="fa fa-shopping-cart"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc">
+                                                    New order received with
+                                                    <span class="label label-sm label-success"> Reference Number: DR23923 </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> 30 mins </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-success">
+                                                    <i class="fa fa-user"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc"> You have 5 pending membership that requires a quick review. </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> 24 mins </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="col1">
+                                        <div class="cont">
+                                            <div class="cont-col1">
+                                                <div class="label label-sm label-warning">
+                                                    <i class="fa fa-bell-o"></i>
+                                                </div>
+                                            </div>
+                                            <div class="cont-col2">
+                                                <div class="desc">
+                                                    Web server hardware needs to be upgraded.
+                                                    <span class="label label-sm label-default "> Overdue </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col2">
+                                        <div class="date"> 2 hours </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="javascript:;">
+                                        <div class="col1">
+                                            <div class="cont">
+                                                <div class="cont-col1">
+                                                    <div class="label label-sm label-info">
+                                                        <i class="fa fa-briefcase"></i>
+                                                    </div>
+                                                </div>
+                                                <div class="cont-col2">
+                                                    <div class="desc"> IPO Report for year 2013 has been released. </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col2">
+                                            <div class="date"> 20 mins </div>
+                                        </div>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="tab-pane page-quick-sidebar-settings" id="quick_sidebar_tab_3">
+                        <div class="page-quick-sidebar-settings-list">
+                            <h3 class="list-heading">General Settings</h3>
+                            <ul class="list-items borderless">
+                                <li>
+                                    Enable Notifications
+                                    <input type="checkbox" class="make-switch" checked data-size="small" data-on-color="success" data-on-text="ON" data-off-color="default" data-off-text="OFF">
+                                </li>
+                                <li>
+                                    Allow Tracking
+                                    <input type="checkbox" class="make-switch" data-size="small" data-on-color="info" data-on-text="ON" data-off-color="default" data-off-text="OFF">
+                                </li>
+                                <li>
+                                    Log Errors
+                                    <input type="checkbox" class="make-switch" checked data-size="small" data-on-color="danger" data-on-text="ON" data-off-color="default" data-off-text="OFF">
+                                </li>
+                                <li>
+                                    Auto Sumbit Issues
+                                    <input type="checkbox" class="make-switch" data-size="small" data-on-color="warning" data-on-text="ON" data-off-color="default" data-off-text="OFF">
+                                </li>
+                                <li>
+                                    Enable SMS Alerts
+                                    <input type="checkbox" class="make-switch" checked data-size="small" data-on-color="success" data-on-text="ON" data-off-color="default" data-off-text="OFF">
+                                </li>
+                            </ul>
+                            <h3 class="list-heading">System Settings</h3>
+                            <ul class="list-items borderless">
+                                <li>
+                                    Security Level
+                                    <select class="form-control input-inline input-sm input-small">
+                                        <option value="1">Normal</option>
+                                        <option value="2" selected>Medium</option>
+                                        <option value="e">High</option>
+                                    </select>
+                                </li>
+                                <li>
+                                    Failed Email Attempts
+                                    <input class="form-control input-inline input-sm input-small" value="5" />
+                                </li>
+                                <li>
+                                    Secondary SMTP Port
+                                    <input class="form-control input-inline input-sm input-small" value="3560" />
+                                </li>
+                                <li>
+                                    Notify On System Error
+                                    <input type="checkbox" class="make-switch" checked data-size="small" data-on-color="danger" data-on-text="ON" data-off-color="default" data-off-text="OFF">
+                                </li>
+                                <li>
+                                    Notify On SMTP Error
+                                    <input type="checkbox" class="make-switch" checked data-size="small" data-on-color="warning" data-on-text="ON" data-off-color="default" data-off-text="OFF">
+                                </li>
+                            </ul>
+                            <div class="inner-content">
+                                <button class="btn btn-success">
+                                    <i class="icon-settings"></i> Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- END QUICK SIDEBAR -->
+    </div>
+    <!-- END CONTAINER -->
+    <!-- BEGIN FOOTER -->
+    @*<div class="page-footer">
+        <div class="page-footer-inner">
+            2016 &copy; Metronic Theme By
+            <a target="_blank" href="#">Keenthemes</a> &nbsp;|&nbsp;
+            <a href="#" title="" target="_blank">Purchase Metronic!</a>
+            <div class="scroll-to-top">
+                <i class="icon-arrow-up"></i>
+            </div>
+        </div>
+    </div>*@
+    <!-- END FOOTER -->
+    <!--加载进度条-->
+    <div id="loading_background" class="loading_background" style="display: none;"></div>
+    <div id="loading" onclick="Loading(false);" style="position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; z-index: 15000; overflow: hidden;">
+        <div class="sk-spinner sk-spinner-rotating-plane" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;">
+        </div>
+        @*&nbsp;<span>加载中...</span>&nbsp;*@
+    </div>
+    <div id="loadingGird">
+        <div class="sk-spinner sk-spinner-fading-circle" style="vertical-align: middle;">
+            <div class="sk-circle1 sk-circle"></div>
+            <div class="sk-circle2 sk-circle"></div>
+            <div class="sk-circle3 sk-circle"></div>
+            <div class="sk-circle4 sk-circle"></div>
+            <div class="sk-circle5 sk-circle"></div>
+            <div class="sk-circle6 sk-circle"></div>
+            <div class="sk-circle7 sk-circle"></div>
+            <div class="sk-circle8 sk-circle"></div>
+            <div class="sk-circle9 sk-circle"></div>
+            <div class="sk-circle10 sk-circle"></div>
+            <div class="sk-circle11 sk-circle"></div>
+            <div class="sk-circle12 sk-circle"></div>
+        </div>
+        &nbsp;<span>加载中...</span>&nbsp;
+    </div>
+
+    <!--[if lt IE 9]>
+    <script src="~/Content/Metronic/global/plugins/respond.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/excanvas.min.js"></script>
+    <script src="~/Content/Metronic/global/plugins/ie8.fix.min.js"></script>
+    <![endif]-->
+    <!-- BEGIN CORE PLUGINS -->
+    <script src="~/Content/Metronic/global/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/js.cookie.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-slimscroll/jquery.slimscroll.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.blockui.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-switch/js/bootstrap-switch.min.js" type="text/javascript"></script>
+    <!-- END CORE PLUGINS -->
+    <!-- BEGIN PAGE LEVEL PLUGINS -->
+    <script src="~/Content/Metronic/global/plugins/bootstrap-toastr/toastr.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/jquery.validate.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-validation/js/additional-methods.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/select2/js/select2.full.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/moment.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/bootstrap-daterangepicker/daterangepicker.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/fullcalendar/fullcalendar.min.js" type="text/javascript"></script>
+    <!--
+    <script src="~/Content/Metronic/global/plugins/morris/morris.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/morris/raphael-min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.waypoints.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/counterup/jquery.counterup.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/amcharts.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/serial.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/pie.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/radar.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/light.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/patterns.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amcharts/themes/chalk.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/ammap.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/ammap/maps/js/worldLow.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/amcharts/amstockcharts/amstock.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/horizontal-timeline/horizontal-timeline.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.resize.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/flot/jquery.flot.categories.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery-easypiechart/jquery.easypiechart.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jquery.sparkline.min.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jqvmap/jqvmap/jquery.vmap.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jqvmap/jqvmap/maps/jquery.vmap.russia.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jqvmap/jqvmap/maps/jquery.vmap.world.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jqvmap/jqvmap/maps/jquery.vmap.europe.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jqvmap/jqvmap/maps/jquery.vmap.germany.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jqvmap/jqvmap/maps/jquery.vmap.usa.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/global/plugins/jqvmap/jqvmap/data/jquery.vmap.sampledata.js" type="text/javascript"></script>
+    -->
+    <!-- END PAGE LEVEL PLUGINS -->
+    <!-- BEGIN THEME GLOBAL SCRIPTS -->
+    <script src="~/Content/Metronic/global/scripts/app.js" type="text/javascript"></script>
+    <!-- END THEME GLOBAL SCRIPTS -->
+    <!-- BEGIN PAGE LEVEL SCRIPTS -->
+    <!--<script src="~/Content/Metronic/pages/scripts/dashboard.min.js" type="text/javascript"></script>-->
+    <!--<script src="~/Content/Metronic/pages/scripts/ui-modals.min.js" type="text/javascript"></script>-->
+    <!-- END PAGE LEVEL SCRIPTS -->
+    <!-- BEGIN THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/layouts/layout2/scripts/layout.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/layout2/scripts/demo.js" type="text/javascript"></script>
+    <script src="~/Content/Metronic/layouts/global/scripts/quick-sidebar.js" type="text/javascript"></script>
+    <!-- END THEME LAYOUT SCRIPTS -->
+    <script src="~/Content/Metronic/Custom/layer/layer.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <!----><script src="~/Content/Scripts/lhgdialog/lhgdialog.min.js"></script>
+    <script src="~/Content/Scripts/scrollbar/scrollbar.js"></script>
+    <script src="~/Content/Scripts/Index.js"></script>
+    <!--signalR组件start-->
+    <script src="~/Scripts/jquery.signalR-1.2.2.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <!--signalR组件end-->
+    <!--ping组件start-->
+    <script src="~/Content/Scripts/ping/ping.js" type="text/javascript"></script>
+    <!--ping组件end-->
+    <script>
+        $(document).ready(function () {
+            //AddTabMenu('7b2ff23d-d986-44e9-b4cd-34e7de1bdf30', '@Url.Content("~/CommonModule/DeskTop/PersonalCenter")', '首页', "house.png", 'false');
+
+            AddTabMenu('30c2d383-7866-4194-b31e-3e6587072a1f', '@Url.Content("~/PM/PM_Map/Index")', '项目地图', "house.png", 'false');
+            //AddTabMenu('7b2ff23d-d986-44e9-b4cd-34e7de1bdf30', '@Url.Content("~/CommonModule/DeskTop/PMLeader")', '领导桌面', "house.png", 'false');
+            GetAccordionMenu();
+            InitializeImpact();
+
+            //tab滚动支持
+            tabScroll();
+            //消息通知
+            messageNotify();
+
+            //App.init();
+            //Layout.init();
+            //Demo.init();
+        });
+        //$(document).ready(function () {
+        //});
+
+        //初始化界面UI效果
+        function InitializeImpact() {
+            //设置自适应高度
+            resizeU();
+            $(window).resize(resizeU);
+            function resizeU() {
+                var divkuangH = $(window).height();
+                var divkuangW = $(window).width();
+                if (divkuangW < 768) {
+                    $("#ContentPannel").height(divkuangH - 173);
+                } else {
+                    $("#ContentPannel").height(divkuangH - 105);
+                }
+            }
+        }
+
+        /*导航菜单begin====================*/
+        //导航一级菜单 html += "<li class='nav-item' title=" + accordionJson[i].FullName + ">";   <i class='icon-" + accordionJson[i].Icon + "'></i>"
+        var accordionJson = "";
+        function GetAccordionMenu() {
+            var html = "";
+            getAjax("/Home/LoadAccordionMenu/1", "", function (data) {
+                accordionJson = eval("(" + data + ")");
+                $.each(accordionJson, function (i) {
+                    if (accordionJson[i].ParentId == '9f8ce93a-fc2d-4914-a59c-a6b49494108f') {
+                        html += "<li class='nav-item'>";
+                        html += "<a href='javascript:;' class='nav-link nav-toggle'><i class='icon-home'></i>&nbsp;";
+                        html += "<span class='title'>" + accordionJson[i].FullName + "</span>";
+                        html += "<span class='arrow'></span>";
+                        html += "</a>";
+                        html += GetSubmenu(accordionJson[i].ModuleId, "");
+                        html += "</li>";
+                    }
+                });
+            })
+            $(".page-sidebar-menu").append(html);
+        }
+        //导航子菜单
+        function GetSubmenu(ModuleId, _class) {
+            var submenu = "<ul class=\"sub-menu " + _class + "\">";
+            $.each(accordionJson, function (i) {
+                if (accordionJson[i].ParentId == ModuleId) {
+                    if (IsBelowMenu(accordionJson[i].ModuleId) > 0) {
+                        submenu += "<li class='nav-item'>";
+                        submenu += "<a href='javascript:;' class='nav-link nav-toggle'><i class='fa fa-laptop'></i>&nbsp;";
+                        submenu += "<span class='title' style ='white-space:nowrap;'>" + accordionJson[i].FullName + "</span>";
+                        submenu += "<span class='arrow'></span>";
+                        submenu += "</a>";
+                        submenu += GetSubmenu(accordionJson[i].ModuleId, "")
+                        submenu += "</li>";
+                    } else {
+                        submenu += "<li class='nav-item'>";
+                        submenu += "<a class='nav-link' onclick=\"AddTabMenu('" + accordionJson[i].ModuleId + "', '" + RootPath() + accordionJson[i].Location + "', '" + accordionJson[i].FullName + "',  '" + accordionJson[i].Icon + "','true');\"><i class='fa fa-tag'></i>&nbsp;";
+                        submenu += "<span class='title' style ='white-space:nowrap;'>" + accordionJson[i].FullName + "</span>";
+                        submenu += "</a>";
+                        submenu += "</li>";
+                    }
+                }
+            });
+            submenu += "</ul>";
+            return submenu;
+        }
+        //判断是否有子节点
+        function IsBelowMenu(ModuleId) {
+            var count = 0;
+            $.each(accordionJson, function (i) {
+                if (accordionJson[i].ParentId == ModuleId) {
+                    count++;
+                    return false;
+                }
+            });
+            return count;
+        }
+        /*导航菜单end====================*/
+    </script>
+</body>
+</html>

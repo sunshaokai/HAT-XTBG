@@ -1,0 +1,66 @@
+@{
+    ViewBag.Title = "S_TimerTask_Run[定时任务执行记录]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        var keywords = GetQuery("KeyValue");
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/Classes/S_TimerTask/GridPageRunListJson")?keywords=" + keywords,
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+                { label: '主键', name: 'ID', index: 'ID', width: 0, align: 'left',sortable: true, hidden: true  },
+                { label: '任务ID', name: 'TaskId', index: 'TaskId', width: 0, align: 'left',sortable: true, hidden: true  },
+                { label: '执行开始时间', name: 'starttime', index: 'starttime', width: 150, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss'); }},
+                {
+                    label: '执行结束时间', name: 'endtime', index: 'endtime', width: 150, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    } },
+                {
+                    label: '执行状态', name: 'runstate', index: 'runstate', width: 60, align: 'left', sortable: true,
+                    formatter: function (cellvalue, options, rowObject) {
+                    if (cellvalue == 1)
+                        return "<font color='blue'>执行成功</font>";
+                    else if (cellvalue == 2)
+                        return "<font color='blue'>执行失败</font>";
+
+                } },
+                { label: '标识', name: 'marks', index: 'marks', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '错误信息', name: 'errorinfo', index: 'errorinfo', width: 1400, align: 'left', sortable: true },
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+        sortname: 'starttime',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: false,
+        gridview: true,
+    });
+}
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:100px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:10px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,136 @@
+﻿@{
+    ViewBag.Title = "GzIndex";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script type="text/javascript">
+
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+
+    })
+    //加载表格
+    function GetGrid() {
+        var dateWork = $("#useyear").val();
+        var playear = $("#playear").val();
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_XinZhiPlay/GridPageJsonNew10")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'ID', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '职工账号', name: 's_zgzh', index: 's_zgzh', width: 0, align: 'left', sortable: true },
+                    { label: '职工姓名', name: 's_zgxm', index: 's_zgxm', width: 0, align: 'left', sortable: true },
+                    { label: '汇缴年月', name: 's_hjny', index: 's_hjny', width: 0, align: 'left', sortable: true },
+                    { label: '月缴额', name: 's_yjg', index: 's_yjg', width: 0, align: 'left', sortable: true },
+                    
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //搜索
+    function btn_Search() {
+        var playear = $("#playear").val();
+        if (playear == "==请选择年份==") {
+            tipDialog("请选择年份", 3,"-1");
+            return false;
+        }
+        var mouth = $("#mouth").val();
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_XinZhiPlay/GridPageJsonNew10")?keywords=" + keywords + "&mouth=" + mouth + "&playear=" + playear, page: 1
+        }).trigger('reloadGrid');
+    }
+    //导入Excel
+    function btn_DRExcel()
+    {
+        openDialog("/HR/HR_XinZhiPlay/DRExcel", "DRExcel", "公积金明细导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+            closeDialog();
+            windowload();
+        });
+    }
+ 
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+                        <select id="playear" type="text" class="form-control">
+                            <option>==请选择年份==</option>
+                            <option>2019</option>
+                            <option>2020</option>
+                            <option>2021</option>
+                            <option>2022</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-xs-2" id="dicsj">
+                    <div class="input-icon right">
+                        <i id="iso" class="fa fa-calendar font-green"></i>
+
+                        <select id="mouth" type="text" class="form-control">
+                            <option>==请选择月份==</option>
+                            <option>01</option>
+                            <option>02</option>
+                            <option>03</option>
+                            <option>04</option>
+                            <option>05</option>
+                            <option>06</option>
+                            <option>07</option>
+                            <option>08</option>
+                            <option>09</option>
+                            <option>10</option>
+                            <option>11</option>
+                            <option>12</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="请输入员工姓名">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+                
+            </div>
+        </div>
+    </div>
+</div>

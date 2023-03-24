@@ -1,0 +1,84 @@
+﻿@{
+    ViewBag.Title = "WIP库位页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var num = GetQuery('num');
+    var lb = GetQuery('lb');//主键
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutGetWIP")",
+        datatype: "json",
+        height: jqGridHp(),
+        autowidth: true,
+        colModel: [
+               { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '产品型号', name: '产品型号', index: '产品型号', width: 0, align: 'left', sortable: true },
+                { label: '工单号', name: '工单号', index: '工单号', width: 0, align: 'left', sortable: true },
+                { label: '工序', name: '工序', index: '工序', width: 0, align: 'left', sortable: true },
+                { label: 'WIP库位A结存', name: 'wip库位a结存', index: 'wip库位a结存', width: 0, align: 'left', sortable: true },
+                { label: 'WIP库位B结存', name: 'wip库位b结存', index: 'wip库位b结存', width: 0, align: 'left', sortable: true },
+                { label: '生产库位结存', name: '生产库位结存', index: '生产库位结存', width: 0, align: 'left', sortable: true, hidden: true },
+                { label: '是否关闭', name: '是否关闭', index: '是否关闭', width: 0, align: 'left', sortable: true },
+        ],
+        pager: "#gridPager",
+        viewrecords: true,
+        rowNum: 100,
+        rowList: [100, 150, 200, 250, 1000],
+        sortname: '产品型号,工单号,工序',
+        sortorder: 'desc',
+        rownumbers: true,
+        shrinkToFit: true,
+        gridview: true,
+    });
+}
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#kewoly").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_PMCSCPG/WIPInOrOutGetWIP")?keywords=" + escape(keywords), page: 1
+    }).trigger('reloadGrid');
+
+    }
+
+
+
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+
+            <div class="col-xs-4">
+                <div class="input-group">
+                    <input id="kewoly" type="text" class="form-control" placeholder="请输入件码或工单">
+                    <span class="input-group-btn">
+                        <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-8">
+
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,63 @@
+/*
+Uploadify
+Copyright (c) 2012 Reactive Apps, Ronnie Garcia
+Released under the MIT License <http://www.opensource.org/licenses/mit-license.php> 
+*/
+
+.uploadify {
+}
+.uploadify-button {
+	border:1px solid #1f78b5;
+    background-color:#217ebd;
+	-webkit-border-radius: 0;
+	-moz-border-radius: 0;
+	border-radius: 0;
+	color: #FFF;
+	text-align: center;
+	width: 100%;
+}
+.uploadify:hover .uploadify-button {
+    background-color:#1f78b5;
+}
+.uploadify-button.disabled {
+	background-color: #D0D0D0;
+	color: #808080;
+}
+.uploadify-queue {
+	margin-bottom: 1em;
+    z-index:9999;
+    position:absolute;
+}
+.uploadify-queue-item {
+	background-color: #F5F5F5;
+	padding: 5px;
+    border:1px solid #ccc;
+    width: 350px;
+    margin-top: 5px;
+}
+.uploadify-error {
+	background-color: #FDE5DD !important;
+}
+.uploadify-queue-item .cancel a {
+	background: url('uploadify-cancel.png') 0 0 no-repeat;
+	float: right;
+	height:	16px;
+	text-indent: -9999px;
+	width: 16px;
+}
+.uploadify-queue-item.completed {
+	background-color: #E5E5E5;
+}
+.uploadify-progress {
+	background-color: #E5E5E5;
+	margin-top: 10px;
+	width: 100%;
+}
+.uploadify-progress-bar {
+	background-color: #0099FF;
+	height: 3px;
+	width: 1px;
+}
+ img {
+        border: 0px solid #fff;
+    }

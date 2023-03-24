@@ -1,0 +1,148 @@
+@{
+    ViewBag.Title = "FileModule_sxpx[FileModule_sxpx]》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#CZSB", "CW设备名", "请选择可操作设备");
+        InitControl();
+    })
+    //function BindDropItem(ControlId, Code, Memo) {
+    //    $(ControlId).html("");
+    //    $(ControlId).empty();
+    //    if (!IsNullOrEmpty(Memo)) {
+    //        $(ControlId).append("<option value=''>" + Memo + "</option>");
+    //    }
+    //    getAjax('/CommonModule/DataDictionary/BinDingItemsJson', { Code: Code }, function (data) {
+    //        var itemjson = eval("(" + data + ")");
+    //        $.each(itemjson, function (i) {
+    //            $(ControlId).append($("<option></option>").val(itemjson[i].CreateUserName).html(itemjson[i].FullName));
+    //        });
+    //        $(ControlId).selectpicker('refresh');
+    //        Loading(false);
+    //    });
+    //}
+
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FileModule/FileModule_Exce/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControlsNew(data);
+                //BindDropItem("#CZSB", "任务1", "请选择可操作设备");
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControlsNew("#form1");
+        AjaxJson("/FileModule/FileModule_Exce/SubmitFormTo?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=Name&CodeControl=Code&DepartmentNameControl=DepartName";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function bins()
+    {
+        $("input[name='CZSB']").val("");
+    
+    }
+    function selectSubject() {
+       
+        var type = $("#LX").val();
+        openDialog("/FileModule/FileModule_Exce/DJSFIndex?type=" + type, "", "编号", 800, 600, function (iframe) {
+
+            var type = $("input[name='CZSB']").val($.trim(iframe.toolcode))
+
+            iframe.AcceptClick();
+        })
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>姓名：</th>
+            <td class='formValue'>
+                <input id="Name" maxlength=50 type="text" class="txt" onclick="selectName()" readonly="readonly" datacol="yes" err="姓名" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>部门：</th>
+            <td class='formValue'>
+                <input id="DepartName" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>工号：</th>
+            <td class='formValue'>
+                <input id="Code" maxlength=50 type="text" class="txt" readonly="readonly" />
+            </td>
+            <th class='formTitle '>发证日期：</th>
+            <td class='formValue'>
+                <input id="FZTime" maxlength=50 type="text" class="txt" value="@LeaRun.Utilities.DateTimeHelper.GetToday()" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>有效期(月)：</th>
+            <td class='formValue'>
+                <select id="YXQ" type="text" class="txt">
+                    <option value="">==请选择==</option>
+                    <option value="一">一</option>
+                    <option value="二">二</option>
+                    <option value="三">三</option>
+                    <option value="四">四</option>
+                    <option value="五">五</option>
+                    <option value="六">六</option>
+                </select>
+
+            </td>
+
+        </tr>
+
+        <tr>
+            <th class='formTitle '>类型：</th>
+            <td class='formValue'>
+                <select id="LX" name="LX" type="text" class="txt" onchange="bins()">
+                    <option>CW</option>
+                    <option>SWA</option>
+                </select>
+            </td>
+            <th class='formTitle '>可操作设备：</th>
+            @*<td class='formValue'>
+                <select id="CZSB" name="CZSB" class="selectpicker show-tick form-control" multiple data-live-search="false"></select>
+
+            </td>*@
+            <td class='formValue'>
+                <input id="CZSB" name="CZSB" maxlength=800 type="text" class="txt" readonly="readonly"  onclick="selectSubject()" />
+
+            </td>
+          
+        </tr>
+        <tr>
+            <th class='formTitle '>评定等级：</th>
+            <td class='formValue'>
+                <select id="PDDJ" type="text" class="txt">
+                    <option value="">==请选择==</option>
+                    <option value="低">低</option>
+                    <option value="中">中</option>
+                    <option value="高">高</option>
+                </select>
+            </td>
+            <th class='formTitle '>证书编号：</th>
+            <td class='formValue'>
+                <input id="ZSBH" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+    </table>
+</form>

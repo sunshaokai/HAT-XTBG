@@ -1,0 +1,141 @@
+@{
+    ViewBag.Title = "OA_weeklyGL[OA_weeklyGL]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        AjaxJson("/OA/OA_weeklyGL/UserPost", {k:"0"}, function (data) {
+            $("#DepartmentName").empty();
+            for (var i = 0; i < data.rows.length; i++) {
+                $("#DepartmentName").append("<option>" + data.rows[i].code + "</option>");
+            }
+        });
+        uploadify();
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_weeklyGL/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+                //附件显示
+                GetFileForm(KeyValue);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_weeklyGL/NewSubSubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            if (KeyValue == "") {
+                KeyValue = data.Code;
+            }
+            SaveFile(KeyValue);
+            Email(KeyValue);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function Email(KeyValue)
+    {
+        AjaxJson("/OA/OA_weeklyGL/Email", { KeyValue: KeyValue }, function (data) {
+        
+        });
+    }
+    function CallbackSetUser(Data) {
+        if (!VarExists(address, Data.Apn)) {
+            address += Data.Apn + ',';
+            $("#Weekly").append('<a onclick="RemoveAddresseeArray(\'' + Data.Apn + '\');$(this).remove()" id="' + Data.Apn + '" >' + Data.Apn + ';</a>');
+        }
+    }
+    //删除功能待优化
+    function RemoveAddresseeArray(id) {
+        if (VarExists(address, id)) {
+            address = address.replace(id + ',', '');
+        }
+    }
+
+    function VarExists(address, id) {
+        if (address.indexOf(id) > -1) {
+            return true;
+        } else {
+            return false;
+        }
+
+    }
+    function funccc() {
+        var getDate = getMonthWeek($dp.cal.getP('y'), $dp.cal.getP('M'), $dp.cal.getP('d'));
+        $dp.$('Week').value = getDate.getYear + '年' + getDate.getMonth + "月第" + getDate.getWeek + "周";
+    }
+    var getMonthWeek = function (a, b, c) {
+        /**
+        * a = d = 当前日期
+        * b = 6 - w = 当前周的还有几天过完(不算今天)
+        * a + b 的和在除以7 就是当天是当前月份的第几周
+        */
+        var date = new Date(a, parseInt(b) - 1, c),
+            w = date.getDay(),
+            d = date.getDate();
+        if (w == 0) {
+            w = 7;
+        }
+        var config = {
+            getMonth: date.getMonth() + 1,
+            getYear: date.getFullYear(),
+            getWeek: Math.ceil((d + 6 - w) / 7),
+        }
+        return config;
+    };
+ 
+</script>
+<!-- 百度编辑器 -->
+<link href="~/Content/Scripts/ueditor/themes/iframe.css" rel="stylesheet" />
+
+<script src="~/Content/Scripts/ueditor/ueditor.config.js"></script>
+<script src="~/Content/Scripts/ueditor/ueditor.all.js"></script>
+@*<script src="~/Content/Scripts/ueditor/ueditor.all.min.js"></script>*@
+
+<!--编辑器组件start-->
+@*<script src="~/Content/Scripts/ckeditor/ckeditor.js"></script>*@
+<!--编辑器组件endt-->
+<!--选择颜色组件start-->
+<link href="~/Content/Scripts/cxColor/css/jquery.cxcolor.css" rel="stylesheet" />
+<script src="~/Content/Scripts/cxColor/js/jquery.cxcolor.js"></script>
+<!--选择颜色组件end-->
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>部门：</th>
+            <td class='formValue'>
+                <select id="DepartmentName" maxlength=50 type="text" class="txt"  ></select>
+            </td>
+            <th class='formTitle '>第几周：</th>
+            <td class='formValue'>
+                <input id="Week" type="text" class="txt" value="@LeaRun.Utilities.DateTimeHelper.GetWeekNumInMonth()" onclick="WdatePicker({ isShowWeek: true, isShowClear: false , readOnly: true,  onpicked: funccc, errDealMode: 3 })" readonly="readonly"/>
+            </td>
+        </tr>
+      
+        <tr>
+            <td colspan="3">
+                <div style="height: 29px; padding-top: 3px;">
+                    <label style="float: left; padding: 4px;">周报上传：</label>
+                    <div style="float: left;">
+                        <input id="uploadify" name="uploadify" type="file" />
+                    </div>
+                </div>
+                <div id="FileUpList" style="padding-left: 60px;">
+                </div>
+            </td>
+        </tr>
+    </table>
+</form>
+

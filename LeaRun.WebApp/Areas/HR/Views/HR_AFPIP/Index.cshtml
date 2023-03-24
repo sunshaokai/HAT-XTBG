@@ -1,0 +1,294 @@
+@{
+    ViewBag.Title = "HR_AFPIP[HR_AFPIP]";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/HR/HR_AFPIP/GridPageJsonNew")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '申请职位', name: 'position', index: 'position', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '填表日期', name: 'tdate', index: 'tdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '姓名', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
+                    { label: '性别', name: 'sex', index: 'sex', width: 0, align: 'left', sortable: true },
+                    {
+                        label: '出身年月', name: 'darebirth', index: 'darebirth', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '联系电话', name: 'contactnumber', index: 'contactnumber', width: 0, align: 'left', sortable: true },
+                    { label: '民族', name: 'nation', index: 'nation', width: 0, align: 'left', sortable: true },
+                    { label: '籍贯', name: 'nativeplace', index: 'nativeplace', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '婚姻状况', name: 'maritalstatus', index: 'maritalstatus', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '子女状况', name: 'childrenstatus', index: 'childrenstatus', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '1年内婚育计划', name: 'marriageplan', index: 'marriageplan', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '健康状况', name: 'health', index: 'health', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '工作鞋尺码', name: 'shoesize', index: 'shoesize', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: 'E-mail', name: 'email', index: 'email', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '身份证号码', name: 'cardid', index: 'cardid', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '现居住地址', name: 'presentaddress', index: 'presentaddress', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '户籍地址', name: 'permanentaddress', index: 'permanentaddress', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '目前薪酬', name: 'currentsalary', index: 'currentsalary', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '期望薪酬', name: 'expectedsalary', index: 'expectedsalary', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '最快到岗日期', name: 'arrivaldate', index: 'arrivaldate', width: 0, align: 'left', sortable: true, hidden: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+                    { label: '配偶或亲朋是否受雇于本公司', name: 'family', index: 'family', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '能否出差', name: 'business', index: 'business', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '能否加班', name: 'workovertime', index: 'workovertime', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '能否接受工作调动', name: 'jobtransfer', index: 'jobtransfer', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '英文等级', name: 'englishclass', index: 'englishclass', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '计算机水平', name: 'computerlevel', index: 'computerlevel', width: 0, align: 'left', sortable: true, hidden: true },
+
+                     { label: '是否同意背调', name: 'backmessage', index: 'backmessage', width: 0, align: 'left', sortable: true, hidden: true },
+                  { label: '您获取应聘信息的途径', name: 'theapplication', index: 'theapplication', width: 0, align: 'left', sortable: true, hidden: true },
+                    { label: '填表人签字', name: 'signature', index: 'signature', width: 0, align: 'left', sortable: true },
+                     { label: '部门主管', name: 'zgxm', index: 'zgxm', width: 0, align: 'left', sortable: true, hidden: true },
+                    {
+                        label: '日期', name: 'sdate', index: 'sdate', width: 0, align: 'left', sortable: true, hidden: true, formatter: function (cellvalue, options, rowObject) {
+                            return formatDate(cellvalue, 'yyyy-MM-dd');
+                        }
+                    },
+            { label: 'mspjid', name: 'mspjid', index: 'mspjid', width: 0, align: 'left', sortable: true, hidden: true },
+ {
+     label: '人事面试', name: 'rsms', index: 'rsms', width: 0, align: '', sortable: true,
+     formatter: function (cellvalue, options, rowObject) {
+         if (cellvalue == 0)
+             return "<font color='red'>未审核</font>";
+         else if (cellvalue == 1)
+             return "<font color='blue'>通过</font>";
+         else if (cellvalue == 2)
+             return "<font color='blue'>已拒绝</font>";
+         else
+             return "<font >未面试</font>";
+     }
+ },
+                  {
+                      label: '部门主管面试', name: 'zgms', index: 'zgms', width: 0, align: '', sortable: true,
+                      formatter: function (cellvalue, options, rowObject) {
+                          if (cellvalue == 0)
+                              return "<font color='red'>未审核</font>";
+                          else if (cellvalue == 1)
+                              return "<font color='blue'>通过</font>";
+                          else if (cellvalue == 2)
+                              return "<font color='blue'>已拒绝</font>";
+                          else
+                              return "<font >未面试</font>";
+                      }
+                  },
+                   {
+                       label: '复试', name: 'fsms', index: 'fsms', width: 0, align: '', sortable: true,
+                       formatter: function (cellvalue, options, rowObject) {
+                           if (cellvalue == 0)
+                               return "<font color='red'>未审核</font>";
+                           else if (cellvalue == 1)
+                               return "<font color='blue'>通过</font>";
+                           else if (cellvalue == 2)
+                               return "<font color='blue'>已拒绝</font>";
+                           else if (cellvalue == 4)
+                               return "<font color='blue'>无需复试</font>";
+                           else
+                               return "<font color='red'>未面试</font>";
+                       }
+                   },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                btn_detail();
+            }
+        });
+    }
+
+    //新增
+    function btn_add() {
+        var url = "/HR/HR_AFPIP/FormNew";
+        FullDialog(url, "Form", "新增", function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+   //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_AFPIP/FormNew?KeyValue=" + KeyValue;
+            FullDialog(url, "FormNew", "编辑", 1500, 1000, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/HR/HR_AFPIP/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_AFPIP/Detail?KeyValue=" + KeyValue;
+            FullDialog(url, "Detail", "明细", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+    //人事面试
+    function btn_edit1() {
+        debugger
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var name = GetJqGridRowValue("#gridTable", "name");
+        var position = GetJqGridRowValue("#gridTable", "position");
+        var bmzg = GetJqGridRowValue("#gridTable", "zgxm");
+        var mspjid = GetJqGridRowValue("#gridTable", "mspjid");
+        if (IsChecked(KeyValue)) {
+            if (mspjid != "") {
+                KeyValue = mspjid;
+            }
+            if (bmzg != null && bmzg != "") {
+                var url = "/HR/HR_AFPIP/RSForm?KeyValue=" + KeyValue + "&name=" + escape(name) + "&position=" + escape(position);
+                FullDialog(url, "RSForm", "人事面试", function (iframe) {
+                    iframe.AcceptClick();
+                });
+            }
+            else {
+                alertDialog("未选择部门主管", 0);
+                return;
+            }
+        }
+    }
+    //主管面试
+    function btn_edit2() {
+        var bmzg = GetJqGridRowValue("#gridTable", "zgxm");
+        var Rsms = GetJqGridRowValue("#gridTable", "rsms");
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var mspjid = GetJqGridRowValue("#gridTable", "mspjid");
+        if (IsChecked(KeyValue)) {
+            if (mspjid != "") {
+                KeyValue = mspjid;
+            }
+            if (Rsms != "<font>未面试</font>") {
+                var url = "/HR/HR_AFPIP/ZGForm?KeyValue=" + KeyValue;
+                FullDialog(url, "ZGForm", "主管面试", function (iframe) {
+                    iframe.AcceptClick();
+                });
+            }
+            else {
+                alertDialog("请先选择人事评价", 0);
+                return;
+            }
+
+        }
+    }
+    //选择复试人员
+    function btn_edit4() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_AFPIP/XZRYForm?KeyValue=" + KeyValue;
+            FullDialog(url, "Form", "选择复试人员", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //是否复试 - 否
+    function btn_edit6() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        AjaxJson("/HR/HR_AFPIP/Noexamination", { KeyValue: KeyValue }, function (data) {
+        });
+    }
+    //选择部门主管
+    function btn_edit5() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/HR/HR_AFPIP/XZZGForm?KeyValue=" + KeyValue;
+            FullDialog(url, "XZZGForm", "选择部门主管", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //复试
+    function btn_edit3() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        var mspjid = GetJqGridRowValue("#gridTable", "mspjid");
+        if (IsChecked(KeyValue)) {
+            if (mspjid != "") {
+                KeyValue = mspjid;
+            }
+            var url = "/HR/HR_AFPIP/FSForm?KeyValue=" + KeyValue;
+            FullDialog(url, "FSForm", "复试", function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+    //搜索
+    function btn_Search() {
+        var keywords = $("#keywords").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/HR/HR_AFPIP/GridPageJsonNew")?keywords=" + keywords, page: 1
+        }).trigger('reloadGrid');
+    }
+    //导出Excel
+    function btn_derive() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsDelData(KeyValue)) {
+            var url = '/HR/HR_AFPIP/export?KeyValue=' + KeyValue;
+            location.href = url;
+        }
+    }
+</script>
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-9">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-3">
+                    <div class="input-group">
+                        <input id="keywords" type="text" class="form-control" placeholder="关键字">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="搜索">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:70px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

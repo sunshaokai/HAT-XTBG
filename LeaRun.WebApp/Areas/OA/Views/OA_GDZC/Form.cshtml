@@ -1,0 +1,191 @@
+@{
+    ViewBag.Title = "OA_GDZC[固定资产]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#computertype", "电脑类型", "==请选择==");
+        BindDropItem("#os", "操作系统", "==请选择==");
+        BindDropItem("#health", "电脑健康状况", "==请选择==");
+
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_GDZC/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['tobuytime'] = formatDate(data['tobuytime'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/OA_GDZC/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+
+    function selectName(uid, uname, code, departmentid, departmentname, departmentcode, postname, mobile) {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?IdControl=" + uid + "&NameControl=" + uname + "&FrameName=Form&CodeControl=" + code + "&DepartmentIdControl=" + departmentid + "&DepartmentNameControl=" + departmentname + "&DepartmentCodeControl=" + departmentcode + "&PostNameControl=" + postname + "&MobileControl=" + mobile;
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>资产编号：</th>
+            <td class='formValue'>
+                <input id="assetnumber" maxlength=50 type="text" class="txt" />
+            </td>
+            <th class='formTitle required'>电脑类型：</th>
+            <td class='formValue'>
+                <select id="computertype" class="txt" datacol="yes" err="电脑类型" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>计算机名：</th>
+            <td class='formValue'>
+                <input id="pcname" maxlength=50 type="text" class="txt" datacol="yes" err="计算机名" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle '>服务编号：</th>
+            <td class='formValue'>
+                <input id="servicenumber" maxlength=50 type="text" class="txt" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>快速服务代码：</th>
+            <td class='formValue'>
+                <input id="quickservice" maxlength=50 type="text" class="txt" />
+            </td>
+
+            <th class='formTitle required'>型号：</th>
+            <td class='formValue'>
+                <input id="version" maxlength=50 type="text" class="txt" datacol="yes" err="型号" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>处理器：</th>
+            <td class='formValue'>
+                <input id="processor" maxlength=50 type="text" class="txt" datacol="yes" err="处理器" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>内存：</th>
+            <td class='formValue'>
+                <input id="memory" maxlength=9 type="text" class="txt" datacol="yes" err="内存" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>硬盘：</th>
+            <td class='formValue'>
+                <input id="harddisk" maxlength=50 type="text" class="txt" datacol="yes" err="硬盘" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>操作系统：</th>
+            <td class='formValue'>
+                <select id="os" class="txt" datacol="yes" err="操作系统" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>office软件：</th>
+            <td class='formValue'>
+                <input id="officesoftware" maxlength=50 type="text" class="txt" datacol="yes" err="office软件" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>购入年月：</th>
+            <td class='formValue'>
+                <input id="tobuytime" type="text" readonly="readonly" class="txt Wdate" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" datacol="yes" err="购入年月" checkexpession="NotNull">
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>保管人：</th>
+            <td class='formValue'>
+                <input id="keeperid" hidden="hidden" />
+                <input id="keeper" maxlength=50 type="text" class="txt" style="width:80%"  />
+           <input id="btnBgr" type="button" onclick="selectName('keeperid', 'keeper', '', 'userdepartmentid', 'userdepartment')" value="选择" />
+             </td>
+            <th class='formTitle '>使用部门：</th>
+            <td class='formValue'>
+                <input id="userdepartmentid" hidden="hidden" />
+                <input id="userdepartment" maxlength=50 type="text" class="txt" readonly="readonly"/>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>专用备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="dedicatedcomment" maxlength=200 style="height:100px;" class="txt"></textarea>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>最后使用人：</th>
+            <td class='formValue'>
+                <input id="finaluserid" hidden="hidden"/>
+                <input id="finaluser" maxlength=50 type="text" class="txt" style="width:80%"/>
+                <input id="btnZhsyr" type="button" onclick="selectName('finaluserid', 'finaluser')" value="选择" />
+             </td>
+            <th class="formTitle"></th>
+            <td class="formValue">
+                <span class="item">
+                    <input type="checkbox" name="checkbox" checked="checked" id="accessauthority" />
+                    <label for="accessauthority">上网权限</label>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>寿命（H）：</th>
+            <td class='formValue'>
+                <input id="sm" maxlength=50 type="text" class="txt" datacol="yes" err="寿命" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'></th>
+            <td class='formValue'>
+                <span class="item">
+                    <input type="checkbox" name="checkbox" id="isBf" />
+                    <label for="isBf">是否报废</label>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>显示器型号：</th>
+            <td class='formValue'>
+                <input id="displaymodel" maxlength=50 type="text" class="txt"  />
+            </td>
+
+            <th class='formTitle'>显示器序列号：</th>
+            <td class='formValue'>
+                <input id="displaynumber" maxlength=50 type="text" class="txt"  />
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle'>屏幕尺寸：</th>
+            <td class='formValue'>
+                <input id="displaysize" maxlength=50 type="text" class="txt"  />
+            </td>
+
+            <th >健康状况</th>
+            <td class='formValue'>
+                <select id="health" class="txt" datacol="yes" err="健康状况" checkexpession="NotNull"></select>
+            </td>
+
+        </tr>
+        <tr>
+            <th class='formTitle' >备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="comment" maxlength=200 value=" "  style="height:100px;" class="txt"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

@@ -1,0 +1,99 @@
+﻿@{
+    ViewBag.Title = "公文列表";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        $("#gridTable").parents("body").css("background", "#fff");
+        GetGrid();
+        $(window).resize(function () {
+            $("#gridTable").setGridWidth($(window).width());
+            $("#gridTable").setGridHeight($(window).height() - 40);
+        });
+    })
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/CommonModule/DeskTop/GetSFWFileList")?KeyValue=" + GetQuery('KeyValue'),
+            datatype: "json",
+            height: $(window).height() - 40,
+            autowidth: true,
+            colModel: [
+                { label: '主键', name: 'uploadguid', index: 'uploadguid', hidden: true },
+                { label: '后缀名', name: 'fileexts', index: 'fileexts', hidden: true },
+                {
+                    label: '文件名', name: 'filename', index: 'filename', width: 200, align: '',
+                    formatter: function (cellvalue, options, rowObject) {
+                        return "<div style=''><img style='padding-bottom:3px;padding-right:2px;' src='/Content/Images/Icon16/file_extension_" + rowObject.fileexts + ".png' />" + cellvalue + "</div>";
+                    }
+                },
+                {
+                    label: '大小', name: 'filesize', index: 'filesize', width: 80, align: '',
+                    formatter: function (cellvalue, options, rowObject) {
+                        return CountFileSize(cellvalue);
+                    }
+                },
+                {
+                    label: '上传时间', name: 'rdt', index: 'rdt', width: 100, align: '', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    }
+                },
+                { label: '上传人', name: 'recname', index: 'recname', width: 100, align: '', sortable: true },
+                @*{
+                    label: '下载', name: 'filefullname', index: 'filefullname', align: '', width: 50, sortable: false,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return "<a href=\"#\" onclick=\"btn_download('" + cellvalue + "','" + rowObject.filename + "')\"><img src='@Url.Content("~/Content/Images/Icon16/inbox_download.png")' /></a>";
+                    }
+                }*@
+                {
+                    label: '下载', name: 'mypk', index: 'mypk', align: '', width: 50, sortable: false,
+                    formatter: function (cellvalue, options, rowObject) {
+                        return "<a href=\"#\" onclick=\"btn_download('" + cellvalue + "')\"><img src='@Url.Content("~/Content/Images/Icon16/inbox_download.png")' /></a>";
+                    }
+                }
+            ],
+            //pager: "#gridPager",
+            shrinkToFit: true,
+            rownumbers: true,
+            gridview: true,
+            ondblClickRow: function (rowid, iRow, iCol, e) {
+                //btn_detail();
+            }
+        });
+    }
+
+    //计算文件大小函数(保留两位小数),Size为KB
+    function CountFileSize(Size) {
+        var m_strSize = "";
+        var FactSize = 0;
+        FactSize = Size;
+        if (FactSize < 1024.00)
+            m_strSize = FactSize.toFixed(2) + " KB";
+        else if (FactSize >= 1024.00 && FactSize < 1048576)
+            m_strSize = (FactSize / 1024.00).toFixed(2) + " MB";
+        else if (FactSize >= 1048576 && FactSize < 1073741824)
+            m_strSize = (FactSize / 1024.00 / 1024.00).toFixed(2) + " GB";
+        return m_strSize;
+    }
+
+    //下载
+    //function btn_download(filepath, filename) {
+    //    if (IsChecked(filepath)) {
+    //        var url = '/CommonModule/DeskTop/Download?filename=' + filename + '&filepath=' + filepath;//filepath 路径不能直接传递，"/"
+    //        location.href = url;
+    //    }
+    //}
+    function btn_download(mypk) {
+        if (IsChecked(mypk)) {
+            var url = '/CommonModule/DeskTop/Download?KeyValue=' + mypk;
+            location.href = url;
+        }
+    }
+
+</script>
+<div class="layoutPanel layout-center">
+    <div id="grid_List">
+        <table id="gridTable"></table>
+    </div>
+</div>
+

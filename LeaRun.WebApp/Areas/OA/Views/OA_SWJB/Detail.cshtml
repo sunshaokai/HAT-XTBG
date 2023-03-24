@@ -1,0 +1,356 @@
+@{
+    ViewBag.Title = "OA_SWJB[事务交办]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+        //systole();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_SWJB/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                $("#Content").html(data["jbnr"]);
+                data['jbsj'] = formatDate(data['jbsj'], 'yyyy-MM-dd  hh:mm:ss');
+                data['jssj'] = formatDate(data['jssj'], 'yyyy-MM-dd  hh:mm:ss');
+                //$("#Content table").attr("style", "border:1px");
+                $("#Content").attr("style", "border:1px");
+                //data["Apn"] = data["Apn"].substring(0, data["Apn"].length - 1);
+                SetWebLable(data);
+                swfknr(GetQuery('KeyValue'));
+                GetFile(KeyValue);
+                //systole();
+            });
+        }
+    }
+    function swfknr(swfkid) {
+        AjaxJson("/OA/OA_SWJB/SetSWFKNR", { swjbid: swfkid }, function (data) {
+            var html = "";
+            var arr = new Array();
+            var index =0;
+            for (var i = 0; i < data.rows.length; i++) {
+                var bTime = formatDate(data.rows[i].swkssj, 'hh:mm:ss');
+                var eTime = formatDate(data.rows[i].swfksj, 'hh:mm:ss');
+                //写入第一条数据
+                if (i != 0) {
+                    //如果和上一次不是同一天
+                    if (data.rows[i].swkssj.substring(0, 10) != data.rows[i - 1].swkssj.substring(0, 10)) {
+                        index++;
+                        arr[index] = "<h2 class=\"first\" style=\"position: relative;\"><a>" + formatDate(data.rows[i].swkssj, 'MM-dd') + "</a></h2>"
+                        arr[index] = arr[index] + "<li class=\"green\"><h3>开始:" + bTime + "<span>结束:" + eTime + "</span></h3><dl><dt>" + (data.rows[i].swfknr == null ? '未填写' : data.rows[i].swfknr) + "</dt></dl></li>";
+                    } else {
+                        arr[index] = arr[index] + "<li class=\"green\"><h3>开始:" + bTime + "<span>结束:" + eTime + "</span></h3><dl><dt>" + (data.rows[i].swfknr == null ? '未填写' : data.rows[i].swfknr) + "</dt></dl></li>";
+                    }
+                }
+
+                if (i == 0) {
+                    //写入首条数据
+                    arr[index] = "<h2 class=\"first\" style=\"position: relative;\"><a>" + formatDate(data.rows[i].swkssj, 'MM-dd') + "</a><img src=\"/Content/Images/title_gzjb_1.jpg\"></h2>"
+                    arr[index] = arr[index] + "<li class=\"green\"><h3>开始:" + bTime + "<span>结束:" + eTime + "</span></h3><dl><dt>" + (data.rows[i].swfknr == null ? '未填写' : data.rows[i].swfknr) + "</dt></dl></li>";
+                    
+                }
+            }
+
+            for (var i = 0; i <= index; i++) {
+                $("#timeli").append("<div class=\"history-date\"><ul>" + arr[i] + "</ul></div>");
+            }
+            /*
+            var strTr = "";
+            strTr += "<tr><th class='formValue '>开始时间</th><th class='formValue '>结束时间</th><th class='formValue' colspan='2'>反馈内容</th></tr>";
+            for (var x in data.rows) {
+                strTr += "<tr><th class='formValue '>" + formatDate(data.rows[x].swkssj, 'yy-MM-dd  hh:mm:ss') + "</th><th class='formValue '>" + formatDate(data.rows[x].swfksj, 'yy-MM-dd  hh:mm:ss') + "</th><td class='formValue' colspan='2'>" + (data.rows[x].swfknr == null ? '未填写' : data.rows[x].swfknr) + "</td></tr>";
+            }
+            $("#tableid").append(strTr);*/
+        });
+    }
+
+
+
+    /*
+    function systole() {
+        if (!$(".history").length) {
+            return;
+        }
+        var $warpEle = $(".history-date"),
+            $targetA = $warpEle.find("h2 a,ul li dl dt a"), //主日期
+            parentH,
+            eleTop = [];
+
+        //parentH = $warpEle.parent().height();
+        //$warpEle.parent().css({ "height": 59 });
+        /*
+        setTimeout(function () {
+
+            $warpEle.find("ul").children(":not('h2:first')").each(function (idx) {
+                eleTop.push($(this).position().top);
+                $(this).css({ "margin-top": -eleTop[idx] }).children().hide();
+            }).animate({ "margin-top": 0 }, 1600).children().fadeIn();
+
+            $warpEle.parent().animate({ "height": parentH }, 2600);
+
+            $warpEle.find("ul").children(":not('h2:first')").addClass("bounceInDown").css({ "-webkit-animation-duration": "2s", "-webkit-animation-delay": "0", "-webkit-animation-timing-function": "ease", "-webkit-animation-fill-mode": "both" }).end().children("h2").css({ "position": "relative" });
+
+        }, 600);
+        
+        $targetA.click(function () {
+            $(this).parent().css({ "position": "relative" });
+            $(this).parent().siblings().slideToggle();
+            $warpEle.parent().removeAttr("style");
+            return false;
+        });
+    };
+    */
+
+</script>
+<style>
+    .history-date ul h2 a{
+        font-size:25px;
+    }
+
+    .form .formTitle {
+        width:115px
+    }
+
+
+/* 代码整理：懒人之家 lanrenzhijia.com */
+* {
+	margin:0;
+	padding:0;
+	list-style-type:none;
+}
+a, img {
+	border:0;
+}
+body {
+	font:12px/180% Arial, Helvetica, sans-serif, "新宋体";
+}
+.demo {
+	width:960px;
+	margin:15px auto 0 auto;
+}
+/*history*/
+    .history {
+        background: url(../../../../Content/Images/line04.gif) repeat-y 187px 0;
+        overflow: hidden;
+        position: relative;
+    }
+.history-date {
+	overflow:hidden;
+	position:relative;
+}
+.history-date h2 {
+	background:#fff url(../../../../Content/Images/icon06.gif) no-repeat 158px 0;
+	height:59px;
+	font-size:25px;
+	font-family:微软雅黑;
+	font-weight:normal;
+	padding-left:45px;
+	margin-bottom:74px;
+}
+.history-date h2.first {
+	position:absolute;
+	left:0;
+	top:0;
+	width:935px;
+	z-index:99;
+}
+.history-date h2 a {
+	color:#00bbff;
+	display:inline-block;
+*display:inline;
+	zoom:1;
+	background:url(../../../../Content/Images/icon08.gif) no-repeat right 50%;
+	padding-right:17px;
+	margin:21px 97px 0 0;
+}
+.history-date h2 a:hover {
+	text-decoration:none;
+}
+.history-date h2 img {
+	vertical-align:-5px;
+}
+.history-date h2.date02 {
+	background:none;
+}
+.history-date ul li {
+	background:url(../../../../Content/Images/line04.gif) no-repeat 180px 0;
+	padding-bottom:50px;
+	zoom:1;
+}
+.history-date ul li.last {
+	padding-bottom:0;
+}
+.history-date ul li:after {
+	content:" ";
+	display:block;
+	height:0;
+	clear:both;
+	visibility:hidden;
+}
+.history-date ul li h3 {
+	float:left;
+	width:168px;
+	text-align:right;
+	padding-right:19px;
+	color:#c3c3c3;
+	font:normal 18px/16px Arial;
+}
+.history-date ul li h3 span {
+	display:block;
+	color:#d0d0d0;
+	font-size:12px;
+}
+.history-date ul li dl {
+	float:left;
+	padding-left:41px;
+	margin-top:-5px;
+	font-family:微软雅黑;
+}
+.history-date ul li dl dt {
+	font:16px 微软雅黑;
+	color:#737373;
+}
+.history-date ul li dl dt span {
+	display:block;
+	color:#787878;
+	font-size:12px;
+}
+.history-date ul li.green h3 {
+	color:#1db702;
+}
+.history-date ul li.green h3 span {
+	color:#a8dda3;
+}
+.history-date ul li.green dl {
+	margin-top:-8px;
+}
+.history-date ul li.green dl dt {
+	font-size:16px;
+	line-height:28px;
+}
+.history-date ul li.green dl dt a {
+	display:inline-block;
+*display:inline;
+	zoom:1;
+	overflow:hidden;
+	vertical-align:middle;
+	margin-left:12px;
+}
+.history-date ul li.green dl dd {
+	padding-top:20px;
+	display:none;
+}
+.history-date ul li.green dl dd img {
+	float:left;
+}
+.history-date ul li.green dl dd p {
+	overflow:hidden;
+	zoom:1;
+	line-height:21px;
+	color:#787878;
+}
+.history-date h2.first .more-history {
+	font-size:16px;
+	background:transparent;
+	margin-left:30px;
+}
+.history-date h2.first .more-history:hover {
+	text-decoration:underline;
+}
+*body .history-date ul li dl dt {
+	_font-size:12px!important;
+	_font-weight:bold;
+}
+*body .history-date ul li dl dt span {
+	_font-weight:normal!important;
+}
+*body .history-date ul li.green dl dt a {
+	_background:transparent!important;
+*background:transparent!important;
+*font-size:12px!important;
+	_font-weight:normal!important;
+}
+
+</style>
+<form id="form1" style="margin: 1px">
+    <table class="form" id="tableid">
+        <tr>
+            <th class='formTitle required'>交办人姓名：</th>
+            <td class='formValue'  colspan="3">
+                <label id="username" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>需求发起人：</th>
+            <td class='formValue' colspan="3">
+                <label id="xqrname" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>事务标题：</th>
+            <td class='formValue' colspan="3">
+                <label id="title" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>预期时间（Minutes）：</th>
+            <td class='formValue'>
+                <label id="yqsj" />
+            </td>
+            <th class='formTitle required'>交期：</th>
+            <td class='formValue'>
+                <label id="jssj" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>紧急程度：</th>
+            <td class='formValue' colspan="2">
+                <label id="jjcd" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>事务状态：</th>
+            <td class='formValue' colspan="3">
+                <label id="state" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle required'>开发单号：</th>
+            <td class='formValue' colspan="3">
+                <label id="Apn" />
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">
+                <div>
+                    <table border="0" cellspacing="0" style="height: 20px; width: 100%">
+                        <tr>
+                            <th class='formTitle '>附件：</th>
+                            <td>
+                                <div id="FileUpList"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>任务内容：</th>
+            <td class='formValue' colspan="3">
+                <div id="Content" style="padding: 5px;margin: 5px">
+                    1.内容
+                </div>
+            </td>
+        </tr>
+        <tr><td colspan="4" style="color:white;padding-left:10px; background-color:burlywood" >处理人信息反馈</td></tr>
+    </table>
+   
+    <div class="demo">
+        <div class="history" id="timeli">
+        </div>
+    </div>
+    
+
+</form>

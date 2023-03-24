@@ -1,0 +1,112 @@
+﻿@{
+    ViewBag.Title = "WIPAdd";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');
+    $(function () {
+        InitControl();
+    });
+
+    function InitControl() {
+        BindDropItem("#产品类型", "效率资源分类", "==请选择==");
+
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/OA_PMCSCPG/SetFormMainWip", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["生产计划ID"] = KeyValue;
+
+        AjaxJson("/OA/OA_PMCSCPG/SubmitFormWIPF?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+
+
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+
+            <th class='formTitle required'>产品类型：</th>
+            <td class='formValue' colspan="3">
+                <select id="产品类型" class="txtselect" datacol="yes" err="产品类型" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>产品型号：</th>
+            <td class='formValue'>
+                <input id="产品型号" maxlength=50 type="text" class="txt" datacol="yes" err="产品型号" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>工单号：</th>
+            <td class='formValue'>
+                <input id="工单号" maxlength=10 type="text" class="txt" datacol="yes" err="工单号" checkexpession="NotNull" />
+            </td>
+
+        </tr>
+
+        <tr>
+
+            <th class='formTitle required'>工序：</th>
+            <td class='formValue'>
+                <input id="工序" maxlength=10 type="text" class="txt" datacol="yes" err="工序" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>工单总量：</th>
+            <td class='formValue'>
+                <input id="工单总量" maxlength=10 type="text" class="txt" datacol="yes" err="工单总量" checkexpession="NotNull" />
+            </td>
+
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>每盘数量：</th>
+            <td class='formValue'>
+                <input id="每盘数量" maxlength=10 type="text" class="txt" datacol="yes" err="每盘数量" checkexpession="NotNull" />
+            </td>
+
+            <th class='formTitle required'>（预算）耗损个数：</th>
+            <td class='formValue'>
+                <input id="耗损率" maxlength=10 type="text" class="txt" datacol="yes" err="耗损率" value="0" checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+
+            <th class='formTitle required'>需要切割棒料（根）：</th>
+            <td class='formValue'>
+                <input id="切割棒料" maxlength=10 type="text" class="txt" datacol="yes" err="需要切割棒料" value="0" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>批次号：</th>
+            <td class='formValue'>
+                <input id="pch" maxlength=10 type="text" class="txt" datacol="yes" err="pch" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>备注：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="备注" maxlength=500 type="text" style="height:50px" class="txt" datacol="yes" err="备注"></textarea>
+            </td>
+        </tr>
+        <tr style="display:none">
+            <th class='formTitle'>WIP旧库存：</th>
+            <td class='formValue' colspan="3">
+                <textarea id="旧库存" maxlength=500 type="text" style="height:50px" class="txt" datacol="yes" err="备注"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>

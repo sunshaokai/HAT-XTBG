@@ -1,0 +1,203 @@
+﻿@{
+    ViewBag.Title = "费用核算11";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+
+<script>
+    $(function () {
+        BindDropItemByJson();
+        GetGrid();
+        $(window).resize(jqGridHeight); tabiframeName();
+        var myDate = new Date();
+        $("#yearinput").val(myDate.getFullYear());
+        $("#monthinput").val(myDate.getMonth()+1);
+    })
+
+    function BindDropItemByJson()
+    {
+        BindDropItem("#aorb", "成本类别", "成本类别");
+        AjaxJson("/OA/OA_CostAccounting/GetCostAccountCategory", {}, function (DataJson) {
+            JsonBindDropByEntity("#Category", "请选择", DataJson);
+        });
+        AjaxJson("/OA/OA_CostAccounting/GetUserDepartCostCode", {}, function (DataJson) {
+            JsonBindDropByEntity("#CostCode", "请选择", DataJson);
+        });
+    }
+
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/OA/OA_CostAccounting/GridSearchJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                    { label: 'ID', name: 'id', index: 'id', width: 100, align: 'left', sortable: true, hidden: true },
+                    { label: '费用类别', name: 'category', index: 'category', width: 100, align: 'left', sortable: true },
+                    { label: '实际/预算', name: 'aorb', index: 'aorb', width: 100, align: 'left', sortable: true },
+                    { label: '一级科目代码', name: 'codelevela', index: 'codelevela', width: 100, align: 'left', sortable: true },
+                    { label: '二级科目代码', name: 'codelevelb', index: 'codeLevelb', width: 100, align: 'left', sortable: true },
+                    { label: '成本中心', name: 'costcenter', index: 'costcenter', width: 100, align: 'left', sortable: true },
+                    { label: '一级科目描述', name: 'desclevela', index: 'desclevela', width: 100, align: 'left', sortable: true },
+                    { label: '二级科目描述', name: 'desclevelb', index: 'desclevelb', width: 100, align: 'left', sortable: true },
+                    { label: '创建年份', name: 'yearmake', index: 'yearmake', width: 100, align: 'left', sortable: true },
+                    { label: '创建月份', name: 'mouthmake', index: 'mouthmake', width: 100, align: 'left', sortable: true },
+                    { label: '金额', name: 'amount', index: 'amount', width: 100, align: 'left', sortable: true },
+            ],
+            pager: "#gridPager",
+            viewrecords: true,
+            rowNum: 100,
+            rowList: [100, 150, 200, 250, 1000],
+            sortname: '',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
+        });
+    }
+
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+
+    }
+
+    //新增
+    function btn_add() {
+        var url = "/OA/OA_CostAccounting/Form"
+        openDialog(url, "Form", "新增", 770, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+
+    //编辑
+    function btn_edit() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_CostAccounting/Form?KeyValue=" + KeyValue;
+            openDialog(url, "Form", "编辑", 800, 500, function (iframe) {
+                iframe.AcceptClick();
+            });
+        }
+    }
+
+    //删除
+    function btn_delete() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ID");
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            delConfig('/OA/OA_CostAccounting/Delete', delparm, KeyValue.split(",").length);
+        }
+    }
+    //明细
+    function btn_detail() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "ID");
+        if (IsChecked(KeyValue)) {
+            var url = "/OA/OA_CostAccounting/Detail?KeyValue=" + KeyValue;
+            Dialog(url, "Detail", "明细", 1000, 600);
+        }
+    }
+
+    function btn_email() {
+        var yearinput = $("#yearinput").val();
+        var monthinput = $("#monthinput").val();
+        AjaxJson("/OA/OA_CostAccounting/Email", { yearinput: yearinput, monthinput: monthinput }, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+        });
+    }
+
+    //导入Excel
+    function btn_import() {
+        openDialog("/CommonModule/ExcelImport/ExcelImportDialog", "ExcelImportDialog", "用户信息导入", 800, 500, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    //导出Excel
+    function btn_dc() {
+        var yearinput = $("#yearinput").val();
+        var monthinput = $("#monthinput").val();
+        var Category = $("#Category").val();
+        var aorb = $("#aorb").val();
+        var CostCode = $("#CostCode").val();
+        window.location.href = "/OA/OA_CostAccounting/DcExcel?keywords=" + yearinput + "&Year=" + monthinput + "&playear=" + Category + "&WorkPlace=" + aorb;
+    }
+    function btn_search() {
+        var yearinput = $("#yearinput").val();
+        var monthinput = $("#monthinput").val();
+        var Category = $("#Category").val();
+        var aorb = $("#aorb").val();
+        var CostCode = $("#CostCode").val();
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/OA/OA_CostAccounting/GridSearchJson")?yearinput=" + yearinput + "&monthinput=" + monthinput + "&Category=" + Category + "&CostCode=" + CostCode + "&aorb=" + aorb, 
+        }).trigger('reloadGrid');
+    }
+
+    //批量删除
+    function btn_volumeDelete() {
+        var yearinput = $("#yearinput").val();
+        var monthinput = $("#monthinput").val();
+        confirmDialog("提示", "注：您确定要删除" + yearinput + "年" + monthinput + "月" + "的数据？", function (data) {
+            if (data) {
+                AjaxJson("/OA/OA_CostAccounting/VolumeDelete", { yearinput: yearinput, monthinput: monthinput }, function (data) {
+                    tipDialog(data.Message, 3, data.Code);
+                });
+                return;
+            }
+        });
+    }
+    //导出Excel
+    function Btn_Excel() {
+        var year = $("#yearinput").val();
+        var month = $("#monthinput").val();
+        window.location.href = "/OA/OA_CostAccounting/ExportExcel?year=" + year + "&month=" + month;
+    }
+</script>
+
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="btn-toolbar">
+                        @Html.Partial("_NewPartialButton")
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <select id="Category" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <select id="aorb" class="form-control"></select>
+                </div>
+                <div class="col-xs-2">
+                    <select id="CostCode" class="form-control"></select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-6">
+                    <div class="input-group">
+                        <span class="input-group-addon">年：</span>
+                        <input id="yearinput" type="text" class="form-control" placeholder="年">
+                    </div>
+                </div>
+                <div class="col-xs-6">
+                    <div class="input-group">
+                        <span class="input-group-addon">月：</span>
+                        <input id="monthinput" type="text" class="form-control" placeholder="月">
+                        <span class="input-group-btn">
+                            <button id="btnSearch" onclick="btn_search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:100px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

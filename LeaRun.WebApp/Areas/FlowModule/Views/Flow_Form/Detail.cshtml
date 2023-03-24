@@ -1,0 +1,203 @@
+@{
+    ViewBag.Title = "Flow_Form[Flow_Form]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FlowModule/Flow_Form/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>Id：</th>
+            <td class='formValue'>
+                <label id="Id" />
+            </td>
+            <th class='formTitle '>Name：</th>
+            <td class='formValue'>
+                <label id="Name" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>Remark：</th>
+            <td class='formValue'>
+                <label id="Remark" />
+            </td>
+            <th class='formTitle '>UsingDep：</th>
+            <td class='formValue'>
+                <label id="UsingDep" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>TypeId：</th>
+            <td class='formValue'>
+                <label id="TypeId" />
+            </td>
+            <th class='formTitle '>State：</th>
+            <td class='formValue'>
+                <label id="State" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>CreateTime：</th>
+            <td class='formValue'>
+                <label id="CreateTime" />
+            </td>
+            <th class='formTitle '>HtmlForm：</th>
+            <td class='formValue'>
+                <label id="HtmlForm" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>IsExternal：</th>
+            <td class='formValue'>
+                <label id="IsExternal" />
+            </td>
+            <th class='formTitle '>ExternalURL：</th>
+            <td class='formValue'>
+                <label id="ExternalURL" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrA：</th>
+            <td class='formValue'>
+                <label id="AttrA" />
+            </td>
+            <th class='formTitle '>AttrB：</th>
+            <td class='formValue'>
+                <label id="AttrB" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrC：</th>
+            <td class='formValue'>
+                <label id="AttrC" />
+            </td>
+            <th class='formTitle '>AttrD：</th>
+            <td class='formValue'>
+                <label id="AttrD" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrE：</th>
+            <td class='formValue'>
+                <label id="AttrE" />
+            </td>
+            <th class='formTitle '>AttrF：</th>
+            <td class='formValue'>
+                <label id="AttrF" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrG：</th>
+            <td class='formValue'>
+                <label id="AttrG" />
+            </td>
+            <th class='formTitle '>AttrH：</th>
+            <td class='formValue'>
+                <label id="AttrH" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrI：</th>
+            <td class='formValue'>
+                <label id="AttrI" />
+            </td>
+            <th class='formTitle '>AttrJ：</th>
+            <td class='formValue'>
+                <label id="AttrJ" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrK：</th>
+            <td class='formValue'>
+                <label id="AttrK" />
+            </td>
+            <th class='formTitle '>AttrL：</th>
+            <td class='formValue'>
+                <label id="AttrL" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrM：</th>
+            <td class='formValue'>
+                <label id="AttrM" />
+            </td>
+            <th class='formTitle '>AttrN：</th>
+            <td class='formValue'>
+                <label id="AttrN" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrO：</th>
+            <td class='formValue'>
+                <label id="AttrO" />
+            </td>
+            <th class='formTitle '>AttrP：</th>
+            <td class='formValue'>
+                <label id="AttrP" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrQ：</th>
+            <td class='formValue'>
+                <label id="AttrQ" />
+            </td>
+            <th class='formTitle '>AttrR：</th>
+            <td class='formValue'>
+                <label id="AttrR" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrS：</th>
+            <td class='formValue'>
+                <label id="AttrS" />
+            </td>
+            <th class='formTitle '>AttrT：</th>
+            <td class='formValue'>
+                <label id="AttrT" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrU：</th>
+            <td class='formValue'>
+                <label id="AttrU" />
+            </td>
+            <th class='formTitle '>AttrV：</th>
+            <td class='formValue'>
+                <label id="AttrV" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrW：</th>
+            <td class='formValue'>
+                <label id="AttrW" />
+            </td>
+            <th class='formTitle '>AttrX：</th>
+            <td class='formValue'>
+                <label id="AttrX" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>AttrY：</th>
+            <td class='formValue'>
+                <label id="AttrY" />
+            </td>
+            <th class='formTitle '>AttrZ：</th>
+            <td class='formValue'>
+                <label id="AttrZ" />
+            </td>
+        </tr>
+        <tr>
+        </tr>
+    </table>
+</form>

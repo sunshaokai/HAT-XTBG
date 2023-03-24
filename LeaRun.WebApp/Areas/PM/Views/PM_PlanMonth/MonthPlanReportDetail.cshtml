@@ -1,0 +1,140 @@
+@{
+    ViewBag.Title = "task》表单页面";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<link href="~/Content/Scripts/uploadify/uploadify.css" rel="stylesheet" />
+<script src="~/Content/Scripts/uploadify/jquery.uploadify.js"></script>
+<link href="~/Content/Styles/StyleSheet.css" rel="stylesheet" />
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//任务汇报主键
+    var taskppid = GetQuery('taskppid');
+    $(function () {
+        InitControl();
+        GetGrid();
+        //uploadify();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/PM/PM_PlanMonth/SetReportForm", { KeyValue: KeyValue }, function (data) {
+                data['baseline_start_date'] = formatDate(data['baseline_start_date'], 'yyyy-MM-dd');
+                data['baseline_end_date'] = formatDate(data['baseline_end_date'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+        AjaxJson("/ExampleModule/Document/GridListJsonTargetId?TargetId=" + KeyValue, {}, function (data) {
+            //alert(data.rows.length);
+            $.each(data.rows, function (i) {//+ ' alt=\"grass-blades\" width=\"700\" height=\"400\" />\</div>');
+                $("#sliderimage").append('<div id=' + data.rows[i].networkfileid + '>\<img src=' + data.rows[i].filepath.substr(1, data.rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"400\" height=\"300\" />\</div>');//270
+                //if (data.rows[i].filedetail != null) {
+                //    $("#sliderimage").append('<div id=' + data.rows[i].id + '>\<img src=\"\" alt=' + data.rows[i].filedetail.substr(0, data.rows[i].filedetail.length) + ' width=\"400\" height=\"30\" />\</div>');
+                //}
+                //else {
+                //    $("#sliderimage").append('<div id=' + data.rows[i].id + '>\<img src=\"\" alt=\"\" width=\"400\" height=\"30\" />\</div>');
+                //}
+                $("#tt").append(' <a href=\"#' + data.rows[i].networkfileid + '\"><img src=' + data.rows[i].filepath.substr(1, data.rows[i].filepath.length) + ' alt=\"grass-blades\" width=\"50\" height=\"50\" />\</a>');
+            });
+        });
+    }
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/ExampleModule/Document/GridListJsonTargetId")?TargetId=" + KeyValue,
+            datatype: "json",
+            height: 150,
+            //width: 600,
+            autowidth: true,
+            colModel: [
+                { label: 'networkfileid', name: 'networkfileid', index: 'networkfileid', align: 'left', sortable: true, hidden: true },
+                { label: '附件名称', name: 'filename', index: 'filename', width: 400, align: 'left', sortable: true },
+                 {
+                     label: '下载', name: 'ppid', index: 'ppid', align: 'center', width: 30, sortable: false,
+                     formatter: function (cellvalue, options, rowObject) {
+                         return "<a href='javascript:btn_download()');\"><img src='@Url.Content("~/Content/Images/Icon16/inbox_download.png")' /></a>";
+                     }
+                 },
+            ],
+            pager: false,
+            rowNum: 1000,
+            sortname: 'CreateDate',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true
+        });
+        columnModelData("#gridTable");
+    }
+
+    //下载
+    function btn_download() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "networkfileid");
+        //var sort = GetJqGridRowValue("#gridTable", "sort");
+        if (IsChecked(KeyValue)) {
+            //if (sort == "1") {
+            //    alertDialog("文件夹不支持下载！", 0);
+            //} else {
+                var url = '/ExampleModule/Document/Download?KeyValue=' + KeyValue;
+                location.href = url;
+            //}
+        }
+    }
+
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+
+</script>
+
+<form id="form1" style="margin:1px;">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle'>实际开始：</th>
+            <td class='formValue'>
+                <input id="baseline_start_date" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+            <th class='formTitle'>实际结束：</th>
+            <td class='formValue'>
+                <input id="baseline_end_date" type="text" class="txt Wdate" readonly onfocus="WdatePicker()" />
+            </td>
+        </tr>
+        <tr>
+            @*<th class='formTitle'>id：</th>
+                <td class='formValue'>
+                    <input id="id" maxlength=50 type="text" class="txt" readonly="readonly" />
+                </td>*@
+            <th class='formTitle'>完成率：</th>
+            <td class='formValue' colspan="3">
+                <input id="percent_done" maxlength=3 type="text" class="txt" readonly="readonly" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle'>汇报内容：</th>
+            <td class="formValue" colspan="3">
+                <textarea id="reportcontent" class="txtArea" rows="8" maxlength=500 datacol="yes" err="汇报内容" checkexpession="NotNull"></textarea>
+            </td>
+        </tr>
+    </table>
+</form>
+<div class="layoutPanel layout-center">
+    <div class="tools_bar" style="border-top: none; margin-bottom: 0px;height:28px;">
+        <table border="0" class="form-find" style="height:25px;">
+            <tr>
+                <th>
+                    附件列表：
+                </th>
+            </tr>
+        </table>
+    </div>
+    <!--列表-->
+    <div id="grid_List" style="width:700px;">
+        <table id="gridTable"></table>
+    </div>
+    <div id="boximage" style="width:400px!important;">
+        <div id="sliderimage" style="width:400px!important; height:300px!important;">
+        </div>
+        <div id="thumbimage" style="width:400px!important;">
+            <div id="tt">
+            </div>
+        </div>
+    </div>
+</div>

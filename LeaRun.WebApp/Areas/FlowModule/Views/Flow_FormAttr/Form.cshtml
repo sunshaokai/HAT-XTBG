@@ -1,0 +1,74 @@
+@{
+    ViewBag.Title = "Flow_FormAttr[Flow_FormAttr]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        BindDropItem("#AttrType", "控件类型", "==控件类型==");
+        BindDropItem("#TypeId", "所属类别", "==所属类别==");
+        BindDropItem("#CheckRule", "校验规则", "==校验规则==");
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FlowModule/Flow_FormAttr/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/FlowModule/Flow_FormAttr/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>标题：</th>
+            <td class='formValue'>
+                <input id="Title" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>英文名称：</th>
+            <td class='formValue'>
+                <input id="Name" maxlength=50 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>文本,日期,数字,多行文本：</th>
+            <td class='formValue'>
+                <select id="AttrType" class="txt" datacol="yes" err="文本,日期,数字,多行文本" checkexpession="NotNull"></select>
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>校验规则：</th>
+            <td class='formValue'>
+                <select id="CheckRule" class="txt" datacol="yes" err="校验规则" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle '>辅助JS脚本：</th>
+            <td class='formValue'>
+                <input id="CheckJS" maxlength=200 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>所属类别：</th>
+            <td class='formValue'>
+                <select id="TypeId" class="txt" datacol="yes" err="所属类别" checkexpession="NotNull"></select>
+            </td>
+            <th class='formTitle '>下拉|单选|多选默认值：</th>
+            <td class='formValue'>
+                <input id="OptionList" maxlength=500 type="text" class="txt" />使用,隔开
+            </td>
+        </tr>
+    </table>
+</form>
