@@ -86,6 +86,7 @@ namespace LeaRun.WebApp.Areas.dorm.Controllers
                 DataFactory.Database("Dorm_SqlServer").ExecuteByProc("Pro_UpdateRoomUsed");
                 DataFactory.Database("Dorm_SqlServer").ExecuteByProc("Pro_UpdateFloorCapacity");
                 
+                
                 List<building> ListData = DataFactory.Database("Dorm_SqlServer").FindListBySql<building>("select * from building where building_area_id=" + areaid);
 
                 List<buildingModel> list = AutoMapperHelper.MapToList<building, buildingModel>(ListData);

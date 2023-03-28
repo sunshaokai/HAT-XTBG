@@ -1596,6 +1596,7 @@ msg: 显示消息
 type：类型 >1：成功，<1：失败，其他：警告
 */
 function alertDialog(msg, type) {
+    debugger
     //var msg = "<div class='ui_alert'>" + msg + "</div>";
     //var icon = "";
     //if (type >= 1) {
@@ -1619,7 +1620,18 @@ function alertDialog(msg, type) {
     if (type >= 1) {
         top.layer.alert(msg, { icon: 1, title: _title, skin: 'layui-layer-molv' });
     } else if (type == -1) {
-        top.layer.alert(msg, { icon: 2, title: _title, skin: 'layui-layer-molv' });
+        var index = layer.open({
+            title: '提示'
+            , content: msg
+        });
+        layer.full(index);
+        //var index = top.layer.open({
+        //    title: '提示'
+        //    , content: msg
+        //});
+        //top.layer.full(index);
+        //top.layer.alert(msg, { icon: 2, title: _title, skin: 'layui-layer-molv' });
+        
     } else {
         top.layer.alert(msg, { icon: 0, title: _title, skin: 'layui-layer-molv' });
     }

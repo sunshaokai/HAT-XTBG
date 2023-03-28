@@ -104,7 +104,7 @@ yqtime='',sjtime='',dgrwxl='',
 isas=(case when ((select top 1 swfksj from oa_swfk b where a.id=b.swid order by swfksj desc) > DATEADD(hour,1, jssj)) then 'Î´°´Ê±' else '°´Ê±' end)
 from oa_swjb a 
 left join Base_User u on left(a.userid,36)=u.userid
-left join Base_Department d on u.DepartmentId=d.DepartmentId where u.State <> 'ÒÑÀëÖ°' and u.Code <> 'admin' and u.IsHeader = 0");
+left join Base_Department d on u.DepartmentId=d.DepartmentId where 1=1 ");
           
 
             //ÅĞ¶ÏÊÇ·ñÊÇÁìµ¼½ÇÉ«£¬Èç¹ûÊÇÁìµ¼½ÇÉ«µÄ»°¿ÉÒÔ²é¿´ËùÓĞÊı¾İ£¬Èç¹û²»ÊÇ£¬Ö®ÓĞ½»°ìÈËºÍ´¦ÀíÈË¿ÉÒÔ²é¿´Êı¾İ
@@ -128,13 +128,13 @@ left join Base_Department d on u.DepartmentId=d.DepartmentId where u.State <> 'Ò
 
             if (!string.IsNullOrEmpty(personId))
             {
-                strSql.Append(@" and a.userid like '"+personId+"%'");
+                strSql.Append(@" and a.userid like '" + personId + "%'");
             }
 
-            if (ldjsCount == 0 && !ManageProvider.Provider.Current().IsSystem)
-            {
-                strSql.Append(@" and d.Code = '"+ Code + "'");//²¿ÃÅ³É±¾ÖĞĞÄ
-            }
+            //if (ldjsCount == 0 && !ManageProvider.Provider.Current().IsSystem)
+            //{
+            //    strSql.Append(@" and d.Code = '"+ Code + "'");//²¿ÃÅ³É±¾ÖĞĞÄ
+            //}
             strSql.Append(@" order by a.userid asc,a.jssj desc");
             DataTable ListData = Repository().FindTableBySql(strSql.ToString());
             #region ¶ÔÊı¾İ½øĞĞĞ§ÂÊ·ÖÎö

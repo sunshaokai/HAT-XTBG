@@ -16,6 +16,7 @@ using System.Data.SqlClient;
 using System.Web.Configuration;
 using System.Collections;
 using System.IO;
+using LeaRun.Entiy;
 
 namespace LeaRun.WebApp.Areas.OA.Controllers
 {
@@ -138,7 +139,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                     entity.Create();
                     entity.state = "已登记";
                     IsOk = repositoryfactory.Repository().Insert(entity);
-                    HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() {"kyle.sun@herm-archer.com"}, null, new List<string>() { "Kyle.Sun@herm-archer.com" }, null, "【服务申请通知】"+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+"" ,"以下是开发申请提醒<br/>"+ManageProvider.Provider.Current().UserName + "给您发了一个["+entity.AWtlx+"]，请及时指派人员处理！");
+                    WeiXinHelper.SendEmailQW(new List<string>() { "20018416" }, null, null, null, "【服务申请通知】" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "", "以下是开发申请提醒<br/>" + ManageProvider.Provider.Current().UserName + "给您发了一个[" + entity.AWtlx + "]，请及时指派人员处理！");
+                    //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() {"kyle.sun@herm-archer.com"}, null, new List<string>() { "Kyle.Sun@herm-archer.com" }, null, "【服务申请通知】"+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+"" ,"以下是开发申请提醒<br/>"+ManageProvider.Provider.Current().UserName + "给您发了一个["+entity.AWtlx+"]，请及时指派人员处理！");
                     #region 作废新增
                     //swjb.id = Guid.NewGuid().ToString();
                     //swjb.mainid = entity.id;

@@ -1,6 +1,8 @@
 
+using BP.En;
 using LeaRun.Business;
 using LeaRun.Entity;
+using LeaRun.Entiy;
 using LeaRun.Repository;
 using LeaRun.Utilities;
 using System;
@@ -55,7 +57,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
             if (OAs.id!=""&&OAs.id!=null)
             {
                 Base_User users = DataFactory.Database().FindEntityByWhere<Base_User>(" and RealName='" + OAs.Apt + "'");
-                HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { users.Email }, null, null, null, "【开发申请单通知】", "您申请：【" + OAs.AWtlx + "】处理人：" + oa_swjb.username.TrimEnd(',') + "<br/>已开始处理，您的问题！");
+                WeiXinHelper.SendEmailQW(new List<string>() { users.Code }, null, null, null, "【开发申请单通知】", "您申请：【" + OAs.AWtlx + "】处理人：" + oa_swjb.username.TrimEnd(',') + "<br/>已开始处理，您的问题！");
+                //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { users.Email }, null, null, null, "【开发申请单通知】", "您申请：【" + OAs.AWtlx + "】处理人：" + oa_swjb.username.TrimEnd(',') + "<br/>已开始处理，您的问题！");
                 DataTable da = DataFactory.Database().FindTableBySql(sql);
             }
             

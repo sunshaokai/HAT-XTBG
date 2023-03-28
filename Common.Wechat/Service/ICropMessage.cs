@@ -18,5 +18,6 @@ namespace Common.Wechat.Service
         /// <param name="sendData"></param>
         /// <returns></returns>
         CommonResult SendMessage(CorpMessageBase sendData);
+       
     }
 }

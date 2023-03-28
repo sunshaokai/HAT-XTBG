@@ -3,6 +3,10 @@
     Layout = "~/Views/Shared/_LayoutIndexNew.cshtml";
 }
 <script type="text/javascript">
+    var subgrid_table_id;
+    var clock = '';
+    var nums = 10;
+
     $(function () {
         GetGrid();
         $(window).resize(jqGridHeight);
@@ -29,8 +33,69 @@
             rownumbers: true,
             shrinkToFit: true,
             gridview: true,
-            //multiselect: true,
+            subGrid: true,
+            gridComplete: function () {
+                var datas = $("#gridTable").jqGrid("getRowData");
+            },
+             subGridRowExpanded: function (subgrid_id, row_id) {
+                $("#gridTable").setSelection(row_id)
+                subgrid_table_id = subgrid_id + "_t";
+                $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
+                debugger
+                $("#" + subgrid_table_id).jqGrid({
+                    url: "http://192.168.10.11:5001/IotShartVue/GetDBLastData?sbbh=" + GetJqGridRowValue("#gridTable", "equipmentbrand"),
+                    datatype: "json",
+                    mtype: "POST",
+                    postData: { sbbh: GetJqGridRowValue("#gridTable", "equipmentbrand") },
+                    colModel: [
+                        {
+                            label: '交班时间', name: 'ts', index: 'ts', width: 200, align: 'left', sortable: false, formatter: function (cellvalue, options, rowObject) {
+                                return '<span style="color:red">' + formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss') +"</span>";
+                            }
+                        },
+                        { label: '正向有功电能总', name: 'zxygdnz', index: 'zxygdnz', width: 0, align: 'left', sortable: false },
+                        { label: '反向有功电能总', name: 'fxygdnz', index: 'fxygdnz', width: 0, align: 'left', sortable: false },
+                        { label: '正向有功总最大需量', name: 'zxygzzdxl', index: 'zxygzzdxl', width: 0, align: 'left', sortable: false },
+                        { label: '反向有功总最大需量', name: 'fxygzzdxl', index: 'fxygzzdxl', width: 0, align: 'left', sortable: false },
+                        { label: '正向有功电能峰', name: 'zxygdnf', index: 'zxygdnf', width: 0, align: 'left', sortable: false },
+                        { label: '正向有功电能平', name: 'zxygdnp', index: 'zxygdnp', width: 0, align: 'left', sortable: false },
+                        { label: '正向有功电能谷', name: 'zxygdng', index: 'zxygdng', width: 0, align: 'left', sortable: false },
+                        { label: '反向有功电能峰', name: 'fxygdnf', index: 'fxygdnf', width: 0, align: 'left', sortable: false },
+                        { label: '反向有功电能平', name: 'fxygdnp', index: 'fxygdnp', width: 0, align: 'left', sortable: false },
+                        { label: '反向有功电能谷', name: 'fxygdng', index: 'fxygdng', width: 0, align: 'left', sortable: false },
+                        { label: '组合无功1总电能', name: 'zhwg1zdn', index: 'zhwg1zdn', width: 0, align: 'left', sortable: false },
+                        { label: '组合无功2总电能', name: 'zhwg2zdn', index: 'zhwg2zdn', width: 0, align: 'left', sortable: false }
+
+                       
+                    ],
+                    onSelectRow: function (id) {
+                        $("#gridTable").setSelection(row_id);
+                    },
+                    width: $("#gridTable").width() - 75,
+                    rowNum: "all",
+                    autowidth: false,
+                    loadonce: false,
+                    viewrecords: true,
+                    rownumbers: true,
+                    pager: "",
+                    height: 50,
+                    rowNum: 1000,
+                    rowList: [100, 150, 200, 250, 1000],
+                    gridview: true,
+                    gridComplete: function () {
+                        clock = setInterval(countDown, 1000); //一秒执行一次
+                    },
+                });
+            }
         });
+    }
+    function countDown() {
+        nums--;
+        if (nums == 0) {
+            nums = 10;
+            clearInterval(clock); //清除js定时器
+            $("#" + subgrid_table_id).trigger("reloadGrid"); //重新载入
+        }
     }
     //新增
     function btn_add() {
@@ -68,16 +133,16 @@
         var place = GetJqGridRowValue("#gridTable", "place");
         var inspectionpointname = GetJqGridRowValue("#gridTable", "inspectionpointname");
 
-       
+
         var url = "/EM/EM_Equipment/CreateQrCode?KeyValue=" + KeyValue + "&equipmentname=" + escape(equipmentname) + "&place=" + escape(place) + "&inspectionpointname=" + escape(inspectionpointname);
         PrintDialog(url, "FormQr", "打印当前页", 1200, 500, function (iframe) {
             iframe.SubmitPrint();
         });
-        
-       
+
+
     }
 
-   
+
     //删除
     function btn_delete() {
         var KeyValue = GetJqGridRowValue("#gridTable", "id");

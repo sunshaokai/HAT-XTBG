@@ -521,6 +521,7 @@
     <Compile Include="WorkflowModule\WF_Task.cs" />
     <Compile Include="WX\Cryptography.cs" />
     <Compile Include="WX\ExecuteNonQueryResponse.cs" />
+    <Compile Include="WX\Models\QywxEmail.cs" />
     <Compile Include="WX\Models\MemberInfo.cs" />
     <Compile Include="WX\Services\AddressBooks\MemberInfoService.cs" />
     <Compile Include="WX\WeiXinHelper.cs" />

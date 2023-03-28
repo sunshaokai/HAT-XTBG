@@ -2,6 +2,7 @@
     ViewBag.Title = "OA_SWJB[事务交办]";
     Layout = "~/Views/Shared/_LayoutIndex.cshtml";
 }
+<script src="~/Content/Scripts/layer/layer.js"></script>
 <script type="text/javascript">
     $(function () {
         BindDropItem("#state", "事务状态", "==事务状态==");
@@ -42,7 +43,7 @@
 
                          }
                      },
-                  
+
             ],
             pager: "#gridPager",
             sortname: 'jssj',
@@ -68,7 +69,7 @@
         });
     }
 
-   
+
     //刷新
     function windowload() {
         $("#gridTable").trigger("reloadGrid"); //重新载入
@@ -118,7 +119,7 @@
             AjaxJson("/OA/OA_SWFK/CheckSWFK", { KeyValue: KeyValue }, function (data) {
                 if (!data.Success) {
                     tipDialog("存在此项工作已开始情况，请先关闭此项任务的工作！", 3, data.Code);
-                   
+
                 } else {
                     AjaxJson("/OA/OA_SWFK/InsertSWFK", { KeyValue: KeyValue }, function (data1) {
                         tipDialog("该项工作任务已经开始计时，请尽快完成！", 3, 1);
@@ -140,7 +141,7 @@
             AjaxJson("/OA/OA_SWFK/CheckSWFK", { KeyValue: KeyValue }, function (data) {
                 if (data.Success) {
                     tipDialog("不存在工作已开始情况，请先开始此项任务的工作！", 3, data.Code);
-                   
+
                 } else {
                     AjaxJson("/OA/OA_SWFK/UpdateSWFK", { KeyValue: KeyValue }, function (data1) {
                         tipDialog("该项任务本次工作结束，耗时为：" + data1.Message + "分钟", 3, 1);
@@ -148,7 +149,7 @@
                     });
                 }
             });
-           
+
         }
     }
     //搜索
@@ -171,7 +172,7 @@
                         @Html.Partial("_NewPartialButton")
                     </div>
                 </div>
-           
+
                 <div class="col-xs-2">
                     <div class="input-icon right">
                         <i class="fa fa-calendar font-green"></i>

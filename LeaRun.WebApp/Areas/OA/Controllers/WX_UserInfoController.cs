@@ -32,9 +32,6 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
         [LoginAuthorize]
         public ActionResult GridPageListJson(string keywords, JqGridParam jqgridparam)
         {
-            string strWxAccount = "20017788,20018416,20017757";
-           
-            messageHelp.SendNewsCP("本周菜品", "敬请查看", "1、AAAAAAAAA</br>2、AAAAAAAAA</br>3、AAAAAAAAA</br>4、AAAAAAAAA</br>5、AAAAAAAAA</br>6、AAAAAAAAA</br>7、AAAAAAAAA</br>8、AAAAAAAAA</br>", strWxAccount);
             string sql = "";
             string totalMsg = "";
             string msg = "";
@@ -92,7 +89,7 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 //                            row = service.CreateMember(baseInfo, out msg);
                 //                            if (row != null && row != 0)//企业微信API中 增删改正确执行后返回null或0；
                 //                            {
-                //                                totalMsg += msg + ";\r\n";
+                //                                totalMsg += msg + ";";
                 //                            }
                 //                        }
                 //                        else if (!(baseInfo.name == memberInfo.name && baseInfo.position == memberInfo.position && baseInfo.mobile == memberInfo.mobile && baseInfo.gender == memberInfo.gender && baseInfo.email == memberInfo.email))
@@ -101,7 +98,7 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 //                            row = service.UpdateMember(baseInfo, out msg);
                 //                            if (row != null && row != 0)
                 //                            {
-                //                                totalMsg += msg + ";\r\n";
+                //                                totalMsg += msg + ";";
                 //                            }
                 //                        }
 
@@ -126,7 +123,7 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 //                            row = service.DeleteMember(memberInfo, out msg);
                 //                            if (row != null && row != 0)
                 //                            {
-                //                                totalMsg += msg + "\r\n";
+                //                                totalMsg += msg + "";
                 //                            }
                 //                        }
                 //                    }

@@ -17,6 +17,7 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
     {
         public static readonly string Token = "weixin";//与微信企业账号后台的Token设置保持一致，区分大小写。
         public static readonly string EncodingAESKey = "moI5yarUh5jifbeJ1xEMJf6jGJp7QL9wCDBWDsGN5pe";//与微信企业账号后台的EncodingAESKey设置保持一致，区分大小写。
+        public static readonly string EncodingAESKey2 = "KJ9tvBY3taSQIbknPQV4KtiVtgK6IsXOSizhCva6SQn";//与微信企业账号后台的EncodingAESKey设置保持一致，区分大小写。
         public static readonly string CorpId = "ww30187eb9dcaca962";//与微信企业账号后台的EncodingAESKey设置保持一致，区分大小写。
         //public static readonly string EncodingAESKey = "mgVXm01xy6XNwyQiqsQk1QBfAEwT7pQp3SMHEPyrGjd";//与微信企业账号后台的EncodingAESKey设置保持一致，区分大小写。
         //public static readonly string CorpId = "wwa3834040cbb42f23";//与微信企业账号后台的EncodingAESKey设置保持一致，区分大小写。
@@ -69,7 +70,6 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
                 }
             }
         }
-
         /// <summary>
         /// 处理信息并应答
         /// </summary>

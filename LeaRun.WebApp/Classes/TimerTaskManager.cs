@@ -403,6 +403,7 @@ namespace LeaRun.WebApp
                     //tt.CFTZDSYJ(((S_TimerTask)sTimerTask).id);
                     //tt.Sys” º˛…Û≈˙(((S_TimerTask)sTimerTask).id);
                     //tt.CheckGywjInfo(((S_TimerTask)sTimerTask).id);
+                    //tt.SendMenuData(((S_TimerTask)sTimerTask).id);
                 }
 
                 if (!isLocal)

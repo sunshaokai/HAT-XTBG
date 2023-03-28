@@ -27,6 +27,10 @@ namespace Common.Wechat.Model
         /// <summary>
         /// corpsecret 管理组的凭证密钥
         /// </summary>
+        public static readonly string XTXZSSecret = System.Configuration.ConfigurationManager.AppSettings["xtxzssecret"];
+        /// <summary>
+        /// corpsecret 管理组的凭证密钥
+        /// </summary>
         public static readonly string DKSecret = System.Configuration.ConfigurationManager.AppSettings["dksecret"];
 
         /// <summary>

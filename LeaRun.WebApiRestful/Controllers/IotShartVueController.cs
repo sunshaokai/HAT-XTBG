@@ -8,6 +8,8 @@ using IoTSharp.Data.Taos;
 using System.Data.Common;
 using System.Data;
 using TDengineWS.Impl;
+using System.Reflection;
+using TDengineTMQ;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace LeaRun.WebApiRestful.Controllers
@@ -172,6 +174,196 @@ namespace LeaRun.WebApiRestful.Controllers
             };
             return new JsonResult(json);
         }
+        /// <summary>
+        /// 根据电表编号获取电表数据
+        /// </summary>
+        /// <param name="sbbh"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [EnableCors("any")]
+        public ActionResult GetDBLastData(string sbbh)
+        {
+            List<devData> listEntity = new List<devData>();
+            string DSN = "ws://root:taosdata@192.168.10.11:6041/iotsharp";
+            IntPtr wsConn = LibTaosWS.WSConnectWithDSN(DSN);
+            if (wsConn == IntPtr.Zero)
+            {
+            }
+            string select = "select * from iotsharp.iot_db_cjb_" + sbbh + " order by ts desc limit 1;";
+
+            // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);
+            IntPtr wsRes = LibTaosWS.WSQueryTimeout(wsConn, select, 1);
+            // Assert if query execute success.
+            int code = LibTaosWS.WSErrorNo(wsRes);
+            if (code != 0)
+            {
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+            else
+            {
+                // get meta data
+                List<TDengineMeta> metas = LibTaosWS.WSGetFields(wsRes);
+                // get retrieved data
+                List<object> dataSet = LibTaosWS.WSGetData(wsRes);
+
+                for (int i = 0; i < dataSet.Count;)
+                {
+                    devData d = new devData();
+                    for (int j = 0; j < metas.Count; j++)
+                    {
+                        PropertyInfo[] propertys = d.GetType().GetProperties();
+                        foreach (PropertyInfo property in propertys)
+                        {
+                            if (metas[j].name == property.Name)
+                            {
+                                if (property.Name == "ts")
+                                {
+                                    property.SetValue(d, DateTimeHelper.GetDateTimeMilliseconds((long)dataSet[i]).ToString(), null);
+                                }
+                                else
+                                {
+                                    property.SetValue(d, dataSet[i].ToString(), null);
+                                }
+                            }
+                        }
+                        i++;
+                    }
+                    listEntity.Add(d);
+                }
+                // Free result after use.
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+
+            // close connection.
+            LibTaosWS.WSClose(wsConn);
+            var json = new
+            {
+                rows = listEntity
+            };
+            return new JsonResult(json);
+        }
+        /// <summary>
+        /// 根据电表编号获取每个电表日用电量
+        /// </summary>
+        /// <param name="sbbh"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [EnableCors("any")]
+        public ActionResult GetDBEveryData(string sbbh)
+        {
+            List<devDataNew> listEntity = new List<devDataNew>();
+            string DSN = "ws://root:taosdata@192.168.10.11:6041/iotsharp";
+            IntPtr wsConn = LibTaosWS.WSConnectWithDSN(DSN);
+            if (wsConn == IntPtr.Zero)
+            {
+            }
+            string select = "select zxygdnz,ts from iotsharp.iot_db_cjb_" + sbbh + " order by ts desc limit 1000;";
+
+            // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);
+            IntPtr wsRes = LibTaosWS.WSQueryTimeout(wsConn, select, 1);
+            // Assert if query execute success.
+            int code = LibTaosWS.WSErrorNo(wsRes);
+            if (code != 0)
+            {
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+
+            // get meta data
+            List<TDengineMeta> metas = LibTaosWS.WSGetFields(wsRes);
+            // get retrieved data
+            List<object> dataSet = LibTaosWS.WSGetData(wsRes);
+
+            for (int i = 0; i < dataSet.Count;)
+            {
+                devDataNew d = new devDataNew();
+                for (int j = 0; j < metas.Count; j++)
+                {
+                    if (metas[j].name == "zxygdnz")
+                    {
+                        d.nowValue = dataSet[i].ToString();
+                    }
+                    else if (metas[j].name == "ts")
+                    {
+                        d.ts = dataSet[i].ToString();
+                    }
+                    i++;
+                }
+                listEntity.Add(d);
+            }
+
+            // Free result after use.
+            LibTaosWS.WSFreeResult(wsRes);
+
+            // close connection.
+            LibTaosWS.WSClose(wsConn);
+            var json = new
+            {
+                rows = listEntity
+            };
+            return new JsonResult(json);
+        }
+
+        /// <summary>
+        /// 获取所有电表数据
+        /// </summary>
+        /// <param name="sbbh"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [EnableCors("any")]
+        public ActionResult GetDBAllData()
+        {
+            List<devDataNew> listEntity = new List<devDataNew>();
+            string DSN = "ws://root:taosdata@192.168.10.11:6041/iotsharp";
+            IntPtr wsConn = LibTaosWS.WSConnectWithDSN(DSN);
+            if (wsConn == IntPtr.Zero)
+            {
+            }
+            string select = "select * from iotsharp.iot_db_cjb order by ts desc;";
+
+            // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);
+            IntPtr wsRes = LibTaosWS.WSQueryTimeout(wsConn, select, 1);
+            // Assert if query execute success.
+            int code = LibTaosWS.WSErrorNo(wsRes);
+            if (code != 0)
+            {
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+
+            // get meta data
+            List<TDengineMeta> metas = LibTaosWS.WSGetFields(wsRes);
+            // get retrieved data
+            List<object> dataSet = LibTaosWS.WSGetData(wsRes);
+
+            for (int i = 0; i < dataSet.Count;)
+            {
+                devDataNew d = new devDataNew();
+                for (int j = 0; j < metas.Count; j++)
+                {
+                    if (metas[j].name == "zxygdnz")
+                    {
+                        d.nowValue = dataSet[i].ToString();
+                    }
+                    else if (metas[j].name == "ts")
+                    {
+                        d.ts = dataSet[i].ToString();
+                    }
+                    i++;
+                }
+                listEntity.Add(d);
+            }
+
+            // Free result after use.
+            LibTaosWS.WSFreeResult(wsRes);
+
+            // close connection.
+            LibTaosWS.WSClose(wsConn);
+            var json = new
+            {
+                rows = listEntity
+            };
+            return new JsonResult(json);
+        }
+
         TaosConnectionStringBuilder builder = null;
         void GetConnection()
         {
@@ -228,7 +420,22 @@ namespace LeaRun.WebApiRestful.Controllers
         public string sbbh { get; set; }
         public string blbh { get; set; }
         public string ts { get; set; }
-        public string nowValue { get; set; }
+        public string zxygdnz { get; set; }
+        public string fxygdnz { get; set; }
+        public string zxygzzdxl { get; set; }
+
+        public string fxygzzdxl { get; set; }
+
+        public string zxygdnf { get; set; }
+
+        public string zxygdnp { get; set; }
+        public string zxygdng { get; set; }
+        public string fxygdnf { get; set; }
+        public string fxygdnp { get; set; }
+        public string fxygdng { get; set; }
+        public string zhwg1zdn { get; set; }
+        public string zhwg2zdn { get; set; }
+
     }
     public class devDataNew
     {

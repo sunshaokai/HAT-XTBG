@@ -251,8 +251,6 @@ namespace LeaRun.WebApp.Controllers
 
         #endregion
 
-
-
         public ActionResult DepartmentSelect()
         {
             return View();
@@ -286,6 +284,7 @@ namespace LeaRun.WebApp.Controllers
             ViewBag.menu10 = false;
             ViewBag.menu11 = false;//宿管系统
             ViewBag.menu12 = false;//综合系统
+            ViewBag.menu13 = false;//能源MES系统
             List<string> menuDic = RedisCache.RedisCacheManage.GetInstance().LoadDBMenuCache();
             if (menuDic.Contains("2"))
             {
@@ -315,6 +314,10 @@ namespace LeaRun.WebApp.Controllers
             {
                 ViewBag.menu11 = true;
             }
+            if (menuDic.Contains("13"))
+            {
+                ViewBag.menu13 = true;
+            }
             if (ManageProvider.Provider.Current().IsSystem)
             {
                 ViewBag.menu2 = true;
@@ -324,7 +327,7 @@ namespace LeaRun.WebApp.Controllers
                 ViewBag.menu10 = true;
                 ViewBag.menu11 = true;
                 ViewBag.menu12 = true;
-
+                ViewBag.menu13 = true;
             }
         }
         [HttpGet]
@@ -463,7 +466,16 @@ namespace LeaRun.WebApp.Controllers
             GetMenuCache();
             return SetHomeConfig();
         }
-
+        /// <summary>
+        /// 手风琴UI
+        /// </summary>
+        /// <returns></returns>
+        [LoginAuthorize]
+        public ActionResult NYMESAccordionIndex()
+        {
+            GetMenuCache();
+            return SetHomeConfig();
+        }
 
         /// <summary>
         /// 手风琴UI

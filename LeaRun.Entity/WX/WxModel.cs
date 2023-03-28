@@ -232,26 +232,24 @@ namespace LeaRun.Entity
             ICropMessage cm = new CropMessage();
             CommonResult result = cm.SendMessage(ctx);
         }
-        public static void SendNewsCP(string title, string digest, string content, string to)
+        public static void SendNewsCP(string title, string description, string picurl, string url, string to)
         {
-            List<MpNewsArticle> li = new List<MpNewsArticle>();
-            MpNewsArticle mna = new MpNewsArticle();
-            mna.content = content;
-            mna.author = "系统管理员";
+            List<NewsArticle> li = new List<NewsArticle>();
+            NewsArticle mna = new NewsArticle();
             mna.title = title;
-            mna.show_cover_pic = "1";
-            mna.digest = digest;
-            mna.thumb_media_id = "2NObPrMmwTP3ZypRXMySBAeo6PG87xFGYNFg88vnALK_tmR2ba9sC3M_U38jJQoGv";
+            mna.description = description;
+            mna.picurl = picurl;
+            mna.url = url;
             li.Add(mna);
-            MpNews mn = new MpNews();
+            News mn = new News();
             mn.articles = li;
-            CorpMpnewsMessage ctx = new CorpMpnewsMessage
+            CorpNewsMessage ctx = new CorpNewsMessage
             {
                 touser = to,
                 toparty = "",
                 totag = "",
-                mpnews = mn,
-                safe = 1
+                news = mn,
+                safe = 0
             };
 
             ICropMessage cm = new CropMessage();

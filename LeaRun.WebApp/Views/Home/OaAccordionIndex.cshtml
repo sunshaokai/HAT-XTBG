@@ -180,66 +180,66 @@
                     </div>
                 }
                 @*<div class="btn-group">
-            <a href="~/Home/MainAccordionIndex" class="btn green-haze" type="button">
-                <i class="fa fa-th-large"></i>
-                <span class="hidden-sm hidden-xs">平台主页</span>
-            </a>
-        </div>
-        @if (ViewBag.menu2)
-        {
-            <div class="btn-group" id="menu2">
-                <a href="~/Home/OaAccordionIndex" class="btn green-haze" type="button">
-                    <i class="fa fa-desktop"></i>
-                    <span class="hidden-sm hidden-xs">综合行政</span>
-                </a>
-            </div>
-        }*@
+                        <a href="~/Home/MainAccordionIndex" class="btn green-haze" type="button">
+                            <i class="fa fa-th-large"></i>
+                            <span class="hidden-sm hidden-xs">平台主页</span>
+                        </a>
+                    </div>
+                    @if (ViewBag.menu2)
+                    {
+                        <div class="btn-group" id="menu2">
+                            <a href="~/Home/OaAccordionIndex" class="btn green-haze" type="button">
+                                <i class="fa fa-desktop"></i>
+                                <span class="hidden-sm hidden-xs">综合行政</span>
+                            </a>
+                        </div>
+                    }*@
                 @*<div class="btn-group">
-             <a href="~/Home/HRAccordionIndex" class="btn green-haze" type="button">
-                 <i class="fa fa-group"></i>
-                 <span class="hidden-sm hidden-xs">人力资源</span>
-             </a>
-         </div>
-        <div class="btn-group">
-             <a href="~/Home/EMAccordionIndex" class="btn green-haze" type="button">
-                 <i class="fa fa-building-o"></i>
-                 <span class="hidden-sm hidden-xs">物业管理</span>
-             </a>
-         </div>
-         <div class="btn-group">
-             <a href="~/Home/DocAccordionIndex" class="btn green-haze" type="button">
-                 <i class="fa fa-briefcase"></i>
-                 <span class="hidden-sm hidden-xs">档案管理</span>
-             </a>
-         </div>*@
+                         <a href="~/Home/HRAccordionIndex" class="btn green-haze" type="button">
+                             <i class="fa fa-group"></i>
+                             <span class="hidden-sm hidden-xs">人力资源</span>
+                         </a>
+                     </div>
+                    <div class="btn-group">
+                         <a href="~/Home/EMAccordionIndex" class="btn green-haze" type="button">
+                             <i class="fa fa-building-o"></i>
+                             <span class="hidden-sm hidden-xs">物业管理</span>
+                         </a>
+                     </div>
+                     <div class="btn-group">
+                         <a href="~/Home/DocAccordionIndex" class="btn green-haze" type="button">
+                             <i class="fa fa-briefcase"></i>
+                             <span class="hidden-sm hidden-xs">档案管理</span>
+                         </a>
+                     </div>*@
 
                 @*@if (ViewBag.menu7)
-        {
-            <div class="btn-group" id="menu7">
-                <a href="~/Home/CompanyAccordionIndex" class="btn green-haze" type="button">
-                    <i class="fa fa-th-large"></i>
-                    <span class="hidden-sm hidden-xs">公司网站</span>
-                </a>
-            </div>
-        }
-        @if (ViewBag.menu10)
-        {
-            <div class="btn-group" id="menu10">
-                <a href="~/Home/GateWayAccordionIndex" class="btn green-haze" type="button">
-                    <i class="fa fa-desktop"></i>
-                    <span class="hidden-sm hidden-xs">供应商门户</span>
-                </a>
-            </div>
-        }*@
+                    {
+                        <div class="btn-group" id="menu7">
+                            <a href="~/Home/CompanyAccordionIndex" class="btn green-haze" type="button">
+                                <i class="fa fa-th-large"></i>
+                                <span class="hidden-sm hidden-xs">公司网站</span>
+                            </a>
+                        </div>
+                    }
+                    @if (ViewBag.menu10)
+                    {
+                        <div class="btn-group" id="menu10">
+                            <a href="~/Home/GateWayAccordionIndex" class="btn green-haze" type="button">
+                                <i class="fa fa-desktop"></i>
+                                <span class="hidden-sm hidden-xs">供应商门户</span>
+                            </a>
+                        </div>
+                    }*@
                 @*@if (ViewBag.menu9)
-        {
-            <div class="btn-group" id="menu9">
-                <a href="~/Home/TYAccordionIndex" class="btn green-haze" type="button">
-                    <i class="fa fa-th-large"></i>
-                    <span class="hidden-sm hidden-xs">天眼系统</span>
-                </a>
-            </div>
-        }*@
+                    {
+                        <div class="btn-group" id="menu9">
+                            <a href="~/Home/TYAccordionIndex" class="btn green-haze" type="button">
+                                <i class="fa fa-th-large"></i>
+                                <span class="hidden-sm hidden-xs">天眼系统</span>
+                            </a>
+                        </div>
+                    }*@
             </div>
 
             <div class="search-form search-form-expanded">
@@ -504,7 +504,7 @@
             }
             var id = GetQuery("id");
 
-            GetAccordionMenu('',0)
+            GetAccordionMenu(0, 0);
             InitializeImpact();
 
             //tab滚动支持

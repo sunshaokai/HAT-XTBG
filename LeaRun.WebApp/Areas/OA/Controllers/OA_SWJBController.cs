@@ -1,7 +1,11 @@
 
+using BP.En;
+using Common.Wechat.Model;
 using LeaRun.Business;
 using LeaRun.DataAccess;
 using LeaRun.Entity;
+using LeaRun.Entity.WX.Models;
+using LeaRun.Entiy;
 using LeaRun.Redis;
 using LeaRun.RedisCache;
 using LeaRun.Repository;
@@ -19,6 +23,7 @@ using System.Linq;
 using System.Text;
 using System.Web;
 using System.Web.Mvc;
+using static Aspose.Pdf.Operator;
 
 
 namespace LeaRun.WebApp.Areas.OA.Controllers
@@ -212,8 +217,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                         sb.AppendFormat("<td {1}>{0}</td>", Oldentity.title, styleTd);
                         sb.AppendFormat("<td {1}>{0}</td>", Oldentity.jbnr, styleTd);
                         sb.Append("</tr>");
-                        HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_User.Email }, null, null, null, "【任务反馈】" + ManageProvider.Provider.Current().UserName + "完成了一个任务内容，请注意查收！",
-                                                      sb.ToString());
+                        WeiXinHelper.SendEmailQW(new List<string>() { base_User.Code }, null, null, null, "【任务反馈】" + ManageProvider.Provider.Current().UserName + "完成了一个任务内容，请注意查收！",sb.ToString());
+                        //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_User.Email }, null, null, null, "【任务反馈】" + ManageProvider.Provider.Current().UserName + "完成了一个任务内容，请注意查收！",         sb.ToString());
                     }
                 }
             }
@@ -253,17 +258,18 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 sBuilder.AppendFormat("<td {1}>{0}</td>", oa_swjb.title, styleTd);
                 sBuilder.AppendFormat("<td {1}>{0}</td>", entity.JaReason, styleTd);
                 sBuilder.AppendFormat("<td {1}>{0}</td>", entity.XiYan, styleTd);
-                sBuilder.AppendFormat("<td {1}>{0}</td>", "<a href='http://localhost:8083/OA/OA_SWJB/SetSwjbJa?KeyValue=" + KeyValue + "&isJa=1'>同意结案</a>&nbsp;<a href='http://localhost:8083/OA/OA_SWJB/SetSwjbJa?KeyValue=" + KeyValue + "&isJa=2'>不同意结案</a>", styleTd);
+                sBuilder.AppendFormat("<td {1}>{0}</td>", "<a href='http://localhost/OA/OA_SWJB/SetSwjbJa?KeyValue=" + KeyValue + "&isJa=1'>同意结案</a>&nbsp;<a href='http://localhost/OA/OA_SWJB/SetSwjbJa?KeyValue=" + KeyValue + "&isJa=2'>不同意结案</a>", styleTd);
                 sBuilder.Append("</tr>");
-                HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务结案】" + ManageProvider.Provider.Current().UserName + "结案了一个任务内容，请注意查收！",
-                                                              sBuilder.ToString());//userentity.Email
+                WeiXinHelper.SendEmailQW(new List<string>() { base_user.Code }, null, null, null, "【任务结案】" + ManageProvider.Provider.Current().UserName + "结案了一个任务内容，请注意查收！", sBuilder.ToString());
+                //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务结案】" + ManageProvider.Provider.Current().UserName + "结案了一个任务内容，请注意查收！",sBuilder.ToString());//userentity.Email
                 string sql = string.Format(@" update OA_SQDKF set CLWCSJ='{1}',state='已完成' where id='{0}'", oa_swjb.mainid, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
                 DataFactory.Database().FindTableBySql(sql);
                 OA_SQDKF OAs = DataFactory.Database().FindEntityByWhere<OA_SQDKF>(" and id='" + oa_swjb.mainid + "'");
                 if (OAs.id!=""&&OAs.id!=null)
                 {
                     Base_User users = DataFactory.Database().FindEntityByWhere<Base_User>(" and RealName='" + OAs.Apt + "'");
-                    HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { users.Email }, null, null, null, "【开发申请单通知】", "您申请的：【" + OAs.AWtlx + "】处理人：" + oa_swjb.username.TrimEnd(',') + "<br/>已处理完成。<br/>若有疑问在联系ISS！");
+                    WeiXinHelper.SendEmailQW(new List<string>() { users.Code }, null, null, null, "【开发申请单通知】", "您申请的：【" + OAs.AWtlx + "】处理人：" + oa_swjb.username.TrimEnd(',') + "<br/>已处理完成。<br/>若有疑问在联系ISS！");
+                    //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { users.Email }, null, null, null, "【开发申请单通知】", "您申请的：【" + OAs.AWtlx + "】处理人：" + oa_swjb.username.TrimEnd(',') + "<br/>已处理完成。<br/>若有疑问在联系ISS！");
                 }
                 
                 return Content(new JsonMessage { Success = true, Code = entity.id.ToString(), Message = "结案信息提交成功" }.ToString());
@@ -302,8 +308,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                             sBuilder.AppendFormat("<td {1}>{0}</td>", oa_swjb.XiYan, styleTd);
                             sBuilder.AppendFormat("<td {1}>{0}</td>", "同意结案", styleTd);
                             sBuilder.Append("</tr>");
-                            HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！",
-                                                                          sBuilder.ToString());//userentity.Email
+                            WeiXinHelper.SendEmailQW(new List<string>() { base_user.Code }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！", sBuilder.ToString());
+                            //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！",sBuilder.ToString());//userentity.Email
                             ViewBag.Message = "结案成功！";
                         }
                     }
@@ -329,7 +335,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                         sBuilder.AppendFormat("<td {1}>{0}</td>", oa_swjb.XiYan, styleTd);
                         sBuilder.AppendFormat("<td {1}>{0}</td>", "不同意结案", styleTd);
                         sBuilder.Append("</tr>");
-                        HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！",    sBuilder.ToString());
+                        WeiXinHelper.SendEmailQW(new List<string>() { base_user.Code }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！", sBuilder.ToString());
+                        //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！",    sBuilder.ToString());
                         ViewBag.Message = "结案成功！";
                     }
                 }
@@ -348,7 +355,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 string ssql = string.Format(" update  OA_SQDKF set  ADHSJ='{0}' where id='{1}'",time,KeyValue);
                 DataFactory.Database().FindTableBySql(ssql);
                 Base_User users = DataFactory.Database().FindEntityByWhere<Base_User>(" and RealName='" + dt.Rows[0]["Apt"].ToString() + "'");
-                HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { users.Email }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "【任务交办】", "Hi Team<br/> 您申请的【"+dt.Rows[0]["AWtlx"].ToString() +"】,处理人："+dt.Rows[0]["ACLR"]+" 已接收的您的问题！");
+                WeiXinHelper.SendEmailQW(new List<string>() { users.Code }, null, null, null, "【任务交办】", "Hi Team<br/> 您申请的【" + dt.Rows[0]["AWtlx"].ToString() + "】,处理人：" + dt.Rows[0]["ACLR"] + " 已接收的您的问题！");
+                //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { users.Email }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "【任务交办】", "Hi Team<br/> 您申请的【"+dt.Rows[0]["AWtlx"].ToString() +"】,处理人："+dt.Rows[0]["ACLR"]+" 已接收的您的问题！");
                 return Content("操作成功。已收到！");
             }
             else
@@ -398,13 +406,13 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                     DataTable ret = DataFactory.Database().FindTableBySql(sst);
                     if (ret.Rows.Count>0)
                     {
-                        for (int i = 0; i < ret.Rows.Count; i++)
-                        {
-                            if (ret.Rows[i]["username"].ToString()== entity.username)
-                            {
-                                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：该人员已经被指派过了！" }.ToString());
-                            }
-                        }
+                        //for (int i = 0; i < ret.Rows.Count; i++)
+                        //{
+                        //    if (ret.Rows[i]["username"].ToString() == entity.username)
+                        //    {
+                        //        return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：该人员已经被指派过了！" }.ToString());
+                        //    }
+                        //}
                     }
                     entity.Modify(KeyValue);
                     string sql = string.Format(@"SELECT count(*) as count FROM [YZDB_LJQXTBGZS].[dbo].[OA_SWFK] where swid='{0}'", KeyValue);
@@ -421,7 +429,11 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                     if (OAs.id!=""&&OAs.id!=null)
                     {
                         Base_User users = DataFactory.Database().FindEntityByWhere<Base_User>(" and RealName='" + OAs.Apt + "'");
-                        HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { users.Email }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "【开发申请单通知】", "您申请：【" + OAs.AWtlx + "】ISS经理已安排人员处理。处理人：" + entity.username.TrimEnd(',') + "");
+                        IList<attachment> attachments = new List<attachment>();
+                        attachments.Add(new attachment { file_name= "test.xlsx", content="D:\\test.xlsx" });
+                        attachments.Add(new attachment { file_name= "test2.xlsx", content="D:\\test2.xlsx" });
+                        WeiXinHelper.SendEmailQW(new List<string>() { users.Code }, null, null, null, "【开发申请单通知】", "您申请：【" + OAs.AWtlx + "】ISS经理已安排人员处理。处理人：" + entity.username.TrimEnd(',') + "");
+                        //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { users.Email }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "【开发申请单通知】", "您申请：【" + OAs.AWtlx + "】ISS经理已安排人员处理。处理人：" + entity.username.TrimEnd(',') + "");
 
                         StringBuilder sBuilder = new StringBuilder();
                         sBuilder.Append("<table style=\"border:purple 4;border-style:dashed double;\">");
@@ -439,10 +451,11 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                         sBuilder.Append("<tr>");
                         sBuilder.AppendFormat("<td rowspan=\"1\" style='border:1 solid;background-color:#94E61A;'>交办内容</td> <td {1}>{0}</td></tr>", entity.jbnr, styleTd);
                         sBuilder.Append("<tr>");
-                        sBuilder.AppendFormat("<td rowspan=\"1\" style='border:1 solid;background-color:#94E61A;'>状态</td> <td {1}><a href='http://localhost:8083/OA/OA_SWJB/CLUpdate?KeyValue=" + OAs.id + "'>已收到</a></td>", entity.jbnr, styleTd);
-                        sBuilder.Append("</tr>");
+                        sBuilder.AppendFormat("<td rowspan=\"1\" style='border:1 solid;background-color:#94E61A;'>状态</td> <td {1}><a href='http://localhost/OA/OA_SWJB/CLUpdate?KeyValue=" + OAs.id + "'>已收到</a></td>", entity.jbnr, styleTd);
+                        sBuilder.Append("</tr></table>");
                         Base_User userst = DataFactory.Database().FindEntityByWhere<Base_User>(" and RealName='" + entity.username.TrimEnd(',') + "'");
-                        HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { userst.Email }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "【任务交办】" + ManageProvider.Provider.Current().UserName + "派给您一个任务内容，请注意查收！",sBuilder.ToString());
+                        WeiXinHelper.SendEmailQW(new List<string>() { userst.Code }, null, null, null, "【任务交办】" + ManageProvider.Provider.Current().UserName + "派给您一个任务内容，请注意查收！", sBuilder.ToString());
+                        //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { userst.Email }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "【任务交办】" + ManageProvider.Provider.Current().UserName + "派给您一个任务内容，请注意查收！",sBuilder.ToString());
                     }
                    
                     if (IsOk == 1)
@@ -472,8 +485,10 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                                 sBuilder.Append("</tr>");
                                 if (isemails == "1")
                                 {
-                                    HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { userentity.Email }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "【任务修改】" + ManageProvider.Provider.Current().UserName + "修改了一个任务内容，请注意查收！",
+                                    WeiXinHelper.SendEmailQW(new List<string>() { userentity.Code }, null, null, null, "【任务修改】" + ManageProvider.Provider.Current().UserName + "修改了一个任务内容，请注意查收！",
                                                               sBuilder.ToString());
+                                    //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { userentity.Email }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "【任务修改】" + ManageProvider.Provider.Current().UserName + "修改了一个任务内容，请注意查收！",
+                                    //                          sBuilder.ToString());
                                 }
                             }
                         }
@@ -527,7 +542,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                                 sBuilder.AppendFormat("<td {1}>{0}</td>", entity.state, styleTd);
                                 sBuilder.AppendFormat("<td {1}>{0}</td>", entity.jbnr, styleTd);
                                 sBuilder.Append("</tr>");
-                                HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { userentity.Email }, null, null, null, "【任务交办】" + ManageProvider.Provider.Current().UserName + "给您发了一个任务交办工作，请注意查收！", sBuilder.ToString());
+                                WeiXinHelper.SendEmailQW(new List<string>() { userentity.Code }, null, null, null, "【任务交办】" + ManageProvider.Provider.Current().UserName + "给您发了一个任务交办工作，请注意查收！", sBuilder.ToString());
+                                //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { userentity.Email }, null, null, null, "【任务交办】" + ManageProvider.Provider.Current().UserName + "给您发了一个任务交办工作，请注意查收！", sBuilder.ToString());
                             }
                         }
                     }
@@ -588,7 +604,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                     }
                     repositoryfactory.Repository().Update(oa_swjb);
                     Base_User base_user = DataFactory.Database().FindEntity<Base_User>(oa_swjb.CreateUserId);
-                    HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务反馈】" + ManageProvider.Provider.Current().UserName + "给您发了一个任务反馈，请注意查收！", sBuilder.ToString());
+                    WeiXinHelper.SendEmailQW(new List<string>() { base_user.Code }, null, null, null, "【任务反馈】" + ManageProvider.Provider.Current().UserName + "给您发了一个任务反馈，请注意查收！", sBuilder.ToString());
+                    //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务反馈】" + ManageProvider.Provider.Current().UserName + "给您发了一个任务反馈，请注意查收！", sBuilder.ToString());
                     database.Insert<OA_SWFK>(sub, isOpenTrans);
                 }
                 database.Commit();

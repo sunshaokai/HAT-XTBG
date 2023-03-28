@@ -11,6 +11,7 @@ using LeaRun.Repository;
 using LeaRun.Entity;
 using Common.Wechat.Model;
 using LeaRun.Utilities;
+using LeaRun.Entity.WX.Models;
 
 namespace LeaRun.Entiy
 {
@@ -370,6 +371,90 @@ namespace LeaRun.Entiy
             Ticket Entity = JsonConvert.DeserializeObject<Ticket>(returnStr);
             return Entity;
         }
+        #endregion
+
+        #region 发送普通邮件到企业微信邮箱
+        /// <summary>
+        /// 发送普通邮件到企业微信邮箱
+        /// </summary>
+        public static void SendEmailQW(IList<string> mailTo, IList<string> mailCc, IList<string> mailBcc, IList<attachment> attachmentList, string mailSubject, string mailContent)
+        {
+            QywxEmail email = new QywxEmail();
+            email.to = new EmailAddress();
+            if (mailTo != null)
+            {
+                email.to.emails = new List<string> { };
+                email.to.userids = mailTo;
+            }
+            else
+            {
+                email.to.emails = new List<string> { };
+                email.to.userids = new List<string> {  };
+            }
+            email.cc = new EmailAddress();
+            if (mailCc != null)
+            {
+                email.cc.emails = new List<string> { };
+                email.cc.userids = mailCc;
+            }
+            else
+            {
+                email.cc.emails = new List<string> { };
+                email.cc.userids = new List<string> { };
+            }
+            email.bcc = new EmailAddress();
+            if (mailBcc != null)
+            {
+                email.bcc.emails = new List<string> { };
+                email.bcc.userids = mailBcc;
+            }
+            else
+            {
+                email.bcc.emails = new List<string> { };
+                email.bcc.userids = new List<string> {  };
+            }
+           
+            email.subject = mailSubject;
+            email.content = mailContent;
+            email.attachment_list = new List<attachment>();
+            if (attachmentList != null)
+            {
+                foreach (var attachment in attachmentList)
+                {
+                    attachment attachmentTemp = new attachment();
+                    attachmentTemp.file_name = attachment.file_name;
+                    attachmentTemp.content = DocumentToBase64Str(attachment.content);
+                    email.attachment_list.Add(attachmentTemp);
+                }
+            }
+            
+            string jsonStr = JsonConvert.SerializeObject(email);
+
+            //设置请求企业微信的凭证
+            string accessToken = CropToken.AccessTokenXTXZS;
+            //设置请求地址
+            string url = string.Format("https://qyapi.weixin.qq.com/cgi-bin/exmail/app/compose_send?access_token={0}", accessToken);
+            //此方法是完整的http协议请求和响应
+            //jsonStr = "{\"to\":{\"emails\":[],\"userids\":[\"20018416\"]},\"cc\":{\"emails\":[],\"userids\":[]},\"bcc\":{\"emails\":[],\"userids\":[]},\"subject\":\"【开发申请单通知】\",\"content\":\"您申请：【OA问题】ISS经理已安排人员处理。处理人：孙少凯\",\"attachment_list\":[{ \"file_name\": \"a.txt\",\"content\": \"BASE64_CONTENT\"},{ \"file_name\": \"b.txt\",\"content\": \"BASE64_CONTENT\"}]}";
+            string response = PostUrl(url, jsonStr);
+            //解析响应结果
+            Root result = JsonConvert.DeserializeObject<Root>(response);
+            int responseCode = result.errcode;
+            string responseMsg = result.errmsg;
+        }
+        //文件全路径：fileName
+        public static string DocumentToBase64Str(string fileName)
+        {
+            FileStream filestream = new FileStream(fileName, FileMode.Open);
+
+            byte[] bt = new byte[filestream.Length];
+            //调用read读取方法
+            filestream.Read(bt, 0, bt.Length);
+            string base64Str = Convert.ToBase64String(bt);
+            filestream.Close();
+            return base64Str;
+        }
+
         #endregion
     }
 }

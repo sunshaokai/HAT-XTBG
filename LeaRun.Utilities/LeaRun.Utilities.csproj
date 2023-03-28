@@ -159,6 +159,7 @@
     <Compile Include="Base.Data\DataConversionHelper.cs" />
     <Compile Include="Base.Data\DataHelper.cs" />
     <Compile Include="Base.Data\DingTalkEncryptor.cs" />
+    <Compile Include="Base.Data\EmailUtil.cs" />
     <Compile Include="Base.Data\HashtableHelper.cs" />
     <Compile Include="Base.Data\SelectItem.cs" />
     <Compile Include="Base.Data\SelectSeries.cs" />

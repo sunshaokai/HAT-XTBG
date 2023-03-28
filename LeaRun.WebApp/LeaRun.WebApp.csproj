@@ -549,6 +549,7 @@
     <Compile Include="Areas\MLT\MLTAreaRegistration.cs" />
     <Compile Include="Areas\OAAPI\Controllers\DdApiController.cs" />
     <Compile Include="Areas\OAAPI\Controllers\CD_APIController.cs" />
+    <Compile Include="Areas\OAAPI\Controllers\QywxApiController.cs" />
     <Compile Include="Areas\OAAPI\Controllers\WxApiController.cs" />
     <Compile Include="Areas\OAAPI\Models\UserJson.cs" />
     <Compile Include="Areas\OAAPI\OAAPIAreaRegistration.cs" />
@@ -15685,6 +15686,7 @@
     <Content Include="Views\Shared\_LayoutFormNew.cshtml" />
     <Content Include="Views\Error\WelCome.cshtml" />
     <Content Include="Views\Home\ZHAccordionIndex.cshtml" />
+    <Content Include="Views\Home\NYMESAccordionIndex.cshtml" />
     <None Include="Views\Utility\PrintPage.cshtml" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>

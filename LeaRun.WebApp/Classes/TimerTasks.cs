@@ -28108,6 +28108,22 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
            
         }
         #endregion
+
+        /// <summary>
+        /// 定时发送菜品信息
+        /// </summary>
+        /// <param name="id"></param>
+        public void SendMenuData(string id)
+        {
+            string strWxAccount = "20017757,20018416,20017788";
+            string[] WXName = strWxAccount.Split(',');
+            for (int i = 0; i < WXName.Length; i++)
+            {
+                messageHelp.SendNewsCP("本周菜品", "行政食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/1.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=1", WXName[i]);
+                messageHelp.SendNewsCP("本周菜品", "综合食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/2.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=2", WXName[i]);
+                messageHelp.SendNewsCP("本周菜品", "河西食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/3.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=3", WXName[i]);
+            }
+        }
     }
 }
 
