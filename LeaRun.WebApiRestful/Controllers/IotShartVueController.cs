@@ -10,6 +10,8 @@ using System.Data;
 using TDengineWS.Impl;
 using System.Reflection;
 using TDengineTMQ;
+using System.Runtime.Loader;
+using System.Collections.Concurrent;
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace LeaRun.WebApiRestful.Controllers
@@ -413,6 +415,78 @@ namespace LeaRun.WebApiRestful.Controllers
         public void Delete(int id)
         {
         }
+
+        /// <summary>
+        /// 将所有电表每天8点之前最后一条数据存储到SQLServer数据库中
+        /// </summary>
+        /// <param name="sbbh"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [EnableCors("any")]
+        public ActionResult SaveDBInfoToSQLServer()
+        {
+            List<devData> listEntity = new List<devData>();
+            string DSN = "ws://root:taosdata@192.168.10.11:6041/iotsharp";
+            IntPtr wsConn = LibTaosWS.WSConnectWithDSN(DSN);
+            if (wsConn == IntPtr.Zero)
+            {
+            }
+
+            string sj = DateTime.Now.ToShortDateString().Replace("/","-") + " 11:00:00";
+            string select = string.Format("select did as sbbh,ts,last(zxygdnz) as zxygdnz from iot_db_cjb where ts<='{0}' PARTITION BY did order by ts desc limit 100;", sj);
+
+            // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);
+            IntPtr wsRes = LibTaosWS.WSQueryTimeout(wsConn, select, 1);
+            // Assert if query execute success.
+            int code = LibTaosWS.WSErrorNo(wsRes);
+            if (code != 0)
+            {
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+            else
+            {
+                // get meta data
+                List<TDengineMeta> metas = LibTaosWS.WSGetFields(wsRes);
+                // get retrieved data
+                List<object> dataSet = LibTaosWS.WSGetData(wsRes);
+
+                for (int i = 0; i < dataSet.Count;)
+                {
+                    devData d = new devData();
+                    for (int j = 0; j < metas.Count; j++)
+                    {
+                        PropertyInfo[] propertys = d.GetType().GetProperties();
+                        foreach (PropertyInfo property in propertys)
+                        {
+                            if (metas[j].name == property.Name)
+                            {
+                                if (property.Name == "ts")
+                                {
+                                    property.SetValue(d, DateTimeHelper.GetDateTimeMilliseconds((long)dataSet[i]).ToString(), null);
+                                }
+                                else
+                                {
+                                    property.SetValue(d, dataSet[i].ToString(), null);
+                                }
+                            }
+                        }
+                        i++;
+                    }
+                    d.rq = sj;
+
+                    listEntity.Add(d);
+                }
+                // Free result after use.
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+            // close connection.
+            LibTaosWS.WSClose(wsConn);
+            var json = new
+            {
+                rows = listEntity
+            };
+            return new JsonResult(json);
+        }
     }
 
     public class devData
@@ -420,6 +494,7 @@ namespace LeaRun.WebApiRestful.Controllers
         public string sbbh { get; set; }
         public string blbh { get; set; }
         public string ts { get; set; }
+        public string rq { get; set; }
         public string zxygdnz { get; set; }
         public string fxygdnz { get; set; }
         public string zxygzzdxl { get; set; }

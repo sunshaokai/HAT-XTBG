@@ -441,6 +441,7 @@ namespace LeaRun.WindowsIot
                             listEntity.points.fxygdng = SetIsNull(listEntity.points.fxygdng);
                             listEntity.points.zhwg1zdn = SetIsNull(listEntity.points.zhwg1zdn);
                             listEntity.points.zhwg2zdn = SetIsNull(listEntity.points.zhwg2zdn);
+                            listEntity.did = "db149";
                             if (listEntity.did.Contains("db"))
                             {
                                 if (listEntity.did.Contains("bj"))

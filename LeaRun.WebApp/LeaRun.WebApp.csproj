@@ -1607,6 +1607,7 @@
     <Content Include="Content\Metronic\Custom\images\园区门户.png" />
     <Content Include="Content\Metronic\Custom\images\档案管理.png" />
     <Content Include="Content\Metronic\Custom\images\物业管理.png" />
+    <Content Include="Content\Metronic\Custom\images\能源MES.png" />
     <Content Include="Content\Metronic\Custom\jqgrid\i18n\grid.locale-cn.js" />
     <Content Include="Content\Metronic\Custom\jqgrid\jquery.jqGrid.js" />
     <Content Include="Content\Metronic\Custom\jqgrid\ui.jqgrid.css" />

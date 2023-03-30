@@ -383,8 +383,8 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
                     {
                         string s = base_department.ToString();
                         string s1 = s.Replace("\"\"", "null");
-                        string sql = "DepartmentId,CompanyId,ParentId,Code,FullName,ShortName,Nature,Manager,Phone,Fax,Email,Remark,Enabled,SortCode,DeleteMark,CreateDate,CreateUserId,CreateUserName,ModifyDate,ModifyUserId,ModifyUserName";
-                        XFJLController.recordSql("Base_Department", base_department.DepartmentId, base_department.CompanyId, "d", sql, s1, "0",null);
+                        //string sql = "DepartmentId,CompanyId,ParentId,Code,FullName,ShortName,Nature,Manager,Phone,Fax,Email,Remark,Enabled,SortCode,DeleteMark,CreateDate,CreateUserId,CreateUserName,ModifyDate,ModifyUserId,ModifyUserName";
+                        //XFJLController.recordSql("Base_Department", base_department.DepartmentId, base_department.CompanyId, "d", sql, s1, "0",null);
 
                         Message = "É¾³ý³É¹¦¡£";
                     }
@@ -415,8 +415,8 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
       //              Base_Department base_company = repositoryfactory.Repository().FindEntity(KeyValue);
                     string s = entity.ToString();
                     string s1 = s.Replace("\"\"", "null");
-                    string sql = "DepartmentId,CompanyId,ParentId,Code,FullName,ShortName,Nature,Manager,Phone,Fax,Email,Remark,Enabled,SortCode,DeleteMark,CreateDate,CreateUserId,CreateUserName,ModifyDate,ModifyUserId,ModifyUserName";
-                    XFJLController.recordSql("Base_Department", entity.DepartmentId, entity.CompanyId, "u", sql, s1, "0",null);
+                    //string sql = "DepartmentId,CompanyId,ParentId,Code,FullName,ShortName,Nature,Manager,Phone,Fax,Email,Remark,Enabled,SortCode,DeleteMark,CreateDate,CreateUserId,CreateUserName,ModifyDate,ModifyUserId,ModifyUserName";
+                    //XFJLController.recordSql("Base_Department", entity.DepartmentId, entity.CompanyId, "u", sql, s1, "0",null);
 
                     IsOk = repositoryfactory.Repository().Update(entity);
                     this.WriteLog(IsOk, entity, Oldentity, KeyValue, Message);
@@ -427,8 +427,8 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
 
                     string s = entity.ToString();
                     string s1 = s.Replace("\"\"", "null");
-                    string sql = "DepartmentId,CompanyId,ParentId,Code,FullName,ShortName,Nature,Manager,Phone,Fax,Email,Remark,Enabled,SortCode,DeleteMark,CreateDate,CreateUserId,CreateUserName,ModifyDate,ModifyUserId,ModifyUserName";
-                    XFJLController.recordSql("Base_Department", entity.DepartmentId, entity.CompanyId, "c", sql, s1, "0",null);
+                    //string sql = "DepartmentId,CompanyId,ParentId,Code,FullName,ShortName,Nature,Manager,Phone,Fax,Email,Remark,Enabled,SortCode,DeleteMark,CreateDate,CreateUserId,CreateUserName,ModifyDate,ModifyUserId,ModifyUserName";
+                    //XFJLController.recordSql("Base_Department", entity.DepartmentId, entity.CompanyId, "c", sql, s1, "0",null);
 
                     IsOk = repositoryfactory.Repository().Insert(entity);
                     this.WriteLog(IsOk, entity, null, KeyValue, Message);

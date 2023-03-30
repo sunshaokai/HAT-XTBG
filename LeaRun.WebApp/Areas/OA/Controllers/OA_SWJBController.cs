@@ -217,6 +217,7 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                         sb.AppendFormat("<td {1}>{0}</td>", Oldentity.title, styleTd);
                         sb.AppendFormat("<td {1}>{0}</td>", Oldentity.jbnr, styleTd);
                         sb.Append("</tr>");
+                        sb.Append("</table>");
                         WeiXinHelper.SendEmailQW(new List<string>() { base_User.Code }, null, null, null, "【任务反馈】" + ManageProvider.Provider.Current().UserName + "完成了一个任务内容，请注意查收！",sb.ToString());
                         //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_User.Email }, null, null, null, "【任务反馈】" + ManageProvider.Provider.Current().UserName + "完成了一个任务内容，请注意查收！",         sb.ToString());
                     }
@@ -260,6 +261,7 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 sBuilder.AppendFormat("<td {1}>{0}</td>", entity.XiYan, styleTd);
                 sBuilder.AppendFormat("<td {1}>{0}</td>", "<a href='http://localhost/OA/OA_SWJB/SetSwjbJa?KeyValue=" + KeyValue + "&isJa=1'>同意结案</a>&nbsp;<a href='http://localhost/OA/OA_SWJB/SetSwjbJa?KeyValue=" + KeyValue + "&isJa=2'>不同意结案</a>", styleTd);
                 sBuilder.Append("</tr>");
+                sBuilder.Append("</table>");
                 WeiXinHelper.SendEmailQW(new List<string>() { base_user.Code }, null, null, null, "【任务结案】" + ManageProvider.Provider.Current().UserName + "结案了一个任务内容，请注意查收！", sBuilder.ToString());
                 //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务结案】" + ManageProvider.Provider.Current().UserName + "结案了一个任务内容，请注意查收！",sBuilder.ToString());//userentity.Email
                 string sql = string.Format(@" update OA_SQDKF set CLWCSJ='{1}',state='已完成' where id='{0}'", oa_swjb.mainid, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
@@ -307,7 +309,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                             sBuilder.AppendFormat("<td {1}>{0}</td>", oa_swjb.JaReason, styleTd);
                             sBuilder.AppendFormat("<td {1}>{0}</td>", oa_swjb.XiYan, styleTd);
                             sBuilder.AppendFormat("<td {1}>{0}</td>", "同意结案", styleTd);
-                            sBuilder.Append("</tr>");
+                            sBuilder.Append("</tr>"); 
+                            sBuilder.Append("</table>");
                             WeiXinHelper.SendEmailQW(new List<string>() { base_user.Code }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！", sBuilder.ToString());
                             //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！",sBuilder.ToString());//userentity.Email
                             ViewBag.Message = "结案成功！";
@@ -335,6 +338,7 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                         sBuilder.AppendFormat("<td {1}>{0}</td>", oa_swjb.XiYan, styleTd);
                         sBuilder.AppendFormat("<td {1}>{0}</td>", "不同意结案", styleTd);
                         sBuilder.Append("</tr>");
+                        sBuilder.Append("</table>");
                         WeiXinHelper.SendEmailQW(new List<string>() { base_user.Code }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！", sBuilder.ToString());
                         //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { base_user.Email }, null, null, null, "【任务结案】" + oa_swjb.jbrname + "结案了一个任务内容，请注意查收！",    sBuilder.ToString());
                         ViewBag.Message = "结案成功！";
@@ -363,7 +367,6 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
             {
                 return Content("已接收,请勿重复提交！");
             }
-         
         }
 
         /// <summary>
@@ -406,13 +409,13 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                     DataTable ret = DataFactory.Database().FindTableBySql(sst);
                     if (ret.Rows.Count>0)
                     {
-                        //for (int i = 0; i < ret.Rows.Count; i++)
-                        //{
-                        //    if (ret.Rows[i]["username"].ToString() == entity.username)
-                        //    {
-                        //        return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：该人员已经被指派过了！" }.ToString());
-                        //    }
-                        //}
+                        for (int i = 0; i < ret.Rows.Count; i++)
+                        {
+                            if (ret.Rows[i]["username"].ToString() == entity.username)
+                            {
+                                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：该人员已经被指派过了！" }.ToString());
+                            }
+                        }
                     }
                     entity.Modify(KeyValue);
                     string sql = string.Format(@"SELECT count(*) as count FROM [YZDB_LJQXTBGZS].[dbo].[OA_SWFK] where swid='{0}'", KeyValue);

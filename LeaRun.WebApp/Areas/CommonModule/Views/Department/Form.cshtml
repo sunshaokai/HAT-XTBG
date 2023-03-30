@@ -37,9 +37,11 @@
         if (!!GetQuery('KeyValue')) {
             AjaxJson("/CommonModule/Department/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
                 SetWebControls(data);
-                AjaxJson("/CommonModule/User/SetForm", { KeyValue: data.Manager }, function (data) {
-                    $("#ManagerName").val(data.RealName);
-                })
+                if (data.Manager != undefined) {
+                    AjaxJson("/CommonModule/User/SetForm", { KeyValue: data.Manager }, function (data) {
+                        $("#ManagerName").val(data.RealName);
+                    })
+                }
             });
         } else {
             //显示顺序

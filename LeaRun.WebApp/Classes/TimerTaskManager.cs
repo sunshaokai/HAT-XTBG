@@ -64,7 +64,7 @@ namespace LeaRun.WebApp
         private void TimerElapsed(object source, ElapsedEventArgs e)
         {
             List<S_TimerTask> tasks = AppCoreCache.GetInstance().GetSTimerTasks();
-            messageHelp.SendText();
+            //messageHelp.SendText();
             string temp = DateTime.Now.ToString("HH:mm");
 
             ////每天6点执行一次
@@ -404,6 +404,7 @@ namespace LeaRun.WebApp
                     //tt.Sys邮件审批(((S_TimerTask)sTimerTask).id);
                     //tt.CheckGywjInfo(((S_TimerTask)sTimerTask).id);
                     //tt.SendMenuData(((S_TimerTask)sTimerTask).id);
+                    //tt.SaveDBInfoToSQLServer(((S_TimerTask)sTimerTask).id);
                 }
 
                 if (!isLocal)
