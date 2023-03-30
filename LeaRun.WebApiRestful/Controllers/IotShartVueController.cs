@@ -432,7 +432,7 @@ namespace LeaRun.WebApiRestful.Controllers
             {
             }
 
-            string sj = DateTime.Now.ToShortDateString().Replace("/","-") + " 11:00:00";
+            string sj = DateTime.Now.ToShortDateString().Replace("/","-") + " 08:00:00";
             string select = string.Format("select did as sbbh,ts,last(zxygdnz) as zxygdnz from iot_db_cjb where ts<='{0}' PARTITION BY did order by ts desc limit 100;", sj);
 
             // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);

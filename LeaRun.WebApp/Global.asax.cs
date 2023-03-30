@@ -41,8 +41,12 @@ namespace LeaRun.WebApp
            
             //初始化其它缓存对象
             AppCoreCache.GetInstance().InitAllList();
-            //启动定时任务
-            TimerTaskManager.GetInstance().RunTask();
+            if (ConfigHelper.AppSettings("IsTimerServer") == "1")
+            {
+                //启动定时任务
+                TimerTaskManager.GetInstance().RunTask();
+            }
+            
 
             DrawingManager.Engine = DrawingEngine.CADDLL;//webcad
         }

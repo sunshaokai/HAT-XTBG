@@ -283,6 +283,7 @@ namespace LeaRun.WebApp
                 start = DateTime.Now;
                 if (isLocal)
                 {
+                    #region 2022
                     //tt.PRMRBG(((S_TimerTask)sTimerTask).id);
                     //tt.DJSMBG(((S_TimerTask)sTimerTask).id);
                     //tt.EFLOWDBSX(sTimerTask.id);
@@ -403,8 +404,12 @@ namespace LeaRun.WebApp
                     //tt.CFTZDSYJ(((S_TimerTask)sTimerTask).id);
                     //tt.Sys” º˛…Û≈˙(((S_TimerTask)sTimerTask).id);
                     //tt.CheckGywjInfo(((S_TimerTask)sTimerTask).id);
+                    #endregion
+
+                    #region 2023
                     //tt.SendMenuData(((S_TimerTask)sTimerTask).id);
                     //tt.SaveDBInfoToSQLServer(((S_TimerTask)sTimerTask).id);
+                    #endregion
                 }
 
                 if (!isLocal)

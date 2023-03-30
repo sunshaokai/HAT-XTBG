@@ -32,6 +32,10 @@ namespace LeaRun.WebApp.Areas.Classes.Controllers
         {
             try
             {
+                //初始化其它缓存对象
+                AppCoreCache.GetInstance().InitAllList();
+                List<S_TimerTask> tasks = AppCoreCache.GetInstance().GetSTimerTasks();
+
                 Stopwatch watch = CommonHelper.TimerStart();
                 DataTable ListData = S_TimerTaskbll.GetPageList(keywords,taskState,methodName, ref jqgridparam);
                 var JsonData = new
