@@ -30,7 +30,7 @@ namespace LeaRun.Entity
         /// <summary>
         /// 
         /// </summary>
-        public string rq { get; set; }
+        public DateTime rq { get; set; }
         /// <summary>
         /// 
         /// </summary>

@@ -8713,6 +8713,7 @@
     <Content Include="Areas\OA\Views\DL_CD\Index.cshtml" />
     <Content Include="Areas\OA\Views\DL_CD\IndexXS.cshtml" />
     <Content Include="Areas\EM\Views\EM_Equipment\NYJCView.cshtml" />
+    <Content Include="Areas\EM\Views\EM_Equipment\GlysIndex.cshtml" />
     <None Include="Content\Scripts\adn\jquery-1.9.0.intellisense.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.min.js" />

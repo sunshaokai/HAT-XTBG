@@ -1,0 +1,139 @@
+﻿@{
+    ViewBag.Title = "功率因数";
+    Layout = "~/Views/Shared/_LayoutIndex.cshtml";
+}
+<script type="text/javascript">
+    var myDate = new Date();
+    $(document).ready(function () {
+        BindDropItem("#yearSelect", "年度", "==年份==");
+        BindDropItem("#monthSelect", "月度", "==月份==");
+        $("#yearSelect").val(myDate.getFullYear());
+        $("#monthSelect").val(myDate.getMonth() + 1);
+        GetTree();
+        GetGrid();
+        GetGlysViewChart("echarts_bar1", 'db151', myDate.getFullYear(), myDate.getMonth() + 1);
+        $(window).resize(jqGridHeight);
+    });
+    var ModuleId = "0", sbbhG = "";
+    //加载左边树
+    function GetTree() {
+        var itemtree = {
+            onnodeclick: function (item) {
+                ModuleId = item.id;            //ID
+                sbbhG = item.value;        //名称
+                debugger
+                btn_Search();
+            },
+            url: "@Url.Content("~/EM/EM_Equipment/TreeJson")"
+        };
+        $("#ItemsTree").treeview(itemtree);
+    }
+    //加载表格
+    function GetGrid() {
+        $("#gridTable").jqGrid({
+            url: "@Url.Content("~/EM/EM_Equipment/GridJsonGlys")?sbbh=db151&year=2023&month=4",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
+                {
+                    label: "日期", name: "rq", index: "rq", width: 0, align: "left", formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd');
+                    } },
+                { label: "有功电量", name: "ygdl", index: "ygdl", width: 0, align: "left" },
+                { label: "无功电量", name: "wgdl", index: "wgdl", width: 0, align: "left" },
+                { label: "功率因数", name: "glys", index: "glys", width: 0, align: "left" }
+            ],
+            pager: false,
+            rowNum: 50,
+            sortname: 'rq',
+            sortorder: 'asc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true
+        });
+    }
+
+    //刷新
+    function windowload() {
+        $("#gridTable").trigger("reloadGrid"); //重新载入
+    }
+    function GetGlysViewChart(controlId, sbbh, year, month) {
+        AjaxJson("/EM/EM_Equipment/GetGlysViewChart", { year: year, month: month, sbbh: sbbh }, function (data) {
+            var opt1 = MyECharts.ChartOptionTemplates.Line('功率因数', '', data);
+            MyECharts.RenderChart(opt1, controlId);
+        });
+    }
+     //搜索
+    function btn_Search() {
+        var year = $("#yearSelect").val();
+        var month = $("#monthSelect").val();
+        GetGlysViewChart("echarts_bar1", sbbhG, year, month);
+        $("#gridTable").jqGrid('setGridParam', {
+            url: "@Url.Content("~/EM/EM_Equipment/GridJsonGlys")?year=" + year + '&month=' + month + '&sbbh=' + sbbhG, page: 1
+        }).trigger('reloadGrid');
+    }
+</script>
+
+<div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
+    <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;width:250px;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption" data-toggle="collapse" data-target="">
+                <span class="caption-subject font-green-sharp bold uppercase">设备选择</span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="ScrollBar" id="ItemsTree" style="position:absolute;top:75px;left:20px;bottom:10px;right:20px;"></div>
+        </div>
+    </div>
+    <div class="portlet light" style="position:absolute;top:0;left:260px;bottom:0;right:0;margin-bottom:0!important;">
+        <div class="portlet-title">
+            <div class="caption caption-md">
+                <i class="icon-bar-chart theme-font hide"></i>
+                <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase">功率因数</span>
+                <span class="caption-helper hide"></span>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-2">
+                    <div class="input-icon right">
+                        <select id="yearSelect" class="form-control"></select>
+                    </div>
+                </div>
+                <div class="col-xs-2">
+                    <div class="input-group">
+                        <span class="input-group-btn">
+                            <select id="monthSelect" class="form-control"></select>
+                            <button id="btnSearch" onclick="btn_Search()" class="btn green tooltips" type="button" data-container="body" data-placement="bottom" data-original-title="查询">
+                                <i class="fa fa-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="todo-ui">
+                        <div class="todo-content">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="portlet light " id="kpitb">
+                                        <div class="portlet-body" style="margin:0 auto;">
+                                            <div id="echarts_bar1" style="height:382px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:530px;">
+                <table id="gridTable"></table>
+                <div id="gridPager"></div>
+            </div>
+        </div>
+    </div>
+</div>

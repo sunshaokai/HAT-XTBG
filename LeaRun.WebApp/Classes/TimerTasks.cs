@@ -41,6 +41,7 @@ using LitJson;
 using System.Net.Http;
 using LeaRun.Entity.WX.Models;
 using LeaRun.WebApp.Hubs;
+using BP.En;
 
 namespace LeaRun.WebApp
 {
@@ -27763,10 +27764,6 @@ insert into Base_量产订单设备GY values('60','','','10','7')"));
                     List<string> msd = new List<string>();
                     string itemnum = ndts.Rows[j]["itemnum"].ToString();
                     string salesord = ndts.Rows[j]["salesord"].ToString();
-                    //递归查询、有返回true
-                    //bool isok = obj.ADcDGBind(itemnum, "", 0, ndts.Rows[j]["id"].ToString(), out msd, "");
-                    //if (isok)
-                    //{
                     string sqsl = string.Format(@"select ( case when PATINDEX('%（%' , ToolCodes) > 0 then replace(SUBSTRING(ToolCodes ,PATINDEX('%（%' , ToolCodes)+1,30),'）','') else ToolCodes end ) as ToolCodet,* from (
 select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCode ,PATINDEX('%（%' , ToolCode)+1,30),'）','') else ToolCode end as ToolCodes ,* from 
  [10.2.50.27].myoa.[dbo].T_Me_ProcessingDataDetail where MeToolId in(select ID from   [10.2.50.27].myoa.[dbo].T_Me_ProcessingData where MeCode='{0}') ) g
@@ -27810,37 +27807,14 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                                 ht.Add(itemnum, itemnum);
                                 di.Add(new int[] { kCount, 0 }, itemnum);
                                 di.Add(new int[] { kCount, 1 }, s.TrimEnd(','));
-                                //di.Add(new int[] { kCount, 1 }, "OA系统-工艺加工数据中所指定的以下刀具、工装、夹具在仓库中不存在或数量不足，请补全!");
                                 kCount++;
                             }
-
-                            //sbNew.Append("------------------------------------------------" + (j + 1) + "------------------------------------------------<br/>件码为：" + itemnum + "事项号（3.2）OA系统-工艺加工数据中所指定的以下刀具、工装、夹具在仓库中不存在或数量不足，请补全!<br/>" + sb + "<br/>");
                         }
                     }
-                    else
-                    {
-                        //if (!ht.ContainsKey(itemnum))
-                        //{
-                        //    ht.Add(itemnum, itemnum);
-                        //    di.Add(new int[] { kCount, 0 }, itemnum);
-                        //di.Add(new int[] { kCount, 1 }, "系统未能在OA系统-工艺加工数据中查到相关数据，请补全!");
-                        //    kCount++;
-                        //}
-                        //sbNew.Append("------------------------------------------------" + (j + 1) + "------------------------------------------------<br/>件码为：" + itemnum + "事项号（3.2）<br/>系统未能在OA系统-工艺加工数据中查到相关数据，请补全!<br/>");
-                    }
-                    //}
-                    //else
-                    //{
-                    //    di.Add(new int[] { kCount, 0 }, itemnum);
-                    //    di.Add(new int[] { kCount, 1 }, "系统未能在档案盘中查到6个工艺发布文件，请补全!");
-                    //    kCount++;
-                    //    sbNew.Append("------------------------------------------------" + (j + 1) + "------------------------------------------------<br/>件码为：" + itemnum + "事项号（3.2）<br/>系统未能在档案盘中查到6个工艺发布文件，请补全!<br/>");
-                    //}
                 }
             }
             catch (Exception)
             {
-
                 throw;
             }
             string name = "系统全检事项顺序（3.2）问题清单" + DateTime.Now.ToString("yyyy年MM月dd日");//返回客户端文件名称
@@ -27851,10 +27825,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
             DeriveExcel.DataToExcelAutoSheet(fileNewPath, "Sheet1", di, null);
             List<string> attement = new List<string>();
             attement.Add(fileNewPath);
-            //HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "kyle.sun@herm-archer.com" },null, null, null, "系统全检事项顺序（3.2）【开灯历史–检查】", "HI Team,<br/>以下信息是历史开灯完成的，但是系统目前检查出来的关于3.2工艺信息发布的相关问题，请立即处理，为日后顺利开灯做准备。<br/>"+sbNew.ToString());
             HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "bing.xie@herm-archer.com", "mike.wang@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com", "Liufu.Pan@herm-archer.com" }, new List<string> { "kyle.sun@herm-archer.com" }, attement, "系统全检事项顺序（3.2）【开灯历史–检查】", "HI Team,<br/>附件是历史开灯完成的，但是系统目前检查出来的关于3.2工艺信息发布的相关问题，请立即处理，为日后顺利开灯做准备。<br/>" + sbNew.ToString());
-
-
         }
 
         #region 泛微OA数据交互
@@ -27871,9 +27842,6 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
             //    { "ts", l.ToString() }
             //};
             #endregion
-
-
-
             //GetFWOACompany(md5key,l);
             //GetFWOADepart(md5key, l);
             //GetFWOAPost(md5key, l);
@@ -28102,9 +28070,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                             {
                                 DataFactory.Database().Insert(base_user);
                             }
-
                         }
-
                     }
                 }
                 catch (Exception ex)
@@ -28112,7 +28078,6 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                     throw;
                 }
             }
-
         }
         #endregion
 
@@ -28142,11 +28107,11 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
             var request = new HttpRequestMessage(HttpMethod.Post, "http://192.168.10.11:5001/IotShartVue/SaveDBInfoToSQLServer");
             var response = await client.SendAsync(request);
             response.EnsureSuccessStatusCode();
-            string json =  response.Content.ReadAsStringAsync().Result;
+            string json = response.Content.ReadAsStringAsync().Result;
             devDataList listEntity = json.ToJson<devDataList>();
             foreach (var dT in listEntity.rows)
             {
-                devData d =  DataFactory.Database().FindEntityBySql<devData>(string.Format("select * from devData where rq='{0}' and sbbh='{1}'", dT.rq, dT.sbbh));
+                devData d = DataFactory.Database().FindEntityBySql<devData>(string.Format("select * from devData where rq='{0}' and sbbh='{1}'", dT.rq.ToShortDateString(), dT.sbbh));
                 if (d.sbbh == null)
                 {
                     int count = DataFactory.Database().Insert(dT);
@@ -28155,6 +28120,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
             SendEmailQWByTaskID(id, "电表数据采集成功！");
         }
 
+        #region 企业微信邮箱发送通用接口
         /// <summary>
         /// 发送邮件通过TaskId
         /// </summary>
@@ -28201,12 +28167,12 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                         string TaskNumber = dtTimeTaskUsers.Rows[0]["TaskNumber"].ToString();
                         if (!TimerTaskManager.isLocal)
                         {
-                            string sjsql = string.Format(@"select * from S_SelectionDate where HrTime='{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
-                            DataTable sjdt = DataFactory.Database().FindTableBySql(sjsql);
-                            if (sjdt.Rows.Count > 0)
-                            {
-                                return;
-                            }
+                            //string sjsql = string.Format(@"select * from S_SelectionDate where HrTime='{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
+                            //DataTable sjdt = DataFactory.Database().FindTableBySql(sjsql);
+                            //if (sjdt.Rows.Count > 0)
+                            //{
+                            //    return;
+                            //}
                             WeiXinHelper.SendEmailQW(emails, ccEmails, bccEmails, attachment, dtTimeTaskUsers.Rows[0]["TaskName"].ToString(), content);
                         }
                         else
@@ -28240,6 +28206,106 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                 emailList.Add(item[0].ToString());
             }
             return emailList;
+        }
+        #endregion
+
+        /// <summary>
+        /// 发送电量统计报表
+        /// </summary>
+        /// <param name="id"></param>
+        public void SendDltjReport(string id)
+        {
+            Dictionary<int[], string> stringDic = new Dictionary<int[], string>();
+            DataTable dt = DataFactory.Database().FindTableBySql("select * from devData");
+            DataView dv = dt.DefaultView;
+            for (int i = 0; i < DateTimeHelper.GetDaysOfMonth(DateTime.Now.Year, DateTime.Now.Month); i++)
+            {
+                stringDic.Add(new int[] { 6 + i, 0 }, (new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1)).AddDays(i).ToString("MM月dd日"));
+                dv.RowFilter = string.Format(" rq ='{0}' and sbbh='{1}'", (new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1)).AddDays(i), "db151");
+                if (dv.Count == 1)
+                {
+                    stringDic.Add(new int[] { 5 + i, 40 }, dv[0]["zxygdnz"].ToString());
+                }
+            }
+           
+            string SfileNewPath = ""; //文件拷贝的目标路径
+            string Sname = "溧德变电量统计" + DateTime.Now.ToString("yyyy年MM月")+".xls";
+            SfileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\NYMES\" + Sname;
+            FileInfo Sfi = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\NYMES\溧德变电量统计模板.xls");
+            Sfi.CopyTo(SfileNewPath, true);
+            DeriveExcel.DataToExcelAutoSheet(SfileNewPath, "电量统计", stringDic, null);
+            DeriveExcel.DataToExcelAutoSheet(SfileNewPath, "日报表", null, null);
+
+            IList<attachment> attachments = new List<attachment>();
+            attachments.Add(new attachment { file_name = Sname, content = SfileNewPath });
+            SendEmailQWByTaskID(id, "每日电表数据推送！", attachments);
+            SaveYgWgGlysTodevGlys();
+
+        }
+        public void SaveYgWgGlysTodevGlys()
+        {
+            int year = DateTime.Now.Year;
+            int month = DateTime.Now.Month;
+            string sql = string.Format(@"select * from devData where year(rq)={0}", year);
+            DataTable ListData = DataFactory.Database().FindTableBySql(sql);
+            List<EM_Equipment> listEquipment = DataFactory.Database().FindList<EM_Equipment>();//要加分类设备分类属于电表
+            int lasyDay = DateTimeHelper.GetLastDate(Convert.ToDateTime(year + "-" + month + "-01")).Day;
+            //先循环所有电表设备
+            foreach (EM_Equipment item in listEquipment)
+            {
+                List<devGlys> glysList = new List<devGlys>();
+                List<devGlys> glysListInsert = new List<devGlys>();
+                //按照每年天数进行循环，到当天后直接退出循环
+                for (int k = 1; k <= DateTime.Now.DayOfYear; k++)
+                {
+                    devGlys glys = new devGlys();
+                    glys.sbbh = item.equipmentbrand;
+                    glys.rq = Convert.ToDateTime(year + "-01-01").AddDays(k - 1);
+                    //去devdata里面去找看看有没有这个数据
+                    DataRow[] dr = ListData.Select("rq='" + Convert.ToDateTime(year + "-01-01").AddDays(k - 1).ToShortDateString() + "' and sbbh='" + item.equipmentbrand + "'");
+                    if (dr.Length > 0)
+                    {
+                        glys.ygdl = Convert.ToDecimal(dr[0]["zxygdnz"].ToString()) * Convert.ToDecimal(item.equipmentspecifications);
+                        glys.wgdl = (Convert.ToDecimal(dr[0]["zhwg1zdn"].ToString() == "" ? "0" : dr[0]["zhwg1zdn"].ToString()) + Convert.ToDecimal(dr[0]["zhwg2zdn"].ToString() == "" ? "0" : dr[0]["zhwg2zdn"].ToString())) * Convert.ToDecimal(item.equipmentspecifications);
+                    }
+                    else
+                    {
+                        glys.ygdl = 0;
+                        glys.wgdl = 0;
+                    }
+                    glysList.Add(glys);
+                }
+                for (int i = 0; i < glysList.Count; i++)
+                {
+                    //最后一天是0，因为电量数据要等到第二天抄完表后减去今天抄表的数据才能获得
+                    if ((glysList[i].rq == Convert.ToDateTime(DateTime.Now.ToShortDateString())) || (i == glysList.Count - 1))
+                    {
+                        glysList[i].ygdl = 0;
+                        glysList[i].wgdl = 0;
+                        glysList[i].glys = 0;
+                    }
+                    else
+                    {//每天的电量=第二天的抄表数据-第一天的抄表数据
+                        glysList[i].ygdl = glysList[i + 1].ygdl - glysList[i].ygdl;
+                        glysList[i].wgdl = glysList[i + 1].wgdl - glysList[i].wgdl;
+                        if (glysList[i].ygdl != 0 || glysList[i].wgdl != 0)
+                        {
+                            glysList[i].glys = Convert.ToDecimal((double)glysList[i].ygdl / System.Math.Sqrt(Math.Pow((double)glysList[i].ygdl, 2.0) + Math.Pow((double)glysList[i].wgdl, 2.0)));
+                        }
+                    }
+                    //判定功率因数表中是否存在此数据，不存在即插入
+                    if (glysList[i].rq != Convert.ToDateTime(DateTime.Now.ToShortDateString()))
+                    {
+                        int count = DataFactory.Database().FindCountBySql(string.Format(@"select  * from devGlys where rq='{0}' and sbbh='{1}'", glysList[i].rq, item.equipmentbrand));
+                        if (count == 0)
+                        {
+                            glysListInsert.Add(glysList[i]);
+                        }
+                    }
+                }
+                //批量插入功率因数数据
+                DataFactory.Database().Insert(glysListInsert);
+            }
         }
     }
 }

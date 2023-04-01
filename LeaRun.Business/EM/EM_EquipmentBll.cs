@@ -66,7 +66,7 @@ from [dbo].[EM_Equipment] a left join EM_InspectionPoint b on a.inspectionpointi
         {
             StringBuilder strSql = new StringBuilder();
             List<DbParameter> parameter = new List<DbParameter>();
-            strSql.Append(@"select id,equipmentcategories=(select name from Base_SXZD where a.equipmentcategories=id),equipmentcategory=(select name from Base_SXZD where a.equipmentcategory=id),equipmentname,place,maturitydate,dqdate=( DATEDIFF(dd,getDate(), maturitydate)) from [dbo].[EM_Equipment] a where GETDATE() > dateadd(month,-cast(isnull(earlywarning,0) as int),maturitydate)");
+            strSql.Append(@"select id,equipmentname,place,maturitydate,dqdate=( DATEDIFF(dd,getDate(), maturitydate)) from [dbo].[EM_Equipment] a where GETDATE() > dateadd(month,-cast(isnull(earlywarning,0) as int),maturitydate)");
 
             if (!string.IsNullOrEmpty(keyword))
             {
@@ -126,6 +126,27 @@ maturitydate,dqdate=( DATEDIFF(dd,getDate(), maturitydate)) from EM_Equipment a 
             strSql.Append(@"group by schoolid, buildingid, floorid,equipmentname,maturitydate,inspectionpointid order by buildingid,floorid");
 
             return Repository().FindTableBySql(strSql.ToString());
+        }
+
+        public DataTable GetPageListGlys(string sbbh, string year, string month, ref JqGridParam jqgridparam)
+        {
+            StringBuilder strSql = new StringBuilder();
+            List<DbParameter> parameter = new List<DbParameter>();
+            strSql.Append(@"select * from devGlys where 1=1 ");
+            if (!string.IsNullOrEmpty(sbbh))
+            {
+                strSql.Append(@" AND sbbh = '" + sbbh + "'");
+            }
+            if (!string.IsNullOrEmpty(year))
+            {
+                strSql.Append(@" AND year(rq)= '" + year + "'");
+            }
+            if (!string.IsNullOrEmpty(month))
+            {
+                strSql.Append(@" AND month(rq)= '" + month + "'");
+            }
+            
+            return Repository().FindTablePageBySql(strSql.ToString(), parameter.ToArray(), ref jqgridparam);
         }
     }
 }

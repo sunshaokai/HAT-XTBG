@@ -409,6 +409,7 @@ namespace LeaRun.WebApp
                     #region 2023
                     //tt.SendMenuData(((S_TimerTask)sTimerTask).id);
                     //tt.SaveDBInfoToSQLServer(((S_TimerTask)sTimerTask).id);
+                    tt.SendDltjReport(((S_TimerTask)sTimerTask).id);
                     #endregion
                 }
 

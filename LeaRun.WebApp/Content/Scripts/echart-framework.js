@@ -105,7 +105,7 @@ var MyECharts = {
         },
         //处理分组数据，数据格式：group：XXX，name：XXX，value：XXX用于折线图、柱形图（分组，堆积）
         //参数：数据、展示类型
-        FormatGroupData: function (data, type) {
+        FormatGroupData: function (data, type, showLabel) {
             var groups = new Array();
             var names = new Array();
             var types = new Array();
@@ -152,7 +152,7 @@ var MyECharts = {
                     name: groups[i], type: types[i], data: temp_data, markPoint: markPoint[i], otherA: temp_otherA, markLine: markLine[i], itemStyle: {
                         normal: {
                             label: {
-                                show: true, //开启显示
+                                show: showLabel, //开启显示
                                 position: 'top', //在上方显示
                                 textStyle: { //数值样式
                                     color: 'black',
@@ -170,8 +170,8 @@ var MyECharts = {
     //生成图形
     ChartOptionTemplates: {
         //柱状图
-        Bar: function (title, subtext, data) {
-            var datas = MyECharts.ChartDataFormate.FormatGroupData(data, 'bar');
+        Bar: function (title, subtext, data, showLabel = true) {
+            var datas = MyECharts.ChartDataFormate.FormatGroupData(data, 'bar', showLabel);
             var option = {
             
                 color: ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de', '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc', '#5470c6', '#0000ff','#c8cc00'],
@@ -261,7 +261,7 @@ var MyECharts = {
             };
             return option;
         },
-        //饼图
+        //饼图-宿管大屏定制
         Pie: function (title, subtext, data) {
             var datas = MyECharts.ChartDataFormate.FormateNOGroupData(data);
             var option = {
@@ -337,6 +337,56 @@ var MyECharts = {
                                 }
                             }
                         },
+                        data: datas.data,
+                        itemStyle: {
+                            emphasis: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }
+                ]
+            };
+            return option;
+        },
+        //普通饼状图
+        PiePt: function (title, subtext, data) {
+            var datas = MyECharts.ChartDataFormate.FormateNOGroupData(data);
+            var option = {
+                color: datas.color,
+
+                title: {
+                    text: title || '',
+                    subtext: subtext || ''
+                },
+                tooltip: {
+                    show: true,
+                    trigger: 'item',
+                    formatter: "{a} <br/>{b} : {c} ({d}%)"
+                },
+                toolbox: {
+                    show: true,
+                    feature: {
+                        mark: { show: true },
+                        dataView: { show: true, readOnly: false },
+                        //magicType: { show: true, type: ['line', 'bar'] },
+                        restore: { show: true },
+                        saveAsImage: { show: true }
+                    }
+                },
+                legend: {
+                    //orient: 'vertical',
+                    y: 'bottom',
+
+                    data: datas.category
+                },
+                series: [
+                    {
+                        name: title,
+                        type: 'pie',
+                        radius: '55%',
+                        center: ['50%', '60%'],
                         data: datas.data,
                         itemStyle: {
                             emphasis: {

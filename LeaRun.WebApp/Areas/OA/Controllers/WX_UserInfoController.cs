@@ -32,14 +32,14 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
         [LoginAuthorize]
         public ActionResult GridPageListJson(string keywords, JqGridParam jqgridparam)
         {
-            string sql = "";
-            string totalMsg = "";
-            string msg = "";
-            int? row = null;
-            MemberInfo baseInfo = null;
-            MemberInfo memberInfo = null;
-            DataTable dt = null;
-            MemberInfoService service = new MemberInfoService();
+            //string sql = "";
+            //string totalMsg = "";
+            //string msg = "";
+            //int? row = null;
+            //MemberInfo baseInfo = null;
+            //MemberInfo memberInfo = null;
+            //DataTable dt = null;
+            //MemberInfoService service = new MemberInfoService();
             try
             {
                 #region 新增和编辑微信用户信息

@@ -106,6 +106,11 @@
             max-width: 800px;
             margin: 1em auto;
         }
+        .date1 {
+            color: #ee6008;
+            padding: 4px 9px 5px 4px;
+            text-align: right;
+        }
     </style>
 </head>
 
@@ -124,18 +129,18 @@
                     <div class="col-md-12">
                         <div class="todo-ui">
                             <div class="todo-content">
-                                <div class="row">
+                                <div class="row" id="T1">
                                     <div class="col-md-12">
                                         <div class="portlet light ">
                                             <div class="portlet-title">
                                                 <div class="caption caption-md">
                                                     <i class="icon-note font-blue-madison"></i>
-                                                    <span class="caption-subject font-blue-madison bold uppercase">能源看板</span>
+                                                    <span class="caption-subject font-blue-madison bold uppercase">电能能源MES看板</span>
                                                     <span class="caption-helper font-red">能源日常监测数据集中展示</span>
                                                 </div>
                                             </div>
                                             <div class="portlet-body" style="margin:0 auto;height:150px;">
-                                                <div class="col-md-3">
+                                                <div class="col-md-3" id="Ts1">
                                                     <div class="mt-element-ribbon bg-grey-steel">
                                                         <div class="ribbon ribbon-right ribbon-vertical-right ribbon-shadow ribbon-border-dash-vert ribbon-color-default uppercase">
                                                             <div class="ribbon-sub ribbon-bookmark"></div>
@@ -165,7 +170,7 @@
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date">4</div>
+                                                                                <div class="date1">@ViewBag.EquipmentCount</div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -184,7 +189,7 @@
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date"> 1 </div>
+                                                                                <div class="date1"> 12 </div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -203,7 +208,7 @@
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date"> 1 </div>
+                                                                                <div class="date1"> 1 </div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -212,7 +217,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-3">
+                                                <div class="col-md-3" id="Ts2">
                                                     <div class="mt-element-ribbon bg-grey-steel">
                                                         <div class="ribbon ribbon-right ribbon-vertical-right ribbon-shadow ribbon-border-dash-vert ribbon-color-primary uppercase">
                                                             <div class="ribbon-sub ribbon-bookmark"></div>
@@ -236,13 +241,13 @@
                                                                                     </div>
                                                                                     <div class="cont-col2">
                                                                                         <div class="desc">
-                                                                                            电表数据:
+                                                                                            实时负荷:
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date">4</div>
+                                                                                <div class="date1">4</div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -256,12 +261,12 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="cont-col2">
-                                                                                        <div class="desc"> 监测点数: </div>
+                                                                                        <div class="desc"> 月最大需量: </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date"> 1 </div>
+                                                                                <div class="date1">@ViewBag.Yzdxl</div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -275,12 +280,12 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="cont-col2">
-                                                                                        <div class="desc"> 用电单元数: </div>
+                                                                                        <div class="desc"> 需量发生时间: </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date"> 1 </div>
+                                                                                <div class="date1"> @ViewBag.fssj </div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -289,7 +294,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-3">
+                                                <div class="col-md-3" id="Ts3">
                                                     <div class="mt-element-ribbon bg-grey-steel">
                                                         <div class="ribbon ribbon-vertical-right ribbon-border-dash-vert ribbon-color-danger uppercase">
                                                             <div class="ribbon-sub ribbon-bookmark"></div>
@@ -313,13 +318,13 @@
                                                                                     </div>
                                                                                     <div class="cont-col2">
                                                                                         <div class="desc">
-                                                                                            电表数据:
+                                                                                            今日电量:
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date">4</div>
+                                                                                <div class="date1">@ViewBag.DayDl</div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -333,12 +338,12 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="cont-col2">
-                                                                                        <div class="desc"> 监测点数: </div>
+                                                                                        <div class="desc"> 本月电量: </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date"> 1 </div>
+                                                                                <div class="date1"> @ViewBag.MonthDl </div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -352,12 +357,12 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="cont-col2">
-                                                                                        <div class="desc"> 用电单元数: </div>
+                                                                                        <div class="desc"> 本年电量: </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date"> 1 </div>
+                                                                                <div class="date1"> @ViewBag.YearDl </div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -366,7 +371,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-3">
+                                                <div class="col-md-3" id="Ts4">
                                                     <div class="mt-element-ribbon bg-grey-steel">
                                                         <div class="ribbon ribbon-right ribbon-vertical-right ribbon-border-dash-vert ribbon-color-warning uppercase">
                                                             <div class="ribbon-sub ribbon-bookmark"></div>
@@ -390,13 +395,13 @@
                                                                                     </div>
                                                                                     <div class="cont-col2">
                                                                                         <div class="desc">
-                                                                                            电表数据:
+                                                                                            上月平均数:
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date">4</div>
+                                                                                <div class="date1">4</div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -410,12 +415,12 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="cont-col2">
-                                                                                        <div class="desc"> 监测点数: </div>
+                                                                                        <div class="desc"> 本月平均数: </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date"> 1 </div>
+                                                                                <div class="date1"> 1 </div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -429,12 +434,12 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="cont-col2">
-                                                                                        <div class="desc"> 用电单元数: </div>
+                                                                                        <div class="desc"> </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                             <div class="col2">
-                                                                                <div class="date"> 1 </div>
+                                                                                <div class="date1">  </div>
                                                                             </div>
                                                                         </a>
                                                                     </li>
@@ -447,23 +452,55 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="portlet light " id="T3">
+                                            <div class="portlet-body" style="margin: 0 auto; border-width: 5px 1px 1px 1px; border-style: solid; border-color: cornflowerblue; border-radius: 10px !important ">
+                                                <div id="echarts_bar1" style="height: 382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="portlet light " id="T4">
+                                            <div class="portlet-body" style="margin: 0 auto; border-width: 5px 1px 1px 1px; border-style: solid; border-color: cornflowerblue; border-radius: 10px !important ">
+                                                <div id="echarts_bar2" style="height: 382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row" id="T2">
                                     <div class="col-md-12">
                                         <div class="portlet light " id="kpitb">
-                                            <div class="portlet-body" style="margin:0 auto;">
+                                            <div class="portlet-body" style="margin: 0 auto; border-width: 5px 1px 1px 1px; border-style: solid; border-color: cornflowerblue; border-radius:10px !important ">
                                                 <div id="highcharts_bar1" style="height:382px;"></div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+                                @*<div class="row">
+                                    <div class="col-md-8">
+                                        <div class="portlet light " id="kpitb">
+                                            <div class="portlet-body" style="margin:0 auto;">
+                                                <div id="echarts_bar3" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="portlet light " id="kpitb">
+                                            <div class="portlet-body" style="margin:0 auto;">
+                                                <div id="echarts_bar4" style="height:382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>*@
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
     </div>
     <!-- END CONTAINER -->
     <!--[if lt IE 9]>
@@ -565,6 +602,7 @@
             $.jgrid.defaults.styleUI = "Bootstrap";
           
             GetHighChart1();
+            GetEchart();
             tour.init();
             tour.start();
         });
@@ -575,72 +613,83 @@
                 {
                     element: "",
                     title: "开始向导",
-                    content: "部门KPI工作看板"
+                    content: "欢迎您使用智能制造-能源MES系统，以下为您介绍主要功能",
+                    duration :7000
                 },
                 {
-                    element: "#dashboard_stat",
-                    title: "已完成任务",
+                    element: "#T1",
+                    title: "电能数据看板",
                     placement: "auto",
-                    content: "部门已完成任务显示在这里"
+                    content: "1、电能数据看板，包含设备接入概况、用电负荷概况、电量使用概况、功率因素概况信息",
+                    duration: 12000
                 },
                 {
-                    element: "#dashboard_link",
-                    title: "已完成任务详细",
+                    element: "#Ts1",
+                    title: "设备接入概况",
                     placement: "auto",
-                    content: "点击这里查看详细页面"
+                    content: "设备接入概况，统计电表数量、监测点数、用电单元数",
+                    duration: 8000
                 },
                 {
-                    element: "#kpitb",
-                    title: "部门工作效率月度统计",
+                    element: "#Ts2",
+                    title: "用电负荷概况",
                     placement: "auto",
-                    content: "部门工作效率月度统计"
+                    content: "用电负荷概况，统计实时负荷、月最大需量、需量发生时间",
+                    duration: 8000
                 },
                 {
-                    element: "#kpilb",
+                    element: "#Ts3",
+                    title: "电量使用概况",
                     placement: "auto",
-                    title: "部门人员任务详情",
-                    content: "部门人员所有任务</br>双击条目查看任务详情"
+                    content: "电量使用概况，统计今日电量、本月电量、本年电量",
+                    duration: 6000
                 },
                 {
-                    element: "#grjxId",
+                    element: "#Ts4",
+                    title: "功率因素概况",
                     placement: "auto",
-                    title: "个人KPI数据",
-                    content: "此处是部门中每个人的每月KPI数据"
+                    content: "功率因素概况，分析上月平均数和本月平均数",
+                    duration: 6000
+                },
+                
+                {
+                    element: "#T3",
+                    placement: "auto",
+                    title: "本月用电量柱状图",
+                    content: "2、本月用电量柱状图，包含本月和上月每天的用电量数据，其中标注了每月最大用电量和最小用电量，并且包含月用电量平均值",
+                    duration: 15000
                 },
                 {
-                    element: "#kqsjId",
+                    element: "#T4",
                     placement: "auto",
-                    title: "考勤数据详情",
-                    content: "该模块展示个人考勤数据"
+                    title: "本月用电量峰平谷饼状图",
+                    content: "3、本月用电量的峰、平、谷 饼状图，分析当月用电量的峰平谷电量占比",
+                    duration: 9000
                 },
                 {
-                    element: "#lyzcId",
+                    element: "#T2",
                     placement: "auto",
-                    title: "部门领用资产详情",
-                    content: "部门人员领用资产一览表"
+                    title: "电表实时数据",
+                    content: "4、电表实时数据，展示电表的实时正向有功总电能",
+                    duration: 8000
                 },
-                {
-                    element: "#pxzlId",
-                    placement: "auto",
-                    title: "部门人员培训资料详情",
-                    content: "部门人员所有培训资料数据"
-                },
-                 {
-                     element: "#jfjkId",
-                     placement: "auto",
-                     title: "公司机房服务器详情",
-                     content: "公司机房服务器通断状态显示"
-                 },
                 {
                     element: "",
                     title: "完成向导",
-                    content: "请开始审阅部门工作"
+                    content: "感谢聆听，请您开始使用智能制造-能源MES系统",
+                    duration: 8000
                 }
             ],
             backdrop: true,
             orphan: true,
+            afterSetState: function (key, value) {
+                debugger
+                var utterance = new SpeechSynthesisUtterance(tour.getStep(value).content);
+                window.speechSynthesis.speak(utterance);
+            },
             template: '<div class="popover" role="tooltip"> <div class="arrow"></div> <h3 class="popover-title"></h3> <div class="popover-content"></div> <div class="popover-navigation"> <div class="btn-group"> <button class="btn btn-sm blue-hoki btn-outline" data-role="prev">上一步</button> <button class="btn btn-sm blue-hoki btn-outline" style="margin-left:8px;" data-role="next">下一步</button> <button class="btn btn-sm red-sunglo" style="margin-left:8px;" data-role="pause-resume" data-pause-text="暂停" data-resume-text="继续">暂停</button> </div> <button class="btn btn-sm green" style="margin-left:50px;" data-role="end">结束向导</button> </div> </div>'
         });
+       
         function showTour() {
             tour.restart();
         }
@@ -736,6 +785,31 @@
                         return dataTemp;
                     }())
                 }]
+            });
+        }
+        function GetEchart() {
+            AjaxJson("/EM/EM_Equipment/main", {}, function (data) {
+                for (var i = 0; i < data.length; i++) {
+                    switch (data[i].name) {
+                        case "本月用电量柱状图":
+                            var opt1 = MyECharts.ChartOptionTemplates.Bar('本月用电量柱状图', 'kwh', data[i].charts,false);
+                            MyECharts.RenderChart(opt1, 'echarts_bar1');
+                            break;
+                        case "本月用电量峰平谷饼状图":
+                            var opt1 = MyECharts.ChartOptionTemplates.PiePt('本月用电量峰平谷饼状图', 'kwh', data[i].charts, false);
+                            MyECharts.RenderChart(opt1, 'echarts_bar2');
+                            break;
+                        case "本月无功电量柱状图":
+                            var opt1 = MyECharts.ChartOptionTemplates.Bar('本月无功电量柱状图', 'kwh', data[i].charts, false);
+                            MyECharts.RenderChart(opt1, 'echarts_bar3');
+                            break;
+                        case "本月无功电量峰平谷饼状图":
+                            var opt1 = MyECharts.ChartOptionTemplates.PiePt('本月无功电量峰平谷饼状图', 'kwh', data[i].charts, false);
+                            MyECharts.RenderChart(opt1, 'echarts_bar4');
+                            break;
+                        default:
+                    }
+                }
             });
         }
     </script>

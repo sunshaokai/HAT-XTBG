@@ -431,9 +431,9 @@ namespace LeaRun.WebApiRestful.Controllers
             if (wsConn == IntPtr.Zero)
             {
             }
-
-            string sj = DateTime.Now.ToShortDateString().Replace("/","-") + " 08:00:00";
-            string select = string.Format("select did as sbbh,ts,last(zxygdnz) as zxygdnz from iot_db_cjb where ts<='{0}' PARTITION BY did order by ts desc limit 100;", sj);
+      
+        string sj = DateTime.Now.ToShortDateString().Replace("/","-") + " 08:00:00";
+            string select = string.Format("select did as sbbh,ts,last(zxygdnz) as zxygdnz,fxygdnz,zxygzzdxl,fxygzzdxl,zxygdnf,zxygdnp,zxygdng,fxygdnf,fxygdnp,fxygdng,zhwg1zdn,zhwg2zdn from iot_db_cjb where ts<='{0}' PARTITION BY did order by ts desc limit 100;", sj);
 
             // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);
             IntPtr wsRes = LibTaosWS.WSQueryTimeout(wsConn, select, 1);
@@ -472,7 +472,78 @@ namespace LeaRun.WebApiRestful.Controllers
                         }
                         i++;
                     }
-                    d.rq = sj;
+                    d.rq = Convert.ToDateTime(sj);
+
+                    listEntity.Add(d);
+                }
+                // Free result after use.
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+            // close connection.
+            LibTaosWS.WSClose(wsConn);
+            var json = new
+            {
+                rows = listEntity
+            };
+            return new JsonResult(json);
+        }
+
+        /// <summary>
+        /// 将所有电表每天8点之前最后一条数据存储到SQLServer数据库中
+        /// </summary>
+        /// <param name="sbbh"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [EnableCors("any")]
+        public ActionResult GetAllLastData()
+        {
+            List<devData> listEntity = new List<devData>();
+            string DSN = "ws://root:taosdata@192.168.10.11:6041/iotsharp";
+            IntPtr wsConn = LibTaosWS.WSConnectWithDSN(DSN);
+            if (wsConn == IntPtr.Zero)
+            {
+            }
+
+            string select = "select did as sbbh,ts,last(zxygdnz) as zxygdnz,fxygdnz,zxygzzdxl,fxygzzdxl,zxygdnf,zxygdnp,zxygdng,fxygdnf,fxygdnp,fxygdng,zhwg1zdn,zhwg2zdn from iot_db_cjb PARTITION BY did order by ts desc limit 100;";
+
+            // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);
+            IntPtr wsRes = LibTaosWS.WSQueryTimeout(wsConn, select, 1);
+            // Assert if query execute success.
+            int code = LibTaosWS.WSErrorNo(wsRes);
+            if (code != 0)
+            {
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+            else
+            {
+                // get meta data
+                List<TDengineMeta> metas = LibTaosWS.WSGetFields(wsRes);
+                // get retrieved data
+                List<object> dataSet = LibTaosWS.WSGetData(wsRes);
+
+                for (int i = 0; i < dataSet.Count;)
+                {
+                    devData d = new devData();
+                    for (int j = 0; j < metas.Count; j++)
+                    {
+                        PropertyInfo[] propertys = d.GetType().GetProperties();
+                        foreach (PropertyInfo property in propertys)
+                        {
+                            if (metas[j].name == property.Name)
+                            {
+                                if (property.Name == "ts")
+                                {
+                                    property.SetValue(d, DateTimeHelper.GetDateTimeMilliseconds((long)dataSet[i]).ToString(), null);
+                                }
+                                else
+                                {
+                                    property.SetValue(d, dataSet[i].ToString(), null);
+                                }
+                            }
+                        }
+                        i++;
+                    }
+                    d.rq = DateTime.Now;
 
                     listEntity.Add(d);
                 }
@@ -494,7 +565,7 @@ namespace LeaRun.WebApiRestful.Controllers
         public string sbbh { get; set; }
         public string blbh { get; set; }
         public string ts { get; set; }
-        public string rq { get; set; }
+        public DateTime rq { get; set; }
         public string zxygdnz { get; set; }
         public string fxygdnz { get; set; }
         public string zxygzzdxl { get; set; }
