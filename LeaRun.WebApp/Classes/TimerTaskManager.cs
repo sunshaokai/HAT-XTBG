@@ -271,6 +271,7 @@ namespace LeaRun.WebApp
 
         public void TimeTaskRun(object sTimerTask)
         {
+            StringBuilder sb = new StringBuilder();
             DateTime start = DateTime.Now, end = DateTime.Now;
             string sqlTaskRunRecord = "";
             try
@@ -281,6 +282,11 @@ namespace LeaRun.WebApp
                 object obj = ass.CreateInstance(((S_TimerTask)sTimerTask).ClassName);
                 TimerTasks tt = new TimerTasks();
                 start = DateTime.Now;
+                sqlTaskRunRecord = string.Format(@"INSERT INTO S_TimerTask_Run(ID,
+                                TaskId,StartTime,EndTime,RunState,Marks)
+                                VALUES ('{0}','{1}','{2}','{3}','1',1)", HAWebMvc.Util.GuidUtil.NewTimeTagGuid18(),
+                   ((S_TimerTask)sTimerTask).id, start, start);
+                sb.Append(sqlTaskRunRecord);
                 if (isLocal)
                 {
                     #region 2022
@@ -422,7 +428,8 @@ namespace LeaRun.WebApp
                 sqlTaskRunRecord = string.Format(@"INSERT INTO S_TimerTask_Run(ID,
                                 TaskId,StartTime,EndTime,RunState,Marks)
                                 VALUES ('{0}','{1}','{2}','{3}','1',1)", HAWebMvc.Util.GuidUtil.NewTimeTagGuid18(),
-                   ((S_TimerTask)sTimerTask).id, start, end);
+                   ((S_TimerTask)sTimerTask).id, end, end);
+                sb.Append(sqlTaskRunRecord);
             }
             catch (Exception ex)
             {
@@ -430,11 +437,10 @@ namespace LeaRun.WebApp
                                 TaskId,StartTime,EndTime,RunState,Marks,ErrorInfo)
                                 VALUES ('{0}','{1}','{2}','{3}','2',1,'{4}')", HAWebMvc.Util.GuidUtil.NewTimeTagGuid18(),
                     ((S_TimerTask)sTimerTask).id, start, end, ex.ToString().Replace("'", ""));
+                sb.Append(sqlTaskRunRecord);
             }
             finally
             {
-                StringBuilder sb = new StringBuilder();
-                sb.Append(sqlTaskRunRecord);
                 int count = Repository.DataFactory.Database().ExecuteBySql(sb);
             }
         }

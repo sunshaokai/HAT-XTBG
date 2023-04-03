@@ -28242,13 +28242,16 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
             SaveYgWgGlysTodevGlys();
 
         }
+        /// <summary>
+        /// 插入有功无功功率因数
+        /// </summary>
         public void SaveYgWgGlysTodevGlys()
         {
             int year = DateTime.Now.Year;
             int month = DateTime.Now.Month;
             string sql = string.Format(@"select * from devData where year(rq)={0}", year);
             DataTable ListData = DataFactory.Database().FindTableBySql(sql);
-            List<EM_Equipment> listEquipment = DataFactory.Database().FindList<EM_Equipment>();//要加分类设备分类属于电表
+            List<EM_Equipment> listEquipment = DataFactory.Database().FindListBySql<EM_Equipment>("select * from EM_Equipment where equipmentcategories='电表'");//要加分类设备分类属于电表
             int lasyDay = DateTimeHelper.GetLastDate(Convert.ToDateTime(year + "-" + month + "-01")).Day;
             //先循环所有电表设备
             foreach (EM_Equipment item in listEquipment)
@@ -28294,7 +28297,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                         }
                     }
                     //判定功率因数表中是否存在此数据，不存在即插入
-                    if (glysList[i].rq != Convert.ToDateTime(DateTime.Now.ToShortDateString()))
+                    if (glysList[i].rq != Convert.ToDateTime(DateTime.Now.ToShortDateString()) && glysList[i].ygdl >= 0)
                     {
                         int count = DataFactory.Database().FindCountBySql(string.Format(@"select  * from devGlys where rq='{0}' and sbbh='{1}'", glysList[i].rq, item.equipmentbrand));
                         if (count == 0)

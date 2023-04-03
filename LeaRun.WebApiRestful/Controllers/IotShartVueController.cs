@@ -80,47 +80,6 @@ namespace LeaRun.WebApiRestful.Controllers
         /// </summary>
         /// <param name="sbbh"></param>
         /// <returns></returns>
-        //[HttpPost]
-        //[EnableCors("any")]
-        //public ActionResult GetDBData(string sbbh)
-        //{
-        //    GetConnection();
-        //    try
-        //    {
-        //        List<devDataNew> listEntity = new List<devDataNew>();
-
-        //        using (var connection = new TaosConnection(builder.ConnectionString))
-        //        {
-        //            connection.Open();
-        //            string sql = "select zxygdnz,ts from iot_db_cjb_" + sbbh + " order by ts desc limit 1000;";
-        //            var reader = connection.CreateCommand(sql).ExecuteReader();
-        //            List<string> list = new List<string>();
-        //            while (reader.Read())
-        //            {
-        //                devDataNew d = new devDataNew();
-        //                d.ts = reader.GetValue("ts").ToString();
-        //                d.nowValue = reader.GetValue("zxygdnz").ToString();
-        //                listEntity.Add(d);
-        //            }
-        //        }
-
-        //        var json = new
-        //        {
-        //            rows = listEntity
-        //        };
-        //        return new JsonResult(json);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return new JsonResult(ex.StackTrace.ToString());
-        //    }
-        //}
-
-        /// <summary>
-        /// 根据电表编号获取电表数据
-        /// </summary>
-        /// <param name="sbbh"></param>
-        /// <returns></returns>
         [HttpPost]
         [EnableCors("any")]
         public ActionResult GetDBData(string sbbh)
@@ -432,7 +391,8 @@ namespace LeaRun.WebApiRestful.Controllers
             {
             }
       
-        string sj = DateTime.Now.ToShortDateString().Replace("/","-") + " 08:00:00";
+        string sj = DateTime.Now.AddDays(-1).ToShortDateString().Replace("/","-") + " 08:00:00";
+        //string sj = DateTime.Now.ToShortDateString().Replace("/","-") + " 08:00:00";
             string select = string.Format("select did as sbbh,ts,last(zxygdnz) as zxygdnz,fxygdnz,zxygzzdxl,fxygzzdxl,zxygdnf,zxygdnp,zxygdng,fxygdnf,fxygdnp,fxygdng,zhwg1zdn,zhwg2zdn from iot_db_cjb where ts<='{0}' PARTITION BY did order by ts desc limit 100;", sj);
 
             // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);

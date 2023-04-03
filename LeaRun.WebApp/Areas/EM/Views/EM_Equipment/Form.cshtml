@@ -13,8 +13,8 @@
     function BindCombobox() {
         
         BindSelectGis(array[0], array);
-
-        BindCommon('equipmentcategories', "3", "1", "1", "equipmentcategory","3","2");//设备大类、设备小类
+        BindDropItem("#equipmentcategories", "IOT设备类型", "==请选择==");
+        //BindCommon('equipmentcategories', "3", "1", "1", "equipmentcategory","3","2");//设备大类、设备小类
     }
     //得到一个对象实体
     function InitControl() {
@@ -34,7 +34,7 @@
                 $('#buildingid').val(data["buildingid"]);
                 BindSelectInit($('#buildingid').val(), array[2], array);
 
-                $('#equipmentcategories').val(data["equipmentcategories"]);
+                //$('#equipmentcategories').val(data["equipmentcategories"]);
                 BindCommon('equipmentcategory', "3", "2", "0");//设备大类、设备小类
                 BindDropSelfData();
                 SetWebControls(data);
@@ -132,24 +132,24 @@
                 <input id="equipmentname" maxlength=50 type="text" class="txt"   />
             </td>
         </tr>
-        @*<tr>
-            <th class='formTitle required'>设备大类：</th>
+        <tr>
+            <th class='formTitle required'>设备分类：</th>
             <td class='formValue'>
-                <select id="equipmentcategories" class="txtselect" datacol="yes" err="设备大类" checkexpession="NotNull"></select>
+                <select id="equipmentcategories" class="txtselect" datacol="yes" err="设备分类" checkexpession="NotNull"></select>
             </td>
-            <th class='formTitle required'>设备小类：</th>
+            @*<th class='formTitle required'>设备小类：</th>
             <td class='formValue'>
                 <select id="equipmentcategory" class="txtselect" datacol="yes" err="设备小类" checkexpession="NotNull"></select>
-            </td>
-        </tr>*@
+            </td>*@
+        </tr>
         <tr>
             <th class='formTitle required'>公司：</th>
             <td class='formValue'>
                 <select id="schoolid" class="txtselect" datacol="yes" err="校区" checkexpession="NotNull"></select>
             </td>
-            <th class='formTitle required'>建筑物：</th>
+            <th class='formTitle required'>建筑：</th>
             <td class='formValue'>
-                <select id="buildingid" class="txtselect" datacol="yes" err="建筑物" checkexpession="NotNull"></select>
+                <select id="buildingid" class="txtselect" datacol="yes" err="建筑" checkexpession="NotNull"></select>
             </td>
         </tr>
         <tr>

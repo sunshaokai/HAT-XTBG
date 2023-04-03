@@ -285,6 +285,8 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
                     ViewBag.DayDl = Convert.ToInt32((Convert.ToDecimal(dT.zxygdnz) - jrcb) * Convert.ToDecimal(blData.Rows[0][0].ToString()));
                     ViewBag.MonthDl = Convert.ToInt32((Convert.ToDecimal(dT.zxygdnz) - by1hcb) * Convert.ToDecimal(blData.Rows[0][0].ToString()));
                     ViewBag.YearDl = Convert.ToInt32((Convert.ToDecimal(dT.zxygdnz) - bn1hcb) * Convert.ToDecimal(blData.Rows[0][0].ToString()));
+                    ViewBag.byGlys = GetGlysAvgByRQ(DateTime.Now.Year, DateTime.Now.Month);
+                    ViewBag.syGlys = GetGlysAvgByRQ(DateTime.Now.AddMonths(-1).Year, DateTime.Now.AddMonths(-1).Month);
                 }
             }
         }
@@ -294,6 +296,19 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
             if (DataHelper.IsExistRows(ListData))
             {
                 return Convert.ToDecimal(ListData.Rows[0]["zxygdnz"]);
+            }
+            else
+            {
+                return 0;
+            }
+        }
+        public decimal GetGlysAvgByRQ(int year, int month)
+        {
+            string sql = string.Format(@"select sum(glys)/count(glys) as avgglys from devGlys  where sbbh='{0}'  and year(rq)={1} and month(rq)={2}", "db151", year, month);
+            DataTable ListData = DataFactory.Database().FindTableBySql(sql);
+            if (DataHelper.IsExistRows(ListData))
+            {
+                return Convert.ToDecimal(ListData.Rows[0]["avgglys"]);
             }
             else
             {
