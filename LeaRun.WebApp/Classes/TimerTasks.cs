@@ -28087,13 +28087,24 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
         /// <param name="id"></param>
         public void SendMenuData(string id)
         {
-            string strWxAccount = "20017757,20018416,20017788";
-            string[] WXName = strWxAccount.Split(',');
-            for (int i = 0; i < WXName.Length; i++)
+            string sql = "select userid from WX_UserInfo";
+            DataTable dt = DataFactory.Database().FindTableBySql(sql);
+            if (DataHelper.IsExistRows(dt))
             {
-                messageHelp.SendNewsCP("本周菜品", "行政食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/1.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=1", WXName[i]);
-                messageHelp.SendNewsCP("本周菜品", "综合食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/2.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=2", WXName[i]);
-                messageHelp.SendNewsCP("本周菜品", "河西食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/3.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=3", WXName[i]);
+                for (int i = 0; i < dt.Rows.Count; i++)
+                {
+                    messageHelp.SendNewsCP("本周菜品", "行政食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/1.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=1", dt.Rows[i][0].ToString());
+                    messageHelp.SendNewsCP("本周菜品", "综合食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/2.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=2", dt.Rows[i][0].ToString());
+                    messageHelp.SendNewsCP("本周菜品", "河西食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/3.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=3", dt.Rows[i][0].ToString());
+                }
+                //string strWxAccount = "20017757,20018416,20017788";
+                //string[] WXName = strWxAccount.Split(',');
+                //for (int i = 0; i < WXName.Length; i++)
+                //{
+                //    messageHelp.SendNewsCP("本周菜品", "行政食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/1.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=1", WXName[i]);
+                //    messageHelp.SendNewsCP("本周菜品", "综合食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/2.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=2", WXName[i]);
+                //    messageHelp.SendNewsCP("本周菜品", "河西食堂-敬请查看", "http://menu.baorunsteel.com:8001/app/image/3.png", "http://menu.baorunsteel.com:8001/app/index.html?KeyValue=3", WXName[i]);
+                //}
             }
         }
 
