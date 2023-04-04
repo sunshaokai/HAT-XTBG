@@ -75,7 +75,7 @@ namespace LeaRun.WebApp
         /// <param name = "sender" ></ param >
         /// < param name="e"></param>
         protected void Application_Error(object sender, EventArgs e)
-        {
+        {   
             Exception ex = this.Context.Server.GetLastError();
             if (ex != null)
             {
