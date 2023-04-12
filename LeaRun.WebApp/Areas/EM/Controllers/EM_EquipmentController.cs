@@ -16,6 +16,7 @@ using LeaRun.Utilities.Base.Model;
 using Microsoft.Exchange.WebServices.Data;
 using static NPOI.HSSF.Util.HSSFColor;
 using System.Net.Http;
+using static Aspose.Pdf.Operator;
 
 namespace LeaRun.WebApp.Areas.EM.Controllers
 {
@@ -360,11 +361,12 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
             WaitHandle[] waitHandles = new WaitHandle[]
             {
              new AutoResetEvent(false),
+             new AutoResetEvent(false),
              new AutoResetEvent(false)
             };
             ThreadPool.QueueUserWorkItem(new WaitCallback(GetYgView), waitHandles[0]);
             ThreadPool.QueueUserWorkItem(new WaitCallback(GetFPGView), waitHandles[1]);
-            //ThreadPool.QueueUserWorkItem(new WaitCallback(GetWgView), waitHandles[2]);
+            ThreadPool.QueueUserWorkItem(new WaitCallback(GetRFHView), waitHandles[2]);
             //ThreadPool.QueueUserWorkItem(new WaitCallback(GetWGFPGView), waitHandles[3]);
             WaitHandle.WaitAll(waitHandles);
             return Content(array.ToJson());
@@ -378,12 +380,12 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
             array.Add(model);
             are.Set();
         }
-        public void GetWgView(Object state)
+        public void GetRFHView(Object state)
         {
             AutoResetEvent are = (AutoResetEvent)state;
             MyChartModel model = new MyChartModel();
-            model.name = "本月无功电量柱状图";
-            model.charts = GetJsJeViewone("fxygdnz");
+            model.name = "日负荷曲线";
+            model.charts = GetRFHData("db151");
             array.Add(model);
             are.Set();
         }
@@ -414,18 +416,18 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
                 select '本月' as [group], 'bar' as [type],@i as [name], {6}*(select top 1 equipmentspecifications from EM_Equipment where equipmentbrand=a.sbbh) as value from devData a where year(rq)={0} and month(rq)={1} and day(rq)=@i and sbbh='db151' 
                 set @i=@i+1
                 end
-                select * from @tt  order by [group]", year, month,syear,smonth, ssyear, ssmonth, zd);
+                select * from @tt  order by [group]", year, month, syear, smonth, ssyear, ssmonth, zd);
             DataTable ListData = DataFactory.Database().FindTableBySql(sql);
             List<EChartModel> li = new List<EChartModel>();
-            string[] fl = new string[3] { "上上月" , "上月" ,"本月" };
+            string[] fl = new string[3] { "上上月", "上月", "本月" };
             for (int k = 0; k < fl.Length; k++)
             {
                 int lasyDay = 0;
                 if (fl[k] == "上上月")
                 {
-                    lasyDay = DateTimeHelper.GetLastDate(Convert.ToDateTime(ssyear+"-"+ssmonth+"-01")).Day;
+                    lasyDay = DateTimeHelper.GetLastDate(Convert.ToDateTime(ssyear + "-" + ssmonth + "-01")).Day;
                 }
-                else if(fl[k] == "上月")
+                else if (fl[k] == "上月")
                 {
                     lasyDay = DateTimeHelper.GetLastDate(Convert.ToDateTime(syear + "-" + smonth + "-01")).Day;
                 }
@@ -482,7 +484,7 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
             for (int i = 0; i < li.Count; i++)
             {
                 //最后一天是0，因为电量数据要等到第二天抄完表后减去今天抄表的数据才能获得
-                if ((li[i].group == "本月" && li[i].name == DateTime.Now.Day.ToString()) || (i == li.Count - 1))
+                if ((li[i].group == "本月" && li[i].name == DateTime.Now.Day.ToString()) || (i == li.Count - 1) || (li[i].group == "本月" && li[i].name == DateTime.Now.AddDays(-1).Day.ToString() && DateTime.Now <= Convert.ToDateTime(DateTime.Now.ToShortDateString()+" 08:06:00")))
                 {
                     li[i].value = 0;
                 }
@@ -491,7 +493,7 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
                     li[i].value = li[i + 1].value - li[i].value;
                 }
             }
-            
+
             li.RemoveRange(0, DateTimeHelper.GetLastDate(Convert.ToDateTime(ssyear + "-" + ssmonth + "-01")).Day);
             return li;
         }
@@ -656,6 +658,66 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
             {
                 Base_SysLogBll.Instance.WriteLog("", OperationType.Query, "-1", "异常错误：" + ex.Message);
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.StackTrace }.ToString());
+            }
+        }
+        #endregion
+
+        #region 日负荷曲线
+        public List<EChartModel> GetRFHData(string sbbh)
+        {
+            try
+            {
+                EM_Equipment equipment = DataFactory.Database().FindEntityBySql<EM_Equipment>("select * from EM_Equipment where equipmentbrand='"+sbbh+"'");
+                string param = "";
+                List <EChartModel> li = new List<EChartModel>();
+                string[] fl = new string[2] { "今日", "昨日" };
+                for (int k = 0; k < fl.Length; k++)
+                {
+                    if (fl[k] == "今日")
+                    {
+                        param = string.Format(@"startTime={0}&endTime={1}&sbbh={2}", DateTime.Now.ToShortDateString().Replace("/", "-") + " 0:00:00", DateTime.Now.ToString().Replace("/","-"), sbbh);
+                    }
+                    else
+                    {
+                        param = string.Format(@"startTime={0}&endTime={1}&sbbh={2}", DateTime.Now.AddDays(-1).ToShortDateString().Replace("/", "-") + " 0:00:00", DateTime.Now.AddDays(-1).ToShortDateString().Replace("/", "-") + " 23:59:59", sbbh);
+                    }
+
+                    string json = RequestHelper.HttpPost("http://192.168.10.11:5001/IotShartVue/GetQFLastDataByFiveMinute?"+ param, "");
+                    devDataList listEntity = json.ToJson<devDataList>();
+                    foreach (var dT in listEntity.rowsLine)
+                    {
+                        EChartModel ecm = new EChartModel();
+                        ecm.group = fl[k];
+                        ecm.type = "line";
+                        if (fl[k] == "昨日")
+                        {
+                            //将时间坐标轴更改成一个
+                            ecm.name = Convert.ToDateTime(dT.endTime).AddDays(1).ToString();
+                        }
+                        else
+                        {
+                            ecm.name = dT.endTime;
+                        }
+                        ecm.value = Convert.ToDecimal(dT.nowValue == "NULL" ? "0" : dT.nowValue)* Convert.ToDecimal(equipment.equipmentspecifications);
+
+                        markPoint mp = new markPoint();
+                        List<data> lid = new List<data>();
+                        data d1 = new data();
+                        d1.type = "max";
+                        d1.name = "最大负荷";
+                        lid.Add(d1);
+                        mp.data = lid;
+                        ecm.markPoint = mp;
+                        li.Add(ecm);
+                    }
+                   
+                }
+                return li;
+            }
+            catch (Exception ex)
+            {
+                Base_SysLogBll.Instance.WriteLog("", OperationType.Query, "-1", "异常错误：" + ex.Message);
+                return null;
             }
         }
         #endregion

@@ -1,0 +1,31 @@
+@{
+    ViewBag.Title = "devGdl[devGdl]》明细页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/devGdl/SetForm", { KeyValue: GetQuery('KeyValue') }, function (data) {
+                SetWebLable(data);
+            });
+        }
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <table class="form">
+        <tr>
+            <th class='formTitle '>日期：</th>
+            <td class='formValue'>
+                <label id="rq" />
+            </td>
+            <th class='formTitle '>购电量：</th>
+            <td class='formValue'>
+                <label id="gdl" />
+            </td>
+        </tr>
+    </table>
+</form>

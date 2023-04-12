@@ -93,6 +93,10 @@ namespace LeaRun.WindowsIot.EntityModel
         /// 组合无功2总电能
         /// </summary>
         public float? zhwg2zdn { get; set; }
+        /// <summary>
+        /// 瞬时有功总功率
+        /// </summary>
+        public float? ssygzgl { get; set; }
         #endregion
     }
 }

@@ -57,7 +57,7 @@
         });
     }
     function DeleteEmployeeByCode(IdentityCardNumber) {
-        var url = "/dorm/UserManage/FormTF?identitycardnumber=" + IdentityCardNumber
+        var url = "/dorm/UserManage/FormTF?identitycardnumber=" + escape(IdentityCardNumber)
         openDialog(url, "Form", "∞Ï¿ÌÕÀ∑ø", 300, 200, function (iframe) {
             iframe.AcceptClick();
         });

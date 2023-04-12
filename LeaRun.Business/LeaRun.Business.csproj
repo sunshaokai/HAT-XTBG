@@ -98,6 +98,7 @@
     <Compile Include="dorm\building_areaBll.cs" />
     <Compile Include="Email\XTEmailUtil.cs" />
     <Compile Include="Email\LogUtil.cs" />
+    <Compile Include="EM\devGdlBll.cs" />
     <Compile Include="EM\EM_EquipmentBll.cs" />
     <Compile Include="EM\EM_InspectionPlanBll.cs" />
     <Compile Include="EM\EM_InspectionPlanDistributionBll.cs" />

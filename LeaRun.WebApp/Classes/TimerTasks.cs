@@ -28115,7 +28115,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
         public async void SaveDBInfoToSQLServer(string id)
         {
             var client = new HttpClient();
-            var request = new HttpRequestMessage(HttpMethod.Post, "http://192.168.10.11:5001/IotShartVue/SaveDBInfoToSQLServer");
+            var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost:5001/IotShartVue/SaveDBInfoToSQLServer");
             var response = await client.SendAsync(request);
             response.EnsureSuccessStatusCode();
             string json = response.Content.ReadAsStringAsync().Result;

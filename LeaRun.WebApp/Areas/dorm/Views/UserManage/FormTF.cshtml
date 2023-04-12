@@ -12,7 +12,7 @@
                     Loading(true, "正在处理数据...");
                     window.setTimeout(function () {
                         var tfrq = $("#handle_at").val();
-                        AjaxJson("/dorm/building_area/DeleteEmployeeByCode?identitycardnumber=" + identitycardnumber, { tfrq: tfrq }, function (data) {
+                        AjaxJson("/dorm/building_area/DeleteEmployeeByCode?identitycardnumber=" + escape(identitycardnumber), { tfrq: tfrq }, function (data) {
                             tipDialog(data.Message, 3, data.Code);
                             top.frames[tabiframeId()].btn_Search();
                             closeDialog();

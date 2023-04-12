@@ -121,6 +121,7 @@
     <Compile Include="dorm\floor.cs" />
     <Compile Include="dorm\building.cs" />
     <Compile Include="dorm\building_area.cs" />
+    <Compile Include="EM\devGdl.cs" />
     <Compile Include="EM\devGlys.cs" />
     <Compile Include="EM\devData.cs" />
     <Compile Include="EM\EM_EquipmentSon.cs" />

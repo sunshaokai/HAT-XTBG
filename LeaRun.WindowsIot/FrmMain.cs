@@ -316,7 +316,7 @@ namespace LeaRun.WindowsIot
                 connection.Open();
                 connection.CreateCommand($"create database if not exists {builder.DataBase};").ExecuteNonQuery();
                 connection.CreateCommand($"create STABLE IF NOT EXISTS  iot_dbbj_cjb (ts timestamp,zxygdnzbj int) tags (cid int,did nchar(64), err int, func int, gid nchar(64));").ExecuteNonQuery();
-                connection.CreateCommand($"create STABLE IF NOT EXISTS  iot_db_cjb (ts timestamp,zxygdnz FLOAT,fxygdnz FLOAT,zxygdnf FLOAT,zxygdnp FLOAT,zxygdng FLOAT,fxygdnf FLOAT,fxygdnp FLOAT,fxygdng FLOAT,zhwg1zdn FLOAT,zhwg2zdn FLOAT,zxygzzdxl nchar(64),fxygzzdxl nchar(64)) tags (cid int,did nchar(64), err int, func int, gid nchar(64));").ExecuteNonQuery();
+                connection.CreateCommand($"create STABLE IF NOT EXISTS  iot_db_cjb (ts timestamp,zxygdnz FLOAT,fxygdnz FLOAT,zxygdnf FLOAT,zxygdnp FLOAT,zxygdng FLOAT,fxygdnf FLOAT,fxygdnp FLOAT,fxygdng FLOAT,zhwg1zdn FLOAT,zhwg2zdn FLOAT,zxygzzdxl nchar(64),fxygzzdxl nchar(64),ssygzgl FLOAT) tags (cid int,did nchar(64), err int, func int, gid nchar(64));").ExecuteNonQuery();
             }
             var mqttFactory = new MqttFactory();
 
@@ -441,7 +441,7 @@ namespace LeaRun.WindowsIot
                             listEntity.points.fxygdng = SetIsNull(listEntity.points.fxygdng);
                             listEntity.points.zhwg1zdn = SetIsNull(listEntity.points.zhwg1zdn);
                             listEntity.points.zhwg2zdn = SetIsNull(listEntity.points.zhwg2zdn);
-                            listEntity.did = "db149";
+                            listEntity.points.ssygzgl = SetIsNull(listEntity.points.ssygzgl);
                             if (listEntity.did.Contains("db"))
                             {
                                 if (listEntity.did.Contains("bj"))
@@ -452,7 +452,7 @@ namespace LeaRun.WindowsIot
                                 {
                                     try
                                     {
-                                        connection.CreateCommand($"insert into iot_db_cjb_{listEntity.did} using iot_db_cjb tags ({listEntity.cid}, '{listEntity.did}',{listEntity.err},{listEntity.func},'{listEntity.gid}') values ( '{listEntity.time}', {listEntity.points.zxygdnz},{listEntity.points.fxygdnz}, {listEntity.points.zxygdnf}, {listEntity.points.zxygdnp}, {listEntity.points.zxygdng}, {listEntity.points.fxygdnf}, {listEntity.points.fxygdnp}, {listEntity.points.fxygdng}, {listEntity.points.zhwg1zdn}, {listEntity.points.zhwg2zdn}, '{listEntity.points.zxygzzdxl}', '{listEntity.points.fxygzzdxl}');").ExecuteNonQuery();
+                                        connection.CreateCommand($"insert into iot_db_cjb_{listEntity.did} using iot_db_cjb tags ({listEntity.cid}, '{listEntity.did}',{listEntity.err},{listEntity.func},'{listEntity.gid}') values ( '{listEntity.time}', {listEntity.points.zxygdnz},{listEntity.points.fxygdnz}, {listEntity.points.zxygdnf}, {listEntity.points.zxygdnp}, {listEntity.points.zxygdng}, {listEntity.points.fxygdnf}, {listEntity.points.fxygdnp}, {listEntity.points.fxygdng}, {listEntity.points.zhwg1zdn}, {listEntity.points.zhwg2zdn}, '{listEntity.points.zxygzzdxl}', '{listEntity.points.fxygzzdxl}', {listEntity.points.ssygzgl});").ExecuteNonQuery();
                                     }
                                     catch (TaosException ex)
                                     {

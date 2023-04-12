@@ -1,0 +1,46 @@
+@{
+    ViewBag.Title = "devGdl[devGdl]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/EM/devGdl/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['rq'] = formatDate(data['rq'], 'yyyy-MM-dd');
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/EM/devGdl/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>日期：</th>
+            <td class='formValue'>
+                <input id="rq" maxlength=10 type="text" onfocus="WdatePicker({ dateFmt: 'yyyy-MM-dd' })"  autocomplete="off" class="txt Wdate" datacol="yes" err="rq" checkexpession="Date" />
+            </td>
+            <th class='formTitle required'>购电量：</th>
+            <td class='formValue'>
+                <input id="gdl" maxlength=18 type="text" class="txt required" datacol="yes" err="gdl" checkexpession="Num"  autocomplete="off" />
+            </td>
+        </tr>
+    </table>
+</form>

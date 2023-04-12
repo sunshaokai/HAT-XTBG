@@ -79,13 +79,20 @@ namespace LeaRun.Entity
         /// 
         /// </summary>
         public string zhwg2zdn { get; set; }
+        public string ssygzgl { get; set; }
+    }
+
+    public class devDataQF
+    {
+        public string startTime { get; set; }
+        public string endTime { get; set; }
+        public string nowValue { get; set; }
     }
 
     public class devDataList
     {
-        /// <summary>
-        /// 
-        /// </summary>
         public List<devData> rows { get; set; }
+        public List<devDataQF> rowsLine { get; set; }
+
     }
 }

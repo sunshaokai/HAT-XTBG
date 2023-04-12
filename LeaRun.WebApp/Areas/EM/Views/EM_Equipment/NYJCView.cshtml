@@ -469,7 +469,19 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="portlet light " id="T5">
+                                            <div class="portlet-body" style="margin: 0 auto; border-width: 5px 1px 1px 1px; border-style: solid; border-color: cornflowerblue; border-radius: 10px !important ">
+                                                <div id="echarts_bar3" style="height: 382px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                   
+                                </div>
+
                                 <div class="row" id="T2">
                                     <div class="col-md-12">
                                         <div class="portlet light " id="kpitb">
@@ -480,21 +492,21 @@
                                     </div>
                                 </div>
                                 @*<div class="row">
-                                    <div class="col-md-8">
-                                        <div class="portlet light " id="kpitb">
-                                            <div class="portlet-body" style="margin:0 auto;">
-                                                <div id="echarts_bar3" style="height:382px;"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="portlet light " id="kpitb">
-                                            <div class="portlet-body" style="margin:0 auto;">
-                                                <div id="echarts_bar4" style="height:382px;"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>*@
+            <div class="col-md-8">
+                <div class="portlet light " id="kpitb">
+                    <div class="portlet-body" style="margin:0 auto;">
+                        <div id="echarts_bar3" style="height:382px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="portlet light " id="kpitb">
+                    <div class="portlet-body" style="margin:0 auto;">
+                        <div id="echarts_bar4" style="height:382px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>*@
                             </div>
                         </div>
                     </div>
@@ -627,15 +639,15 @@
                     element: "#Ts1",
                     title: "设备接入概况",
                     placement: "auto",
-                    content: "设备接入概况，统计电表数量、监测点数、用电单元数",
-                    duration: 8000
+                    content: "设备接入概况，统计电表数量、监测点数",
+                    duration: 7000
                 },
                 {
                     element: "#Ts2",
                     title: "用电负荷概况",
                     placement: "auto",
-                    content: "用电负荷概况，统计实时负荷、月最大需量、需量发生时间",
-                    duration: 8000
+                    content: "用电负荷概况，统计月最大需量、需量发生时间",
+                    duration: 7000
                 },
                 {
                     element: "#Ts3",
@@ -667,17 +679,24 @@
                     duration: 9000
                 },
                 {
+                    element: "#T5",
+                    placement: "auto",
+                    title: "日负荷曲线",
+                    content: "4、今日与昨日负荷曲线对比图，图中标注了昨日与今日的最大负荷数据",
+                    duration: 9000
+                },
+                {
                     element: "#T2",
                     placement: "auto",
                     title: "电表实时数据",
-                    content: "4、电表实时数据，展示电表的实时正向有功总电能",
+                    content: "5、电表实时数据，展示电表的实时正向有功总电能",
                     duration: 8000
                 },
                 {
                     element: "",
                     title: "完成向导",
                     content: "感谢聆听，请您开始使用智能制造-能源MES系统",
-                    duration: 8000
+                    duration: 7000
                 }
             ],
             backdrop: true,
@@ -799,13 +818,9 @@
                             var opt1 = MyECharts.ChartOptionTemplates.PiePt('本月用电量峰平谷饼状图', 'kwh', data[i].charts, false);
                             MyECharts.RenderChart(opt1, 'echarts_bar2');
                             break;
-                        case "本月无功电量柱状图":
-                            var opt1 = MyECharts.ChartOptionTemplates.Bar('本月无功电量柱状图', 'kwh', data[i].charts, false);
+                        case "日负荷曲线":
+                            var opt1 = MyECharts.ChartOptionTemplates.Line('日负荷曲线', 'kwh', data[i].charts, false);
                             MyECharts.RenderChart(opt1, 'echarts_bar3');
-                            break;
-                        case "本月无功电量峰平谷饼状图":
-                            var opt1 = MyECharts.ChartOptionTemplates.PiePt('本月无功电量峰平谷饼状图', 'kwh', data[i].charts, false);
-                            MyECharts.RenderChart(opt1, 'echarts_bar4');
                             break;
                         default:
                     }

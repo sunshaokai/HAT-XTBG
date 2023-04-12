@@ -391,7 +391,7 @@ namespace LeaRun.WebApiRestful.Controllers
             {
             }
       
-        //string sj = DateTime.Now.AddDays(-1).ToShortDateString().Replace("/","-") + " 08:00:00";
+        //string sj = DateTime.Now.AddDays(-4).ToShortDateString().Replace("/","-") + " 08:00:00";
         string sj = DateTime.Now.ToShortDateString().Replace("/","-") + " 08:00:00";
             string select = string.Format("select did as sbbh,ts,last(zxygdnz) as zxygdnz,fxygdnz,zxygzzdxl,fxygzzdxl,zxygdnf,zxygdnp,zxygdng,fxygdnf,fxygdnp,fxygdng,zhwg1zdn,zhwg2zdn from iot_db_cjb where ts<='{0}' PARTITION BY did order by ts desc limit 100;", sj);
 
@@ -518,6 +518,78 @@ namespace LeaRun.WebApiRestful.Controllers
             };
             return new JsonResult(json);
         }
+
+        //SELECT _WSTART, _WEND, AVG(ssygzgl), MAX(ssygzgl), APERCENTILE(ssygzgl, 50),last(ssygzgl) FROM iot_db_cjb  WHERE ts>='2023-04-10 09:00:00' and ts<='2023-04-10 11:07:59'  INTERVAL(5m)  FILL(PREV);
+        /// <summary>SELECT ts, max(ssygzgl) as nowValue FROM iot_db_cjb  WHERE ts>='2023-04-10 10:40:00' and ts<='2023-04-10 11:16:59' and did='db151';
+        /// 日负荷曲线所需数据
+        /// </summary>
+        /// <param name="startTime">开始时间</param>
+        /// <param name="endTime">结束时间</param>
+        /// <param name="sbbh">设备编号</param>
+        /// <returns></returns>
+        [HttpPost]
+        [EnableCors("any")]
+        public ActionResult GetQFLastDataByFiveMinute(string startTime, string endTime, string sbbh)
+        {
+            List<devDataQF> listEntity = new List<devDataQF>();
+            string DSN = "ws://root:taosdata@192.168.10.11:6041/iotsharp";
+            IntPtr wsConn = LibTaosWS.WSConnectWithDSN(DSN);
+            if (wsConn == IntPtr.Zero)
+            {
+            }
+
+            //string select = "SELECT _WSTART as startTime, _WEND as endTime, last(ssygzgl) as nowValue FROM iot_db_cjb  WHERE ts>='2023-04-10 0:00:00' and ts<='2023-04-10 11:16:59' and did='db151'  INTERVAL(5m)  FILL(PREV);";
+            string select = string.Format(@"SELECT _WSTART as startTime, _WEND as endTime, last(ssygzgl) as nowValue FROM iot_db_cjb  WHERE ts>='{0}' and ts<='{1}' and did='{2}'  INTERVAL(1m)  FILL(PREV);", startTime, endTime, sbbh);
+            // optional:wsRes = LibTaosWS.WSQuery(wsConn, select);
+            IntPtr wsRes = LibTaosWS.WSQueryTimeout(wsConn, select, 1);
+            // Assert if query execute success.
+            int code = LibTaosWS.WSErrorNo(wsRes);
+            if (code != 0)
+            {
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+            else
+            {
+                // get meta data
+                List<TDengineMeta> metas = LibTaosWS.WSGetFields(wsRes);
+                // get retrieved data
+                List<object> dataSet = LibTaosWS.WSGetData(wsRes);
+
+                for (int i = 0; i < dataSet.Count;)
+                {
+                    devDataQF d = new devDataQF();
+                    for (int j = 0; j < metas.Count; j++)
+                    {
+                        PropertyInfo[] propertys = d.GetType().GetProperties();
+                        foreach (PropertyInfo property in propertys)
+                        {
+                            if (metas[j].name == property.Name.ToLower())
+                            {
+                                if (property.Name.ToLower() == "starttime" || property.Name.ToLower() == "endtime")
+                                {
+                                    property.SetValue(d, DateTimeHelper.GetDateTimeMilliseconds((long)dataSet[i]).ToString(), null);
+                                }
+                                else
+                                {
+                                    property.SetValue(d, dataSet[i].ToString(), null);
+                                }
+                            }
+                        }
+                        i++;
+                    }
+                    listEntity.Add(d);
+                }
+                // Free result after use.
+                LibTaosWS.WSFreeResult(wsRes);
+            }
+            // close connection.
+            LibTaosWS.WSClose(wsConn);
+            var json = new
+            {
+                rowsLine = listEntity
+            };
+            return new JsonResult(json);
+        }
     }
 
     public class devData
@@ -546,6 +618,12 @@ namespace LeaRun.WebApiRestful.Controllers
     public class devDataNew
     {
         public string ts { get; set; }
+        public string nowValue { get; set; }
+    }
+    public class devDataQF
+    {
+        public string startTime { get; set; }
+        public string endTime { get; set; }
         public string nowValue { get; set; }
     }
 }
