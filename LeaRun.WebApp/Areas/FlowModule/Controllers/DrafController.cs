@@ -233,38 +233,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                         {
                             string nextStep = "";
                             Flow_Step stepModel = stepModelList[i];
-                            //获得步骤对应的规则
-                            List<Flow_StepRule> stepRuleModelList = DataFactory.Database().FindList<Flow_StepRule>("StepId", stepModel.Id);
-                            //获取规则判断流转方向
-                            foreach (Flow_StepRule stepRuleModel in stepRuleModelList)
-                            {
-                                //获取需要判断的数值，比如请假天数
-                                string val = new FlowHelper().GetFormAttrVal(stepRuleModel.AttrId, formModel, model);
-                                //有满足流程结束的条件，判断请假天数是否处于这个规则内
-                                if (!JudgeVal(stepRuleModel.AttrId, val, stepRuleModel.Operator, stepRuleModel.Result))
-                                {
-                                    //如果符合规则，判断是否还有下一步
-                                    if (stepRuleModel.NextStep != "0")
-                                    {
-                                        //跳转后的下一步
-                                        for (int j = 0; j < listCount; j++)
-                                        {
-                                            //看看当前步骤是哪一步
-                                            if (stepModelList[j].Id == nextStep)
-                                            {
-                                                i = j;//跳到分支后的下一步，从这一步开始循环
-                                                continue;
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        IsEnd = true;
-                                        continue;
-                                    }
-                                }
-                            }
-                            #region 插入步骤
                             //插入步骤审核表
                             Flow_FormContentStepCheck stepCheckModel = new Flow_FormContentStepCheck();
                             stepCheckModel.Id = CommonHelper.GetGuid;
@@ -281,6 +249,55 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                                 InsertChecker(model, i, stepModel, stepCheckModel);
                             }
 
+                            //获得步骤对应的规则
+                            List<Flow_StepRule> stepRuleModelList = DataFactory.Database().FindList<Flow_StepRule>("StepId", stepModel.Id);
+                            //获取规则判断流转方向
+                            foreach (Flow_StepRule stepRuleModel in stepRuleModelList)
+                            {
+                                //获取需要判断的数值，比如请假天数
+                                string val = new FlowHelper().GetFormAttrVal(stepRuleModel.AttrId, formModel, model);
+                                //有满足流程结束的条件，判断请假天数是否处于这个规则内
+                                if (!JudgeVal(stepRuleModel.AttrId, val, stepRuleModel.Operator, stepRuleModel.Result))
+                                {
+                                    //插入步骤审核表
+                                    Flow_FormContentStepCheck stepCheckModelSon = new Flow_FormContentStepCheck();
+                                    stepCheckModelSon.Id = CommonHelper.GetGuid;
+                                    stepCheckModelSon.ContentId = model.Id;
+                                    stepCheckModelSon.StepId = stepRuleModel.NextStep;
+                                    stepCheckModelSon.State = (int)FlowStateEnum.Progress;
+                                    stepCheckModelSon.StateFlag = false;//true此步骤审核完成
+                                    stepCheckModelSon.CreateTime = DateTime.Now;
+                                    stepCheckModelSon.IsEnd = IsEnd;
+                                    stepCheckModelSon.IsCustom = stepModel.FlowRule == (int)FlowRuleEnum.Customer ? true : false;
+
+                                    if (stepCheckBLL.Create(stepCheckModelSon))//新建步骤成功
+                                    {
+                                        InsertChecker(model, i, stepModel, stepCheckModelSon);
+                                    }
+
+                                    //如果符合规则，判断是否还有下一步
+                                    if (stepRuleModel.NextStep != "0")
+                                    {
+                                        //跳转后的下一步
+                                        for (int j = 0; j < listCount; j++)
+                                        {
+                                            //看看当前步骤是哪一步
+                                            if (stepModelList[j].Id == stepRuleModel.NextStep)
+                                            {
+                                                i = j;//跳到分支后的下一步，从这一步开始循环
+                                                continue;
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        IsEnd = true;
+                                        continue;
+                                    }
+                                }
+                            }
+                            #region 插入步骤
+                            
                             if (IsEnd)//如果是最后一步就无需要下面继续了
                             {
                                 break;
@@ -289,7 +306,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                         }
                         return Json(new JsonMessage { Success = true, Code = "1", Message = "创建成功" });
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
                         //创建失败，删除表单
                         DataFactory.Database().Delete<Flow_FormContent>("Id", model.Id);

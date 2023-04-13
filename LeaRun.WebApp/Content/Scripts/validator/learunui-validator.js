@@ -994,6 +994,7 @@ function JudgeValidate(obj) {
 }
 //提示信息
 function tipCss(obj, Validatemsg) {
+
     var Isrequired = false;
     if ($('#message').length > 0) {
         $('#message').html("");

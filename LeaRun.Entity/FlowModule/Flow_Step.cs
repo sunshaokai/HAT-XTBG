@@ -56,8 +56,9 @@ namespace LeaRun.Entity
 
         [Display(Name = "编辑附件")]
         public bool IsEditAttr { get; set; }
+        [Display(Name = "NextStep")]
+        public string NextStep { get; set; }
 
-      
         #region 扩展操作
         /// <summary>
         /// 新增调用

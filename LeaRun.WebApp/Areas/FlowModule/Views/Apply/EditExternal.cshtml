@@ -50,39 +50,61 @@
                 $(this).html("&nbsp;<a class='fa fa-download' target='_Blank' href='" + $(this).html() + "'>&nbsp;附件下载&nbsp;</a>");
             }
         });
+
     });
+     function PostForm(CreateId)
+     {
+         debugger
+        var postData = GetWebControls("#form");
+        $.ajax({
+            url: "@Url.Action("EditExternal")",
+            type: "Post",
+            data: postData,
+            dataType: "json",
+            success: function (data) {
+                if (data.Code == "1") {
+                    closeDialog();
+                }
+                else {
+                    window.parent.frameReturnByMes(data.message);
+                }
+            }
+        });
+    }
 </script>
-@Html.HiddenFor(model => model.Id)
-@Html.HiddenFor(model => model.FormId)
-@Html.HiddenFor(model => model.UserId)
-@Html.HiddenFor(model => model.Title)
+
 <input id="CreateTime" type="hidden" name="CreateTime" value="2000-1-1" />
 <div id="setFormLayout" class="easyui-panel">
 
     @if (Model.ExternalURL.Contains("External"))
     {
         //来自外部，所有情况都需要枚举，每加一个，这里加一句，必须的,与后台代码相互对应
-        @Html.Partial(html, Model.server);
         @Html.Partial(html, Model.external);
     }
-    else
+    else if (Model.ExternalURL.Contains("Base_Server"))
     {
-
+        @Html.Partial(html, Model.server)
     }
 </div>
-<table class="formtable" style="width:500px;">
-    <tbody>
-        <tr>
-            <th>申请人：</th>
-            <td>@(Model.DepName+"-"+Model.PosName+"|"+Model.TrueName+"("+Model.UserName+")")</td>
-            <th>@Html.LabelFor(model => model.TimeOut)：</th>
-            <td>@(Convert.ToDateTime(Model.TimeOut).ToShortDateString())</td>
-            <th style='width:100px;'>紧急程度 :</th>
-            <td>@(Model.FormLevel==FlowFormLevelEnum.Ordinary.ToString()?"普通":Model.FormLevel==FlowFormLevelEnum.Major.ToString()?"重要":"紧急")</td>
-        </tr>
-    </tbody>
-</table>
-<hr />
-<table class="formtablenormal">
-    @Html.Raw(ViewBag.StepCheckMes)
-</table>
+<form id="form">
+    @Html.HiddenFor(model => model.Id)
+    @Html.HiddenFor(model => model.FormId)
+    @Html.HiddenFor(model => model.UserId)
+    @Html.HiddenFor(model => model.Title)
+    <table class="formtable" style="width:500px;">
+        <tbody>
+            <tr>
+                <th>申请人：</th>
+                <td>@(Model.DepName+"-"+Model.PosName+"|"+Model.TrueName+"("+Model.UserName+")")</td>
+                <th>@Html.LabelFor(model => model.TimeOut)：</th>
+                <td>@(Convert.ToDateTime(Model.TimeOut).ToShortDateString())</td>
+                <th style='width:100px;'>紧急程度 :</th>
+                <td>@(Model.FormLevel==FlowFormLevelEnum.Ordinary.ToString()?"普通":Model.FormLevel==FlowFormLevelEnum.Major.ToString()?"重要":"紧急")</td>
+            </tr>
+        </tbody>
+    </table>
+    <hr />
+    <table class="formtablenormal">
+        @Html.Raw(ViewBag.StepCheckMes)
+    </table>
+</form>

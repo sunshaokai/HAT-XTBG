@@ -28073,7 +28073,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     throw;
                 }

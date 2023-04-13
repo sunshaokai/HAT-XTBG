@@ -70,9 +70,10 @@
                                         return _close;
                         }
                 },
-                                        { field: 'Action', title: '操作', width: 80, sortable: true, align: 'center',formatter:function(value,row,index){
-                                            return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>管理</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a>";
-                                        }}
+                {
+                    field: 'Action', title: '操作', width: 80, sortable: true, align: 'center', formatter: function (value, row, index) {
+                    return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>管理</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a>";
+                }}
             ]]
         });
     });
@@ -94,10 +95,7 @@
         $("#modalwindow").html("<iframe width='100%' height='100%' scrolling='auto' frameborder='0' src='@Url.Action("Details")?id=" + formId + "&contentId="+contentId+"&Ieguid=" + GetGuid() + "'></iframe>");
         $("#modalwindow").window({ title: '图例', width: 500, height: 380, iconCls: 'fa fa-list' }).window('open');
     }
-    //刷新
-    function windowload() {
-        $("#gridTable").trigger("reloadGrid"); //重新载入
-    }
+
     function ManageFlow(winTitle, formId, id,IsExternal )
     {
         var url = "@Url.Action("Edit")?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
@@ -105,7 +103,7 @@
         {
             url = "@Url.Action("EditExternal")?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
         }
-        openDialog(url, winTitle, winTitle, 800, 800, function (iframe) {
+        FullDialog(url, winTitle, winTitle, 800, 800, function (iframe) {
             iframe.AcceptClick();
         });
         //$("#modalwindow").html("<iframe width='100%' height='100%' scrolling='auto' frameborder='0'' src='"+url+"'></iframe>");

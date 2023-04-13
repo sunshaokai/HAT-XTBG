@@ -74,7 +74,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             }
             ViewBag.AttrList = li;
 
-            List<Flow_Step> stepList = DataFactory.Database().FindList<Flow_Step>(" and FormId = '20230115132330570201697f0cbd5d2'");
+            List<Flow_Step> stepList = DataFactory.Database().FindList<Flow_Step>(" and FormId = '"+ model.Id + "'");
             ViewBag.StepList = stepList;
             return View(model);
         }

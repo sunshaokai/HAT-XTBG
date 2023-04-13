@@ -191,8 +191,10 @@
             }
             $.post("@Url.Action("Edit")", { "Remark": $("#CheckRemark").val(), "TheSeal": $("#CheckTheSeal").val(), "FormId": $("#FormId").val(), "Flag": flag, "ContentId": $("#Id").val(), "UserList": $("#CustomMember").val() },
         function (data) {
-            alert(data.message); // John
+            alert(data.Message);
             window.location.reload();
+            top.frames[tabiframeId()].frameReturnByReload(false);
+            closeDialog();
         }, "json");
         }
 

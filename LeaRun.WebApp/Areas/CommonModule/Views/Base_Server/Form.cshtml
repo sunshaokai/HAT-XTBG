@@ -4,7 +4,8 @@
     Layout = "~/Views/Shared/_LayoutForm.cshtml";
 }
 <script type="text/javascript">
-    var KeyValue = GetQuery('KeyValue');//主键
+    var KeyValue =  '@Model.id';
+    //var KeyValue = GetQuery('KeyValue');//主键
     $(function () {
         BindDropItem("#dbtype", "服务器数据类型", "==请选择==");
         InitControl();
@@ -12,7 +13,7 @@
     })
     //得到一个对象实体
     function InitControl() {
-        if (!!GetQuery('KeyValue')) {
+        if (!!KeyValue) {
             AjaxJson("/CommonModule/Base_Server/SetForm", { KeyValue: KeyValue }, function (data) {
                 SetWebControls(data);
             });

@@ -4,6 +4,7 @@ using LeaRun.Entity;
 using LeaRun.Repository;
 using LeaRun.Utilities;
 using LeaRun.WebApp.Areas.FlowModule.Models;
+using Microsoft.Office.Interop.Excel;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -57,7 +58,12 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
 
         #endregion
 
-
+        public ActionResult FormNew(string FormId)
+        {
+            List<Flow_Step> stepList = DataFactory.Database().FindList<Flow_Step>(" and FormId = '" + FormId + "'");
+            ViewBag.StepList = stepList;
+            return View("Form");
+        }
         #region 设计布局
         public ActionResult FormLayout(string FormId)
         {

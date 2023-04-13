@@ -5,7 +5,7 @@
     ViewBag.Title = "创建";
     Layout = "~/Views/Shared/_Index_LayoutEdit.cshtml";
     string html = ViewBag.Html.ToString();
-    
+
 }
 <script src="~/Scripts/jquery.jqprint-0.3.js"></script>
 <script language="javascript">
@@ -68,9 +68,8 @@
     }
     else if (Model.ExternalURL.Contains("Base_Server"))
     {
-        @Html.Partial(html,Model.server)
-
-}
+        @Html.Partial(html, Model.server)
+    }
 </div>
 <table class="formtable" style="width:500px;">
     <tbody>
@@ -121,7 +120,7 @@
                     <th>下一个审批人：</th>
                     <td>
                         <input id="CustomMemberList" name="CustomMemberList" readonly="readonly" type="text" style="width: 90px; display: inline; background: #dedede; ">
-                        <a class="fa fa-plus-square color-gray fa-lg" id="selExc" href="javascript:void(0)"  onclick="selectMoreName('CustomMember', 'CustomMemberList')"></a>
+                        <a class="fa fa-plus-square color-gray fa-lg" id="selExc" href="javascript:void(0)" onclick="selectMoreName('CustomMember', 'CustomMemberList')"></a>
                         <script type="text/javascript">
                             //$(function () {
                             //    $("#selExc").click(function () {
@@ -168,24 +167,24 @@
                 ICheck(@((int)FlowStateEnum.Reject));
             });
         });
-        function ICheck(flag)
-        {
-            if ($.trim($("#CheckRemark").val()) == "")
-            {
+        function ICheck(flag) {
+            if ($.trim($("#CheckRemark").val()) == "") {
                 tipDialog("审批意见不能为空", -1, "-1");
                 return false;
             }
-            if ($("#CustomMemberList").val() != undefined && $.trim($("#CustomMember").val()) == "")
-            {
+            if ($("#CustomMemberList").val() != undefined && $.trim($("#CustomMember").val()) == "") {
                 tipDialog("审核人不能为空", -1, "-1");
                 return false;
             }
             $.post("@Url.Action("Edit")", { "Remark": $("#CheckRemark").val(), "TheSeal": $("#CheckTheSeal").val(), "FormId": $("#FormId").val(), "Flag": flag, "ContentId": $("#Id").val(), "UserList": $("#CustomMember").val() },
                 function (data) {
-                    alert(data.message); // John
+                    debugger;
+                    alert(data.Message);
                     window.location.reload();
+                    top.frames[tabiframeId()].frameReturnByReload(false);
+                    closeDialog();
                 }, "json");
-            }
+        }
 
     </script>
 

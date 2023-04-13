@@ -24,6 +24,7 @@
                 { label: '步骤名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
                 { label: '步骤说明', name: 'remark', index: 'remark', width: 0, align: 'left', sortable: true },
                 { label: '流转规则', name: 'flowrule', index: 'flowrule', width: 100, align: 'left', sortable: true, formatter: function (value) { return EnableFormatterMes(value) } },
+                { label: '流转信息', name: 'execution', index: 'execution', width: 100, align: 'left', sortable: true },
                 { label: '是否会签', name: 'isallcheck', index: 'isallcheck', width: 60, align: 'left', sortable: true, formatter: function (value) { return EnableFormatter(value) } },
                 { label: '强制完成', name: 'compulsoryover', index: 'compulsoryover', width: 60, align: 'left', sortable: true, formatter: function (value) { return EnableFormatter(value) } },
                 { label: '编辑附件', name: 'iseditattr', index: 'iseditattr', width: 60, align: 'left', sortable: true, formatter: function (value) { return EnableFormatter(value) } },
@@ -115,7 +116,7 @@
     }
     //新增
     function btn_add() {
-        var url = "/FlowModule/Flow_Step/Form?FormId=" + FormId;
+        var url = "/FlowModule/Flow_Step/FormNew?FormId=" + FormId;
         openDialog(url, "Form", "新增Flow_Form[Flow_Form]", 820, 500, function (iframe) {
             iframe.AcceptClick();
         });
@@ -124,7 +125,7 @@
     function btn_edit() {
         var KeyValue = GetJqGridRowValue("#gridTable", "id");
         if (IsChecked(KeyValue)) {
-            var url = "/FlowModule/Flow_Step/Form?KeyValue=" + KeyValue;
+            var url = "/FlowModule/Flow_Step/FormNew?FormId=" + FormId + "&KeyValue=" + KeyValue;
             openDialog(url, "Form", "编辑Flow_Form[Flow_Form]", 820, 500, function (iframe) {
                 iframe.AcceptClick();
             });
@@ -152,9 +153,7 @@
     //设计布局
     function btn_sjbj() {
         var url = "/FlowModule/Flow_Step/FormLayout?FormId=" + FormId;
-        FullopenDialog(url, "Form", "设计布局", function (iframe) {
-            iframe.AcceptClick();
-        });
+        Dialog(url, "Form", "设计布局", 800, 800);
     }
     //流程总明细
     function btn_ckxq() {

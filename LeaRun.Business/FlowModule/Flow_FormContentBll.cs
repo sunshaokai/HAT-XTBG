@@ -1,4 +1,4 @@
-//=====================================================================================
+Ôªø//=====================================================================================
 // All Rights Reserved , Copyright @ kyle.sun 2023
 // Software Developers @ kyle.sun 2023
 //=====================================================================================
@@ -81,6 +81,63 @@ namespace LeaRun.Business
                 return false;
             }
         }
+
+        public bool Edit(Flow_FormContent model)
+        {
+            IDatabase database = DataFactory.Database();
+            DbTransaction isOpenTrans = database.BeginTrans();
+
+            try
+            {
+                int IsOk = 0;
+                Flow_FormContent entity = new Flow_FormContent();
+                entity.Id = model.Id;
+                entity.Title = model.Title;
+                entity.UserId = model.UserId;
+                entity.FormId = model.FormId;
+                entity.FormLevel = model.FormLevel;
+                entity.CreateTime = model.CreateTime;
+                entity.AttrA = model.AttrA;
+                entity.AttrB = model.AttrB;
+                entity.AttrC = model.AttrC;
+                entity.AttrD = model.AttrD;
+                entity.AttrE = model.AttrE;
+                entity.AttrF = model.AttrF;
+                entity.AttrG = model.AttrG;
+                entity.AttrH = model.AttrH;
+                entity.AttrI = model.AttrI;
+                entity.AttrJ = model.AttrJ;
+                entity.AttrK = model.AttrK;
+                entity.AttrL = model.AttrL;
+                entity.AttrM = model.AttrM;
+                entity.AttrN = model.AttrN;
+                entity.AttrO = model.AttrO;
+                entity.AttrP = model.AttrP;
+                entity.AttrQ = model.AttrQ;
+                entity.AttrR = model.AttrR;
+                entity.AttrS = model.AttrS;
+                entity.AttrT = model.AttrT;
+                entity.AttrU = model.AttrU;
+                entity.AttrV = model.AttrV;
+                entity.AttrW = model.AttrW;
+                entity.AttrX = model.AttrX;
+                entity.AttrY = model.AttrY;
+                entity.AttrZ = model.AttrZ;
+                entity.CustomMember = model.CustomMember;
+                entity.TimeOut = model.TimeOut;
+                entity.IsDelete = model.IsDelete == null ? false : true;
+                IsOk = database.Update(entity, isOpenTrans);
+
+                database.Commit();
+                return true;
+
+            }
+            catch (Exception)
+            {
+                database.Rollback();
+                return false;
+            }
+        }
         Flow_FormContentStepCheckBll stepCheckBLL = new Flow_FormContentStepCheckBll();
         public string GetCurrentStepCheckId(string formId, string contentId)
         {
@@ -96,22 +153,22 @@ namespace LeaRun.Business
             for (int i = 0; i < stepCheckModelList.Count; i++)
             {
                 List<Flow_FormContentStepCheckState> stepCheckStateList = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", stepCheckModelList[i].Id); 
-                stepCheckMes = stepCheckMes + "<tr><th style='width:150px'>µ⁄" + (i + 1) + "≤Ω--->…Û∫À»À£∫</th><td><table >";
+                stepCheckMes = stepCheckMes + "<tr><th style='width:150px'>Á¨¨" + (i + 1) + "Ê≠•‚ñ∂ÂÆ°Ê†∏‰∫∫Ôºö</th><td><table >";
                 foreach (Flow_FormContentStepCheckState checkStateModel in stepCheckStateList)
                 {
                     Base_User user = DataFactory.Database().FindEntity<Base_User>("UserId", checkStateModel.UserId);
-                    stepCheckMes += "<tr class='" + (checkStateModel.UserId == currentUserId ? "color-green" : "") + "'><td>" + user.RealName + " </td><th style='width:90px'> …Û∫À“‚º˚£∫</th><td>" + checkStateModel.Reamrk + "</td><th style='width:90px'>…Û∫ÀΩ·π˚£∫</th><td>" + (checkStateModel.CheckFlag == (int)FlowStateEnum.Pass ? "Õ®π˝" : checkStateModel.CheckFlag == (int)FlowStateEnum.Reject ? "≤µªÿ" : "…Û∫À÷–") + "</td></tr>";
+                    stepCheckMes += "<tr class='" + (checkStateModel.UserId == currentUserId ? "color-green" : "") + "'><td>" + user.RealName + " </td><th style='width:90px'> ÂÆ°Ê†∏ÊÑèËßÅÔºö</th><td>" + checkStateModel.Reamrk + "</td><th style='width:90px'>ÂÆ°Ê†∏ÁªìÊûúÔºö</th><td>" + (checkStateModel.CheckFlag == (int)FlowStateEnum.Pass ? "ÈÄöËøá" : checkStateModel.CheckFlag == (int)FlowStateEnum.Reject ? "È©≥Âõû" : "ÂÆ°Ê†∏‰∏≠") + "</td></tr>";
                 }
                 if (stepCheckStateList.Count == 0)
                 {
-                    stepCheckMes += "<tr><td>°æµ»¥˝…œ“ª≤Ω…Û∫À°ø</td><th> </th><td></td><th></th><td></td></tr>";
+                    stepCheckMes += "<tr><td>„ÄêÁ≠âÂæÖ‰∏ä‰∏ÄÊ≠•ÂÆ°Ê†∏„Äë</td><th> </th><td></td><th></th><td></td></tr>";
                 }
                 stepCheckMes += "</table></td></tr>";
             }
             return stepCheckMes;
         }
         /// <summary>
-        /// Œ“µƒ≈˙‘ƒ£®¥˝∞Ï£©
+        /// ÊàëÁöÑÊâπÈòÖÔºàÂæÖÂäûÔºâ
         /// </summary>
         /// <param name="queryStr"></param>
         /// <param name="userId"></param>
@@ -123,7 +180,11 @@ namespace LeaRun.Business
             strSql.Append(@"select c.* from Flow_FormContent c left join (
 select top 1 a.* from Flow_FormContentStepCheck a left join Flow_Step b on a.StepId=b.Id where a.State=2  order by sort) m  on c.Id=m.ContentId
 left join Flow_FormContentStepCheckState k on m.Id=k.StepCheckId where 1=1 ");
-            if (!ManageProvider.Provider.Current().IsSystem)
+            //if (!ManageProvider.Provider.Current().IsSystem)
+            //{
+            //    strSql.Append(@" AND k.UserId = '" + userId + "' ");
+            //}
+            if (!string.IsNullOrEmpty(userId))
             {
                 strSql.Append(@" AND k.UserId = '" + userId + "' ");
             }
@@ -135,7 +196,7 @@ left join Flow_FormContentStepCheckState k on m.Id=k.StepCheckId where 1=1 ");
             return Repository().FindListBySql(strSql.ToString());
         }
         /// <summary>
-        /// Œ“µƒ…Í«Î
+        /// ÊàëÁöÑÁî≥ËØ∑
         /// </summary>
         /// <param name="queryStr"></param>
         /// <param name="userId"></param>
@@ -164,7 +225,7 @@ left join Flow_FormContentStepCheckState k on m.Id=k.StepCheckId where 1=1 ");
             {
                 return stepName;
             }
-            return "Ω· ¯";
+            return "ÁªìÊùü";
         }
         Flow_StepBll stepBLL = new Flow_StepBll();
         public Flow_Step GetCurrentFormStepModel(Flow_FormContent model)

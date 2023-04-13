@@ -95,10 +95,10 @@ namespace LeaRun.Business
 
         public void ResetCheckStateByFormCententId(string stepCheckId, string contentId, int checkState, int checkFlag)
         {
-            string sql = string.Format(@"update Flow_FormContentStepCheck set State={2} where ContentId=@ContentId and id!={0}
+            string sql = string.Format(@"update Flow_FormContentStepCheck set State={2} where ContentId='{1}' and id<>'{0}'
                         update Flow_FormContentStepCheckState set CheckFlag = {3} where Id in (select Id from Flow_FormContentStepCheckState where StepCheckId in
 	                    (
-                            select Id from Flow_FormContentStepCheck where ContentId = {1} and id!= {0}
+                            select Id from Flow_FormContentStepCheck where ContentId = '{1}' and id!= '{0}'
 	                    ))", stepCheckId, contentId, checkState, checkFlag);
 
             DataFactory.Database().ExecuteBySql(new StringBuilder(sql));

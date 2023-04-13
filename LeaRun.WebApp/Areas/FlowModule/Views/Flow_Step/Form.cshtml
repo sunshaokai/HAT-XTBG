@@ -171,5 +171,18 @@
                 </span>
             </td>
         </tr>
+        <tr>
+            <th class='formTitle '>下一步：</th>
+            <td class='formValue'>
+                <select id="NextStep" class="txt" datacol="yes" err="下一步" checkexpession="NotNull">
+                    <option value="">请选择</option>
+                    <option value="0">结束流程</option>
+                    @foreach (var r in (List<LeaRun.Entity.Flow_Step>)ViewBag.StepList)
+                    {
+                        <option value="@r.Id">@r.Name</option>
+                    }
+                </select>
+            </td>
+        </tr>
     </table>
 </form>

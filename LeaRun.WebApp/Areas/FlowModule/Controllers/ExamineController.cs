@@ -185,7 +185,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     {
                         ViewBag.IsCustomMember = true;
                     }
-
                 }
             }
             Flow_FormContent model = DataFactory.Database().FindEntity<Flow_FormContent>("Id",id);
@@ -232,9 +231,9 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     stepCheckModel.StateFlag = false;
                     stepCheckBLL.Edit(stepCheckModel);
                     //重置所有步骤的状态
-                    stepCheckBLL.ResetCheckStateByFormCententId(stepCheckModel.Id, ContentId, (int)FlowStateEnum.Progress, (int)FlowStateEnum.Progress);
+                    //stepCheckBLL.ResetCheckStateByFormCententId(stepCheckModel.Id, ContentId, (int)FlowStateEnum.Progress, (int)FlowStateEnum.Progress);
 
-                    return Json(new JsonMessage { Success = true, Code = "1", Message = "创建成功" });
+                    return Json(new JsonMessage { Success = true, Code = "1", Message = "驳回成功" });
                 }
                 else if (currentStepModel.IsAllCheck)
                 {
@@ -251,7 +250,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     }
                     else {
                         //让审核人继续执行这个步骤直到完成
-                        return Json(new JsonMessage { Success = true, Code = "1", Message = "创建成功" });
+                        return Json(new JsonMessage { Success = true, Code = "1", Message = "审批成功" });
                     }
                 }
                 else
@@ -297,11 +296,11 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                         }
                     }
                 }
-                return Json(new JsonMessage { Success = true, Code = "1", Message = "创建成功" });
+                return Json(new JsonMessage { Success = true, Code = "1", Message = "审批成功" });
             }
             else
             {
-                return Json(new JsonMessage { Success = true, Code = "0", Message = "创建失败" });
+                return Json(new JsonMessage { Success = true, Code = "0", Message = "审批失败" });
             }
 
         }

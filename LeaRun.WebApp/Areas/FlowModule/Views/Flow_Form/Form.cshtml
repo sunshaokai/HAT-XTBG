@@ -103,7 +103,7 @@
 
     function Jhwc(j) {
         debugger
-        var field = $('select[name="TypeName' + j + '"]').find('option:selected').text();
+        var field = $('select[name="TypeName' + j + '"]').find('option:selected').val();
         $("select[name='AttrName" + j + "']").html("");
         AjaxJson("/FlowModule/Flow_Form/FindFormAttrByType", { TypeName: field }, function (data) {
             for (var i = 0; i < data.rows.length; i++) {

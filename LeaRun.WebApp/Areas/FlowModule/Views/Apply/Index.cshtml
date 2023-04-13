@@ -21,9 +21,9 @@
     $(function () {
         $('#List').datagrid({
             url: '@Url.Action("GetListByUserId")',
-            width:SetGridWidthSub(10),
+            width: SetGridWidthSub(10),
             methord: 'post',
-            height:  SetGridHeightSub(45),
+            height: SetGridHeightSub(45),
             fitColumns: true,
             sortName: 'CreateTime',
             sortOrder: 'desc',
@@ -35,20 +35,21 @@
             singleSelect: true,//单选模式
             rownumbers: true,//行号
             columns: [[
-                { field: 'Id', title: 'ID', width: 80,hidden:true },
-                { field: 'Title', title: '标题', width: 280,sortable:true },
+                { field: 'Id', title: 'ID', width: 80, hidden: true },
+                { field: 'Title', title: '标题', width: 280, sortable: true },
                 { field: 'UserId', title: '发起用户', width: 80, sortable: true, hidden: true },
                 { field: 'FormId', title: '对应表单', width: 80, sortable: true, hidden: true },
-                { field: 'FormLevel', title: '流程级别', width: 80,sortable:true, hidden: true  },
+                { field: 'FormLevel', title: '流程级别', width: 80, sortable: true, hidden: true },
                 {
                     field: 'CreateTime', title: '创建时间', width: 110, sortable: true, formatter: function (cellvalue, options, rowObject) {
                         return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
-                    } },
+                    }
+                },
                 {
                     field: 'TimeOut', title: '截至时间', width: 80, sortable: true, formatter: function (cellvalue, options, rowObject) {
                         return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
                     }
-},
+                },
                 { field: 'CurrentStep', title: '当前环节', width: 80, sortable: true, align: 'center' },
                 {
                     field: 'CurrentState', title: '当前状态', width: 80, sortable: true, align: 'center',
@@ -57,18 +58,24 @@
                         var _progress = "<span class='label label-blue'>进行中</span>";
                         var _reject = "<span class='label label-red'>被驳回</span>";
                         var _close = "<span class='label label-gray'>已过期</span>";
-                        if(value==@((int)FlowStateEnum.Pass)){ return _pass;}
-                        if(value==@((int)FlowStateEnum.Progress)){ return _progress;}
-                        if(value==@((int)FlowStateEnum.Reject)){ return _reject;}
+                        if (value ==@((int)FlowStateEnum.Pass)) { return _pass; }
+                        if (value ==@((int)FlowStateEnum.Progress)) { return _progress; }
+                        if (value ==@((int)FlowStateEnum.Reject)) { return _reject; }
                         return _close;
-    }
+                    }
 
-    },
-    { field: 'Action', title: '操作', width: 80, sortable: true, align: 'center',formatter:function(value,row,index){
-        return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>管理</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a>";
-    }}
-    ]]
-    });
+                },
+                {
+                    field: 'Action', title: '操作', width: 80, sortable: true, align: 'center', formatter: function (value, row, index) {
+                        if (row.CurrentState ==@((int)FlowStateEnum.Reject)){
+                            return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>管理</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a> | <a href='#' title='管理'  onclick='ReloadStartFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>重新发起</a>";
+                        } else {
+                            return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>管理</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a>";
+                        }
+                    }
+                }
+            ]]
+        });
     });
     //ifram 返回
     function frameReturnByClose() {
@@ -95,9 +102,21 @@
        {
            url = "@Url.Action("EditExternal")?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
        }
-
-        $("#modalwindow").html("<iframe width='100%' height='100%' scrolling='auto' frameborder='0'' src='"+url+"'></iframe>");
-        $("#modalwindow").window({ title: winTitle, width:  SetGridWidthSub(10), height: SetGridHeightSub(10), iconCls: 'fa fa-file-text-o' }).window('open');
+        FullDialog(url, winTitle, winTitle, 800, 800, function (iframe) {
+            iframe.AcceptClick();
+        });
+        //$("#modalwindow").html("<iframe width='100%' height='100%' scrolling='auto' frameborder='0'' src='"+url+"'></iframe>");
+        //$("#modalwindow").window({ title: winTitle, width:  SetGridWidthSub(10), height: SetGridHeightSub(10), iconCls: 'fa fa-file-text-o' }).window('open');
     }
-
+    function ReloadStartFlow(winTitle, formId, id,IsExternal)
+    {
+       var url = "@Url.Action("Edit")?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "&isCxfq=1";
+       if(IsExternal=="true")
+       {
+           url = "@Url.Action("EditExternal")?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
+       }
+        openDialog(url, winTitle, winTitle, 800, 800, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
 </script>

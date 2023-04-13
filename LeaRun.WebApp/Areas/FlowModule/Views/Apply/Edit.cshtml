@@ -1,4 +1,4 @@
-﻿@model LeaRun.Entity.Flow_FormContentModel
+﻿@model LeaRun.WebApp.Areas.FlowModule.Models.FormContentModel
 @using LeaRun.WebApp.Core;
 @using LeaRun.Entity;
 @{
@@ -19,8 +19,39 @@
     @Html.ToolButton("btnPrint", "fa fa-print", "打印", false)
 </div>
 <script>
-        $(function () {
-            $("*[name$='A']:first").replaceWith("<span>@(Model.AttrA)</span><br>");
+
+    $(function () {
+        var isCxfq = GetQuery("isCxfq");
+        if (isCxfq == 1) {
+            debugger
+            $("*[name$='A']:first").val("@(Model.AttrA)");
+            $("*[name$='B']:first").val("@(Model.AttrB)");
+            $("*[name$='C']:first").val("@(Model.AttrC)");
+            $("*[name$='D']:first").val("@(Model.AttrD)");
+            $("*[name$='E']:first").val("@(Model.AttrE)");
+            $("*[name$='F']:first").val("@(Model.AttrF)");
+            $("*[name$='G']:first").val("@(Model.AttrG)");
+            $("*[name$='H']:first").val("@(Model.AttrH)");
+            $("*[name$='I']:first").val("@(Model.AttrI)");
+            $("*[name$='J']:first").val("@(Model.AttrJ)");
+            $("*[name$='K']:first").val("@(Model.AttrK)");
+            $("*[name$='L']:first").val("@(Model.AttrL)");
+            $("*[name$='M']:first").val("@(Model.AttrM)");
+            $("*[name$='N']:first").val("@(Model.AttrN)");
+            $("*[name$='O']:first").val("@(Model.AttrO)");
+            $("*[name$='P']:first").val("@(Model.AttrP)");
+            $("*[name$='Q']:first").val("@(Model.AttrQ)");
+            $("*[name$='R']:first").val("@(Model.AttrR)");
+            $("*[name$='S']:first").val("@(Model.AttrS)");
+            $("*[name$='T']:first").val("@(Model.AttrT)");
+            $("*[name$='U']:first").val("@(Model.AttrU)");
+            $("*[name$='V']:first").val("@(Model.AttrV)");
+            $("*[name$='W']:first").val("@(Model.AttrW)");
+            $("*[name$='X']:first").val("@(Model.AttrX)");
+            $("*[name$='Y']:first").val("@(Model.AttrY)");
+            $("*[name$='Z']:first").val("@(Model.AttrZ)");
+        } else {
+             $("*[name$='A']:first").replaceWith("<span>@(Model.AttrA)</span><br>");
             $("*[name$='B']:first").replaceWith("<span>@(Model.AttrB)</span><br>");
             $("*[name$='C']:first").replaceWith("<span>@(Model.AttrC)</span><br>");
             $("*[name$='D']:first").replaceWith("<span>@(Model.AttrD)</span><br>");
@@ -46,6 +77,7 @@
             $("*[name$='X']:first").replaceWith("<span>@(Model.AttrX)</span><br>");
             $("*[name$='Y']:first").replaceWith("<span>@(Model.AttrY)</span><br>");
             $("*[name$='Z']:first").replaceWith("<span>@(Model.AttrZ)</span><br>");
+        }
             //隐藏无法替换的内容
             $("#setFormLayout input[type='checkbox'],#setFormLayout input[type='radio']").hide();
             //取得替换后key对应的value（用于人员）
@@ -58,46 +90,94 @@
                 }, "json");
             });
 
-            //设置高度来改变美观度
-            var layoutHeight = 0;
-            $("#setFormLayout .easyui-draggable").each(function (i) {
-                layoutHeight = layoutHeight + $(this).height();
-            });
-            $("#setFormLayout").css("min-height", layoutHeight);
-            $(".easyui-draggable").draggable({
-                disabled: true
-            });
-            $("#setFormLayout .files").hide();
-
-            $("#setFormLayout span").each(function () {
-                if ($(this).html().indexOf("/upload/") > -1)
-                {
-                    $(this).html("&nbsp;<a class='fa fa-download' target='_Blank' href='" + $(this).html() + "'>&nbsp;附件下载&nbsp;</a>");
-                }
-            });
+        //设置高度来改变美观度
+        var layoutHeight = 0;
+        $("#setFormLayout .easyui-draggable").each(function (i) {
+            layoutHeight = layoutHeight + $(this).height();
         });
+        $("#setFormLayout").css("min-height", layoutHeight);
+        $(".easyui-draggable").draggable({
+            disabled: true
+        });
+        $("#setFormLayout .files").hide();
+
+        $("#setFormLayout span").each(function () {
+            if ($(this).html().indexOf("/upload/") > -1) {
+                $(this).html("&nbsp;<a class='fa fa-download' target='_Blank' href='" + $(this).html() + "'>&nbsp;附件下载&nbsp;</a>");
+            }
+        });
+
+    });
+    $.fn.serializeObject = function () {
+        var ss = this.serializeArray();
+        var aa = { his: [], val: [], kg: [] };
+        $.each(ss, function (o) {
+            if (aa.his.indexOf(this.name) >= 0) {
+                var _obj = aa.val[aa.kg[this.name]];
+                _obj.value = _obj.value + ',' + this.value;
+            } else {
+                aa.his.push(this.name);
+                aa.kg[this.name] = o;
+                aa.val.push({ name: this.name, value: this.value });
+            }
+        })
+        return jQuery.param(aa.val);
+    };
+
+    //保存事件
+    function AcceptClick() {
+        debugger;
+        if ($("#Title").val() == "") {
+            $.messageBox5s("提示", "表单标题必须填写！");
+            return false;
+        }
+        //if (CheckForm()) {
+
+        //需要提交审批人
+        if ($("#CustomMember").length > 0) {
+            if ($("#CustomMember").val() == "") {
+                $.messageBox5s("提示", "审批人必须选择！");
+                return false;
+            }
+        }
+        $.ajax({
+            url: "@Url.Action("EditExternal")",
+            type: "Post",
+            data: $("form").serializeObject(),
+            dataType: "json",
+            success: function (data) {
+                if (data.Code == "1") {
+                    closeDialog();
+                }
+            }
+        });
+        return false;
+    }
+
 </script>
-@Html.HiddenFor(model => model.Id)
-@Html.HiddenFor(model => model.FormId)
-@Html.HiddenFor(model => model.UserId)
-@Html.HiddenFor(model => model.Title)
-<input id="CreateTime" type="hidden" name="CreateTime" value="2000-1-1" />
-<div id="setFormLayout" class="easyui-panel">
-    @Html.Raw(ViewBag.Html)
-</div>
-<table class="formtable" style="width:500px;">
-    <tbody>
-        <tr>
-            <th>申请人：</th>
-            <td>@(Model.DepName+"-"+Model.PosName+"|"+Model.TrueName+"("+Model.UserName+")")</td>
-            <th>@Html.LabelFor(model => model.TimeOut)：</th>
-            <td>@(Convert.ToDateTime(Model.TimeOut).ToShortDateString())</td>
-            <th style='width:100px;'>紧急程度 :</th>
-            <td>@(Model.FormLevel==FlowFormLevelEnum.Ordinary.ToString()?"普通":Model.FormLevel==FlowFormLevelEnum.Major.ToString()?"重要":"紧急")</td>
-        </tr>
-    </tbody>
-</table>
-<hr />
-<table class="formtablenormal">
-    @Html.Raw(ViewBag.StepCheckMes)
-</table>
+<form id="form">
+    @Html.HiddenFor(model => model.Id)
+    @Html.HiddenFor(model => model.FormId)
+    @Html.HiddenFor(model => model.UserId)
+    @Html.HiddenFor(model => model.Title)
+    <input id="CreateTime" type="hidden" name="CreateTime" value="2000-1-1" />
+    <div id="setFormLayout" class="easyui-panel">
+        @Html.Raw(ViewBag.Html)
+    </div>
+    <table class="formtable" style="width:500px;">
+        <tbody>
+            <tr>
+                <th>申请人：</th>
+                <td>@(Model.DepName + "-" + Model.PosName + "|" + Model.TrueName + "(" + Model.UserName + ")")</td>
+                <th>@Html.LabelFor(model => model.TimeOut)：</th>
+                <td>@(Convert.ToDateTime(Model.TimeOut).ToShortDateString())</td>
+                <th style='width:100px;'>紧急程度 :</th>
+                <td>@(Model.FormLevel == FlowFormLevelEnum.Ordinary.ToString() ? "普通" : Model.FormLevel == FlowFormLevelEnum.Major.ToString() ? "重要" : "紧急")</td>
+            </tr>
+        </tbody>
+    </table>
+    <hr />
+    <table class="formtablenormal">
+        @Html.Raw(ViewBag.StepCheckMes)
+    </table>
+ </form>

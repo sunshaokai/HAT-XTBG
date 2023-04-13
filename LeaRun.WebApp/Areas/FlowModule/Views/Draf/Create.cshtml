@@ -28,11 +28,12 @@
 
     //保存事件
     function AcceptClick() {
+        debugger;
          if ($("#Title").val() == "") {
                 $.messageBox5s("提示", "表单标题必须填写！");
                 return false;
             }
-            if (CheckForm()) {
+            //if (CheckForm()) {
 
                 //需要提交审批人
                 if($("#CustomMember").length > 0 )
@@ -61,7 +62,7 @@
                         }
                     }
                 });
-            }
+            //}
             return false;
     }
 
@@ -71,7 +72,7 @@
                 $.messageBox5s("提示", "表单标题必须填写！");
                 return false;
             }
-            if (CheckForm()) {
+            //if (CheckForm()) {
 
                 //需要提交审批人
                 if($("#CustomMember").length > 0 )
@@ -98,7 +99,7 @@
                         }
                     }
                 });
-            }
+            //}
             return false;
         });
         $("#btnReturn").click(function () {
