@@ -78,5 +78,71 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             ViewBag.StepList = stepList;
             return View(model);
         }
+
+        public ActionResult FormNewTX(string FormId)
+        {
+            Flow_Form model = DataFactory.Database().FindEntity<Flow_Form>(FormId);
+            //得到已经选择的字段
+            StringBuilder sb = new StringBuilder();
+            //获得对象的类型，model
+            Type formType = model.GetType();
+            //查找名称为"A-Z"的属性
+            string[] arrStr = { "AttrA", "AttrB", "AttrC", "AttrD", "AttrE", "AttrF", "AttrG", "AttrH", "AttrI", "AttrJ", "AttrK"
+                                  , "AttrL", "AttrM", "AttrN", "AttrO", "AttrP", "AttrQ", "AttrR", "AttrS", "AttrT", "AttrU"
+                                  , "AttrV", "AttrW", "AttrX", "AttrY", "AttrZ"};
+            List<Flow_FormAttr> li = new List<Flow_FormAttr>();
+            foreach (string str in arrStr)
+            {
+                object o = formType.GetProperty(str).GetValue(model, null);
+                if (o != null)
+                {
+                    Flow_FormAttr attr = DataFactory.Database().FindEntity<Flow_FormAttr>(o.ToString());
+                    li.Add(attr);
+                }
+            }
+            ViewBag.AttrList = li;
+
+            List<Flow_Step> stepList = DataFactory.Database().FindList<Flow_Step>(" and FormId = '" + model.Id + "'");
+            ViewBag.StepList = stepList;
+            return View(model);
+        }
+        /// <summary>
+        /// 提交表单
+        /// </summary>
+        /// <param name="entity">实体对象</param>
+        /// <param name="KeyValue">主键值</param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateInput(false)]
+        [LoginAuthorize]
+        public virtual ActionResult SubmitFormTX(Flow_StepRule entity, string KeyValue)
+        {
+            try
+            {
+                int IsOk = 0;
+                string CreateId = "";
+                string Message = KeyValue == "" ? "新增成功。" : "编辑成功。";
+
+                Flow_StepRule Oldentity = repositoryfactory.Repository().FindEntity(KeyValue);//获取没更新之前实体对象
+                if (Oldentity.Id != "" && Oldentity.Id != null)
+                {
+                    entity.Modify(KeyValue);
+                    IsOk = repositoryfactory.Repository().Update(entity);
+                    this.WriteLog(IsOk, entity, Oldentity, KeyValue, Message);
+                }
+                else
+                {
+                    entity.Id = KeyValue;
+                    IsOk = repositoryfactory.Repository().Insert(entity);
+                    this.WriteLog(IsOk, entity, null, KeyValue, Message);
+                }
+                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message, CreateId = KeyValue }.ToString());
+            }
+            catch (Exception ex)
+            {
+                this.WriteLog(-1, entity, null, KeyValue, "操作失败：" + ex.Message);
+                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
+            }
+        }
     }
 }

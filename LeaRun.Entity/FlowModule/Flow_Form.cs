@@ -87,6 +87,12 @@ namespace LeaRun.Entity
         [DisplayName("ExternalURL")]
         public string ExternalURL { get; set; }
         /// <summary>
+        /// DesignJSON
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("DesignJSON")]
+        public string DesignJSON { get; set; }
+        /// <summary>
         /// AttrA
         /// </summary>
         /// <returns></returns>

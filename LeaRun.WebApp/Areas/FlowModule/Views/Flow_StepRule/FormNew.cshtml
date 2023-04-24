@@ -3,15 +3,15 @@
     Layout = "~/Views/Shared/_LayoutForm.cshtml";
 }
 <script type="text/javascript">
-    var KeyValue = GetQuery('KeyValue');//主键
+    var FormId = GetQuery('FormId');//主键
     var StepId = GetQuery('StepId');//主键
     $(function () {
         InitControl();
     })
     //得到一个对象实体
     function InitControl() {
-        if (!!GetQuery('KeyValue')) {
-            AjaxJson("/FlowModule/Flow_StepRule/SetForm", { KeyValue: KeyValue }, function (data) {
+        if (!!GetQuery('FormId')) {
+            AjaxJson("/FlowModule/Flow_StepRule/SetForm", { FormId: FormId }, function (data) {
                 SetWebControls(data);
             });
         }

@@ -371,6 +371,14 @@ namespace LeaRun.Entiy
             Ticket Entity = JsonConvert.DeserializeObject<Ticket>(returnStr);
             return Entity;
         }
+        public static Ticket GetGDZCSYSTicket()
+        {
+            string access_token = CropToken.AccessTokenGDZCSYS;
+            string url = "https://qyapi.weixin.qq.com/cgi-bin/get_jsapi_ticket?access_token=" + access_token;
+            string returnStr = RequestUrlGet(url);
+            Ticket Entity = JsonConvert.DeserializeObject<Ticket>(returnStr);
+            return Entity;
+        }
         #endregion
 
         #region 发送普通邮件到企业微信邮箱

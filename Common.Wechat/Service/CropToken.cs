@@ -18,6 +18,7 @@ namespace Common.Wechat.Service
         public static readonly string AccessTokenTxl = GetAccessTokenTXL();
         public static readonly string AccessTokenDK = GetAccessTokenDK();
         public static readonly string AccessTokenSYS = GetAccessTokenSYS();
+        public static readonly string AccessTokenGDZCSYS = GetAccessTokenGDZCSYS();
         public static readonly string AccessTokenXTXZS = GetAccessTokenXTXZS();
 
 
@@ -145,7 +146,7 @@ namespace Common.Wechat.Service
         }
 
         /// <summary>
-        /// 获取打卡权限
+        /// 获取扫一扫权限
         /// </summary>
         /// <returns></returns>
         private static string GetAccessTokenSYS()
@@ -172,6 +173,37 @@ namespace Common.Wechat.Service
             else
             {
                 return AccessTokenSYS;
+            }
+        }
+
+        /// <summary>
+        /// 获取扫一扫权限
+        /// </summary>
+        /// <returns></returns>
+        private static string GetAccessTokenGDZCSYS()
+        {
+            if (string.IsNullOrEmpty(AccessTokenGDZCSYS))
+            {
+                //从配置文件获取corpid
+                string corpid = WechatCommonPara.CorpId;
+                //从配置文件获取corpsecret
+                string corpsecret = WechatCommonPara.GDZCSYSSecret;
+                string para = string.Format("corpid={0}&corpsecret={1}", corpid, corpsecret);
+                //获取token
+                string returnStr = CostomHttpRequest.HttpGet("https://qyapi.weixin.qq.com/cgi-bin/gettoken", para);
+                //转换成Object
+                CropTokenResult tokenResult = JsonConvert.DeserializeObject<CropTokenResult>(returnStr);
+                //取token失败则抛出异常
+                if (string.IsNullOrEmpty(tokenResult.access_token))
+                {
+                    //throw new Exception(string.Format("errcode:{0},errmsg:{1}",
+                    //    tokenResult.errcode, tokenResult.errmsg));
+                }
+                return tokenResult.access_token;
+            }
+            else
+            {
+                return AccessTokenGDZCSYS;
             }
         }
     }

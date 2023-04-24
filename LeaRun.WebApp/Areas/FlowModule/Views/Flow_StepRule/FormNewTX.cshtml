@@ -1,0 +1,65 @@
+@{
+    ViewBag.Title = "Flow_StepRule[Flow_StepRule]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var FormId = GetQuery('FormId');//主键
+    var StepId = GetQuery('StepId');//主键
+    var NextStep = GetQuery('NextStep');//主键
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/FlowModule/Flow_StepRule/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        postData["StepId"] = StepId;
+        postData["NextStep"] = NextStep;
+        AjaxJson("/FlowModule/Flow_StepRule/SubmitFormTX?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            closeDialog();
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle '>字段：</th>
+            <td class='formValue'>
+                <select id="AttrId" class="txt" datacol="yes" err="字段" checkexpession="NotNull">
+                    @foreach (var r in (List<LeaRun.Entity.Flow_FormAttr>)ViewBag.AttrList)
+                    {
+                        <option value="@r.Id">@r.Title</option>
+                    }
+                </select>
+            </td>
+            <th class='formTitle '>操作：</th>
+            <td class='formValue'>
+                <select id="Operator" class="txt"  datacol="yes" err="操作" checkexpession="NotNull">
+                    <option value="=">=</option>
+                    <option value=">">></option>
+                    <option value="<"><</option>
+                    <option value="<="><=</option>
+                    <option value=">=">>=</option>
+                    <option value=">=">!=</option>
+                </select>
+            </td>
+            <th class='formTitle '>值：</th>
+            <td class='formValue'>
+                <input id="Result" maxlength=50 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

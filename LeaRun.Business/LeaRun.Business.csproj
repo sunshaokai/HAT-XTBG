@@ -246,6 +246,7 @@
     <Compile Include="OA\OA_ZYGLBll.cs" />
     <Compile Include="OA\OfficeSuppliesBll.cs" />
     <Compile Include="OA\PMC_WIP生产计划Bll.cs" />
+    <Compile Include="OA\QG_GZGLBll.cs" />
     <Compile Include="OA\SalerBll.cs" />
     <Compile Include="OA\OA_KeyWordBll.cs" />
     <Compile Include="OA\OA_LYWZBll.cs" />

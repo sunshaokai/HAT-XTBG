@@ -27971,7 +27971,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
         /// <param name="id"></param>
         public void GetFWOAUser(string md5key, long l)
         {
-            for (int m = 1; m < 6; m++)
+            for (int m = 1; m < 15; m++)
             {
                 var JsonData = new
                 {
@@ -28000,13 +28000,19 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                             base_user.Code = entity.data.dataList[i].workcode;
                             base_user.UserId = entity.data.dataList[i].id;
                             base_user.jrCompanyName = entity.data.dataList[i].subcompanyname;
+
                             if (entity.data.dataList[i].startdate != "")
                             {
                                 base_user.ContractStartDate = Convert.ToDateTime(entity.data.dataList[i].startdate);
                             }
-                            if (entity.data.dataList[i].enddate != "")
+                            if (entity.data.dataList[i].enddate != "" && entity.data.dataList[i].enddate != "无固定")
                             {
+                                base_user.IsFixedDate = 0;
                                 base_user.ContractEndDate = Convert.ToDateTime(entity.data.dataList[i].enddate);
+                            }
+                            else if(entity.data.dataList[i].enddate == "无固定")
+                            {
+                                base_user.IsFixedDate = 1;
                             }
                             base_user.NativePlace = entity.data.dataList[i].nativeplace;
                             base_user.IdentityCardNumber = entity.data.dataList[i].certificatenum;
@@ -28061,19 +28067,26 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                             base_user.CompanyId = "Company" + entity.data.dataList[i].subcompanyid1;
                             base_user.Remark = entity.data.dataList[i].jobtitleremark;
                             base_user.SortCode = i;
-                            Base_User base_userModify = DataFactory.Database().FindEntity<Base_User>("Code", entity.data.dataList[i].workcode);
-                            if (base_userModify.Code != "" && base_userModify.Code != null)
+                            Base_User base_userModify = DataFactory.Database().FindEntity<Base_User>("UserId", entity.data.dataList[i].id);
+                            Base_User base_userModify2 = DataFactory.Database().FindEntity<Base_User>("Account", entity.data.dataList[i].workcode);
+                            if (base_userModify.UserId != "" && base_userModify.UserId != null)
                             {
-                                DataFactory.Database().Update(base_user);
+                                int count = DataFactory.Database().Update(base_user);
+                            }
+                            else if (base_userModify2.UserId != "" && base_userModify2.UserId != null && base_userModify2.UserId != base_user.UserId)
+                            {
+                                string sqlUpdate = string.Format("update base_user set userid='{0}' where userid='{1}'", base_user.UserId, base_userModify2.UserId);
+                                
+                                int count = DataFactory.Database().ExecuteBySql(new StringBuilder(sqlUpdate));
                             }
                             else
                             {
-                                DataFactory.Database().Insert(base_user);
+                                int count = DataFactory.Database().Insert(base_user);
                             }
                         }
                     }
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     throw;
                 }
@@ -28115,7 +28128,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
         public async void SaveDBInfoToSQLServer(string id)
         {
             var client = new HttpClient();
-            var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost:5001/IotShartVue/SaveDBInfoToSQLServer");
+            var request = new HttpRequestMessage(HttpMethod.Post, "http://192.168.10.11:5001/IotShartVue/SaveDBInfoToSQLServer");
             var response = await client.SendAsync(request);
             response.EnsureSuccessStatusCode();
             string json = response.Content.ReadAsStringAsync().Result;

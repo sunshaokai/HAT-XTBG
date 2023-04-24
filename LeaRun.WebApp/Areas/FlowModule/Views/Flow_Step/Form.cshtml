@@ -23,16 +23,41 @@
             return false;
         }
         var postData = GetWebControlsCheckBox("#form1");
-        if (!GetQuery('KeyValue')) {
-            postData["FormId"] = FormId;
-        }
+        postData["FormId"] = FormId;
         AjaxJson("/FlowModule/Flow_Step/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
             tipDialog(data.Message, 3, data.Code);
             top.frames[tabiframeId()].windowload();
             closeDialog();
         });
     }
-
+    //保存事件
+    function AcceptClickTX() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var frame = null;
+        var iframes = top.frames;
+        for (var i = 0; i < iframes.length; i++) {
+            if (iframes[i].name == "tabs_iframe_"+FormId) {
+                frame = iframes[i]; break;
+            }
+        }
+        if (frame == null) return;
+        var json = frame.wf_json;
+        var postData = GetWebControlsCheckBox("#form1");
+        postData["FormId"] = FormId;
+        for (var i = 0; i < json.steps.length; i++) {
+            if (json.steps[i].id == KeyValue) {
+                json.steps[i].name = postData["Name"] || '';
+                frame.setStepText(KeyValue, postData["Name"] || '');
+                break;
+            }
+        }
+        AjaxJson("/FlowModule/Flow_Step/SubmitFormTX?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            closeDialog();
+        });
+    }
     //多选人员
     function selectMoreName(userid, username) {
         var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + username+ "&FrameName=Form";

@@ -69,6 +69,13 @@
         if (IsChecked(KeyValue)) {
             AddTabMenu(KeyValue, '@Url.Content("~/FlowModule/Flow_Step/Index")?KeyValue=' + KeyValue, '1、设计步骤', "house.png", 'false');
         }
+    }
+  //1、设计步骤（图形）
+    function btn_addStepTX() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AddTabMenu(KeyValue, '@Url.Content("~/FlowModule/WorkFlowDesigner/Index")?FormId=' + KeyValue, '1、设计步骤(图形)', "house.png", 'false');
+        }
 }
     //新增
     function btn_add() {

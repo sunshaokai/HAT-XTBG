@@ -55,7 +55,44 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                 return null;
             }
         }
+        /// <summary>
+        /// 提交表单
+        /// </summary>
+        /// <param name="entity">实体对象</param>
+        /// <param name="KeyValue">主键值</param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateInput(false)]
+        [LoginAuthorize]
+        public virtual ActionResult SubmitFormTX(Flow_Step entity, string KeyValue)
+        {
+            try
+            {
+                int IsOk = 0;
+                string CreateId = "";
+                string Message = KeyValue == "" ? "新增成功。" : "编辑成功。";
 
+                Flow_Step Oldentity = repositoryfactory.Repository().FindEntity(KeyValue);//获取没更新之前实体对象
+                if (Oldentity.Id != "" && Oldentity.Id != null)
+                {
+                    entity.Modify(KeyValue);
+                    IsOk = repositoryfactory.Repository().Update(entity);
+                    this.WriteLog(IsOk, entity, Oldentity, KeyValue, Message);
+                }
+                else
+                {
+                    entity.Id = KeyValue;
+                    IsOk = repositoryfactory.Repository().Insert(entity);
+                    this.WriteLog(IsOk, entity, null, KeyValue, Message);
+                }
+                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message, CreateId = KeyValue }.ToString());
+            }
+            catch (Exception ex)
+            {
+                this.WriteLog(-1, entity, null, KeyValue, "操作失败：" + ex.Message);
+                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
+            }
+        }
         #endregion
 
         public ActionResult FormNew(string FormId)

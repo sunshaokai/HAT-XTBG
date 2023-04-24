@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link href="~/Content/KSFlow/Theme/Common.css" rel="stylesheet" type="text/css" media="screen" />
+    <link href="~/Content/KSFlow/Theme/Blue/Style/style.css" rel="stylesheet" type="text/css" media="screen" />
+    <link href="~/Content/KSFlow/Theme/Blue/Style/ui.css" rel="stylesheet" id="style_ui" type="text/css" media="screen" />
+    <link href="~/Content/KSFlow/Theme/Common.css" rel="stylesheet" />
+    <script src="~/Content/KSFlow/Scripts/My97DatePicker/WdatePicker.js"></script>
+
+    <script src="~/Content/KSFlow/Scripts/jquery-1.11.1.js"></script>
+    <script src="~/Content/KSFlow/Scripts/jquery.cookie.js"></script>
+    <script src="~/Content/KSFlow/Scripts/json.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.core.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.button.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.calendar.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.file.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.member.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.dict.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.menu.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.select.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.tab.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.text.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.textarea.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.editor.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.tree.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.validate.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.window.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.dragsort.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.selectico.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.accordion.js"></script>
+    <script src="~/Content/KSFlow/Scripts/roadui.init.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+</head>
+
+<body style='overflow:hidden;'>
+    <form method="post">
+        <div class="toolbar" style="margin-top:0; border-top:none 0;">
+            <a href="#" onclick="openFlow(); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/Images/ico/folder_classic.png")) no-repeat left center;">打开</span>
+            </a>
+            <a href="#" onclick="addFlow(); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/folder_classic_add.png")) no-repeat left center;">新建</span>
+            </a>
+            <a href="#" onclick="flowAttrSetting(); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/hammer_screwdriver.png")) no-repeat left center;">属性</span>
+            </a>
+
+            <span class="toolbarsplit">&nbsp;</span>
+
+            <a href="#" onclick="addStep(); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/shape_aling_left.png")) no-repeat left center;">新步骤</span>
+            </a>
+            <!--
+            <a href="#" onclick="addSubFlow(); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/shape_aling_center.png")) no-repeat left center;">子流程</span>
+            </a>
+            -->
+            <a href="#" onclick="addConn(); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/vector.png")) no-repeat left center;">连线</span>
+            </a>
+            <!--a href="#" onclick="copyStep(); return false;">
+                <span style="background:url(/images/ico/ui_saccordion.png) no-repeat left center;">复制</span>
+            </a-->
+            <a href="#" onclick="removeObj(); return false;" title="删除当前选定对象">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/cross.png")) no-repeat left center;">删除</span>
+            </a>
+            <span class="toolbarsplit">&nbsp;</span>
+
+            <a href="#" onclick="saveFlow('save'); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/save.gif")) no-repeat left center;">保存</span>
+            </a>
+            <a href="#" onclick="saveAs(); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/saveas.gif")) no-repeat left center;">另存为</span>
+            </a>
+
+            <span class="toolbarsplit">&nbsp;</span>
+
+            <a href="#" onclick="saveFlow('install'); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/folder_classic_up.png")) no-repeat left center;">安装</span>
+            </a>
+            <a href="#" onclick="saveFlow('uninstall'); return false;">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/folder_classic_down.png")) no-repeat left center;">卸载</span>
+            </a>
+            <a href="#" onclick="saveFlow('delete'); return false;" title="删除流程">
+                <span style="background:url(@Url.Content("~/Content/KSFlow/images/ico/folder_classic_stuffed_remove.png")) no-repeat left center;">删除</span>
+            </a>
+        </div>
+
+        <div id="flowdiv" style="margin:0; padding:0;"></div>
+        <script src="~/Content/KSFlow/Scripts/FlowDesinger/draw-min.js"></script>
+        <script src="~/Content/KSFlow/Scripts/FlowDesinger/workflow.js"></script>
+        <script type="text/javascript">
+    ////var appid = '@Request.QueryString["appid"]';
+    var iframeid = '@Request.QueryString["tabid"]';
+            var dialog = top.mainDialog;
+            
+        </script>
+    </form>
+</body>
+</html>

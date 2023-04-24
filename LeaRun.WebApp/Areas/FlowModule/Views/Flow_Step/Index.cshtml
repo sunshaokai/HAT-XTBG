@@ -136,7 +136,7 @@
     function btn_fzsj() {
         var KeyValue = GetJqGridRowValue("#gridTable", "id");
         if (IsChecked(KeyValue)) {
-            var url = "/FlowModule/Flow_StepRule/FormNew?KeyValue=" + FormId + "&StepId=" + KeyValue;
+            var url = "/FlowModule/Flow_StepRule/FormNew?FormId=" + FormId + "&StepId=" + KeyValue;
             openDialog(url, "FormNew", "分支设计", 820, 500, function (iframe) {
                 iframe.AcceptClick();
             });

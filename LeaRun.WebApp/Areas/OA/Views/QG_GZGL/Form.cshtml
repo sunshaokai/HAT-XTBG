@@ -1,0 +1,73 @@
+@{
+    ViewBag.Title = "QG_GZGL[QG_GZGL]》表单页面";
+    Layout = "~/Views/Shared/_LayoutForm.cshtml";
+}
+<script type="text/javascript">
+    var KeyValue = GetQuery('KeyValue');//主键
+    $(function () {
+        InitControl();
+    })
+    //得到一个对象实体
+    function InitControl() {
+        if (!!GetQuery('KeyValue')) {
+            AjaxJson("/OA/QG_GZGL/SetForm", { KeyValue: KeyValue }, function (data) {
+                SetWebControls(data);
+            });
+        }
+    }
+    //保存事件
+    function AcceptClick() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/OA/QG_GZGL/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    function selectName() {
+        var url = "/SelectPageInfo/SelectUtility/UserSelect?NameControl=username&IdControl=userid&FrameName=Form";
+        openDialog(url, "UserSelect", "选择员工", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+</script>
+<form id="form1" style="margin: 1px">
+    <div id="message" style="display: none"></div>
+    <table class="form">
+        <tr>
+            <th class='formTitle required'>员工选择：</th>
+            <td class='formValue'>
+                <input id="userid" maxlength=36 type="hidden" class="txt" />
+                <input id="username" maxlength=50 type="text" class="txt icontree" onclick="selectName()" readonly="readonly" datacol="yes" err="员工" checkexpession="NotNull"/>
+            </td>
+            <th class='formTitle '>衣：</th>
+            <td class='formValue'>
+                <input id="wla" maxlength=10 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>裤：</th>
+            <td class='formValue'>
+                <input id="wlb" maxlength=10 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>夏裤：</th>
+            <td class='formValue'>
+                <input id="wlc" maxlength=10 type="text" class="txt"   />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>长袖：</th>
+            <td class='formValue'>
+                <input id="wld" maxlength=10 type="text" class="txt"   />
+            </td>
+            <th class='formTitle '>短袖：</th>
+            <td class='formValue'>
+                <input id="wle" maxlength=10 type="text" class="txt"   />
+            </td>
+        </tr>
+    </table>
+</form>

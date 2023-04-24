@@ -37,6 +37,11 @@ namespace Common.Wechat.Model
         /// corpsecret 管理组的凭证密钥
         /// </summary>
         public static readonly string SYSSecret = System.Configuration.ConfigurationManager.AppSettings["syssecret"];
+
+        /// <summary>
+        /// 固定资产扫一扫
+        /// </summary>
+        public static readonly string GDZCSYSSecret = System.Configuration.ConfigurationManager.AppSettings["gdzcsyssecret"];
         /// <summary>
         /// agentid 企业应用的id，整型。可在应用的设置页面查看
         /// </summary>

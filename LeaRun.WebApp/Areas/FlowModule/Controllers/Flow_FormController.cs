@@ -303,7 +303,33 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
+        public ActionResult UpdateForm(string json, string KeyValue)
+        {
+            IDatabase database = DataFactory.Database();
+            DbTransaction isOpenTrans = database.BeginTrans();
 
+            try
+            {
+                
+                int IsOk = 0;
+                string Message = "";
+                Flow_Form Oldentity = null;
+                if (!string.IsNullOrEmpty(KeyValue))
+                {
+                    Oldentity = repositoryfactory.Repository().FindEntity(KeyValue);//获取没更新之前实体对象
+                    Oldentity.DesignJSON = json;                    
+                    IsOk = database.Update(Oldentity, isOpenTrans);
+                }
+                database.Commit();
+                return Content(new JsonMessage { Success = true, Code = "1", Message = "保存成功！" }.ToString());
+
+            }
+            catch (Exception ex)
+            {
+                database.Rollback();
+                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
+            }
+        }
         public ActionResult SetSubForm(string KeyValue)
         {
             string sql = string.Format(@"select * from Flow_Form where id = '{0}'", KeyValue);

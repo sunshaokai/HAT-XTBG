@@ -9189,14 +9189,15 @@ where t.登记记录ID = '" + KeyValue + "'";
                 //string tocken = CropToken.AccessTokenSYS;
                 #region
                 string rtn = "";
-                Ticket ticket = WeiXinHelper.GetTicket();
+                Ticket ticket = WeiXinHelper.GetGDZCSYSTicket();
                 string jsapi_ticket = ticket.ticket;
                 string noncestr = CreatenNonce_str();
                 long timestamp = CreatenTimestamp();
                 string outstring = "";
                 string JS_SDK_Result = GetSignature(jsapi_ticket, noncestr, timestamp, url, out outstring);
                 //拼接json串返回前台
-                rtn = "{\"appid\":\"wwa3834040cbb42f23\",\"jsapi_ticket\":\"" + jsapi_ticket + "\",\"noncestr\":\"" + noncestr + "\",\"timestamp\":\"" + timestamp + "\",\"outstring\":\"" + outstring + "\",\"signature\":\"" + JS_SDK_Result.ToLower() + "\"}";
+                //rtn = "{\"appid\":\"wwa3834040cbb42f23\",\"jsapi_ticket\":\"" + jsapi_ticket + "\",\"noncestr\":\"" + noncestr + "\",\"timestamp\":\"" + timestamp + "\",\"outstring\":\"" + outstring + "\",\"signature\":\"" + JS_SDK_Result.ToLower() + "\"}";
+                rtn = "{\"appid\":\"ww30187eb9dcaca962\",\"jsapi_ticket\":\"" + jsapi_ticket + "\",\"noncestr\":\"" + noncestr + "\",\"timestamp\":\"" + timestamp + "\",\"outstring\":\"" + outstring + "\",\"signature\":\"" + JS_SDK_Result.ToLower() + "\"}";
                 #endregion
                 var json = new
                 {

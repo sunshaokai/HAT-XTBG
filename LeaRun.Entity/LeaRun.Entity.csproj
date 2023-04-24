@@ -283,6 +283,7 @@
     <Compile Include="OA\Base_SN号.cs" />
     <Compile Include="OA\AI_动平衡计算表.cs" />
     <Compile Include="OA\DL_CD.cs" />
+    <Compile Include="OA\QG_GZGL.cs" />
     <Compile Include="OA\testaaa.cs" />
     <Compile Include="OA\协同_保养记录表.cs" />
     <Compile Include="OA\PMC_WLEJBM.cs" />

@@ -353,6 +353,10 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "²Ù×÷Ê§°Ü£º" + ex.Message }.ToString());
             }
         }
+        public ActionResult MobileSysForm()
+        { 
+            return View();
+        }
 
         List<MyChartModel> array = new List<MyChartModel>();
         [ManagerPermission(PermissionMode.Ignore)]
