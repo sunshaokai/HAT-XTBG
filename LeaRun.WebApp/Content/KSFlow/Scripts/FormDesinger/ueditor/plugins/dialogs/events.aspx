@@ -10,7 +10,7 @@
     <tr>
         <th style="width:80px;">事件:</th>
         <td>
-            <select class="myselect" id="event_name" onchange="event_change(this.value);"><option value=""></option><%=new Business.Platform.WorkFlowForm().GetEventOptions("","","") %></select>
+            <select class="myselect" id="event_name" onchange="event_change(this.value);"><option value=""></option><%=new Business.Platform.Flow_DesignFormBll().GetEventOptions("","","") %></select>
         </td>
     </tr>
     <tr>

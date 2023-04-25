@@ -1,13 +1,9 @@
-﻿using BP.Port.Win;
-using LeaRun.Business;
-using LeaRun.DataAccess;
+﻿using LeaRun.Business;
 using LeaRun.Entity;
-using LeaRun.MobileBLL;
 using LeaRun.Repository;
 using LeaRun.Utilities;
 using LeaRun.WebApp.Areas.FlowModule.Models;
-using Microsoft.Office.Interop.Excel;
-using NPOI.SS.Formula;
+using ServiceStack;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -57,11 +53,13 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                             Id = r.Id,
                             Title = r.Title,
                             UserId = r.UserId,
+                            UserName = DataFactory.Database().FindEntity<Base_User>("UserId", r.UserId).RealName,
                             FormId = r.FormId,
                             FormLevel = r.FormLevel,
                             CreateTime = r.CreateTime,
                             TimeOut = r.TimeOut,
                             CurrentStep = formContentBLL.GetCurrentFormStep(r),
+                            CurrentStepUserId = formContentBLL.GetCurrentFormStepUserId(r),
                             CurrentState = formContentBLL.GetCurrentFormState(r)
                            
                         }).ToArray()
@@ -141,6 +139,14 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             List<Flow_StepRule> list = DataFactory.Database().FindList<Flow_StepRule>("StepId", stepId); 
             return list;
         }
+
+        public ActionResult DetailNew(string contentId)
+        {
+            Flow_FormContent content = DataFactory.Database().FindEntity<Flow_FormContent>(contentId);
+            List<Flow_FormContentStepCheck> formStepTemp = DataFactory.Database().FindList<Flow_FormContentStepCheck>("ContentId", content.Id);
+            return View(formStepTemp);
+        }
+
         #endregion
 
         public ActionResult Edit(string formId, string id)

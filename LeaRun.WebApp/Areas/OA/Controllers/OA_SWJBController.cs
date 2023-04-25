@@ -1,5 +1,4 @@
 
-using BP.En;
 using Common.Wechat.Model;
 using LeaRun.Business;
 using LeaRun.DataAccess;

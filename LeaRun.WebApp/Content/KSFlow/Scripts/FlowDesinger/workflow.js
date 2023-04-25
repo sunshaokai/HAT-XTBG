@@ -813,7 +813,7 @@ function stepSetting()
     //var url = "WorkFlowDesigner/Set_Step?appid=" + appid + "&id=" + this.id + "&x=" + bbox.x + "&y=" + bbox.y + "&width=" + bbox.width + "&height=" + bbox.height;
     //dialog.open({ title: "步骤参数设置", width: 700, height: 400, url: url, openerid: iframeid, resize: false });
     var url = "/FlowModule/Flow_Step/FormNew?FormId=" + appid + "&KeyValue=" + this.id;
-    openDialog(url, "Form", "编辑Flow_Form[Flow_Form]", 820, 500, function (iframe) {
+    openDialog(url, "Form", "编辑", 820, 500, function (iframe) {
         iframe.AcceptClickTX();
     });
 }
@@ -871,7 +871,11 @@ function addFlow()
     //flowAttrSetting(1);
     wf_json.id = appid;
 }
-
+//保存流程
+function sjForm() {
+    var url = "/FlowModule/Flow_Step/FormLayout?FormId=" + appid;
+    Dialog(url, "FormBJ", "设计布局", 800, 800);
+}
 //保存流程
 function saveFlow(op)
 {

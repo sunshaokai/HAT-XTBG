@@ -1,0 +1,45 @@
+﻿@{
+    ViewBag.Title = "Detail";
+}
+@model List<LeaRun.Entity.Flow_FormContentStepCheck>
+@{
+    int taskCount = Model.Count();
+    System.Text.StringBuilder tasksjson = new System.Text.StringBuilder("[", taskCount * 60);
+
+    for (int k = 0; k < Model.Count(); k++)
+    {
+        tasksjson.Append("{");
+        tasksjson.AppendFormat("\"stepid\":\"{0}\",\"prevstepid\":\"{1}\",\"status\":\"{2}\"",
+            Model[k].StepId, (k == 0 ? Model[k].StepId : Model[k-1].StepId) , Model[k].State);
+        tasksjson.Append("}");
+        if (k < taskCount - 1)
+        {
+            tasksjson.Append(",");
+        }
+    }
+    tasksjson.Append("]");
+    <div style="padding:8px 5px 0 10px;">
+        <span style="display:inline-block; height:12px; width:12px; background:#4fba4f; margin-left:6px; vertical-align:middle;"></span>
+        <label style="vertical-align:middle;">已完成步骤</label>
+        <span style="display:inline-block; height:12px; width:12px; background:#ff9001; margin-left:6px; vertical-align:middle;"></span>
+        <label style="vertical-align:middle;">待处理步骤</label>
+        <span style="display:inline-block; height:12px; width:12px; background:#7e7e7f; margin-left:6px; vertical-align:middle;"></span>
+        <label style="vertical-align:middle;">未经过步骤</label>
+    </div>
+    <div id="flowdiv" style="margin:0; padding:0; overflow:auto;"></div>
+    <script type="text/javascript">
+        var isshowDesign = false;
+        var taskJSON=@Html.Raw(tasksjson.ToString());
+    </script>
+    <script src="~/Content/KSFlow/Scripts/jquery-1.11.1.js"></script>
+    <script src="~/Content/Scripts/learunui-framework.js"></script>
+    <script src="~/Content/KSFlow/Scripts/FlowDesinger/draw-min.js"></script>
+    <script src="~/Content/KSFlow/Scripts/FlowDesinger/workflow-show.js"></script>
+    <script type="text/javascript">
+
+        $(function ()
+        {
+            openFlow1('@ViewBag.flowid');
+        });
+    </script>
+}

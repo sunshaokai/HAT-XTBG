@@ -23,7 +23,7 @@ var mouseY = 0;
 var wf_json = {};
 var wf_id = "";
 var links_tables_fields = [];
-
+var appid = GetQuery('FormId');//表单ID
 $(function ()
 {
     wf_r = Raphael("flowdiv", $(window).width() - 10, $(window).height() - 55);
@@ -290,7 +290,8 @@ function reloadFlow(json)
     var steps = wf_json.steps;
     if (steps && steps.length > 0)
     {
-        for (var i = 0; i < steps.length; i++)
+        addStep(steps[0].position.x, steps[0].position.y, steps[0].name, steps[0].id, true);
+        for (var i = 1; i < steps.length; i++)
         {
             var isIn = false;//该步骤是否走过
             for (var j = 0; j < taskJSON.length; j++)
@@ -305,7 +306,7 @@ function reloadFlow(json)
         }
         for (var x = 0; x < taskJSON.length; x++)
         {
-            if (taskJSON[x].status == "0" || taskJSON[x].status == "1")
+            if (taskJSON[x].status == "0" || taskJSON[x].status == "2")
             {
                 var id = taskJSON[x].stepid;
                 var step = wf_r.getById(id);
@@ -319,18 +320,26 @@ function reloadFlow(json)
     var lines = wf_json.lines;
     if (lines && lines.length > 0)
     {
-        for (var i = 0; i < lines.length; i++)
+        connObj({ id: lines[0].id, obj1: wf_r.getById(lines[0].from), obj2: wf_r.getById(lines[0].to) }, true);
+        for (var i = 1; i < lines.length; i++)
         {
-            var isIn = false; //该线是否走过
+            //判断该线是否走过
+            var fromIn = false;
+            var toIn = false;
             for (var j = 0; j < taskJSON.length; j++)
             {
-                if (taskJSON[j].prevstepid.toLowerCase() == lines[i].from.toLowerCase() && taskJSON[j].stepid.toLowerCase() == lines[i].to.toLowerCase())
-                {
-                    isIn = true;
-                    break;
+                if (taskJSON[j].stepid.toLowerCase() == lines[i].from.toLowerCase()) {
+                    fromIn = true;
+                }
+                if (taskJSON[j].stepid.toLowerCase() == lines[i].to.toLowerCase()) {
+                    toIn = true;
                 }
             }
-            connObj({ id: lines[i].id, obj1: wf_r.getById(lines[i].from), obj2: wf_r.getById(lines[i].to) }, isIn);
+            if (fromIn && toIn) {
+                connObj({ id: lines[i].id, obj1: wf_r.getById(lines[i].from), obj2: wf_r.getById(lines[i].to) }, true);
+            } else {
+                connObj({ id: lines[i].id, obj1: wf_r.getById(lines[i].from), obj2: wf_r.getById(lines[i].to) }, false);
+            }
         }
     }
 }
@@ -338,10 +347,13 @@ function reloadFlow(json)
 
 function openFlow1(id)
 {
-    var json = $.ajax({
-        url: "../WorkFlowDesigner/GetJSON?type=0&appid=&flowid=" + id, async: false, cache: false, dataType: "json", success: function (json)
-        {
-            reloadFlow(json);
-        }
+    //var json = $.ajax({
+    //    url: "../WorkFlowDesigner/GetJSON?type=0&appid=&flowid=" + id, async: false, cache: false, dataType: "json", success: function (json)
+    //    {
+    //        reloadFlow(json);
+    //    }
+    //});
+    AjaxJson("/FlowModule/Flow_Form/SetForm", { KeyValue: GetQuery("FormId") }, function (data) {
+        reloadFlow(JSON.parse(data.DesignJSON));
     });
 }

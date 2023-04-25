@@ -1,13 +1,13 @@
 ﻿<%@ Page Language="C#" %>
 <%
-    WebMvc.Common.Tools.CheckLogin();
+    
     string typeid = Request.QueryString["typeid"];
     if(!typeid.IsGuid())
     {
         Response.Write("");
         Response.End();
     }
-    Business.Platform.WorkFlowForm workFlowFrom = new Business.Platform.WorkFlowForm();
+    Business.Platform.Flow_DesignFormBll workFlowFrom = new Business.Platform.Flow_DesignFormBll();
     var forms = workFlowFrom.GetAllByType(typeid.ToGuid());
     System.Text.StringBuilder html = new System.Text.StringBuilder();
     foreach(var form in forms.Where(p=>p.Status<2).OrderBy(p=>p.Name))

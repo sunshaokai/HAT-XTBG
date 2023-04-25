@@ -95,7 +95,7 @@
         $("#setFormLayout .easyui-draggable").each(function (i) {
             layoutHeight = layoutHeight + $(this).height();
         });
-        $("#setFormLayout").css("min-height", layoutHeight);
+        $("#setFormLayout").css("min-height", layoutHeight+50);
         $(".easyui-draggable").draggable({
             disabled: true
         });

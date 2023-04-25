@@ -183,23 +183,7 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
 
         #endregion
 
-        public ActionResult SpIndex(string id)
-        {
-
-            ViewBag.flowNo = id;
-            System.Data.DataTable dt_task = BP.WF.Dev2Interface.DB_GenerCanStartFlowsOfDataTable(BP.Web.WebUser.No);
-            DataRow[] drs = dt_task.Select("No='" + id + "'");
-            if (drs.Length > 0) ViewBag.IsFlow = true;
-            else ViewBag.IsFlow = false;
-            if (ViewBag.IsFlow == true)
-            {
-                ViewBag.No = drs[0]["No"];
-                ViewBag.Name = drs[0]["Name"];
-
-
-            }
-            return View();
-        }
+     
 
         public ActionResult WcIndex(string id)
         {

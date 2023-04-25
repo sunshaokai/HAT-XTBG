@@ -11,8 +11,7 @@
 </head>
 <body>
 <% 
-    WebMvc.Common.Tools.CheckLogin();
-    Business.Platform.WorkFlowForm workFlowFrom = new Business.Platform.WorkFlowForm(); 
+    Business.Platform.Flow_DesignFormBll workFlowFrom = new Business.Platform.Flow_DesignFormBll();
 %>
 
 <div class="wrapper">

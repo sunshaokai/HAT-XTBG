@@ -312,7 +312,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             {
                 
                 int IsOk = 0;
-                string Message = "";
                 Flow_Form Oldentity = null;
                 if (!string.IsNullOrEmpty(KeyValue))
                 {

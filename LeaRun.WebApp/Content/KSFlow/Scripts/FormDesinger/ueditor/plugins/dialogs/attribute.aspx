@@ -10,12 +10,11 @@
 </head>
 <body>
 <%
-    WebMvc.Common.Tools.CheckLogin();
     Business.Platform.DBConnection bdbConn = new Business.Platform.DBConnection();
-    Business.Platform.WorkFlowForm bworkflowform = new Business.Platform.WorkFlowForm();
+    Business.Platform.Flow_DesignFormBll bworkflowform = new Business.Platform.Flow_DesignFormBll();
     string link_DBConnOptions = bdbConn.GetAllOptions();
     string typeOptions = bworkflowform.GetTypeOptions("");
-    string validatePromptType = new Business.Platform.WorkFlowForm().GetValidatePropTypeRadios("validatealerttype","","");
+    string validatePromptType = new Business.Platform.Flow_DesignFormBll().GetValidatePropTypeRadios("validatealerttype","","");
 %>
 <br />
 <table cellpadding="0" cellspacing="1" border="0" width="95%" class="formtable">

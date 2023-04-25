@@ -120,7 +120,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             try
             {
                 int IsOk = 0;
-                string CreateId = "";
                 string Message = KeyValue == "" ? "新增成功。" : "编辑成功。";
 
                 Flow_StepRule Oldentity = repositoryfactory.Repository().FindEntity(KeyValue);//获取没更新之前实体对象

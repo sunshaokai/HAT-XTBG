@@ -11,7 +11,7 @@
     <%=WebMvc.Common.Tools.IncludeFiles %>
 </head>
 <body style="overflow:hidden;">
-    <%WebMvc.Common.Tools.CheckLogin(); %>
+    <% %>
     <div style="margin:0 auto; text-align:center; padding-top:38px;">
         <div>
             <img src="/Images/loading/load1.gif" alt="" id="wait" />

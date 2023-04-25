@@ -177,17 +177,12 @@ namespace LeaRun.Business
         {
             StringBuilder strSql = new StringBuilder();
             List<DbParameter> parameter = new List<DbParameter>();
-            strSql.Append(@"select c.* from Flow_FormContent c left join (
-select top 1 a.* from Flow_FormContentStepCheck a left join Flow_Step b on a.StepId=b.Id where a.State=2  order by sort) m  on c.Id=m.ContentId
-left join Flow_FormContentStepCheckState k on m.Id=k.StepCheckId where 1=1 ");
+            strSql.Append(@"select * from Flow_FormContent a where 1=1 ");
             //if (!ManageProvider.Provider.Current().IsSystem)
             //{
             //    strSql.Append(@" AND k.UserId = '" + userId + "' ");
             //}
-            if (!string.IsNullOrEmpty(userId))
-            {
-                strSql.Append(@" AND k.UserId = '" + userId + "' ");
-            }
+           
             if (!string.IsNullOrEmpty(queryStr))
             {
                 strSql.Append(@" AND a.title like '%" + queryStr + "%'");
@@ -227,6 +222,16 @@ left join Flow_FormContentStepCheckState k on m.Id=k.StepCheckId where 1=1 ");
             }
             return "结束";
         }
+
+        public string GetCurrentFormStepUserId(Flow_FormContent model)
+        {
+            string Execution = GetCurrentFormStepModel(model).Execution;
+            if (!string.IsNullOrEmpty(Execution))
+            {
+                return Execution;
+            }
+            return "结束";
+        }
         Flow_StepBll stepBLL = new Flow_StepBll();
         public Flow_Step GetCurrentFormStepModel(Flow_FormContent model)
         {
@@ -249,7 +254,6 @@ left join Flow_FormContentStepCheckState k on m.Id=k.StepCheckId where 1=1 ");
                 return (int)FlowStateEnum.Closed;
             }
             List<Flow_FormContentStepCheck> stepCheckModelList = stepCheckBLL.GetListByFormId(model.FormId, model.Id);
-
 
             var passList = from r in stepCheckModelList where r.State == (int)FlowStateEnum.Pass select r;
             if (passList.Count() == stepCheckModelList.Count())

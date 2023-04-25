@@ -14,6 +14,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Models
         public string PosName { get; set; }
         public string TrueName { get; set; }
         public string CurrentStep { get; set; }
+        public string CurrentStepUserId { get; set; }
         public string StepCheckId { get; set; }
         public string Action { get; set; }
 

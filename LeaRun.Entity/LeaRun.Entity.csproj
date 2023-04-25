@@ -183,6 +183,7 @@
     <Compile Include="FlowModule\FlowEnum.cs" />
     <Compile Include="FlowModule\Flow_CommonModel.cs" />
     <Compile Include="FlowModule\Flow_External.cs" />
+    <Compile Include="FlowModule\Flow_DesignForm.cs" />
     <Compile Include="FlowModule\Flow_FormAttr.cs" />
     <Compile Include="FlowModule\Flow_FormContent.cs" />
     <Compile Include="FlowModule\Flow_FormContentStepCheck.cs" />

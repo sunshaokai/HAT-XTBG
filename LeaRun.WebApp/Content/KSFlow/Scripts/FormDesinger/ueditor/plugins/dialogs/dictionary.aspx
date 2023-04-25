@@ -11,8 +11,8 @@
 </head>
 <body>
 <% 
-    WebMvc.Common.Tools.CheckLogin();
-    Business.Platform.WorkFlowForm workFlowFrom = new Business.Platform.WorkFlowForm(); 
+    
+    Business.Platform.Flow_DesignFormBll workFlowFrom = new Business.Platform.Flow_DesignFormBll(); 
 %>
 <br />
 <table cellpadding="0" cellspacing="1" border="0" width="95%" class="formtable">

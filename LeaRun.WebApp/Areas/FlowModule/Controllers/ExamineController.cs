@@ -1,5 +1,4 @@
-﻿using BP.Port.Win;
-using LeaRun.Business;
+﻿using LeaRun.Business;
 using LeaRun.DataAccess;
 using LeaRun.Entity;
 using LeaRun.MobileBLL;
@@ -45,34 +44,35 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         [HttpPost]
         public JsonResult GetListByUserId(GridPager pager, string queryStr)
         {
-            List<Flow_FormContent> list = formContentBLL.GeExaminetListByUserId(queryStr, ManageProvider.Provider.Current().UserId);
+            string userId = ManageProvider.Provider.Current().UserId;
+            List<Flow_FormContent> list = formContentBLL.GeExaminetListByUserId(queryStr, userId);
+
+            var query = (from r in list
+                         select new FormContentModel()
+                         {
+                             Id = r.Id,
+                             Title = r.Title,
+                             UserId = r.UserId,
+                             UserName = DataFactory.Database().FindEntity<Base_User>("UserId", r.UserId).RealName,
+                             FormId = r.FormId,
+                             FormLevel = r.FormLevel,
+                             CreateTime = r.CreateTime,
+                             TimeOut = r.TimeOut,
+                             CurrentStep = formContentBLL.GetCurrentFormStep(r),
+                             CurrentStepUserId = formContentBLL.GetCurrentFormStepUserId(r),
+                             CurrentState = formContentBLL.GetCurrentFormState(r),
+                             IsExternal = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).IsExternal,
+                             ExternalURL = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).ExternalURL
+                         });
 
             var json = new
             {
                 total = pager.totalRows,
-                rows = (from r in list
-                        select new FormContentModel()
-                        {
-
-                            Id = r.Id,
-                            Title = r.Title,
-                            UserId = r.UserId,
-                            UserName = DataFactory.Database().FindEntity<Base_User>("UserId",r.UserId).RealName,
-                            FormId = r.FormId,
-                            FormLevel = r.FormLevel,
-                            CreateTime = r.CreateTime,
-                            TimeOut = r.TimeOut,
-                            CurrentStep = formContentBLL.GetCurrentFormStep(r),
-                            CurrentState = formContentBLL.GetCurrentFormState(r),
-                            IsExternal = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).IsExternal,
-                            ExternalURL = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).ExternalURL
-                        }).ToArray()
+                rows = query.Where(u => u.CurrentStepUserId.Contains(userId)).ToArray()
 
             };
             return Json(json);
         }
-
-
 
         #region 详细
         public ActionResult Details(string id, string contentId)

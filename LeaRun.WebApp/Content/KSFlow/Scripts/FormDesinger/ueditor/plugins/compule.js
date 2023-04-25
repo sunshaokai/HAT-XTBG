@@ -206,11 +206,11 @@
             var radios = '';
             if ("radio" == type)
             {
-                radios += '<span>@Html.Raw(new Business.Platform.WorkFlowForm().GetRadioFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", "' + id + '", "", "isflow=\'1\' type1=\'flow_radio\'' + eventArrs + '"))' + eventScripts + '</span>';
+                radios += '<span>@Html.Raw(new Business.Platform.Flow_DesignFormBll().GetRadioFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", "' + id + '", "", "isflow=\'1\' type1=\'flow_radio\'' + eventArrs + '"))' + eventScripts + '</span>';
             }
             else if ("checkbox" == type)
             {
-                radios += '<span>@Html.Raw(new Business.Platform.WorkFlowForm().GetCheckboxFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", "' + id + '", "", "isflow=\'1\' type1=\'flow_checkbox\'' + eventArrs + '"))' + eventScripts + '</span>';
+                radios += '<span>@Html.Raw(new Business.Platform.Flow_DesignFormBll().GetCheckboxFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", "' + id + '", "", "isflow=\'1\' type1=\'flow_checkbox\'' + eventArrs + '"))' + eventScripts + '</span>';
             }
             $control.after(radios);
             $control.remove();
@@ -267,7 +267,7 @@
             var sql = $control.attr("sql");
             var radios = '<select class="myselect" id="' + id + '" name="' + id + '" ' + (width1 ? 'style="width:' + width1 + '"' : '') + ' isflow="1" type1="flow_select">';
             radios += '<option value=""></option>';
-            radios += '@Html.Raw(new Business.Platform.WorkFlowForm().GetOptionsFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", ""))';
+            radios += '@Html.Raw(new Business.Platform.Flow_DesignFormBll().GetOptionsFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", ""))';
             radios += '</select>';
             var $radios = $(radios);
             $radios.attr("eventsid", $control.attr("eventsid"));
@@ -399,7 +399,7 @@
             div += 'overflow:auto;';
         }
         div += '" >';
-        div += '@Html.Raw(new Business.Platform.WorkFlowForm().GetFormGridHtml(DBConnID, "' + $control.attr("dataformat") + '","' + $control.attr("datasource") + '","' + $control.attr("datasource1") + '"))';
+        div += '@Html.Raw(new Business.Platform.Flow_DesignFormBll().GetFormGridHtml(DBConnID, "' + $control.attr("dataformat") + '","' + $control.attr("datasource") + '","' + $control.attr("datasource1") + '"))';
         div += '</div>';
         $control.after(div);
         $control.remove();
@@ -529,7 +529,7 @@
             case "select_dssql":
                 var sql = editmode.select_ds_sql;
                 select += '<option value=""></option>';
-                select += '@Html.Raw(new Business.Platform.WorkFlowForm().GetOptionsFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", ""))';
+                select += '@Html.Raw(new Business.Platform.Flow_DesignFormBll().GetOptionsFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", ""))';
                 break;
             case "select_dsstring":
                 var str = editmode.select_ds_string;
@@ -554,7 +554,7 @@
                 break;
             case "checkbox_dssql":
                 var sql = editmode.checkbox_ds_sql;
-                checkbox = '@Html.Raw(new Business.Platform.WorkFlowForm().GetCheckboxFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", "' + name + '", "", "issubflow=\'1\' type1=\'subflow_checkbox\'" colname=\'' + colnumJSON.name + '\'"))';
+                checkbox = '@Html.Raw(new Business.Platform.Flow_DesignFormBll().GetCheckboxFromSql(DBConnID, "' + sql.replaceAll('"', '\"') + '", "' + name + '", "", "issubflow=\'1\' type1=\'subflow_checkbox\'" colname=\'' + colnumJSON.name + '\'"))';
                 break;
             case "checkbox_dsstring":
                 var str = editmode.checkbox_ds_string;

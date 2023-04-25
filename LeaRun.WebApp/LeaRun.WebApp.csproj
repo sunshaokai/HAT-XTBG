@@ -81,10 +81,6 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>bin\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="BP.En30, Version=2014.11.8.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\Lib\WorkFlow\BP.En30.dll</HintPath>
-    </Reference>
     <Reference Include="BP.GPM, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Lib\WorkFlow\BP.GPM.dll</HintPath>
@@ -152,6 +148,9 @@
     <Reference Include="LeaRun.Repository, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Lib\WebApp\LeaRun.Repository.dll</HintPath>
+    </Reference>
+    <Reference Include="LitJSON">
+      <HintPath>..\Lib\KFlow\LitJSON.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.AspNet.SignalR.Core, Version=2.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -495,7 +494,9 @@
     <Compile Include="Areas\FlowModule\Controllers\Flow_StepController.cs" />
     <Compile Include="Areas\FlowModule\Controllers\Flow_StepRuleController.cs" />
     <Compile Include="Areas\FlowModule\Controllers\WorkFlowDesignerController.cs" />
+    <Compile Include="Areas\FlowModule\Controllers\WorkFlowFormDesignerController.cs" />
     <Compile Include="Areas\FlowModule\FlowModuleAreaRegistration.cs" />
+    <Compile Include="Areas\FlowModule\Models\DesignJSON.cs" />
     <Compile Include="Areas\FlowModule\Models\FormContentModel.cs" />
     <Compile Include="Areas\FlowModule\Models\FormAttrTemp.cs" />
     <Compile Include="Areas\FlowModule\Models\FormModel.cs" />
@@ -765,6 +766,7 @@
     <Compile Include="Classes\OADbHelper.cs" />
     <Compile Include="Classes\TimerTaskManager.cs" />
     <Compile Include="Classes\TimerTasks.cs" />
+    <Compile Include="Common\Tools.cs" />
     <Compile Include="Content\KSFlow\Scripts\FormDesinger\ueditor\net\App_Code\Config.cs" />
     <Compile Include="Content\KSFlow\Scripts\FormDesinger\ueditor\net\App_Code\ConfigHandler.cs" />
     <Compile Include="Content\KSFlow\Scripts\FormDesinger\ueditor\net\App_Code\CrawlerHandler.cs" />
@@ -9835,6 +9837,13 @@
     <Content Include="Areas\OA\Views\QG_GZGL\Detail.cshtml" />
     <Content Include="Areas\OA\Views\QG_GZGL\Form.cshtml" />
     <Content Include="Areas\OA\Views\QG_GZGL\Index.cshtml" />
+    <Content Include="Areas\FlowModule\Views\FlowTrack\DetailNew.cshtml" />
+    <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Forms\2e114e74-f21e-06dd-9474-535551c30a3e.cshtml" />
+    <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Forms\37355170-bda6-8217-3a34-ffce9c8aae24.cshtml" />
+    <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Forms\382327fc-e568-c12d-affa-ee8f5da15127.cshtml" />
+    <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Forms\475bda65-9c5f-5fcc-a008-9d65d0c1a533.cshtml" />
+    <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Forms\59137107-1594-1f6c-9d7d-ca7e912acec8.cshtml" />
+    <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Index.cshtml" />
     <None Include="Content\Scripts\adn\jquery-1.9.0.intellisense.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.min.js" />

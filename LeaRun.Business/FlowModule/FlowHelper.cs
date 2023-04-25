@@ -129,7 +129,7 @@ namespace LeaRun.Business
             {
                 double rVald = Convert.ToDouble(rVal);
                 double lVald = Convert.ToDouble(lVal);
-                if (cVal == "==")
+                if (cVal == "=")
                 {
                     if (rVald == lVald)//为真
                     {

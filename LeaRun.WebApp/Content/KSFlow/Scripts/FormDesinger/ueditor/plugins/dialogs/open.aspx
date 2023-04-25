@@ -2,7 +2,7 @@
 <%
     string query = "appid=" + Request.QueryString["appid"] + "&tabid=" + Request.QueryString["appid"];
     string rootid = new Business.Platform.Dictionary().GetIDByCode("FormTypes").ToString();
-    WebMvc.Common.Tools.CheckLogin();
+    
 %>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">

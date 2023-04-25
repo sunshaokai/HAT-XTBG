@@ -1,13 +1,13 @@
 ﻿<%@ Page Language="C#" %>
 <% 
-    WebMvc.Common.Tools.CheckLogin();
+    
     string id = Request.QueryString["id"];
     if(!id.IsGuid())
     {
         Response.Write("参数错误!");
         Response.End();
     }
-    Business.Platform.WorkFlowForm WFF = new Business.Platform.WorkFlowForm();
+    Business.Platform.Flow_DesignFormBll WFF = new Business.Platform.Flow_DesignFormBll();
     
     var wff = WFF.Get(id.ToGuid());
     

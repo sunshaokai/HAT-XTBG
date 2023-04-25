@@ -65,6 +65,7 @@
     <Reference Include="System.configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -150,6 +151,7 @@
     <Compile Include="FlowModule\Flow_FormContentBll.cs" />
     <Compile Include="FlowModule\Flow_StepBll.cs" />
     <Compile Include="FlowModule\Flow_StepRuleBll.cs" />
+    <Compile Include="FlowModule\Flow_DesignFormBll.cs" />
     <Compile Include="HR\HR_AFPIPBll.cs" />
     <Compile Include="HR\HR_QBJLBll.cs" />
     <Compile Include="HR\HR_AssessmentBll.cs" />

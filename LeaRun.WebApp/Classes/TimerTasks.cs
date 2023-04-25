@@ -6,7 +6,6 @@ using LeaRun.Repository;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Web;
 using LeaRun.WebApp.Areas.CommonModule.Controllers;
 using System.Web.Mvc;
 using LeaRun.Utilities;
@@ -20,7 +19,6 @@ using System.Web.UI.WebControls;
 using HAWebMvc.DaoNAdo;
 using LeaRun.DataAccess;
 using System.Collections;
-using System.Configuration;
 using LeaRun.Business;
 using LeaRun.WebApp.Areas.PMC.Controllers;
 using LeaRun.Entity.OA;
@@ -29,19 +27,13 @@ using Common.Wechat.Service;
 using System.Data.Common;
 using System.Threading;
 using LeaRun.WebApp.Areas.OA.Controllers;
-using LeaRun.WebApp.Areas.HR.Controllers;
 using Aspose.Pdf.Devices;
 using Aspose.Pdf;
 using LeaRun.WebApp.Areas.MFG.Controllers;
-using LeaRun.WebApp.Areas.Classes;
 using LeaRun.Entiy;
-using Newtonsoft.Json;
 using LeaRun.Utilities.Base.Model;
-using LitJson;
 using System.Net.Http;
 using LeaRun.Entity.WX.Models;
-using LeaRun.WebApp.Hubs;
-using BP.En;
 
 namespace LeaRun.WebApp
 {
@@ -27986,13 +27978,16 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                 {
                     for (int i = 0; i < entity.data.dataList.Count; i++)
                     {
+                        //if (entity.data.dataList[i].lastname == "张学涛")
+                        //{
+                        //    k = i;
+                        //}
                         k = i;
                         if (entity.data.dataList[i].workcode != "")
                         {
                             Base_User base_user = new Base_User();
 
-                            base_user.Password = "ad772934b56da5e6af7277a991944171";
-                            base_user.Secretkey = "42e65ecad70679ec";
+                           
                             base_user.InnerUser = 1;
                             base_user.RealName = entity.data.dataList[i].lastname;
                             base_user.EName = entity.data.dataList[i].lastname;
@@ -28081,12 +28076,14 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                             }
                             else
                             {
+                                base_user.Password = "ad772934b56da5e6af7277a991944171";
+                                base_user.Secretkey = "42e65ecad70679ec";
                                 int count = DataFactory.Database().Insert(base_user);
                             }
                         }
                     }
                 }
-                catch (Exception ex)
+                catch (Exception )
                 {
                     throw;
                 }
@@ -28242,6 +28239,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
             Dictionary<int[], string> stringDic = new Dictionary<int[], string>();
             DataTable dt = DataFactory.Database().FindTableBySql("select * from devData");
             DataView dv = dt.DefaultView;
+            stringDic.Add(new int[] { 0, 1}, DateTime.Now.ToString("yyyy年MM月份 电量统计"));
             for (int i = 0; i < DateTimeHelper.GetDaysOfMonth(DateTime.Now.Year, DateTime.Now.Month); i++)
             {
                 stringDic.Add(new int[] { 6 + i, 0 }, (new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1)).AddDays(i).ToString("MM月dd日"));

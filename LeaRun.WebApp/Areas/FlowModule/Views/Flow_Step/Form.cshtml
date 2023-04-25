@@ -38,7 +38,7 @@
         var frame = null;
         var iframes = top.frames;
         for (var i = 0; i < iframes.length; i++) {
-            if (iframes[i].name == "tabs_iframe_"+FormId) {
+            if (iframes[i].name == "tabs_iframe_"+FormId+"-2") {
                 frame = iframes[i]; break;
             }
         }
@@ -196,10 +196,10 @@
                 </span>
             </td>
         </tr>
-        <tr>
+        @*<tr>
             <th class='formTitle '>下一步：</th>
             <td class='formValue'>
-                <select id="NextStep" class="txt" datacol="yes" err="下一步" checkexpession="NotNull">
+                <select id="NextStep" class="txt">
                     <option value="">请选择</option>
                     <option value="0">结束流程</option>
                     @foreach (var r in (List<LeaRun.Entity.Flow_Step>)ViewBag.StepList)
@@ -208,6 +208,6 @@
                     }
                 </select>
             </td>
-        </tr>
+        </tr>*@
     </table>
 </form>

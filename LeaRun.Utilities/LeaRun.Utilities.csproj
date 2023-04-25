@@ -48,6 +48,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Lib\WebApp\LeaRun.DataAccess.dll</HintPath>
     </Reference>
+    <Reference Include="LitJSON">
+      <HintPath>..\Lib\KFlow\LitJSON.dll</HintPath>
+    </Reference>
     <Reference Include="log4net">
       <HintPath>..\Lib\log4net.dll</HintPath>
     </Reference>
@@ -204,6 +207,15 @@
     <Compile Include="Base.DebugLog\LogFactory.cs" />
     <Compile Include="Base.DebugLog\LogHelper.cs" />
     <Compile Include="Base.Json\JsonMessage.cs" />
+    <Compile Include="Base.KSFlow\Config.cs" />
+    <Compile Include="Base.KSFlow\DateTimeNew.cs" />
+    <Compile Include="Base.KSFlow\Encryption.cs" />
+    <Compile Include="Base.KSFlow\EncryptionDes.cs" />
+    <Compile Include="Base.KSFlow\Extensions.cs" />
+    <Compile Include="Base.KSFlow\HashEncrypt.cs" />
+    <Compile Include="Base.KSFlow\HttpHelper.cs" />
+    <Compile Include="Base.KSFlow\Keys.cs" />
+    <Compile Include="Base.KSFlow\Tools.cs" />
     <Compile Include="Base.Model\Condition.cs" />
     <Compile Include="Base.Model\FWOADepartModel.cs" />
     <Compile Include="Base.Model\EChartModel.cs" />

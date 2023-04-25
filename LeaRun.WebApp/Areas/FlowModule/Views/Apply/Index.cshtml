@@ -92,8 +92,8 @@
     }
     function LookFlow(formId,contentId)
     {
-        $("#modalwindow").html("<iframe width='100%' height='100%' scrolling='auto' frameborder='0' src='@Url.Action("Details")?id=" + formId + "&contentId="+contentId+"&Ieguid=" + GetGuid() + "'></iframe>");
-                $("#modalwindow").window({ title: '图例', width: 500, height: 380, iconCls: 'fa fa-list' }).window('open');
+        $("#modalwindow").html("<iframe width='100%' height='100%' scrolling='no' frameborder='0' src='/FlowModule/FlowTrack/DetailNew?FormId=" + formId + "&contentId="+contentId+"&Ieguid=" + GetGuid() + "'></iframe>");
+                $("#modalwindow").window({ title: '图例', width: 800, height: 500, iconCls: 'fa fa-list' }).window('open');
     }
     function ManageFlow(winTitle, formId, id,IsExternal)
     {
@@ -102,7 +102,7 @@
        {
            url = "@Url.Action("EditExternal")?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
        }
-        FullDialog(url, winTitle, winTitle, 800, 800, function (iframe) {
+        lcDialog(url, winTitle, winTitle, 800, 800, function (iframe) {
             iframe.AcceptClick();
         });
         //$("#modalwindow").html("<iframe width='100%' height='100%' scrolling='auto' frameborder='0'' src='"+url+"'></iframe>");

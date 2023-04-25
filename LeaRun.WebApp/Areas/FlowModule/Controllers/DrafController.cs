@@ -1,4 +1,3 @@
-using BP.Port.Win;
 using LeaRun.Business;
 using LeaRun.DataAccess;
 using LeaRun.Entity;
@@ -8,6 +7,7 @@ using LeaRun.Utilities;
 using LeaRun.WebApp.Areas.FlowModule.Models;
 using Microsoft.Office.Interop.Excel;
 using NPOI.SS.Formula;
+using ServiceStack;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -74,6 +74,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         {
             //当前的Form模版
             Flow_Form formModel = DataFactory.Database().FindEntity<Flow_Form>(model.FormId);
+            DesignJSON designJSONs = formModel.DesignJSON.FromJson<DesignJSON>();
             //初始化部分数据
             //model.CustomMember = model.CustomMember.TrimEnd(',');
             //model.Id = CommonHelper.GetGuid;
@@ -94,9 +95,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                         int listCount = stepModelList.Count();
                         bool IsEnd = false;
                         //循环表单的所有步骤
-                        for (int i = 0; i < listCount; i++)
+                        for (int i = 1; i < listCount; i++)
                         {
-                            string nextStep = "";
                             Flow_Step stepModel = stepModelList[i];
                             //获得步骤对应的规则
                             List<Flow_StepRule> stepRuleModelList = DataFactory.Database().FindList<Flow_StepRule>("StepId", stepModel.Id); 
@@ -111,14 +111,20 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                                     //如果符合规则，判断是否还有下一步
                                     if (stepRuleModel.NextStep != "0")
                                     {
-                                        //跳转后的下一步
-                                        for (int j = 0; j < listCount; j++)
+                                        for (int k = 0; k < designJSONs.lines.Count; k++)
                                         {
-                                            //看看当前步骤是哪一步
-                                            if (stepModelList[j].Id == nextStep)
+                                            if (designJSONs.lines[k].from == stepRuleModel.NextStep)
                                             {
-                                                i = j;//跳到分支后的下一步，从这一步开始循环
-                                                continue;
+                                                //跳转后的下一步
+                                                for (int j = 1; j < listCount; j++)
+                                                {
+                                                    //看看当前步骤是哪一步
+                                                    if (stepModelList[j].Id == designJSONs.lines[k].to)
+                                                    {
+                                                        i = j - 1;//跳到分支后的下一步，从这一步开始循环
+                                                        continue;
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -210,6 +216,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         {
             //当前的Form模版
             Flow_Form formModel = repositoryfactory.Repository().FindEntity("Id", model.FormId);
+           
+            DesignJSON designJSONs = formModel.DesignJSON.FromJson<DesignJSON>();
             //初始化部分数据
             model.Id = CommonHelper.GetGuid;
             model.CreateTime = DateTime.Now;
@@ -229,9 +237,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                         int listCount = stepModelList.Count();
                         bool IsEnd = false;
                         //循环表单的所有步骤
-                        for (int i = 0; i < listCount; i++)
+                        for (int i = 1; i < listCount; i++)
                         {
-                            string nextStep = "";
                             Flow_Step stepModel = stepModelList[i];
                             //插入步骤审核表
                             Flow_FormContentStepCheck stepCheckModel = new Flow_FormContentStepCheck();
@@ -278,16 +285,23 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                                     //如果符合规则，判断是否还有下一步
                                     if (stepRuleModel.NextStep != "0")
                                     {
-                                        //跳转后的下一步
-                                        for (int j = 0; j < listCount; j++)
+                                        for (int k = 0; k < designJSONs.lines.Count; k++)
                                         {
-                                            //看看当前步骤是哪一步
-                                            if (stepModelList[j].Id == stepRuleModel.NextStep)
+                                            if (designJSONs.lines[k].from == stepRuleModel.NextStep)
                                             {
-                                                i = j;//跳到分支后的下一步，从这一步开始循环
-                                                continue;
+                                                //跳转后的下一步
+                                                for (int j = 1; j < listCount; j++)
+                                                {
+                                                    //看看当前步骤是哪一步
+                                                    if (stepModelList[j].Id == designJSONs.lines[k].to)
+                                                    {
+                                                        i = j - 1;//跳到分支后的下一步，从这一步开始循环
+                                                        continue;
+                                                    }
+                                                }
                                             }
                                         }
+                                       
                                     }
                                     else
                                     {

@@ -19,6 +19,7 @@ function biddingFileds(attJSON, textid, $bindfiled)
 //得到一连接的所有表
 function getTables(connid)
 {
+    debugger
     var tables = [];
     $.ajax({
         url: top.rootdir + "/WorkFlowDesigner/GetTables?connid=" + connid, dataType: "json", async: false, cache: false, success: function (json)

@@ -67,14 +67,21 @@
     function btn_addStep() {
         var KeyValue = GetJqGridRowValue("#gridTable", "id");
         if (IsChecked(KeyValue)) {
-            AddTabMenu(KeyValue, '@Url.Content("~/FlowModule/Flow_Step/Index")?KeyValue=' + KeyValue, '1、设计步骤', "house.png", 'false');
+            AddTabMenu(KeyValue+'-1', '@Url.Content("~/FlowModule/Flow_Step/Index")?KeyValue=' + KeyValue, '1、设计步骤', "house.png", 'false');
         }
     }
   //1、设计步骤（图形）
     function btn_addStepTX() {
         var KeyValue = GetJqGridRowValue("#gridTable", "id");
         if (IsChecked(KeyValue)) {
-            AddTabMenu(KeyValue, '@Url.Content("~/FlowModule/WorkFlowDesigner/Index")?FormId=' + KeyValue, '1、设计步骤(图形)', "house.png", 'false');
+            AddTabMenu(KeyValue + '-2', '@Url.Content("~/FlowModule/WorkFlowDesigner/Index")?FormId=' + KeyValue, '1、设计步骤(图形)', "house.png", 'false');
+        }
+    }
+  //表单设计
+    function btn_addFormBD() {
+        var KeyValue = GetJqGridRowValue("#gridTable", "id");
+        if (IsChecked(KeyValue)) {
+            AddTabMenu(KeyValue + '-3', '@Url.Content("~/FlowModule/WorkFlowFormDesigner/Index")?FormId=' + KeyValue, '1、设计步骤(图形)', "house.png", 'false');
         }
 }
     //新增

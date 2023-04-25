@@ -1261,7 +1261,6 @@ end
             if (dt.Rows.Count > 0)
             {
                 string downpath = GetRealPath(dt.Rows[0]["FileFullName"].ToString());
-                BP.Sys.PubClass.DownloadFile(downpath, dt.Rows[0]["FileName"].ToString());
             }
         }
         private string GetRealPath(string fileFullName)
