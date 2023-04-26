@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Web.Mvc;
 using LeaRun.Utilities;
-using BP.WF;
 using System.Diagnostics;
 using LeaRun.Business;
 using System.Data;
@@ -31,10 +30,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 string[] strFlowNo = flowNo.Split(',');
                 for (int i = 0; i < strFlowNo.Length; i++)
                 {
-                    DataTable ListData = tbll.GetFlowCompletePageList(strFlowNo[i].Split('|')[1], ref jqgridparam, "");
                     DataRow dr = dt.NewRow();
                     dr["name"] = strFlowNo[i].Split('|')[0];
-                    dr["count"] = ListData.Rows.Count;
                     dt.Rows.Add(dr);
                 }
 
@@ -61,17 +58,7 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
         {
             return View();
         }
-        /// <summary>
-        /// 代办列表
-        /// </summary>
-        /// <returns></returns>
-        public ActionResult TodoListJsonOther(string id)
-        {
-            System.Data.DataTable dt = BP.WF.Dev2Interface.DB_GenerEmpWorksOfDataTable();
-            DataView dv = dt.DefaultView;
-            dv.RowFilter = "FK_Flow=" + id;
-            return Content(dv.ToTable().ToJson());
-        }
+     
         /// <summary>
         /// 在途(用于首页展示)
         /// </summary>

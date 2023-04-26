@@ -81,22 +81,6 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>bin\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="BP.GPM, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\Lib\WorkFlow\BP.GPM.dll</HintPath>
-    </Reference>
-    <Reference Include="BP.GPMClient, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\Lib\WorkFlow\BP.GPMClient.dll</HintPath>
-    </Reference>
-    <Reference Include="BP.Web.Controls, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\Lib\WorkFlow\BP.Web.Controls.dll</HintPath>
-    </Reference>
-    <Reference Include="BP.WF, Version=5.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\Lib\WorkFlow\BP.WF.dll</HintPath>
-    </Reference>
     <Reference Include="CADControl, Version=10.0.0.28, Culture=neutral, PublicKeyToken=e3441d9359ece3ba, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Lib\WebApp\CADControl.dll</HintPath>

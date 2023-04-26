@@ -107,7 +107,6 @@ namespace LeaRun.WebApp.Areas.PM.Controllers
             {
                 var Message = "É¾³ýÊ§°Ü¡£";
                 int IsOk = 0;
-                BP.WF.Dev2Interface.Flow_DoDeleteFlowByReal(FK_Flow, OID, true);                
                 Message = "É¾³ý³É¹¦¡£";
                 IsOk = 1;
                 WriteLog(IsOk, FK_Flow+":"+OID.ToString(), Message);

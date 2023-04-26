@@ -94,7 +94,6 @@ namespace LeaRun.Business
             for (int i = 0; i < ListData.Rows.Count; i++)
             {
                 workID = (int)ListData.Rows[i]["OID"];
-                ListData.Rows[i]["iscando"] = BP.WF.Dev2Interface.Flow_IsCanDoCurrentWork("141", workID, ManageProvider.Provider.Current().Account);
             }
             return ListData;
         }
