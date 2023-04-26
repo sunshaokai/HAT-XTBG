@@ -10,7 +10,6 @@ using System.Web.Mvc;
 using LeaRun.DataAccess;
 using System.Data.Common;
 using System.Text;
-
 using LeaRun.Utilities.Base.Model;
 using System.IO;
 using Newtonsoft.Json;
@@ -35,7 +34,6 @@ using NPOI.XWPF.UserModel;
 using System.Text.RegularExpressions;
 using LeaRun.Entity.PMC;
 using LeaRun.WebApp.Areas.PMC.Controllers;
-
 namespace LeaRun.WebApp.Areas.OA.Controllers
 {
     /// <summary>
@@ -117,10 +115,8 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
              order by number,createDate desc
             ";
             }
-
             //            string sql = @"select * from pmc_zkdata 
             //where mainid='07389a6a-84f8-46df-b47b-9a5e0589f193'
-
             //order by number
             //";
             //string sql = "select * from pmc_zkdata where mainid in (select id from OA_PMCSCPG where Machineplatform='" + sbbh + "' and Datework='" + startTime + "' and Processname='10' ) and number = '" + (Convert.ToInt32(number)+1)+"'";
@@ -131,13 +127,11 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
             };
             return Content(JsonData.ToJson());
         }
-
         [ManagerPermission(PermissionMode.Ignore)]
         public ActionResult GetZKDataSearch(string sbbh, string number, string startTime)
         {
             string sql = "select * from pmc_zkdata where mainid in (select id from OA_PMCSCPG where Machineplatform='" + sbbh + "' and Datework='" + startTime + "' and Processname='10' ) and number = '" + (Convert.ToInt32(number) + 1) + "'";
             PMC_ZKData entity = DataFactory.Database().FindEntityBySql<PMC_ZKData>(sql);
-
             return Content(entity.ToJson());
         }
         [ManagerPermission(PermissionMode.Ignore)]
@@ -192,13 +186,11 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         public void SpeakInfo()
         {
             System.Speech.Synthesis.SpeechSynthesizer synth = new System.Speech.Synthesis.SpeechSynthesizer();
             synth.Speak("出现不合格品，请放置不合格品区域！");
         }
-
         [ManagerPermission(PermissionMode.Ignore)]
         public int IsPass(PMC_ZKData entity)
         {
@@ -208,23 +200,18 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 result = 0;
                 return result;
             }
-
             if (entity.ekzksza < entity.minVal || entity.ekzksza > entity.maxVal)
             {
                 result = 0;
                 return result;
             }
-
             if (entity.skzksza < entity.minVal || entity.skzksza > entity.maxVal)
             {
                 result = 0;
                 return result;
             }
-
             return result;
         }
-
-
         /// <summary>
         /// 提交表单
         /// </summary>
@@ -279,27 +266,22 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 result = 0;
                 return result;
             }
-
             if (entity.ekzksza < entity.minVal || entity.ekzksza > entity.maxVal)
             {
                 result = 0;
                 return result;
             }
-
             if (entity.skzksza < entity.minVal || entity.skzksza > entity.maxVal)
             {
                 result = 0;
                 return result;
             }
-
             return result;
         }
-
         public ActionResult S_FromTo()
         {
             return View();
         }
-
         public ActionResult HSGridJsopNew(string cpxh, string gdh, JqGridParam jqgridparam)
         {
             try
@@ -315,12 +297,10 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 };
                 return Content(JsonData.ToJson());
             }
-            catch (Exception )
+            catch (Exception)
             {
-
                 throw;
             }
-
         }
         public ActionResult HSGridJsopNewTo(string keywords, JqGridParam jqgridparam)
         {
@@ -337,12 +317,10 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 };
                 return Content(JsonData.ToJson());
             }
-            catch (Exception )
+            catch (Exception)
             {
-
                 throw;
             }
-
         }
         public ActionResult PMCKFDeleteTo(string KeyValue)
         {
@@ -354,7 +332,6 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
         {
             return View();
         }
-
         /// <summary>
         /// 
         /// </summary>
@@ -416,7 +393,6 @@ update OA_PMCSCPG set processingnumber='',Processname='' where processingnumber=
 select isnull( SUM(进出数量),0)  as num from PMC_WIP进出登记记录 where 生产计划ID=(select top 1 生产计划ID from PMC_WIP生产计划 where   产品型号='{0}'
 and 工单号= '{1}' and  工序= '{2}') and 班次='{3}' and 设备编号='{4}' and  登记类型='入' and 登记时间   between '{5}' and '{6}' and  经手人 ='{7}'",
            ListData.Rows[i]["partnumber"].ToString(), ListData.Rows[i]["processingnumber"].ToString(), ListData.Rows[i]["Processname"].ToString(), ban, ListData.Rows[i]["Machineplatform"].ToString(), time, endtime, ListData.Rows[i]["Name"].ToString());
-
                             }
                             DataTable dst = DataFactory.Database().FindTableBySql(tsql);
                             string num = "0";
@@ -424,17 +400,14 @@ and 工单号= '{1}' and  工序= '{2}') and 班次='{3}' and 设备编号='{4}'
                             {
                                 num = dst.Rows[0]["num"].ToString();
                             }
-
                             ListData.Rows[i]["brgy"] = num;
                         }
                     }
                 }
                 catch (Exception)
                 {
-
                     throw;
                 }
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -445,20 +418,15 @@ and 工单号= '{1}' and  工序= '{2}') and 班次='{3}' and 设备编号='{4}'
                 };
                 return Content(JsonData.ToJson());
             }
-            catch (Exception )
+            catch (Exception)
             {
                 return null;
-
             }
-
         }
-
-
         public ActionResult WIPIndex()
         {
             return View();
         }
-
         /// <summary>
         /// 
         /// </summary>
@@ -478,7 +446,6 @@ and 工单号= '{1}' and  工序= '{2}') and 班次='{3}' and 设备编号='{4}'
                     dateWork = DateTime.Now.ToString("yyyy-MM-dd");
                 }
                 DataTable ListData = OA_PMCSCPGbll.GetPMCDataTo(dateWork, isbf, ref jqgridparam);
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -492,11 +459,8 @@ and 工单号= '{1}' and  工序= '{2}') and 班次='{3}' and 设备编号='{4}'
             catch (Exception)
             {
                 return null;
-
             }
-
         }
-
         /// <summary>
         /// 出入库数据
         /// </summary>
@@ -509,10 +473,7 @@ and 工单号= '{1}' and  工序= '{2}') and 班次='{3}' and 设备编号='{4}'
         {
             try
             {
-
-
                 DataTable ListData = OA_PMCSCPGbll.ISGetPMCDataTo(dateWork, isbf, ref jqgridparam);
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -523,17 +484,11 @@ and 工单号= '{1}' and  工序= '{2}') and 班次='{3}' and 设备编号='{4}'
                 };
                 return Content(JsonData.ToJson());
             }
-            catch (Exception )
+            catch (Exception)
             {
                 return null;
-
             }
-
         }
-
-
-
-
         /// <summary>
         /// 导出 Excel
         /// </summary>
@@ -550,9 +505,6 @@ and 工单号= '{1}' and  工序= '{2}') and 班次='{3}' and 设备编号='{4}'
             Dictionary<int[], DataTable> di2 = new Dictionary<int[], DataTable>();
             Dictionary<int[], string> di1 = new Dictionary<int[], string>();
             string name = DateTime.Now.ToString("yyyyMMddhhmmss");
-
-
-
             StringBuilder sb = new StringBuilder();
             sb.AppendFormat(@" select Datework,Partnumber,producttype,Processingnumber,SzdId,Processname,Name,Shift,Worknumber,Machineplatform,Devicename,Workcenter,ClassPaiCha,Classproduction,Quantitysheet,Scrapnumber,controlcode,redcontrol,sssl,bhgsl from (
 	select a.*,redcontrol=( select DeviceRedNumber from [10.2.50.27].MYOA.[dbo].T_Me_Device where DeviceNumber= a.ControlCode),
@@ -584,10 +536,8 @@ sb=( select Device from [10.2.50.27].MYOA.[dbo].T_Me_Device where DeviceNumber= 
             				totalNumber = 0
                          from OA_PMCSCPG a  left join OA_ABCBaiCitime f on a.Shift = f.Shift  
             			 where 1=1     and Datework = '{0}' ) ts  ", dateWork);
-
             DataTable dt = DataFactory.Database().FindTableBySql(sb.ToString());
             di2.Add(new int[] { 1, 0 }, dt);
-
             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\生产派工单.xls");
             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
             fileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\kqhz\" + name + ".xls";
@@ -599,7 +549,6 @@ sb=( select Device from [10.2.50.27].MYOA.[dbo].T_Me_Device where DeviceNumber= 
                 FileDownHelper.DownLoadold(filepath, filename);
             }
         }
-
         public void ExportExcelTo(string dateWork, string workNumber)
         {
             string filename = "生产派工单" + DateTime.Now.ToShortDateString() + ".xls";//返回客户端文件名称
@@ -609,7 +558,6 @@ sb=( select Device from [10.2.50.27].MYOA.[dbo].T_Me_Device where DeviceNumber= 
             Dictionary<int[], DataTable> di2 = new Dictionary<int[], DataTable>();
             Dictionary<int[], string> di1 = new Dictionary<int[], string>();
             string name = DateTime.Now.ToString("yyyyMMddhhmmss");
-
             StringBuilder sb = new StringBuilder();
             sb.AppendFormat(@"
 select Datework,Partnumber,producttype,Processingnumber,saleno,Processname,Name,Shift,Worknumber,Machineplatform,Devicename,Workcenter,ClassPaiCha,(case when ClassPaiCha!='' and ClassPaiCha is not null then ClassPaiCha else classproduction end ) as pcsl,Quantitysheet,Scrapnumber,sssl,bhgsl,hs as 平均耗时,null as 标准效率,ssjhs as 总耗时,currentyield as 实际产量,Feedback from (
@@ -638,13 +586,8 @@ select a.*,( select count(*) from MFG_ProductInfo where dateTime >=(
             				totalNumber = 0
                          from OA_PMCSCPG a  left join OA_ABCBaiCitime f on a.Shift = f.Shift  
             			 where 1=1     and Datework >= '{0}' and Datework<='{1}')tt order by Datework desc,[shift]", dateWork, workNumber);
-
-
-
-
             DataTable dt = DataFactory.Database().FindTableBySql(sb.ToString());
             di2.Add(new int[] { 1, 0 }, dt);
-
             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\生产派工单.xls");
             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
             fileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\kqhz\" + name + ".xls";
@@ -657,7 +600,6 @@ select a.*,( select count(*) from MFG_ProductInfo where dateTime >=(
                 FileDownHelper.DownLoadold(filepath, filename);
             }
         }
-
         /// <summary>
         /// 新导出
         /// </summary>
@@ -672,13 +614,11 @@ select a.*,( select count(*) from MFG_ProductInfo where dateTime >=(
             Dictionary<int[], DataTable> di2 = new Dictionary<int[], DataTable>();
             Dictionary<int[], string> di1 = new Dictionary<int[], string>();
             string name = DateTime.Now.ToString("yyyyMMddhhmmss");
-
             StringBuilder sb = new StringBuilder();
             sb.AppendFormat(@"update OA_PMCSCPG set Processname='0' where  Processname='&nbsp;'
 select Processname,Devicename,Workcenter,(select top 1 device  from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  where sbbh= Machineplatform) sbdm,Machineplatform,datework,processingnumber,partnumber,quantitysheet as xsddl,
 (case when ClassPaiCha!='' and ClassPaiCha is not null then ClassPaiCha else classproduction end )  pcsl,shift,
 '' brgy,
-
 isnull( CONVERT(varchar,(select top 1 isnull(ProdTime,0) FROM [10.2.50.27].MYOA.dbo.T_Me_Tool m where  m.mecode=Partnumber  and m.menum=Processname and m.marks='1'	order by m.ID DESC)
 +(select top 1 isnull( MeZJTime,0) FROM [10.2.50.27].MYOA.dbo.T_Me_Tool m where  m.mecode=Partnumber  and m.menum=Processname and m.marks='1'	order by m.ID DESC)
 ),0) gs,SzdId,CONVERT(int, isnull((select top 1 QtyOrded from [10.2.50.27].qadprod.dbo.SalesOrdDetail
@@ -715,7 +655,6 @@ left join [10.2.50.27].myoa.dbo.C_CRM_Customer c on b.ShipTo=c.QADCusID) m on t.
                     }
                     if (dt.Rows[i]["partnumber"].ToString() == "1M2646-00101" && dt.Rows[i]["processingnumber"].ToString() == "03100002" && dt.Rows[i]["shift"].ToString() == "A" && dt.Rows[i]["Processname"].ToString() == "20" && dt.Rows[i]["Machineplatform"].ToString() == "CC-01-008")
                     {
-
                     }
                     string tsql = string.Format(@"select isnull( SUM(进出数量),0)  as num from PMC_WIP进出登记记录 where 生产计划ID=(select top 1 生产计划ID from PMC_WIP生产计划 where   产品型号='{0}'
 and 工单号= '{1}' and  工序= '{2}') and 班次='{3}' and 设备编号='{4}' and ( 登记类型='入' or 登记类型='交班' ) and 登记时间 between '{5}' and '{6}'  ",
@@ -734,7 +673,6 @@ dt.Rows[i]["partnumber"].ToString(), dt.Rows[i]["processingnumber"].ToString(), 
                 }
             }
             di2.Add(new int[] { 1, 0 }, dt);
-
             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\生产报告.xls");
             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
             fileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\kqhz\" + name + ".xls";
@@ -747,14 +685,10 @@ dt.Rows[i]["partnumber"].ToString(), dt.Rows[i]["processingnumber"].ToString(), 
                 FileDownHelper.DownLoadold(filepath, filename);
             }
         }
-
         /// <summary>
         /// 导出日报表
         /// </summary>
         /// <returns></returns>
-
-
-
         public void ExportExcelToDAY(string dateWork, string workNumber)
         {
             string filename = "生产派工单日报表" + DateTime.Now.ToShortDateString() + ".xls";//返回客户端文件名称
@@ -764,7 +698,6 @@ dt.Rows[i]["partnumber"].ToString(), dt.Rows[i]["processingnumber"].ToString(), 
             Dictionary<int[], DataTable> di2 = new Dictionary<int[], DataTable>();
             Dictionary<int[], string> di1 = new Dictionary<int[], string>();
             string name = DateTime.Now.ToString("yyyyMMddhhmmss");
-
             StringBuilder sb = new StringBuilder();
             ///字段待补充,name  5.28   数据库表OA_PMCSCPG   sssl改为Currentyield
             sb.AppendFormat(@"
@@ -777,8 +710,6 @@ select id,Datework,Partnumber,Processingnumber,Processname,Machineplatform,'' as
 	 '' as 切换工单计划,'' as 切换工单人员,'' as 质量问题,
 	    '' as 工艺问题,'' as 刀具工装损坏,'' as 请假,
 		   '' as 机器节拍1,'' as 机器节拍2,
-
-
 feedback as 停机原因 from (
 select a.*,( select count(*) from MFG_ProductInfo where dateTime >=(
   select top 1 b.starttime from OA_PMCSCPGTo b 
@@ -805,13 +736,8 @@ select a.*,( select count(*) from MFG_ProductInfo where dateTime >=(
             				totalNumber = 0
                          from OA_PMCSCPG a  left join OA_ABCBaiCitime f on a.Shift = f.Shift  
             			 where 1=1     and Datework >= '{0}' and Datework<='{1}')tt order by Datework desc,[shift]", dateWork, workNumber);
-
-
-
-
             DataTable dt = DataFactory.Database().FindTableBySql(sb.ToString());
             // di2.Add(new int[] { 2, 0 }, dt);
-
             sb = new StringBuilder();
             ///字段待补充,name
             sb.AppendFormat(@"  SELECT 
@@ -822,19 +748,14 @@ select a.*,( select count(*) from MFG_ProductInfo where dateTime >=(
       MAX(CASE wrong WHEN '设备维护' THEN stoptime   ELSE 0 END) AS '设备维护停止',
       MAX(CASE wrong WHEN '新品调试' THEN starttime   ELSE '  ' END) AS '新品调试开始',
       MAX(CASE wrong WHEN '新品调试' THEN stoptime   ELSE '   ' END) AS '新品调试停止',
-      
-
    MAX(CASE wrong WHEN '设备调整' THEN starttime   ELSE '  ' END) AS '设备调整开始',
       MAX(CASE wrong WHEN '设备调整' THEN stoptime   ELSE '   ' END) AS '设备调整停止',
-
 	  MAX(CASE wrong WHEN '切换工单(人员)' THEN starttime   ELSE '  ' END) AS '切换工单开始(人员)',
       MAX(CASE wrong WHEN '切换工单(人员)' THEN stoptime   ELSE '   ' END) AS '切换工单停止(人员)',
 	   	    MAX(CASE wrong WHEN '切换工单(计划)' THEN starttime   ELSE '  ' END) AS '切换工单开始(计划)',
       MAX(CASE wrong WHEN '切换工单(计划)' THEN stoptime   ELSE '   ' END) AS '切换工单停止(计划)',
-	  	  
         MAX(CASE wrong WHEN '质量问题' THEN starttime   ELSE '  ' END) AS '质量问题开始',
       MAX(CASE wrong WHEN '质量问题' THEN stoptime   ELSE '   ' END) AS '质量问题停止',
-
         MAX(CASE wrong WHEN '工艺问题' THEN starttime   ELSE '  ' END) AS '工艺问题开始',
       MAX(CASE wrong WHEN '工艺问题' THEN stoptime   ELSE '   ' END) AS '工艺问题停止',
         MAX(CASE wrong WHEN '刀具工装损坏' THEN starttime   ELSE '  ' END) AS '刀具工装开始',
@@ -855,7 +776,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     {
                         dr[j] = DBNull.Value;
                     }
-
                 }
             }
             DataTable dt_last = dt2.Copy();
@@ -878,7 +798,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 double i_非计划停机 = 0;
                 if (dr["故障停机开始"].ToString() != "")
                 {
-
                     DateTime t1 = DateTime.Parse(dr["故障停机开始"].ToString());
                     DateTime t2 = DateTime.Parse(dr["故障停机停止"].ToString());
                     System.TimeSpan t3 = t1 - t2;  //两个时间相减 。默认得到的是 两个时间之间的天数   得到：365.00:00:00                  
@@ -896,7 +815,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     getHours = System.Math.Abs(getHours);
                     dr["设备维护"] = getHours;
                     i_非计划停机 = i_非计划停机 + getHours;
-
                 }
                 if (dr["新品调试开始"].ToString() != "")
                 {
@@ -908,7 +826,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     getHours = System.Math.Abs(getHours);
                     dr["新品调试"] = getHours;
                     i_非计划停机 = i_非计划停机 + getHours;
-
                 }
                 if (dr["设备调整"].ToString() != "")
                 {
@@ -920,7 +837,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     getHours = System.Math.Abs(getHours);
                     dr["设备调整"] = getHours;
                     i_非计划停机 = i_非计划停机 + getHours;
-
                 }
                 if (dr["切换工单开始(人员)"].ToString() != "")
                 {
@@ -931,7 +847,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     getHours = System.Math.Abs(getHours);
                     dr["切换工单(人员)"] = getHours;
                     i_非计划停机 = i_非计划停机 + getHours;
-
                 }
                 if (dr["切换工单开始(计划)"].ToString() != "")
                 {
@@ -942,9 +857,7 @@ GROUP BY mainid   ", dateWork, workNumber);
                     getHours = System.Math.Abs(getHours);
                     dr["切换工单(计划)"] = getHours;
                     i_非计划停机 = i_非计划停机 + getHours;
-
                 }
-
                 if (dr["质量问题开始"].ToString() != "")
                 {
                     DateTime t1 = DateTime.Parse(dr["质量问题开始"].ToString());
@@ -954,7 +867,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     getHours = System.Math.Abs(getHours);
                     dr["质量问题"] = getHours;
                     i_非计划停机 = i_非计划停机 + getHours;
-
                 }
                 if (dr["工艺问题开始"].ToString() != "")
                 {
@@ -965,7 +877,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     getHours = System.Math.Abs(getHours);
                     dr["工艺问题"] = getHours;
                     i_非计划停机 = i_非计划停机 + getHours;
-
                 }
                 if (dr["刀具工装开始"].ToString() != "")
                 {
@@ -976,7 +887,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     getHours = System.Math.Abs(getHours);
                     dr["刀具工装损坏"] = getHours;
                     i_非计划停机 = i_非计划停机 + getHours;
-
                 }
                 if (dr["请假开始"].ToString() != "")
                 {
@@ -987,20 +897,15 @@ GROUP BY mainid   ", dateWork, workNumber);
                     getHours = System.Math.Abs(getHours);
                     dr["请假"] = getHours;
                     i_非计划停机 = i_非计划停机 + getHours;
-
                 }
                 ///字段
-
                 dr["非计划停机"] = i_非计划停机;
             }
             ////// dt_总处理  设备可用率    设备调整
-
             string sql = @"select pr.*,pm.devicedesc  from  字典_机台与装夹时间对应表 pr  inner join [10.2.50.27].[MYOA].[dbo].[T_Me_Device] pm on pm.sbbh = pr.机台编号";
             DataTable dt_装夹机台 = DataFactory.Database().FindTableBySql(sql.ToString());
-
             foreach (DataRow dr in dt.Rows)
             {
-
                 dr["排成时间"] = 480;
                 dr["宽放时间"] = 60;
                 //节拍待定
@@ -1009,30 +914,25 @@ GROUP BY mainid   ", dateWork, workNumber);
                 if (dr["Currentyield"].ToString() != "0")
                 {
                     dr["良品率"] = (double.Parse(dr["合格数量"].ToString()) / double.Parse(dr["Currentyield"].ToString())).ToString("0.##%");
-
                 }
                 else
                 {
                     dr["良品率"] = 0;
                 }
-
                 DataRow[] drm_装夹 = dt_装夹机台.Select(string.Format("机台编号='{0}'", dr["Machineplatform"]));
                 if (drm_装夹.Length > 0)
                 {
                     dr["机台名称"] = drm_装夹[0]["devicedesc"].ToString();
                     dr["装夹时间min"] = drm_装夹[0]["装夹时间"].ToString();
-
                 }
                 else
                 {
                     dr["机台名称"] = "为找到此机台 联系iss添加";
                     dr["装夹时间min"] = 0;
                 }
-
                 dr["程序min"] = (1 + double.Parse(dr["机器节拍2"].ToString()) / 60).ToString("0.00");
                 dr["循环时间"] = double.Parse(dr["程序min"].ToString()) + double.Parse(dr["装夹时间min"].ToString());
                 DataRow[] drm = dt_last.Select(string.Format("mainid='{0}'", dr["id"]));
-
                 if (drm.Length > 0)
                 {
                     dr["非计划停机"] = drm[0]["非计划停机"].ToString();
@@ -1046,16 +946,11 @@ GROUP BY mainid   ", dateWork, workNumber);
                     dr["刀具工装损坏"] = drm[0]["刀具工装损坏"].ToString();
                     dr["请假"] = drm[0]["请假"].ToString();
                     dr["计划达成率"] = drm[0]["计划达成率"].ToString();
-
-
                 }
                 else
                 {
-
                     dr["非计划停机"] = 0;
                 }
-
-
                 double d_非计划停机 = double.Parse(dr["非计划停机"].ToString());
                 double s2s = 420 - d_非计划停机;
                 dr["设备使用率"] = (s2s / 480).ToString("0.##%");
@@ -1063,18 +958,13 @@ GROUP BY mainid   ", dateWork, workNumber);
                 if (dr["Currentyield"].ToString() != "0")
                 {
                     dr["设备有效率"] = (double.Parse(dr["合格数量"].ToString()) / double.Parse(dr["Currentyield"].ToString())).ToString("0.##%");
-
-
                 }
                 else
                 {
                     dr["设备有效率"] = 0;
                 }
-
-
             }
             dt.Columns.Remove("id");
-
             di2.Add(new int[] { 3, 0 }, dt);
             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\生产日报表.xls");
             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
@@ -1088,9 +978,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 FileDownHelper.DownLoadold(filepath, filename);
             }
         }
-
-
-
         public ActionResult XZJT()
         {
             return View();
@@ -1103,14 +990,10 @@ GROUP BY mainid   ", dateWork, workNumber);
         {
             return View();
         }
-
         public ActionResult DSSJTo()
         {
             return View();
         }
-
-
-
         /// <summary>
         /// 派工单复制功能
         /// </summary>
@@ -1123,7 +1006,6 @@ GROUP BY mainid   ", dateWork, workNumber);
         {
             try
             {
-
                 Stopwatch watch = CommonHelper.TimerStart();
                 DataTable ListData = OA_PMCSCPGbll.GetPMCXZData(KeyValue);
                 //            string sql = string.Format(@"SELECT 
@@ -1131,7 +1013,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 //            FROM [10.2.50.27].QADProd.dbo.WorkOrdMaster a 
                 //            where a.STATUS <>'C' AND a.ItemNum = '{0}'
                 //group by a.WorkOrd", KeyValue);
-
                 //            string sql = string.Format(@"SELECT 
                 //            a.WorkOrd
                 //            FROM [10.2.50.27].QADProd.dbo.WorkOrdMaster a 
@@ -1147,7 +1028,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     workOrd = dtWorkOrd
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -1155,13 +1035,10 @@ GROUP BY mainid   ", dateWork, workNumber);
                 return null;
             }
         }
-
-
         public ActionResult LjhsrTo(string KeyValue)
         {
             try
             {
-
                 Stopwatch watch = CommonHelper.TimerStart();
                 DataTable ListData = OA_PMCSCPGbll.GetPMCXZData(KeyValue);
                 //            string sql = string.Format(@"SELECT 
@@ -1169,7 +1046,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 //            FROM [10.2.50.27].QADProd.dbo.WorkOrdMaster a 
                 //            where a.STATUS <>'C' AND a.ItemNum = '{0}'
                 //group by a.WorkOrd", KeyValue);
-
                 //            string sql = string.Format(@"SELECT 
                 //            a.WorkOrd
                 //            FROM [10.2.50.27].QADProd.dbo.WorkOrdMaster a 
@@ -1184,7 +1060,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     workOrd = dtWorkOrd
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -1202,17 +1077,14 @@ GROUP BY mainid   ", dateWork, workNumber);
                 {
                     costtime = CommonHelper.TimerEnd(watch),
                     rows = ListData,
-
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
                 Base_SysLogBll.Instance.WriteLog("", OperationType.Query, "-1", "异常错误：" + ex.Message);
                 return null;
             }
-
         }
         /// <summary>
         /// 同步QAD加工单数据
@@ -1230,7 +1102,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 return Content(JsonConvert.SerializeObject("同步QAD加工单数据失败"));
             }
         }
-
         public ActionResult ZTBH(string KeyValue, string ter, string stti)
         {
             try
@@ -1251,14 +1122,12 @@ GROUP BY mainid   ", dateWork, workNumber);
                     strJson = success.ToJson();
                 }
                 return Content(strJson);
-
             }
             catch (Exception ex)
             {
                 Base_SysLogBll.Instance.WriteLog("", OperationType.Query, "-1", "异常错误：" + ex.Message);
                 return null;
             }
-
         }
         public ActionResult Selection(string KeyValue, string ter)
         {
@@ -1270,17 +1139,14 @@ GROUP BY mainid   ", dateWork, workNumber);
                 {
                     costtime = CommonHelper.TimerEnd(watch),
                     rows = ListData,
-
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
                 Base_SysLogBll.Instance.WriteLog("", OperationType.Query, "-1", "异常错误：" + ex.Message);
                 return null;
             }
-
         }
         public ActionResult Gethb(string KeyValue)
         {
@@ -1293,7 +1159,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 strJson = JsonConvert.ToString(dr);
             }
             return Content(strJson);
-
         }
         /// <summary>
         /// 产量效率图表
@@ -1319,7 +1184,6 @@ GROUP BY mainid   ", dateWork, workNumber);
         {
             return View();
         }
-
         /// <summary>
         /// 执行存储过程
         /// </summary>
@@ -1347,16 +1211,13 @@ GROUP BY mainid   ", dateWork, workNumber);
             parameter.Add(DbFactory.CreateDbParameter("@IN_workorder", workOrder));
             parameter.Add(DbFactory.CreateDbParameter("@IN_workcenter", workCenter));
             parameter.Add(DbFactory.CreateDbParameter("@IN_Dept", dept));
-
             return DataFactory.Database("eFlow_SqlServer").FindTableByProc("SP_CALC_WOrkTime_MFG", parameter.ToArray());
-
         }
         public DataTable GetWorkData(string startTime, string workId, string dept)
         {
             startTime = Convert.ToDateTime(startTime).ToString("yyyy-MM-dd");
             string sql = string.Format(@"select ste ,ent from (
  	select d.starttime as ste,isnull(d.endtime,CONVERT(varchar(100),  (case when f.shift='B' THEN DATEADD(DAY,1,d.starttime) ELSE d.starttime END), 23)+' '+ f.endtime  )  as ent
-	
                          from OA_PMCSCPG a  left join OA_ABCBaiCitime f on a.Shift = f.Shift  
 						 left join OA_PMCSCPGTo d on a.id=d.mainid
             			 where Datework = '{0}' and Worknumber='{1}' and Machineplatform='{2}' ) p where ste is not null  order by ste", startTime, workId, dept);
@@ -1367,7 +1228,6 @@ GROUP BY mainid   ", dateWork, workNumber);
         {
             return View();
         }
-
         public ActionResult GetMFGViewEChartData(string StartTime, string EndTime, string workId, string controlCode, string jgdh, string ent, string hcodek)
         {
             if (StartTime == "")
@@ -1379,7 +1239,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             {
                 string sql = string.Format(@" select ste ,ent from (
  	select d.starttime as ste,isnull(d.endtime,CONVERT(varchar(100),  (case when f.shift<>'A' THEN DATEADD(DAY,1,d.starttime) ELSE d.starttime END), 23)+' '+ f.endtime  )  as ent
-	
                          from OA_PMCSCPG a  left join OA_ABCBaiCitime f on a.Shift = f.Shift  
 						 left join OA_PMCSCPGTo d on a.id=d.mainid
             			 where Datework = '{0}' and Worknumber='{1}' and Machineplatform='{2}' ) p where ste is not null  order by ste", StartTime, workId, jgdh);
@@ -1391,12 +1250,8 @@ GROUP BY mainid   ", dateWork, workNumber);
                 DateTime dtStart = new DateTime();
                 DateTime dtEnd = new DateTime();
                 List<EChartModel> li = new List<EChartModel>();
-
-
                 string avgStr = "", maxStr = "0";
                 int t = 0;
-
-
                 dtStart = Convert.ToDateTime(dt.Rows[0]["ste"]);
                 if (dt.Rows[0]["ent"].ToString() == "")
                 {
@@ -1408,14 +1263,12 @@ GROUP BY mainid   ", dateWork, workNumber);
                 }
                 DataSet ds = OA_PMCSCPGbll.GetMFGChartData(controlCode, dtStart.ToString(), dtEnd.ToString(), controlCode, hcodek);
                 DataTable ListData = ds.Tables[0];
-
                 //得到最大值和平均值
                 if (DataHelper.IsExistRows(ds.Tables[1]))
                 {
                     avgStr = ds.Tables[1].Rows[0][0].ToString();
                     maxStr = ds.Tables[1].Rows[0][1].ToString();
                 }
-
                 if (DataHelper.IsExistRows(ListData))
                 {
                     DataRow dr = ListData.NewRow();
@@ -1425,16 +1278,13 @@ GROUP BY mainid   ", dateWork, workNumber);
                         dr["worknum"] = 0;
                     }
                     dr["worknum"] = Convert.ToInt32(ListData.Rows[0]["worknum"].ToString()) - 1;//得到第一次的个数
-
                     for (int i = 0; i < ListData.Rows.Count; i++)
                     {
                         EChartModel ecm = new EChartModel();
                         ecm.group = "生产耗时";
                         t = t + 1;
-
                         ecm.name = t.ToString();
                         ecm.otherA = ListData.Rows[i]["jssj"].ToString();
-
                         markLine ml = new markLine();
                         List<data> avg = new List<data>();
                         data avgData = new data();
@@ -1443,7 +1293,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                         avg.Add(avgData);
                         ml.data = avg;
                         ecm.markLine = ml;
-
                         ecm.type = "bar";
                         ecm.value = Convert.ToDecimal(ListData.Rows[i]["hs"].ToString());//显示每一个零件生产所耗时间
                         li.Add(ecm);
@@ -1454,7 +1303,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     datalist = li,
                     maxStr = maxStr,
                     avgStr = avgStr,
-
                 };
                 return Content(JsonData.ToJson());
             }
@@ -1478,7 +1326,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 DateTime dtEnd = new DateTime();
                 List<EChartModel> li = new List<EChartModel>();
                 DataTable ListData = null;
-
                 string avgStr = "", maxStr = "0";
                 dtStart = Convert.ToDateTime(dt.Rows[0]["ste"]);
                 if (dt.Rows[0]["ent"].ToString() == "")
@@ -1489,10 +1336,7 @@ GROUP BY mainid   ", dateWork, workNumber);
                 {
                     dtEnd = Convert.ToDateTime(dt.Rows[0]["ent"]);
                 }
-
                 ListData = OA_PMCSCPGbll.GetMFGChartData(workId, dtStart.ToString(), dtEnd.ToString(), controlCode, hcodek).Tables[0];
-
-
                 string avgSql = string.Format(@" select AVG(c.hs) as sss from (
                     select  * from (select LAG(dateTime) OVER(ORDER BY dateTime) as kssj, dateTime as jssj,isnull(datediff(second,
                     LAG(dateTime) OVER(ORDER BY dateTime), dateTime), 0) as hs from[dbo].[MFG_ProductInfo]  ) as t where t.kssj >= '{0}'
@@ -1501,15 +1345,12 @@ GROUP BY mainid   ", dateWork, workNumber);
                     select  * from (select LAG(dateTime) OVER(ORDER BY dateTime) as kssj, dateTime as jssj,isnull(datediff(second,
                     LAG(dateTime) OVER(ORDER BY dateTime), dateTime), 0) as hs from[dbo].[MFG_ProductInfo]  ) as t where t.kssj >= '{0}'
                     and t.jssj <= '{1}') as c", dtStart.ToString(), dtEnd.ToString());
-
                 DataTable avgDt = DataFactory.Database().FindTableBySql(avgSql);
                 DataTable maxDt = DataFactory.Database().FindTableBySql(maxSql);
-
                 if (avgDt.Rows.Count > 0)
                 {
                     avgStr = avgDt.Rows[0][0].ToString();
                 }
-
                 if (maxDt.Rows.Count > 0)
                 {
                     if (!string.IsNullOrEmpty(maxDt.Rows[0][0].ToString().Trim()))
@@ -1519,17 +1360,13 @@ GROUP BY mainid   ", dateWork, workNumber);
                             maxStr = maxDt.Rows[0][0].ToString();
                         }
                     }
-
                 }
-
                 if (DataHelper.IsExistRows(ListData))
                 {
                     DataRow dr = ListData.NewRow();
                     dr["datetime"] = ListData.Rows[0]["kssj"].ToString();
                     dr["worknum"] = Convert.ToInt32(ListData.Rows[0]["worknum"].ToString()) - 1;//得到第一次的个数
                 }
-
-
                 return Content(ListData.ToJson());
             }
             catch (Exception ex)
@@ -1578,7 +1415,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             };
             return Content(strJson.ToJson());
         }
-
         public ActionResult GetJtById(string machineplatform)
         {
             DataTable dt = new DataTable();
@@ -1590,7 +1426,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             };
             return Content(strJson.ToJson());
         }
-
         public ActionResult SetPMCSCForm(string keywords, string useyear, string isbf, JqGridParam jqgridparam)
         {
             Stopwatch watch = CommonHelper.TimerStart();
@@ -1601,7 +1436,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             strJson = strJson.Insert(1, "\"aglls\":\"" + ListData.Rows[0]["aglls"] + "\",");
             return Content(strJson);
         }
-
         /// <summary>
         /// 表单赋值
         /// </summary>
@@ -1634,12 +1468,10 @@ GROUP BY mainid   ", dateWork, workNumber);
                     decimal hglAvg = 0;
                     decimal sbsyllAvg = 0;
                     decimal wclAvg = 0;
-
                     StringBuilder dater = new StringBuilder();
                     //查询对应日期对应类型数据
                     string SJ = string.Format(@"SELECT * FROM OA_PMCSCPG where Datework='{0}' and producttype='{1}'", dtStart, flList[j]);
                     DataTable ListData = DataFactory.Database().FindTableBySql(SJ);
-
                     if (ListData != null && ListData.Rows.Count > 0)
                     {
                         decimal schs = 0;
@@ -1650,10 +1482,8 @@ GROUP BY mainid   ", dateWork, workNumber);
                             string ControlCode = ListData.Rows[i]["ControlCode"].ToString();
                             string hcodek = ListData.Rows[i]["hcodek"].ToString();
                             #region 获取TimeCard实际开工开始时间和结束时间
-
                             string StartTime = Convert.ToDateTime(dtStart).ToString("yyyy-MM-dd");
                             string EndTime = Convert.ToDateTime(dtStart).ToString("yyyy-MM-dd");
-
                             string sqt = string.Format(@"select Saleno as '账号',Processingnumber as '工单号',Partnumber as '零件号',producttype as '零件名',Quantitysheet as '零件数量',Workcenter as '工作中心'
  ,Machineplatform as '机台',Worknumber as '工号',Name as '姓名',ste ,ent,processingnumber  from (
  	select a.*,d.starttime as ste,d.endtime as ent,redcontrol=( select DeviceRedNumber from [10.2.50.27].MYOA.[dbo].T_Me_Device where DeviceNumber= a.ControlCode),
@@ -1699,17 +1529,14 @@ GROUP BY mainid   ", dateWork, workNumber);
                                     dtEnd = Convert.ToDateTime(dt.Rows[0]["ent"]);
                                 }
                                 DataTable ListDatas = OA_PMCSCPGbll.GetMFGChartData(worknumber, dtStartNew.ToString(), dtEnd.ToString(), ControlCode, hcodek).Tables[0];
-
                                 //获取生产总数量
                                 string sqlZsl = string.Format("select count(*) from MFG_ProductInfo where workId = '{0}' and dateTime >= '{1}' and dateTime <='{2}'", ListData.Rows[i]["worknumber"], dtStart, dtEnd);
                                 countT = Convert.ToInt32(DataFactory.Database().FindTableBySql(sqlZsl).Rows[0][0].ToString());
-
                                 for (int ie = 0; ie < ListDatas.Rows.Count; ie++)
                                 {
                                     schs = Convert.ToDecimal(ListDatas.Rows[ie]["hs"]) + schs;
                                 }
                             }
-
                             StringBuilder sbe = new StringBuilder();
                             //获取节拍 Remove 2019/02/28 Kyle Sun and a.STATUS <> 'C'
                             sbe.AppendFormat(@"SELECT
@@ -1735,7 +1562,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                             {
                                 scxl = Math.Round(jp * countT / Math.Round((schs / 3600), 2) * 100, 1);//生产效率
                             }
-
                             scxlAvg += scxl;
                             //合格率
                             decimal hgl = 0;
@@ -1751,7 +1577,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                                 wcl = Math.Round(Convert.ToDecimal(countT) / (schs / 3600 / jp), 3) * 100; //当班完成率
                             }
                             wclAvg += wcl;
-
                         }
                         scxlAvg = scxlAvg / ListData.Rows.Count;
                         hglAvg = hglAvg / ListData.Rows.Count;
@@ -1772,7 +1597,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                             dater.Append(string.Format(@"UPDATE OA_ZYGL set  aqrate= '{2}',atpe = '{3}',atpcr = '{4}',ateue= '{5}' where date = '{0}' and classification='{1}'", dtStart, flList[j], hglAvg, scxlAvg, wclAvg, sbsyllAvg));
                             int succesdate = repositoryfactory.Repository().ExecuteBySql(dater);
                         }
-
                     }
                     #endregion
                 }
@@ -1783,8 +1607,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "同步失败" }.ToString());
             }
         }
-
-
         /// <summary>
         /// 生成Excel文件并压缩下载
         /// </summary>
@@ -1796,7 +1618,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             Dictionary<int[], string> diBar = new Dictionary<int[], string>();
             Dictionary<int[], string> de = new Dictionary<int[], string>();
             Dictionary<int[], string> deBar = new Dictionary<int[], string>();
-
             string[] strs = dateWork.Split(',');
             int excelCount = 0;
             Dictionary<int, Dictionary<int[], string>> diInt = new Dictionary<int, Dictionary<int[], string>>();
@@ -1804,7 +1625,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             for (int i = 0; i < strs.Length; i++)
             {
                 string strss = strs[i].ToString();
-
                 OA_PMCSCPG hr_payhd = DataFactory.Database().FindEntity<OA_PMCSCPG>(strss);
                 if (i == 0 || i % 2 != 1)  //第一张表格赋值
                 {
@@ -1831,7 +1651,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     di.Add(new int[] { 11, 1 }, hr_payhd.producttype);
                     di.Add(new int[] { 11, 3 }, hr_payhd.Classproduction);
                 }
-
                 else
                 {  // 第二张表格赋值
                     diBar.Add(new int[] { 19, 1, 3 }, hr_payhd.Saleno + "*" + hr_payhd.Processingnumber);
@@ -1854,7 +1673,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     di.Add(new int[] { 27, 1 }, hr_payhd.producttype);
                     di.Add(new int[] { 27, 3 }, hr_payhd.Classproduction);
                 }
-
                 if (diInt.ContainsKey(excelCount))
                 {
                     diBarInt[excelCount] = diBar;
@@ -1869,7 +1687,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             string downFileNewPath = "";//最终下载的路径
             string name = "生产派工单" + DateTime.Now.ToString("yyyyMMddhhmmss");
             Dictionary<string, Stream> test = new Dictionary<string, Stream>();
-
             for (int i = 1; i <= excelCount; i++)
             {
                 string fileNewPath = ""; //文件拷贝的目标路径
@@ -1884,9 +1701,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             }
             return File(GZipHelper.PackageManyZip(test), "application/vnd.ms-zip", Url.Encode(name + ".zip"));//压缩文件下载 
         }
-
-
-
         /// <summary>
         /// 生成Excel文件并压缩下载
         /// </summary>
@@ -1901,18 +1715,14 @@ GROUP BY mainid   ", dateWork, workNumber);
             FileStream fs = new FileStream(Server.MapPath(Sdt.Rows[0]["qgdexcel"].ToString().Replace("D:\\wwwroot\\WebApp\\", "~/").Replace("\\", "/")), FileMode.Open);
             Stream stream = fs;
             test.Add("发起工单报告" + "-1.xls", stream);
-
             FileStream sfs = new FileStream(Server.MapPath(Sdt.Rows[0]["hgdexcel"].ToString().Replace("D:\\wwwroot\\WebApp\\", " ~/").Replace("\\", "/")), FileMode.Open);
             Stream sstream = sfs;
             test.Add("工单结束报告" + "-3.xls", sstream);
-
             FileStream fss = new FileStream(Server.MapPath(Sdt.Rows[0]["ddxx"].ToString().Replace("D:\\wwwroot\\WebApp\\", " ~/").Replace("\\", "/")), FileMode.Open);
             Stream streams = fss;
             test.Add("订单信息" + "-2.xls", streams);
-
             return File(GZipHelper.PackageManyZip(test), "application/vnd.ms-zip", Url.Encode("工单结束报告" + ".zip"));//压缩文件下载 
         }
-
         public ActionResult grfkxx(string useyear, string isbf, JqGridParam jqgridparam)
         {
             Stopwatch watch = CommonHelper.TimerStart();
@@ -1924,7 +1734,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 records = jqgridparam.records,
                 costtime = CommonHelper.TimerEnd(watch),
                 rows = ListData,
-
             };
             return Content(JsonData.ToJson());
         }
@@ -1962,8 +1771,6 @@ GROUP BY mainid   ", dateWork, workNumber);
         public ActionResult BindShow()
         {
             string Ye = DateTime.Now.ToString("yyyy-MM-dd");
-
-
             string prNumMax = string.Format(@"select top(1) SzdId from OA_PMCSCPG where szdid like '%{0}%' order by szdid desc", DateTime.Now.ToString("yyMMdd"));
             DataTable dt = DataFactory.Database().FindTableBySql(prNumMax);
             string prNum = "0000000";
@@ -1977,9 +1784,7 @@ GROUP BY mainid   ", dateWork, workNumber);
                 prNum = DateTime.Now.ToString("yyMMdd") + "01";
             }
             return Content(new JsonMessage { Success = true, Code = "1", Message = prNum }.ToString());
-
         }
-
         public ActionResult processingnumber(string date)
         {
             List<CostAccountDto> li = new List<CostAccountDto>();
@@ -2065,7 +1870,6 @@ GROUP BY mainid   ", dateWork, workNumber);
         /// 返回关键节点进度列表JSON。 按模板个数划分表格
         /// </summary>
         /// <returns></returns>
-
         public ActionResult S_From()
         {
             return View();
@@ -2115,7 +1919,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     {
                         SuUpdateTo(entity.id, entity.S_JHSCRQ);
                     }
-
                 }
                 else
                 {
@@ -2125,7 +1928,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 a.RoutingCode,CONVERT(VARCHAR(100),a.WOCloseDate,111) AS WOCloseDate,a.STATUS,b.MeNum Op,b.MeNumDesc Descr
                 FROM [10.2.50.27].QADProd.dbo.WorkOrdMaster a 
                 INNER JOIN [10.2.50.27].MYOA.dbo.T_Me_ProcessingData b ON a.WorkOrd=b.gdh and a.STATUS <>'C' and a.WorkOrd = '{0}'", entity.S_JGD);
-
                     DataTable dtt = DataFactory.Database().FindTableBySql(sqls);
                     if (dtt.Rows.Count > 0)
                     {
@@ -2139,7 +1941,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                             SuUpdateTo(entity.id, entity.S_JHSCRQ);
                         }
                     }
-
                 }
                 return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
             }
@@ -2148,7 +1949,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         public ActionResult TOSubmitFormSCJH(Base_SCJGD entity, string KeyValue)
         {
             try
@@ -2191,7 +1991,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     {
                         SuUpdateTo(entity.id, entity.S_JHSCRQ);
                     }
-
                 }
                 else
                 {
@@ -2209,10 +2008,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                         entity.S_LD = "R";
                         IsOk = DataFactory.Database().Insert<Base_SCJGD>(entity);
                     }
-
-
-
-
                 }
                 return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
             }
@@ -2241,7 +2036,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         public ActionResult ADDSubmitForm(Base_HSXTOP035To entity, string 产品型号, string 工单号)
         {
             entity.id = Guid.NewGuid().ToString();
@@ -2262,8 +2056,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             }
             // string sql = string.Format(@" select * from Base_HSXTOP035 where lph='{0}'",entity.lph);
             //DataTable dt= DataFactory.Database().FindTableBySql(sql);
-
-
             // if (dt.Rows.Count>0)
             // {
             //     return Content(new JsonMessage { Success = true, Code = "-1", Message = "保存失败! 该料盘号已存在" }.ToString());
@@ -2283,7 +2075,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     string glg = string.Format(@"select * from Base_HSXTOP035 where jm='{0}'  AND  jgd='{1}' AND qz='{2}' order by  hz desc", entity.jm, entity.jgd, entity.qz);
                     DataTable ssd = DataFactory.Database().FindTableBySql(glg);
                     string hzgss = "";
-
                     if (ssd.Rows.Count > 0)
                     {
                         hzgss = ssd.Rows[0]["hzgs"].ToString();
@@ -2294,14 +2085,11 @@ GROUP BY mainid   ", dateWork, workNumber);
                                 return Content(new JsonMessage { Success = true, Code = "-1", Message = "保存失败! 后缀格式不不相同" }.ToString());
                             }
                         }
-
                         ///kkk是指后缀
                         int kkk = Convert.ToInt32(entity.hz);
                         int length = entity.hz.ToString().Length;
                         int num = Convert.ToInt32(ssd.Rows[0]["hz"]);
                         int nums = Convert.ToInt32(ssd.Rows[0]["hz"]) + 1;
-
-
                         if (entity.hz.Length == nums.ToString().Length)
                         {
                             entity.xuha = entity.qz + nums;
@@ -2351,7 +2139,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                                 entity.hz = "00000000" + nums;
                             }
                         }
-
                     }
                     else
                     {
@@ -2360,12 +2147,9 @@ GROUP BY mainid   ", dateWork, workNumber);
                     entity.addtime = DateTime.Now.ToString();
                     DataFactory.Database().Insert<Base_HSXTOP035>(entity);
                 }
-
             }
-
             return Content(new JsonMessage { Success = true, Code = "1", Message = "保存成功!" }.ToString());
         }
-
         public ActionResult SetFormSCJH(string KeyValue)
         {
             Base_SCJGD entity = DataFactory.Database().FindEntity<Base_SCJGD>(KeyValue);
@@ -2373,7 +2157,6 @@ GROUP BY mainid   ", dateWork, workNumber);
         }
         //public ActionResult DeleteSCJH(string KeyValue, string ParentId, string DeleteMark)
         //{
-
         //    try
         //    {
         //        string[] array = KeyValue.Split(',');
@@ -2381,7 +2164,6 @@ GROUP BY mainid   ", dateWork, workNumber);
         //        DataFactory.Database().FindTableBySql(sql);
         //        string ssql = string.Format(@"delete from Base_SCJGDTo where id='{0}'", KeyValue);
         //        DataFactory.Database().FindTableBySql(ssql);
-
         //        return Content(new JsonMessage { Success = true, Code = "1", Message = "删除成功！" }.ToString());
         //    }
         //    catch (Exception ex)
@@ -2389,7 +2171,6 @@ GROUP BY mainid   ", dateWork, workNumber);
         //        return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
         //    }
         //}
-
         /// <summary>
         /// 删除数据
         /// </summary>
@@ -2444,8 +2225,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
-
         public ActionResult BiShow(string KeyValue)
         {
             string msg = "";
@@ -2467,9 +2246,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             }
             return Content(new JsonMessage { Success = false, Code = "1", Message = msg }.ToString());
         }
-
-
-
         public ActionResult BiShowDS(string KeyValue)
         {
             string msg = "";
@@ -2491,7 +2267,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             }
             return Content("暂无数据！");
         }
-
         public ActionResult S_Detail()
         {
             return View();
@@ -2523,7 +2298,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             string sqls = string.Format("insert into Base_MRPCL  values('{0}','{1}','','{2}','{3}')", Guid.NewGuid().ToString(), KeyValue, Statepcl, time);
             DataFactory.Database().FindTableBySql(sqls);
             return Content(new JsonMessage { Success = true, Code = "1", Message = "保存成功！" }.ToString());
-
         }
         //定时操作
         public ActionResult AdminStart(string KeyValue, string ds)
@@ -2532,8 +2306,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             DataFactory.Database().FindTableBySql(sql);
             return Content(new JsonMessage { Success = true, Code = "1", Message = "保存成功！" }.ToString());
         }
-
-
         /// <summary>
         /// 手动计划日期排产
         /// </summary>
@@ -2548,7 +2320,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             {
                 if (dt.Rows[0]["S_MRBC"].ToString() != "" && dt.Rows[0]["S_MRBC"].ToString() != null)
                 {
-
                     //每日班次
                     int S_MRBC = Convert.ToInt32(dt.Rows[0]["S_MRBC"]);
                     //每日班排产量
@@ -2564,9 +2335,7 @@ GROUP BY mainid   ", dateWork, workNumber);
                     {
                         return Content(new JsonMessage { Success = true, Code = "-1", Message = "剩余加工数量不能为空！" }.ToString());
                     }
-
                     //每日排产乘班次
-
                     int avg = 0;
                     int min = 0;
                     string sql = "";
@@ -2588,7 +2357,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                                 sqlTo = string.Format(@"insert into Base_MRPCLTo values('{0}','{1}','{2}','{3}','{4}')", Guid.NewGuid().ToString(), KeyValue, "", S_SYJGSL, chs[i]);
                                 DataFactory.Database().FindTableBySql(sqlTo);
                             }
-
                         }
                         return Content(new JsonMessage { Success = true, Code = "1", Message = "保存成功！" }.ToString());
                     }
@@ -2597,7 +2365,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                         avg += zhs;
                         if (avg < S_SYJGSL)
                         {
-
                             sql = string.Format(@"insert into Base_MRPCL values('{0}','{1}','{2}','{3}','{4}')", Guid.NewGuid().ToString(), KeyValue, "", zhs, chs[i]);
                             if (std.Rows.Count == 0)
                             {
@@ -2621,12 +2388,9 @@ GROUP BY mainid   ", dateWork, workNumber);
                             {
                                 return Content(new JsonMessage { Success = true, Code = "-1", Message = "保存失败！,天数大于每日排产" }.ToString());
                             }
-
                         }
-
                         DataFactory.Database().FindTableBySql(sql);
                     }
-
                     return Content(new JsonMessage { Success = true, Code = "1", Message = "保存成功！" }.ToString());
                 }
                 else
@@ -2634,7 +2398,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     return Content(new JsonMessage { Success = true, Code = "-1", Message = "班次不能为空,请输入！" }.ToString());
                 }
             }
-
             return Content(new JsonMessage { Success = true, Code = "-1", Message = "操作失败！" }.ToString());
         }
         /// <summary>
@@ -2649,7 +2412,6 @@ GROUP BY mainid   ", dateWork, workNumber);
             DataTable dt = DataFactory.Database().FindTableBySql(sqlt);
             if (dt.Rows.Count > 0)
             {
-
                 if (dt.Rows[0]["S_MRBC"].ToString() != "" && dt.Rows[0]["S_MRBC"].ToString() != null)
                 {
                     ////人员效率
@@ -2662,7 +2424,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     //{
                     //    S_RYXL = Convert.ToDouble("0." + dt.Rows[0]["S_RYXL"].ToString().Replace("%", ""));
                     //}
-
                     ////机器使用率
                     //double S_JQSYL = 0;
                     //if (dt.Rows[0]["S_JQSYL"].ToString().Replace("%", "") == "100")
@@ -2688,7 +2449,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     {
                         return Content(new JsonMessage { Success = true, Code = "-1", Message = "剩余加工数量不能为空！" }.ToString());
                     }
-
                     //每日排产乘班次
                     string sqls = string.Format(@"delete from Base_MRPCL where X_id='{0}'", KeyValue);
                     DataFactory.Database().FindTableBySql(sqls);
@@ -2705,7 +2465,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                         if (time == "&nbsp;")
                         {
                             time = null;
-
                         }
                         if (DateTimeHelper.GetDayOfWeekCnStr(Convert.ToDateTime(time)) == "星期六")
                         {
@@ -2722,8 +2481,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                             sqlto = string.Format(@"insert into Base_MRPCLTo values('{0}','{1}','{2}','{3}','{4}')", Guid.NewGuid().ToString(), KeyValue, "", S_SYJGSL, time);
                             DataFactory.Database().FindTableBySql(sqlto);
                         }
-
-
                         return Content(new JsonMessage { Success = true, Code = "1", Message = "保存成功！" }.ToString());
                     }
                     for (int i = 0; i < count; i++)
@@ -2741,7 +2498,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                         {
                             time = Convert.ToDateTime(time).AddDays(1).ToString("yyyy-MM-dd");
                         }
-
                         if (avg < S_SYJGSL)
                         {
                             sql = string.Format(@"insert into Base_MRPCL values('{0}','{1}','{2}','{3}','{4}')", Guid.NewGuid().ToString(), KeyValue, "", zhs, time);
@@ -2761,10 +2517,8 @@ GROUP BY mainid   ", dateWork, workNumber);
                                 DataFactory.Database().FindTableBySql(sqlto);
                             }
                         }
-
                         DataFactory.Database().FindTableBySql(sql);
                     }
-
                     return Content(new JsonMessage { Success = true, Code = "1", Message = "保存成功！" }.ToString());
                 }
                 else
@@ -2772,14 +2526,10 @@ GROUP BY mainid   ", dateWork, workNumber);
                     return Content(new JsonMessage { Success = true, Code = "-1", Message = "班次不能为空,请输入！" }.ToString());
                 }
             }
-
             return Content(new JsonMessage { Success = true, Code = "-1", Message = "操作失败！" }.ToString());
         }
         #endregion
-
-
         #region 测试专用
-
         /// <summary>
         /// 返回关键节点列。 按模板个数划分表格
         /// </summary>
@@ -2826,14 +2576,11 @@ GROUP BY mainid   ", dateWork, workNumber);
                         formatter = "fontFormatter"
                     });
                 }
-
-
                 var JsonData = new
                 {
                     colModel = colModel
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -2842,19 +2589,16 @@ GROUP BY mainid   ", dateWork, workNumber);
             }
             #endregion
         }
-
         public ActionResult S_FromXN()
         {
             return View();
         }
-
         /// <summary>
         /// 返回关键节点进度列表JSON。 按模板个数划分表格
         /// </summary>
         /// <returns></returns>
         public ActionResult GridPageListJsonNew(string saleOrd, string so, string wo, string pc)
         {
-
             IDatabase database = DataFactory.Database();
             dynamic jsonObject = new JObject();
             jsonObject.rows = new JArray() as dynamic;
@@ -2916,7 +2660,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                         row.Add("coun", dt.Rows[i]["coun"].ToString());
                         row.Add("s_jhscrq", dt.Rows[i]["s_jhscrq"].ToString());
                         row.Add("s_jt", dt.Rows[i]["s_jt"].ToString());
-
                         for (int j = 0; j < 15; j++)
                         {
                             string times = DateTime.Now.AddDays(j - 1).ToString("yyyy-MM-dd");
@@ -2943,9 +2686,7 @@ GROUP BY mainid   ", dateWork, workNumber);
                         jsonObject.rows.Add(row);
                     }
                 }
-
                 return Content(jsonObject.ToString());
-
             }
             catch (Exception ex)
             {
@@ -2953,8 +2694,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 return null;
             }
         }
-
-
         public ActionResult UpdateSO()
         {
             string sql = string.Format(@"select distinct S_KDID from Base_SCJGD where S_KDID is not  null");
@@ -2977,7 +2716,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     }
                 }
             }
-
             return Content(new JsonMessage { Success = false, Code = "1", Message = "更新成功!" }.ToString());
         }
         public void ExcelNew(string dateWork)
@@ -3029,7 +2767,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                         string times = DateTime.Now.AddDays(j).ToString("yyyy-MM-dd");
                         string timess = DateTime.Now.AddDays(j).ToString("MMdd");
                         DataTable dt1 = database.FindTableBySql(" select *  from Base_MRPCL where X_id='" + dt.Rows[i]["id"].ToString() + "'");
-
                         if (dt1.Rows.Count > 0)
                         {
                             for (int k = 0; k < dt1.Rows.Count; k++)
@@ -3042,7 +2779,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                                 {
                                     //row.Add("c" + timess, "0");
                                 }
-
                             }
                         }
                         else
@@ -3052,7 +2788,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                     }
                 }
             }
-
             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\生产计划.xls");
             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
             fileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\kqhz\" + name + ".xls";
@@ -3078,7 +2813,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                 Base_SysLogBll.Instance.WriteLog("", OperationType.Query, "-1", "异常错误：" + ex.Message);
                 return null;
             }
-
         }
         public ActionResult BinDingItemsJsonToo()
         {
@@ -3086,13 +2820,10 @@ GROUP BY mainid   ", dateWork, workNumber);
             DataTable list = DataFactory.Database().FindTableBySql(sql.ToString());
             return Content(list.ToJson());
         }
-
         public ActionResult SBLIndex()
         {
             return View();
         }
-
-
         public ActionResult HtmlShowSD()
         {
             string thStyle = @"style=' border-width: 1px;
@@ -3111,7 +2842,6 @@ GROUP BY mainid   ", dateWork, workNumber);
                         padding: 3px;
                         border-style: solid;
                         width:60px;'";
-
             string gridtableStyle = @"style=' font-family: verdana,arial,sans-serif;
     padding: 4px;
                           font-size:11px;
@@ -3139,7 +2869,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
             sb.AppendFormat("<th {0}>今日状态</th>", thStyle);
             try
             {
-
                 string yes = DateTime.Now.ToString("MM");
                 for (int i = 0; i < 22; i++)
                 {
@@ -3158,7 +2887,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                 sb.AppendFormat("<th {0}>操作</th>", thStyleLK);
                 sb.Append("</tr>");
                 sb.Append("替换");
-
                 string sslq = string.Format(@"  select ID,Sbbh,DeviceDesc,WorkCenter,DeviceNumber,devicebadnumber,Marks, isnull(( select sum( CONVERT(int, S_MRBC)) from Base_SCJGD where deviceDesc in (S_SB) ),0)  syl,isstate from [10.2.50.27].MYOA.dbo.T_Me_Device where Marks=1  and devicenumber !=''
  and devicedesc not in('锯床','五轴（DMG）','PKG','数控车（宝鸡）','数控车（沈阳）')
   order by CONVERT(int, devicebadnumber )asc");
@@ -3185,10 +2913,8 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                 decimal a20 = 0;
                 decimal a21 = 0;
                 decimal a22 = 0;
-
                 if (de.Rows.Count > 0)
                 {
-
                     shf.Append("<tr>");
                     shf.AppendFormat("<th {0}></th>", thStyleLKTo);
                     shf.AppendFormat("<th {0}>设备使用率</th>", thStyleLKTo);
@@ -3197,18 +2923,15 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                     {
                         if (de.Rows[i]["devicedesc"].ToString() == "数控车（DMC）")
                         {
-
                         }
                         sb.Append("<tr>");
                         sb.AppendFormat("<th {0}>" + de.Rows[i]["devicebadnumber"].ToString() + "</th>", thStyleLKTo);
                         sb.AppendFormat("<th {0}>" + de.Rows[i]["devicedesc"].ToString() + "</th>", thStyleLKTo);
-
                         sb.AppendFormat("<th {0}>" + de.Rows[i]["isstate"].ToString() + "</th>", thStyleLKTo);
                         string ls = string.Format(@" select * from Base_SCJGD where S_Sb='{0}'  and S_JGD not in(	 select gdh from Base_HSXTGDB where FINState='1')", de.Rows[i]["devicedesc"].ToString());
                         DataTable tsd = DataFactory.Database().FindTableBySql(ls);
                         if (tsd.Rows.Count > 0)
                         {
-
                             for (int j = 0; j < 22; j++)
                             {
                                 decimal isnum = 0;
@@ -3227,7 +2950,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                                 {
                                     //最大班产表
                                     string fsf = string.Format(@"select top 1 * from PMC_最大产量表 where sb='{0}' and pc='{1}' and gx='{2}'  order by cl desc", de.Rows[i]["devicedesc"].ToString(), sd.Rows[f]["S_CPJM"].ToString(), sd.Rows[f]["s_gx"].ToString());
-
                                     DataTable dhe = DataFactory.Database().FindTableBySql(fsf);
                                     int zdbc = 0;
                                     if (dhe.Rows.Count > 0)
@@ -3243,7 +2965,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
 +(select top 1 isnull( MeZJTime,0) FROM [10.2.50.27].MYOA.dbo.T_Me_ProcessingData m where  m.mecode='{0}'  and m.menum='{1}' and m.marks='1'	order by MeZJTime DESC))
 ,0) as float) as edcl", sd.Rows[f]["S_CPJM"].ToString(), sd.Rows[f]["S_GX"].ToString());
                                         DataTable tdedbc = DataFactory.Database().FindTableBySql(edbc);
-
                                         if (tdedbc.Rows[0]["edcl"].ToString() == "0")
                                         {
                                             zdbc = 0;
@@ -3252,12 +2973,7 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                                         {
                                             zdbc = Convert.ToInt32(8 / Convert.ToDouble(tdedbc.Rows[0]["edcl"]));
                                         }
-
                                     }
-
-
-
-
                                     if (sd.Rows.Count > 0)
                                     {
                                         string sfr = string.Format(@" select ID,Sbbh,DeviceDesc,WorkCenter,DeviceNumber,devicebadnumber,Marks, isnull(( select sum( CONVERT(int, S_MRBC)) from Base_SCJGD where deviceDesc in (S_SB) ),0)  syl,isstate from [10.2.50.27].MYOA.dbo.T_Me_Device where Marks=1  and devicenumber !='' and isstate='正常'
@@ -3268,13 +2984,11 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                                             na = Convert.ToInt32((Convert.ToDecimal(sd.Rows[f]["X_PCL"]) / zdbc / 3 * 100));
                                             isnum = na + isnum;
                                         }
-
                                     }
                                     else
                                     {
                                         na = 0;
                                     }
-
                                 }
                                 if (isnum <= 0)
                                 {
@@ -3329,7 +3043,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                                 {
                                     a11 += na;
                                 }
-
                                 if (j == 11)
                                 {
                                     a12 += na;
@@ -3375,9 +3088,7 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                                     a22 += na;
                                 }
                                 #endregion
-
                             }
-
                         }
                         else
                         {
@@ -3389,7 +3100,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                         sb.AppendFormat("<th {0}><a href='http://localhost:8083/OA/OA_PMCSCPG/SBLYWZS?sb=" + de.Rows[i]["ID"].ToString() + "'>查看</a></th>", thStyleLKTo);
                         sb.Append("</tr>");
                     }
-
                 }
                 #region 重复
                 shf.AppendFormat("<th {0}>" + Convert.ToInt32(a1) / +de.Rows.Count + "%</th>", thStyleLKTo);
@@ -3417,22 +3127,15 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                 shf.AppendFormat("<th {0}></th>", thStyleLKTo);
                 shf.Append("</tr>");
                 #endregion
-
-
-
             }
-            catch (Exception )
+            catch (Exception)
             {
-
                 throw;
             }
-
             sb.Append("</table></br>");
             sb = sb.Replace("替换", shf.ToString());
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
-
-
         public ActionResult PCJHSSYM()
         {
             string thStyle = @"style=' border-width: 1px;
@@ -3475,7 +3178,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                         border-color: 666666;
                         background-color:#99FFFF;
                         width:1%;'";
-
             string gridtableStyle = @"style=' font-family: verdana,arial,sans-serif;
     padding: 4px;
                           font-size:11px;
@@ -3562,11 +3264,9 @@ group by X_RQ", yes));
                     sb.AppendFormat("<th {0}>0</th>", thStyleToo);
                 }
             }
-
             sb.Append("</tr>");
             sb.Append("<tr>");
             sb.AppendFormat("<th {0}>净利润</th>", thStyle);
-
             for (int j = 0; j < 45; j++)
             {
                 string times = DateTime.Now.AddDays(j).ToString("yyyy-MM-dd");
@@ -3600,10 +3300,8 @@ group by X_RQ", yes));
                     sb.AppendFormat("<th {0}>0</th>", thStyleToo);
                 }
             }
-
             sb.Append("</tr>");
             sb.Append("</table></br>");
-
             sb.Append("以下是PMC最新的排产计划，请各位查看！</br>注：</br>1、未安排出现负数，表示排产超过了订单计划数量！</br>2、每天产量下面的百分数是设备的排产率，蓝色正常，出现红色表示设备未达到最大排产率或超过最大排产率，此时请合理安排！</br>3、下面浅橘色表示有新数据和历史数据。</br>");
             sb.AppendFormat("<table {0}>", gridtableStyle);
             sb.Append("<tr>");
@@ -3619,7 +3317,6 @@ group by X_RQ", yes));
             sb.AppendFormat("<th {0}>已完成</th>", thStyle);
             sb.AppendFormat("<th {0}>待完成</th>", thStyle);
             sb.AppendFormat("<th {0}><span style='color:red'>未安排</th>", thStyle);
-
             //获取每月天数生成动态列
             for (int i = 0; i < 45; i++)
             {
@@ -3635,7 +3332,6 @@ group by X_RQ", yes));
                     sb.AppendFormat("<th {0}><span style='color:green'>" + times.Substring(0, 2) + "</span><br/><span style='color:red'>" + times.Substring(2, 2) + "</span></th>", thStyle);
                 }
                 //colModel.Add(new { label = times.ToString(), name = times.ToString(), index = times.ToString(), width = 50, align = "center", sortable = false });
-
             }
             sb.Append("</tr>");
             sb.Append("<tr>");
@@ -3671,7 +3367,6 @@ group by X_RQ", yes));
                     //{
                     //    sb.AppendFormat("<th {0}>" + dt.Rows[i]["s_ld"].ToString() + "</th>", thred);
                     //}
-
                     sb.AppendFormat("<th {0}>" + dt.Rows[i]["s_jgd"].ToString() + "</th>", thStyleTo);
                     if (dt.Rows[i]["s_gx"].ToString() == "4")
                     {
@@ -3738,7 +3433,6 @@ group by X_RQ", yes));
                                 {
                                     xl = Convert.ToInt32(drpc / ljz * 100) + "%";//设备排产效率
                                 }
-
                                 if (timess == Convert.ToDateTime(dt1.Rows[k]["X_RQ"]).ToString("MMdd"))
                                 {
                                     if (xl != "100%")
@@ -3749,7 +3443,6 @@ group by X_RQ", yes));
                                     {
                                         sb.AppendFormat("<th {0}>" + dt1.Rows[k]["X_PCL"].ToString() + "</br><span style='color:blue'>" + xl + "</span></th>", thStyleToos);
                                     }
-
                                     sum = 1;
                                 }
                             }
@@ -3769,7 +3462,6 @@ group by X_RQ", yes));
             sb.AppendFormat("</table>");
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
-
         public ActionResult PCJHIndex()
         {
             return View();
@@ -3806,11 +3498,9 @@ group by X_RQ", yes));
                 {
                     edbc = Convert.ToInt32((8 / Convert.ToDouble(tdedbc.Rows[0]["edcl"]))).ToString();
                 }
-
             }
             return Content(new JsonMessage { Success = false, Code = zdbc, Message = edbc }.ToString());
         }
-
         public ActionResult G_Index()
         {
             return View();
@@ -3833,7 +3523,6 @@ group by X_RQ", yes));
             {
                 Stopwatch watch = CommonHelper.TimerStart();
                 //DataTable ListData = bll.GetPageList(keywords, AWtlx, ISST, useyear, playear, ref jqgridparam);
-
                 string sql = string.Format(@" select * from OA_PMCGXTJ");
                 DataTable ListData = DataFactory.Database().FindTableBySql(sql.ToString());
                 var JsonData = new
@@ -3845,7 +3534,6 @@ group by X_RQ", yes));
                     rows = ListData
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -3875,7 +3563,6 @@ group by X_RQ", yes));
                 {
                     entity.S_CPL = "";
                 }
-
                 int IsOk = 0;
                 string Message = KeyValue == "" ? "新增成功。" : "编辑成功。";
                 if (!string.IsNullOrEmpty(KeyValue))
@@ -3889,7 +3576,6 @@ group by X_RQ", yes));
                     entity.Create();
                     entity.id = Guid.NewGuid().ToString();
                     IsOk = DataFactory.Database().Insert<OA_PMCGXTJ>(entity);
-
                 }
                 return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
             }
@@ -3904,7 +3590,6 @@ group by X_RQ", yes));
             DataFactory.Database().FindTableBySql(sql);
             return Content(new JsonMessage { Success = false, Code = "1", Message = "操作成功!" }.ToString());
         }
-
         public ActionResult HSSetFormGX(string KeyValue)
         {
             Base_HSXTGDB entity = DataFactory.Database().FindEntity<Base_HSXTGDB>(KeyValue);
@@ -3922,7 +3607,6 @@ group by X_RQ", yes));
             {
                 string sql = string.Format(@"insert into  PMC_核数库存 values('{0}','{1}','{2}','{3}','{4}','{5}','{6}')", Guid.NewGuid().ToString(), KeyValue, gx, jgd, xhl, DateTime.Now.ToString(), sbbh);
                 DataFactory.Database().FindTableBySql(sql);
-
             }
             if (KeyValue != "" && KeyValue != "&nbsp;" && gx != "50")
             {
@@ -4009,24 +3693,19 @@ group by X_RQ", yes));
                 //    }
                 //}
             }
-
-
             return Content(new JsonMessage { Success = false, Code = "1", Message = "操作成功!" }.ToString());
         }
-
         public ActionResult SCJH_Form()
         {
             return View();
         }
         public ActionResult DeleteGX(string KeyValue, string ParentId, string DeleteMark)
         {
-
             try
             {
                 string[] array = KeyValue.Split(',');
                 string sql = string.Format(@"delete from OA_PMCGXTJ where id='{0}'", KeyValue);
                 DataFactory.Database().FindTableBySql(sql);
-
                 return Content(new JsonMessage { Success = true, Code = "1", Message = "删除成功！" }.ToString());
             }
             catch (Exception ex)
@@ -4046,7 +3725,6 @@ group by X_RQ", yes));
             {
                 return Content(new JsonMessage { Success = true, Code = "-1", Message = "操作失败！,请到操作机台增加此工序" }.ToString());
             }
-
         }
         public ActionResult SHowGXTo(string KeyValue)
         {
@@ -4060,7 +3738,6 @@ group by X_RQ", yes));
             {
                 return Content(new JsonMessage { Success = true, Code = "-1", Message = "操作失败！,请到操作机台增加此工序" }.ToString());
             }
-
         }
         public ActionResult GTIndex()
         {
@@ -4074,25 +3751,21 @@ group by X_RQ", yes));
         }
         public ActionResult GTTDataSHowOne()
         {
-
             string sql = string.Format(@" select S_SO,S_CPJM from Base_SCJGD group by S_SO,S_CPJM");
             DataTable dt = DataFactory.Database().FindTableBySql(sql.ToString());
             return Content(dt.ToJson());
         }
         public ActionResult GTTDataSHowTwo(string SO)
         {
-
             string sql = string.Format(@"  select S_JGD from Base_SCJGD where S_SO='{0}' group by S_JGD ", SO);
             DataTable dt = DataFactory.Database().FindTableBySql(sql.ToString());
             return Content(dt.ToJson());
         }
         public ActionResult GTTDataSHowThress(string SO, string JGD)
         {
-
             string sql = string.Format(@"	 select *,(select top 1 X_RQ from Base_MRPCL where X_id=a.id order by X_RQ desc ) js,(select top 1 X_RQ from Base_MRPCL where X_id=a.id order by X_RQ ) ks,
 						 ( 
 						  select sum(sssl) from (
-
   	select case when  (  select count(*) from MFG_ProductInfo
              left join OA_PMCSCPGTo b on a.id = b.mainid
             where jobNum = a.ControlCode and dateTime >= b.starttime
@@ -4105,9 +3778,7 @@ group by X_RQ", yes));
                from OA_PMCSCPG a  left
                          join OA_ABCBaiCitime f on a.Shift = f.Shift
                          where  saleno=S_SO and processingnumber=S_JGD and processname=S_GX and partnumber=S_CPJM ) g
-						 
 						 ) sssl
-
 						  from Base_SCJGD a  where S_SO='{0}' and  S_JGD='{1}'  order by cast (S_GX as int)", SO, JGD);
             DataTable dt = DataFactory.Database().FindTableBySql(sql.ToString());
             if (DataHelper.IsExistRows(dt))
@@ -4126,11 +3797,9 @@ group by X_RQ", yes));
         }
         public ActionResult GTTDataSHowThressTo(string SO, string JGD)
         {
-
             string sql = string.Format(@"	 select *,(select top 1 X_RQ from Base_MRPCLTo where X_id=a.id order by X_RQ desc ) js,(select top 1 X_RQ from Base_MRPCLTo where X_id=a.id order by X_RQ ) ks,
 						 ( 
 						  select sum(sssl) from (
-
   	select case when  (  select count(*) from MFG_ProductInfo
              left join OA_PMCSCPGTo b on a.id = b.mainid
             where jobNum = a.ControlCode and dateTime >= b.starttime
@@ -4143,9 +3812,7 @@ group by X_RQ", yes));
                from OA_PMCSCPG a  left
                          join OA_ABCBaiCitime f on a.Shift = f.Shift
                          where  saleno=S_SO and processingnumber=S_JGD and processname=S_GX and partnumber=S_CPJM ) g
-						 
 						 ) sssl
-
 						  from Base_SCJGDTo a  where S_SO='{0}' and  S_JGD='{1}'  order by cast (S_GX as int)", SO, JGD);
             DataTable dt = DataFactory.Database().FindTableBySql(sql.ToString());
             if (DataHelper.IsExistRows(dt))
@@ -4166,7 +3833,6 @@ group by X_RQ", yes));
         {
             return View();
         }
-
         public ActionResult PRShowOne(int num, string PRName, string KeyValue)
         {
             string[] UserName = PRName.Split(',');
@@ -4199,8 +3865,6 @@ group by X_RQ", yes));
                 string Yhtml = "";
                 string Phtml = "";
                 string BTShtml = "";
-
-
                 for (int f = 0; f < 14; f++)
                 {
                     Bhtml += "  <td class='xl66' style='border-top:none; border-left:none;'><input id='[" + i + "].B_name" + f + "' name='B_name" + f + "" + i + "' maxlength=50 type='text' class='txt' style='width:100%; height: 25px;text-align: center;' onclick='selectName(" + f + "," + i + ")' /><label id='b" + f + "" + i + "' style='display:none'></label></td>";
@@ -4210,7 +3874,6 @@ group by X_RQ", yes));
                     DataTable dt = DataFactory.Database().FindTableBySql(sqls);
                     string sql = string.Format(@"select *  from Base_MRPCL where X_id='{0}'", key[i]);
                     DataTable dt1 = DataFactory.Database().FindTableBySql(sql);
-
                     if (dt1.Rows.Count > 0)
                     {
                         int nums = 0;
@@ -4227,7 +3890,6 @@ group by X_RQ", yes));
                                 {
                                     coun = 2;
                                 }
-
                                 if (coun == 0)
                                 {
                                     coun = 1;
@@ -4237,9 +3899,7 @@ group by X_RQ", yes));
                             }
                             else
                             {
-
                             }
-
                         }
                         if (nums == 0)
                         {
@@ -4250,16 +3910,12 @@ group by X_RQ", yes));
                     {
                         //Phtml += "  <td class='xl66' style='text-align:center;border-top:none; border-left:none'></td>";
                     }
-
-
                     BTShtml += "  <td class='xl66' style='text-align:center;border-top:none; border-left:none'></td>";
                     if (i == UserName.Length - 1)
                     {
                         zrhtml += "  <td class='xl66' style='text-align:center;border-top:none; border-left:none;background-color:yellow'><lable id='zs" + f + "'></lable></td>";
                     }
-
                 }
-
                 XBhtml += " <tr height = '28' style = 'text-align:center' id = 'pc" + i + "' > " +
                     " <td rowspan = '4' height='84' class='xl73' width='80px' style='border-top:none;width:80pt;'>" +
          "     <label id='mc" + i + "'> " + UserName[i] + "</label > " +
@@ -4267,7 +3923,6 @@ group by X_RQ", yes));
      "   <td height = '28' class='xl66' style='height:21.0pt;text-align:center;border-top:none;border-left:none'>排班次数</td>" + Phtml + "" +
      " </tr>" +
          "<tr height = 28' style='text-align:center;width:100px;' id='bban" + i + "'>" +
-
        "  <td class='xl66' style='text-align:center;border-top:none;border-left:none'>白</td>" + Bhtml + " " +
     "  </tr>" +
     "  <tr height = '28' style='text-align:center' id='zban" + i + "'>" +
@@ -4276,7 +3931,6 @@ group by X_RQ", yes));
      " <tr height = '28' style='text-align:center' id='yban" + i + "'>" +
        "  <td height = '28' class='xl66' style='height:21.0pt;border-top:none;border-left: none'>夜</td>" + Yhtml + " " +
          "<tr colspan='4' height = 28' style='text-align:center;width:100px;' >" +
-
        "  <td class='xl66' style='text-align:center;border-top:none;border-left:none'>调试</td><td class='xl66' style='text-align:center;border-top:none;border-left:none'></td>" + BTShtml + " " +
     "  </tr>" +
     "  <tr colspan='4' height = '28' style='text-align:center' >" +
@@ -4284,13 +3938,10 @@ group by X_RQ", yes));
      " </tr> <tr colspan = '4' height = '28' style = 'text-align:center' > " +
      "   <td height = '28' class='xl66' style='height:21.0pt;border-top:none;border-left:none'>其他</td><td class='xl66' style='text-align:center;border-top:none;border-left:none'></td>" + BTShtml + "" +
      " </tr>";
-
-
             }
             XBhtml += "<tr colspan = '4' height = '28' style = 'text-align:center' > " +
 "   <td height = '28' class='xl66' style='height:21.0pt;border-top:none;border-left:none;background-color:yellow'></td><td class='xl66' style='text-align:center;background-color:yellow;border-top:none;border-left:none ;background-color:yellow'><span style='color:red'>总人数</span></td>" + zrhtml + "" +
 " </tr> </tbody> </table>";
-
             return Json(new { Bhtml = XBhtml });
         }
         public string GetPlay(string dt)
@@ -4348,7 +3999,6 @@ group by X_RQ", yes));
                             PMC_SCJHPB entityOld = DataFactory.Database().FindEntityByWhere<PMC_SCJHPB>(" AND mainid='" + keys[i] + "' and workday='" + dtDay + "' and classday='" + classStr[n] + "' ");
                             if (entityOld.CreateDate == null)
                             {
-
                                 switch (classStr[n])
                                 {
                                     case "白":
@@ -4399,8 +4049,6 @@ group by X_RQ", yes));
                                     default:
                                         break;
                                 }
-
-
                             }
                             else
                             {
@@ -4485,12 +4133,8 @@ group by X_RQ", yes));
                     Code = dto.Rows[0]["Code"].ToString();
                 }
             }
-
             return Json(new { UserName = UserName, Code = Code });
-
         }
-
-
         /// <summary>
         /// 获取排班的每个设备数据
         /// </summary>
@@ -4525,8 +4169,6 @@ group by X_RQ", yes));
                 {
                     str += " or mainid='" + id[i] + "'";
                 }
-
-
             }
             str += ")";
             string sql = string.Format(@" select COUNT(*) tal from PMC_SCJHPB where workday='{0}' and userid<>'&nbsp;' {1}", DateTime.Now.AddDays(num).ToString("yyyy-MM-dd"), str);
@@ -4551,7 +4193,6 @@ group by X_RQ", yes));
             HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string>() { "Kyle.Sun@herm-archer.com" }, null, null, null, "【生产计划排人邮件】", mc.Replace("input", "lable"));
             return Content(new JsonMessage { Success = true, Code = "1", Message = "发送成功！" }.ToString());
         }
-
         public ActionResult ExcelImportDialog()
         {
             return View();
@@ -4560,7 +4201,6 @@ group by X_RQ", yes));
         {
             return View();
         }
-
         public ActionResult ImportExelTo()
         {
             int IsOk = 1;//导入状态
@@ -4616,23 +4256,18 @@ group by X_RQ", yes));
                                     int sun = 0;
                                     for (int k = 12; k < num; k++)
                                     {
-
                                         if (dt.Rows[i][k].ToString() != "")
                                         {
                                             string str = string.Format(@"insert into Base_MRPCL values('{0}','{1}','{2}','{3}','{4}')", Guid.NewGuid().ToString(), dt2.Rows[0]["id"].ToString(), "", dt.Rows[i][k].ToString(), DateTime.Now.AddDays(sun).ToString("yyyy-MM-dd"));
                                             DataFactory.Database().FindTableBySql(str);
                                         }
-
                                         sun++;
                                     }
                                 }
                             }
-
                         }
                     }
-
                 }
-
             }
             catch (Exception ex)
             {
@@ -4651,7 +4286,6 @@ group by X_RQ", yes));
             };
             return Content(JsonData.ToJson());
         }
-
         public static double ExecDateMinuteDiff(DateTime dateBegin, DateTime dateEnd)
         {
             TimeSpan ts1 = new TimeSpan(dateBegin.Ticks);
@@ -4694,7 +4328,6 @@ group by X_RQ", yes));
                             if (dt.Rows[i][0].ToString() != "")
                             {
                                 string sql = string.Format(@" select *,(CONVERT(int, S_JISL)-CONVERT(int, REPLACE(S_YWCSL,'&nbsp;','0'))) sy  from Base_SCJGD where S_SO='{0}' and S_GX='{1}' and S_GXMS='{2}'", dt.Rows[i][0].ToString(), dt.Rows[i][6].ToString(), dt.Rows[i][5].ToString());
-
                                 DataTable dt2 = DataFactory.Database().FindTableBySql(sql);
                                 if (dt2.Rows.Count > 0)
                                 {
@@ -4706,18 +4339,14 @@ group by X_RQ", yes));
                                     int total = 0;
                                     for (int k = 12; k < num; k++)
                                     {
-
                                         if (dt.Rows[i][k].ToString() != "")
                                         {
                                             int coun = (int)(Convert.ToDouble(dt.Rows[i][k]) * Convert.ToDouble(dt2.Rows[0]["S_MRPCL"]));
                                             total += coun;
                                             if (SY >= total)
                                             {
-
                                                 string str = string.Format(@"insert into Base_MRPCL values('{0}','{1}','{2}','{3}','{4}')", Guid.NewGuid().ToString(), dt2.Rows[0]["id"].ToString(), "", coun, DateTime.Now.AddDays(sun).ToString("yyyy-MM-dd"));
                                                 DataFactory.Database().FindTableBySql(str);
-
-
                                             }
                                             else
                                             {
@@ -4725,19 +4354,14 @@ group by X_RQ", yes));
                                                 string str = string.Format(@"insert into Base_MRPCL values('{0}','{1}','{2}','{3}','{4}')", Guid.NewGuid().ToString(), dt2.Rows[0]["id"].ToString(), "", one, DateTime.Now.AddDays(sun).ToString("yyyy-MM-dd"));
                                                 DataFactory.Database().FindTableBySql(str);
                                             }
-
                                         }
-
                                         sun++;
                                     }
                                 }
                             }
-
                         }
                     }
-
                 }
-
             }
             catch (Exception ex)
             {
@@ -4756,7 +4380,6 @@ group by X_RQ", yes));
             };
             return Content(JsonData.ToJson());
         }
-
         public static DataTable ExcelToDataTableTo(string filename)
         {
             OleDbConnection myConn = new OleDbConnection(ConnectionString(filename));
@@ -4781,7 +4404,6 @@ group by X_RQ", yes));
                 throw;
             }
         }
-
         public ActionResult OA_wl()
         {
             return View();
@@ -4800,8 +4422,6 @@ group by X_RQ", yes));
                 dat = dat.AddDays(1);
                 max++;
             }
-
-
             string word = dat.ToString("yyyy-MM-dd");
             string time = DateTime.Now.ToString("yyyy-MM-dd");
             string sqlData = @"select * from (
@@ -4827,14 +4447,12 @@ SELECT a.item54,a.InsID,a.item55,a.item33,ITEM113,item97=(CONVERT(decimal, case 
    ) t
 union all
 select EDeptName=(select EDeptName from MYOA.dbo.S_Department where ID=(	select DeptId from MYOA.dbo.S_User where WorkNum=(select WorkNum from MYOA.dbo.S_User where FlowProd.DBO.GET_ZNSTR(Name)like UserName) )),Name,DeptId,Header,WorkNum=(select WorkNum from MYOA.dbo.S_User where FlowProd.DBO.GET_ZNSTR(Name)like UserName),StartDay,EndDay,item97,item99,allrest,RestType,ApprovalType from(
-
  select '' EDeptName,value1 Name,InsID DeptId,'' Header,ITEM113 WorkNum,ITEM33 StartDay,ITEM33 EndDay,item97,'' item99,'' allrest,'外公务外出' RestType,'人事餐补确认' ApprovalType  from  (
 SELECT *
 FROM(
     SELECT a.InsID,a.ITEM55,a.item33,a.item113,item97=(CONVERT(decimal, case when a.item63='' then CONVERT(decimal, datediff(hour,'2019-12-11 '+a.item46+':'+ a.item48  ,'2019-12-11 '+a.item50+':'+ a.item52 )) else a.item63  end)),[value] = CONVERT(xml,'<root><v>' + REPLACE(item122, ';', '</v><v>') + '</v></root>') FROM  FlowProd.dbo.ART00191428915005800_Ins a
 	 left join  FlowProd.dbo.ART00361547694259986_Ins b on a.item6=b.item86 left join  FlowProd.dbo.ART00351547692453069_Ins c on a.item6=c.item102 
 	 where item122!=''
-
 )A
 OUTER APPLY(
     SELECT value1 = N.v.value('.', 'varchar(100)') FROM A.[value].nodes('/root/v') N(v)
@@ -4850,14 +4468,11 @@ union all
                 INNER JOIN MYOA.dbo.S_Department dp ON dp.ID = u.DeptId AND dp.Marks = 1 
 											 where (
           SELECT State FROM FlowProd.dbo.task c
-  
           where tskid = (
           select TskID from FlowProd.dbo.task b where TskID = (
-  
           select top 1 TskID from FlowProd.dbo.Task_ArtIns a where ins.InsID = a.InsID order by TskID desc
           )
         ))= 'complete'  and (issf is null or  issf ='') and ITEM11!='2000-01-01' and ITEM11>='" + time.Replace('-', '/') + @"' and ITEM11<='" + word.Replace('-', '/') + @"' and item12<>0   ) t ORDER BY EDeptName,Name,StartDay";
-
             DataAccessManager dam = DataAccessFactory.Create(DBType.DBSqlServer, MyOaConnStr);
             DataTable restDt = dam.ExecuteQueryTable(sqlData);
             DataTable dtHeaders = dam.ExecuteQueryTable(sqlHeaders);
@@ -4865,13 +4480,10 @@ union all
             excelDt.Columns.Add("DeptName", typeof(string));
             excelDt.Columns.Add("Name", typeof(string));
             excelDt.Columns.Add("WorkNum", typeof(string));
-
-
             for (int i = 0; i < 30; i++)
             {
                 excelDt.Columns.Add(i.ToString(), typeof(string));
             }
-
             DateTime today = DateTime.Now.Date;
             DataRow dr = excelDt.NewRow();
             dr["DeptName"] = "部门";
@@ -4880,13 +4492,10 @@ union all
             for (int i = 0; i < 30; i++)
             {
                 string times = today.AddDays(i).ToString("MM/dd") + "(" + CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(today.AddDays(i).DayOfWeek).Substring(2, 1) + ")";
-
                 dr[i.ToString()] = times;
-
             }
             excelDt.Rows.Add(dr);
             DataTable dpExDt = new DataTable();
-
             GetExcelTable(restDt, excelDt);
             for (int i = 0; i < excelDt.Rows.Count; i++)
             {
@@ -4899,13 +4508,11 @@ union all
                             string shs = excelDt.Rows[i][k].ToString();
                             excelDt.Rows[i][k] = "--";
                         }
-
                     }
                 }
             }
             string str = GetStrTable(excelDt);
             return Json(new { html = str });
-
         }
         private void GetExcelTable(DataTable restDt, DataTable excelDt)
         {
@@ -4925,15 +4532,11 @@ union all
                     dr["DeptName"] = restDr["EDeptName"].ToString();
                     dr["Name"] = restDr["Name"].ToString();
                     dr["WorkNum"] = restDr["WorkNum"].ToString();
-
                     double istime = Convert.ToDouble(restDr["item97"].ToString());
                     double sum = Convert.ToDouble(restDr["item97"].ToString());
-
                     for (int i = 0; i < 30; i++)
                     {
                         string isname = restDr["RestType"].ToString().Substring(0, 1);
-
-
                         string text = IsRestDay(today.AddDays(i), restDr["StartDay"].ToString(), restDr["EndDay"].ToString()) ? sum.ToString() + "（" + isname + "）" : "--";
                         if (text != "--")
                         {
@@ -4953,7 +4556,6 @@ union all
                         }
                         dr[i.ToString()] = IsRestDay(today.AddDays(i), restDr["StartDay"].ToString(), restDr["EndDay"].ToString()) ? sum.ToString() + "（" + isname + "）" : "--";
                         dr[i.ToString()] = dr[i.ToString()].ToString().Replace("去", "清仓").Replace("按", "调");
-
                     }
                     tmpName = restDr["Name"].ToString();
                 }
@@ -4961,7 +4563,6 @@ union all
                 {
                     DateTime nsd = Convert.ToDateTime(restDr["StartDay"]);
                     int diffDays = new TimeSpan(nsd.Ticks - today.Ticks).Days;
-
                     for (int i = diffDays; i < 30; i++)
                     {
                         double istime = Convert.ToDouble(restDr["item97"].ToString());
@@ -4984,7 +4585,6 @@ union all
                 excelDt.Rows.Add(dr);
             }
         }
-
         private bool IsRestDay(DateTime today, string start, string end)
         {
             bool flg = false;
@@ -4996,7 +4596,6 @@ union all
             }
             return flg;
         }
-
         private string GetStrTable(DataTable excelDt)
         {
             string tableStyle = @"style='border:1px solid black;border-collapse:collapse;'";
@@ -5027,7 +4626,6 @@ union all
                 strTable.AppendFormat("<td {0}>{1}</td>", style, dr["Name"]);
                 strTable.AppendFormat("<td {0}>{1}</td>", style, dr["WorkNum"]);
                 int m = 1;
-
                 for (int k = 0; k < 30; k++)
                 {
                     if (m == 23)
@@ -5047,15 +4645,12 @@ union all
                         string time = Convert.ToDateTime(Rat).ToString("yyyy-MM-dd");
                         string sqls = string.Format(@"select * from [10.2.50.32].YZDB_LJQXTBGZS.[dbo].S_SelectionDate where HrTime = '{0}'", time);
                         DataTable rows = dam.ExecuteQueryTable(sqls);
-
                         if (rows.Rows.Count > 0)
                         {
                             Hr = rows.Rows[0]["State"].ToString();
                         }
                         num = rows.Rows.Count;
                     }
-
-
                     //if (!dr[k.ToString()].ToString().Contains("六") && !dr[k.ToString()].ToString().Contains("日"))
                     //{
                     if (!Hr.Contains("法定"))
@@ -5084,9 +4679,6 @@ union all
                                 m++;
                             }
                         }
-
-
-
                     }
                     else
                     {
@@ -5109,18 +4701,14 @@ union all
                 strTable.Append("</tr>");
             }
             strTable.Append(@"</table>");
-
             return strTable.ToString();
         }
-
-
         public ActionResult OA_showto(string taskId)
         {
             List<MFG_WCY> liQxy = DataFactory.Database().FindListBySql<MFG_WCY>("select * from MFG_WCY where datediff(day,DATEADD(MONTH,S_GHZQ,S_SCGHSJ),getdate()) =0");
             StringBuilder sb = new StringBuilder();
             if (liQxy.Count > 0)
             {
-
                 sb.Append("<table style=\"border:purple 4;border-style:dashed double;width:100%\">");
                 sb.Append("<tr><td colspan='6' style='color:red'>您好，以下设备保养记录，请更换后进入系统进行更换记录登记！</td></tr>");
                 sb.Append("<tr style='background-color:#94E61A'>");
@@ -5152,15 +4740,12 @@ union all
                     {
                         sb.Append("<td></td>");
                     }
-
                     sb.Append("</tr>");
                 }
                 sb.Append("</table>");
-
             }
             return Json(new { html = sb.ToString() });
         }
-
         public ActionResult qx_index()
         {
             return View();
@@ -5218,7 +4803,6 @@ union all
                         string times = DateTime.Now.AddDays(j).ToString("yyyy-MM-dd");
                         string timess = DateTime.Now.AddDays(j).ToString("MMdd");
                         DataTable dt1 = database.FindTableBySql(" select *  from Base_MRPCL where X_id='" + dt.Rows[i]["id"].ToString() + "'");
-
                         if (dt1.Rows.Count > 0)
                         {
                             for (int k = 0; k < dt1.Rows.Count; k++)
@@ -5234,18 +4818,15 @@ union all
                                     {
                                         coun = 2;
                                     }
-
                                     if (coun == 0)
                                     {
                                         coun = 1;
                                     }
                                     di1.Add(new int[] { 1 + i, 12 + j }, coun.ToString());
-
                                 }
                                 else
                                 {
                                 }
-
                             }
                         }
                         else
@@ -5254,7 +4835,6 @@ union all
                     }
                 }
             }
-
             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\生产班次.xls");
             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
             fileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\kqhz\" + name + ".xls";
@@ -5267,7 +4847,6 @@ union all
                 FileDownHelper.DownLoadold(filepath, filename);
             }
         }
-
         public void DCExcel(string KeyValue)
         {
             IDatabase database = DataFactory.Database();
@@ -5293,8 +4872,6 @@ union all
                 di1.Add(new int[] { 2, 5 }, dt.Rows[0]["S_JHSL"].ToString());
                 di1.Add(new int[] { 2, 6 }, dt.Rows[0]["S_YWCSL"].ToString());
             }
-
-
             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\量产订单.xls");
             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
             fileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\kqhz\" + name + ".xls";
@@ -5307,17 +4884,11 @@ union all
                 FileDownHelper.DownLoadold(filepath, filename);
             }
         }
-
         #region WIP相关方法
-
-
         public ActionResult WIPInOrOut()
         {
-
             return View();
         }
-
-
         public ActionResult WIPInOrOutGet(string cpxh, string jgdh, string keywords, JqGridParam jqgridparam)
         {
             try
@@ -5332,10 +4903,8 @@ union all
                     records = jqgridparam.records,
                     costtime = CommonHelper.TimerEnd(watch),
                     rows = ListData,
-
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -5357,10 +4926,8 @@ union all
                     records = jqgridparam.records,
                     costtime = CommonHelper.TimerEnd(watch),
                     rows = ListData,
-
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -5368,7 +4935,6 @@ union all
                 return null;
             }
         }
-
         public ActionResult GBWIPInOrOutGetWIP(string cpxh, string jgdh, string keywords, JqGridParam jqgridparam)
         {
             try
@@ -5383,10 +4949,8 @@ union all
                     records = jqgridparam.records,
                     costtime = CommonHelper.TimerEnd(watch),
                     rows = ListData,
-
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -5394,8 +4958,6 @@ union all
                 return null;
             }
         }
-
-
         public ActionResult KDGBWIPInOrOutGetWIP(string cpxh, string jgdh, string keywords, JqGridParam jqgridparam)
         {
             try
@@ -5410,10 +4972,8 @@ union all
                     records = jqgridparam.records,
                     costtime = CommonHelper.TimerEnd(watch),
                     rows = ListData,
-
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -5421,12 +4981,10 @@ union all
                 return null;
             }
         }
-
         public ActionResult CrkMxIndex()
         {
             return View();
         }
-
         public ActionResult WIPInOrOutChildrenGet(string keywords)
         {
             string sql = string.Format(@"		select *,颜色 as ys from (
@@ -5436,11 +4994,9 @@ union all
 	)  t  where 生产计划ID = '{0}'
 order by  登记时间 desc", keywords);
             DataTable dt = DataFactory.Database().FindTableBySql(sql);
-
             dynamic jsonObject = new JObject();
             jsonObject.rows = new JArray() as dynamic;
             dynamic row = new JObject();
-
             if (dt != null)
             {
                 for (int i = 0; i < dt.Rows.Count; i++)
@@ -5473,22 +5029,15 @@ order by  登记时间 desc", keywords);
                 return Content(jsonObject.ToString());
             }
             return null;
-
         }
-
         public ActionResult ShowWIPAffairIn()
         {
             return View();
         }
-
         public ActionResult WIPAsync()
         {
-
-
             try
             {
-
-
                 int IsOk = 0;
                 string Message = "无最新的数据，无需同步！";
                 string sql = @"select id as 生产计划ID,(select distinct producttype from OA_PMCSCPG t where tt.S_CPJM = t.Partnumber  ) as 产品类型, S_CPJM as 产品型号, S_JGD as 工单号, S_GX as 工序, S_JISL as 工单总量,S_JHSCRQ as 计划日期 from Base_SCJGD tt
@@ -5512,22 +5061,15 @@ order by S_JHSCRQ desc";
                     }
                     Message = "同步成功，数量：" + IsOk + "条！";
                 }
-
                 return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
             }
             catch (Exception ex)
             {
-
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
-
-
-
         }
-
         public ActionResult SubmitFormWIP(PMC_WIP进出登记记录 entity, string KeyValue, string gx)
         {
-
             if (KeyValue == "")
             {
                 string mmCardWords = Request["CardWords"].ToString();
@@ -5572,9 +5114,7 @@ order by S_JHSCRQ desc";
                             return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：OP04批次号不能为空！" }.ToString());
                         }
                     }
-
                     IsOk = DataFactory.Database().Insert<PMC_WIP进出登记记录>(entity);
-
                 }
                 return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
             }
@@ -5587,12 +5127,9 @@ order by S_JHSCRQ desc";
         {
             return View();
         }
-
         public ActionResult SetFormMainWip(string KeyValue)
         {
-
             PMC_WIP生产计划 entity = DataFactory.Database().FindEntity<PMC_WIP生产计划>(KeyValue);
-
             string strJson = entity.ToJson();
             return Content(strJson);
         }
@@ -5611,23 +5148,17 @@ order by S_JHSCRQ desc";
         public ActionResult SetFormWIP(string KeyValue)
         {
             PMC_WIP进出登记记录 entity = DataFactory.Database().FindEntity<PMC_WIP进出登记记录>(KeyValue);
-
             string strJson = entity.ToJson();
             return Content(strJson);
         }
-
-
-
         public ActionResult SetFormWIPF(string KeyValue)
         {
             PMC_WIP生产计划 entity = DataFactory.Database().FindEntity<PMC_WIP生产计划>(KeyValue);
-
             string strJson = entity.ToJson();
             return Content(strJson);
         }
         public ActionResult SetFormWIPFTo(string KeyValue)
         {
-
             string sql = string.Format(@" select 产品型号,工单号,工序,isnull( (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生产计划ID = t.生产计划ID),0) as 结存
 from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", KeyValue);
             DataTable dt = DataFactory.Database().FindTableBySql(sql);
@@ -5635,8 +5166,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
             string strJson = dt.ToJson();
             return Content(strJson);
         }
-
-
         public ActionResult DeleteMainWIP(string KeyValue)
         {
             try
@@ -5647,15 +5176,12 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                     string mmSQL_删除子表 = string.Format(@"delete from PMC_WIP进出登记记录 where 生产计划ID='{0}'", KeyValue);
                     DataFactory.Database().FindTableBySql(mmSQL_删除子表);
                     DataFactory.Database().FindTableBySql(sql);
-
                     return Content(new JsonMessage { Success = true, Code = "1", Message = "删除成功！" }.ToString());
                 }
                 else
                 {
-
                     return Content(new JsonMessage { Success = false, Code = "-1", Message = "删除失败、您没有权限删除！" }.ToString());
                 }
-
             }
             catch (Exception ex)
             {
@@ -5672,8 +5198,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                     string sql = string.Format(@"delete from PMC_WIP进出登记记录 where 登记记录ID = '{0}'", id[i]);
                     DataFactory.Database().FindTableBySql(sql);
                 }
-
-
                 return Content(new JsonMessage { Success = true, Code = "1", Message = "删除成功！" }.ToString());
             }
             catch (Exception ex)
@@ -5681,8 +5205,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
-
         public ActionResult WIPAdd()
         {
             return View();
@@ -5711,17 +5233,11 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
-
-
-
-
         public void SelGDJSBG(string gdh)
         {
             string html = "";
             string 路径1 = "";
             bool b_是否有值 = true;
-
             #region SQL
             TimerTasks mmtk = new TimerTasks();
             string mmSQL = mmtk.SqlmmDt(gdh);
@@ -5732,15 +5248,11 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                 b_是否有值 = false;
             }
             int sum = 500;
-
             #region  代制待发数据处理
-
             Dictionary<string, List<string>> s_代制总数据 = new Dictionary<string, List<string>>();
             Dictionary<string, List<string>> s_代发总数据 = new Dictionary<string, List<string>>();
             Dictionary<string, List<string>> s_在制总数据 = new Dictionary<string, List<string>>();
-
             Dictionary<string, List<string>> s_设备总数居 = new Dictionary<string, List<string>>();
-
             DataTable dt_当前班次工单号 = fun_today();
             Dictionary<string, string> s_库位A = new Dictionary<string, string>();
             Dictionary<string, string> s_上架 = new Dictionary<string, string>();
@@ -5765,8 +5277,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                         s_库位A.Add(dr["工序"].ToString(), sxss.ToString());
                         s_上架.Add(dr["工序"].ToString(), dr["生产库位结存"].ToString());
                     }
-
-
                     if (dr["工序"].ToString() == "50")
                     {
                         if (dr["入库汇总"].ToString() != "")
@@ -5775,7 +5285,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                             {
                                 dr["出库汇总"] = "0";
                             }
-
                             int xx = System.Math.Abs(int.Parse(dr["出库汇总"].ToString()));
                             s_51 = xx.ToString();
                         }
@@ -5785,26 +5294,20 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                         }
                     }
                 }
-
-
                 string[] nums = { "4", "5", "10", "20", "30", "40", "50" };
                 //string[] nums = { "10", "20", "30"};
                 double s_所有数量 = 0;
-
                 for (int i = 1; i < nums.Length; i++)
                 {
                     string sqlWhere = "";
-
                     sqlWhere += string.Format("工序='{0}'", nums[i].ToString());
                     DataRow[] dr_在制 = dt_在制.Select(sqlWhere);
                     if (dr_在制.Length > 0)
                     {
                         s_所有数量 = double.Parse(dr_在制[0]["在制数量"].ToString());
                     }
-
                     double do_代制 = 0;
                     double do_代发 = 0;
-
                     DataTable d_代发 = new DataTable();
                     double t_差 = 0;
                     List<string> s_代制数据 = new List<string>();
@@ -5813,7 +5316,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                     List<string> s_设备名称 = new List<string>();
                     DataRow[] dr_工单号 = dt_当前班次工单号.Select(string.Format("Processingnumber='{0}' and Processname='{1}' ", gdh, nums[i]));
                     double 盘数 = fun_整(s_所有数量 / Convert.ToInt32(mmDT.Rows[0]["每盘数量"]));
-
                     string qsl = string.Format(@"select 每盘数量 from PMC_WIP生产计划 where 工单号='{0}' and 产品型号='{1}'  and 工序='4'", gdh, mmDT.Rows[0]["产品型号"].ToString());
                     DataTable tdt = DataFactory.Database().FindTableBySql(qsl);
                     if (tdt.Rows.Count > 0)
@@ -5834,9 +5336,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                             ", DateTime.Now.ToShortDateString(), mmDT.Rows[0]["产品型号"].ToString(), gdh, nums[i].ToString(), nums[i - 1].ToString(), dr["id"].ToString());
                             d_代发 = DataFactory.Database().FindTableBySql(s_代发);
                             do_代发 = double.Parse(d_代发.Rows[0][0].ToString());
-
                             #region 在制数量判断
-
                             string sql = string.Format("select  top 1 * from MFG_ProductInfo  where   jobNum='{0}'    order by  dateTime desc", dr["Controlcode"].ToString());
                             DataTable dt_new = DataFactory.Database().FindTableBySql(sql);
                             int zZhi = 0;
@@ -5867,22 +5367,17 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                             }
                             #endregion
                             #region
-
-
                             if (dr_在制.Length > 0)
                             {
                                 //if (true)
                                 //{
-
                                 //}
                                 int i_工单数量 = dr_工单号.Length;
-
                                 if (dr_在制[0]["在制数量"].ToString() == "0")
                                 {
                                     do_代制 = 0;
                                     do_代发 = 0;
                                     s_代制数据.Add(do_代制.ToString());
-
                                 }
                                 else if (i_工单数量 == 1)
                                 {
@@ -5893,9 +5388,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                                 {
                                     //if (代发_一次==true)
                                     //{
-
-
-
                                     if (盘数 > i_工单数量)
                                     {
                                         if (k < 盘数)
@@ -5910,7 +5402,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                                                 do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                 s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                             }
-
                                         }
                                         else if (k == 盘数)
                                         {
@@ -5931,7 +5422,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                                                 do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                 s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                             }
-
                                         }
                                         else if (k + 1 == 盘数)
                                         {
@@ -5944,7 +5434,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                                         {
                                             if (nums[i].ToString() == "5")
                                             {
-
                                                 do_代制 = sum - do_代发 - zZhi;
                                                 s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                             }
@@ -5953,7 +5442,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                                                 do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                 s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                             }
-
                                         }
                                         else if (k + 1 > 盘数)
                                         {
@@ -5970,9 +5458,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号='{0}' order by 工序 ", Key
                                 s_代发数据.Add(do_代发.ToString());
                             }
                             #endregion
-
                         }
-
                     }
                     #region
                     else
@@ -5985,7 +5471,6 @@ dateTime>=
 (select top 1 a.登记时间 from PMC_WIP进出登记记录 a left join PMC_WIP生产计划 b on a.生产计划ID=b.生产计划ID where 产品型号='{1}' and 工序='{4}' and a.登记类型='出' order by a.登记时间 desc)  
 ", DateTime.Now.ToShortDateString(), mmDT.Rows[0]["产品型号"].ToString(), gdh, nums[i].ToString(), nums[i - 1].ToString());
                         d_代发 = DataFactory.Database().FindTableBySql(s_代发);
-
                         if (dr_在制.Length > 0)
                         {
                             do_代发 = double.Parse(d_代发.Rows[0][0].ToString());
@@ -6000,15 +5485,11 @@ dateTime>=
                             }
                             do_代制 = double.Parse(do_代制.ToString());
                             do_代发 = double.Parse(do_代发.ToString());
-
-
                             s_代制数据.Add(do_代制.ToString());
                             s_代发数据.Add(do_代发.ToString());
                         }
                     }
-
                     #endregion
-
                     s_设备总数居.Add(nums[i].ToString(), s_设备名称);
                     s_代制总数据.Add(nums[i].ToString(), s_代制数据);
                     s_代发总数据.Add(nums[i].ToString(), s_代发数据);
@@ -6020,7 +5501,6 @@ dateTime>=
             Dictionary<int[], string> intDic = new Dictionary<int[], string>();
             string CWsql = string.Format(@"select * from PMC_WIP生产计划 where 工单号='{0}'", mmDT.Rows[0]["工单号"].ToString());
             DataTable CWdt = DataFactory.Database().FindTableBySql(CWsql);
-
             if (mmDT.Rows[0]["产品类型"].ToString() == "CW" || mmDT.Rows[0]["产品类型"].ToString() == "ZJCW")
             {
                 #region CW代码
@@ -6030,10 +5510,8 @@ dateTime>=
                     Dictionary<int[], Dictionary<string, string>> diAll = new Dictionary<int[], Dictionary<string, string>>();
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                     string sqls1 = string.Format(" select * from Base_量产订单设备GY");
-
                     DataTable dtg = DataFactory.Database().FindTableBySql(sqls1);
                     string sqlZz = "";
-
                     for (int l = 0; l < dtg.Rows.Count; l++)
                     {
                         List<string> s_代制数据 = new List<string>();
@@ -6047,7 +5525,6 @@ dateTime>=
                             {
                                 types = false;
                             }
-
                         }
                         if (types && (dtg.Rows[l]["gx"].ToString() == "4" || dtg.Rows[l]["gx"].ToString() == "5" || dtg.Rows[l]["gx"].ToString() == "50" || dtg.Rows[l]["gx"].ToString() == "10"))
                         {
@@ -6058,8 +5535,6 @@ dateTime>=
                             }
                             if (CWdt.Rows[0]["产品类型"].ToString() == "SWA")
                             {
-
-
                                 if (dtg.Rows[l]["gx"].ToString() == "10")
                                 {
                                     gxs = "5";
@@ -6072,7 +5547,6 @@ dateTime>=
                                     gxs = "4";
                                 }
                             }
-
                             sqlZz = string.Format(@"select -mpsl-(  select  isnull( sum(进出数量),0) from PMC_WIP生产计划 a
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}'   and 工序='{3}' and 工单号='{1}'  and 登记类型='出' 
@@ -6089,7 +5563,6 @@ dateTime>=
                             string dqgx = dtg.Rows[l]["gx"].ToString();
                             string qzgx = "";
                             qzgx = tim.LxBind(dqgx, qzgx, mmDT.Rows[0]["工单号"].ToString());
-
                             sqlZz = string.Format(@"  select isnull( -mpsl- (  select  isnull( sum(进出数量),0) from PMC_WIP生产计划 a
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}'   and 工序='{1}' and 工单号='{2}'  and 登记类型='出' and 设备编号='{3}'
@@ -6099,16 +5572,13 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}' and 登记类型 in ('入','交班') and 工序='{4}' and 工单号='{2}' and 设备编号='{3}'
  ) t ", mmDT.Rows[0]["产品型号"].ToString(), qzgx, gdh, dtg.Rows[l]["sbbh"].ToString(), dqgx);
-
                         }
-
                         DataTable dtZzz = DataFactory.Database().FindTableBySql(sqlZz);//总在制
                         int dzsl = 0;
                         if (DataHelper.IsExistRows(dtZzz))
                         {
                             dzsl = Convert.ToInt32(dtZzz.Rows[0]["sl"]);//待制数量
                         }
-
                         string sqlzzs = string.Format(@"	select isnull(zz,0) zz from OA_PMCSCPG  WHERE  Partnumber='{0}' and Processingnumber='{1}' and Processname='{2}' and Machineplatform='{3}' and   Datework='{4}'", mmDT.Rows[0]["产品型号"].ToString(), gdh, dtg.Rows[l]["gx"].ToString(), dtg.Rows[l]["sbbh"].ToString(), DateTime.Now.ToString("yyyy-MM-dd"));  //找当前设备当前班次当前工序加工单件码是否存在派工单然后取主轴数据即在制数据
                         DataTable dtzzs = DataFactory.Database().FindTableBySql(sqlzzs);
                         int zzsl = 0;//在制数量---主轴数
@@ -6116,7 +5586,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         {
                             zzsl = Convert.ToInt32(dtzzs.Rows[0]["zz"]);
                         }
-
                         //寻找当前有开门关门多少次，依据最后一盘出来的时间领料时间
                         string sqlDF = string.Format(@"select count(*) num from MFG_ProductInfo
   where jobNum =(
@@ -6131,7 +5600,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         {
                             if (true)
                             {
-
                                 dzsl = dzsl - zzsl - dfsl;//得到待制数量
                                 if ((dzsl + zzsl + dfsl) != 0)
                                 {
@@ -6187,13 +5655,9 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                                 stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]), Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dtg.Rows[l]["sbmc"].ToString());//设备名称
                             }
                         }
-
                     }
-
                     #endregion
                 }
-
-
                 int dz5 = 0;
                 int dz20 = 0;
                 int dz30 = 0;
@@ -6207,11 +5671,9 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     stringDic.Add(new int[] { 3, 1 }, mmDT.Rows[0]["产品型号"].ToString());//产品 P/C	
                     string oasql = string.Format(@"select  *  from PMC_旧库存 where itemnum='{0}'", mmDT.Rows[0]["产品型号"].ToString());
                     DataTable oadt = DataFactory.Database().FindTableBySql(oasql);
-                  
                     TimerTasks ks = new TimerTasks();
                     string jkcsql = string.Format(@"  select jlsl from PMC_ProductionGreenLight where SaleNum='{0}'", gdh);
                     DataTable jkcdt = DataFactory.Database().FindTableBySql(jkcsql);
-
                     stringDic.Add(new int[] { 7, 8 }, ks.WIP旧库存(mmDT.Rows[0]["产品型号"].ToString(), gdh).ToString());
                     int xqlTemp = Convert.ToInt32(jkcdt.Rows[0]["jlsl"]) - ks.WIP旧库存(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                     if (xqlTemp < 0)
@@ -6222,14 +5684,10 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     {
                         stringDic.Add(new int[] { 4, 2 }, xqlTemp.ToString());//订单量（个）	
                     }
-                   
                     stringDic.Add(new int[] { 2, 14 }, mmDT.Rows[0]["待出货"] != DBNull.Value ? mmDT.Rows[0]["待出货"].ToString() : "0");//OP04 待发（个）	
-
                     stringDic.Add(new int[] { 86, 0 }, mmDT.Rows[0]["累积出货台账"] != DBNull.Value ? mmDT.Rows[0]["累积出货台账"].ToString() : "0");//OP04 累积出货台账（个）	
-
                     string gxsql = string.Format(@"select (select sum(进出数量) from PMC_WIP进出登记记录 a where (经手人 not like '%孙少凯%' or 经手人 is null) and a.生产计划id=b.生产计划id  and 登记类型='入') sl,* from PMC_WIP生产计划 b where 工单号='{0}' and (工序='4'or 工序='5')  order by 工序 asc", gdh);
                     DataTable gxdt = DataFactory.Database().FindTableBySql(gxsql);
-
                     stringDic.Add(new int[] { 3, 14 }, gxdt.Rows[0]["sl"] != DBNull.Value ? gxdt.Rows[0]["sl"].ToString() : "0");//OP04 累积出货台账（个）	
                     stringDic.Add(new int[] { 4, 5 }, mmDT.Rows[0]["切割棒料"].ToString());
                     stringDic.Add(new int[] { 2, 5 }, mmDT.Rows[0]["耗损率"].ToString());
@@ -6237,7 +5695,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     DataTable sts = DataFactory.Database().FindTableBySql(sqlsss);
                     stringDic.Add(new int[] { 3, 8 }, sts.Rows[0]["每盘数量"].ToString());
                     #endregion
-
                     #region WIP旧库存
                     string hssql = string.Format(@"select isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='4')
 ,0) p4,isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='5')
@@ -6248,7 +5705,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
 ,0) p50 
 	  ", gdh);
                     DataTable hsdts = DataFactory.Database().FindTableBySql(hssql);
-
                     stringDic.Add(new int[] { 7, 1 }, hsdts.Rows[0]["p4"].ToString());
                     stringDic.Add(new int[] { 7, 2 }, hsdts.Rows[0]["p5"].ToString());
                     stringDic.Add(new int[] { 7, 4 }, hsdts.Rows[0]["p20"].ToString());
@@ -6256,7 +5712,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     stringDic.Add(new int[] { 7, 6 }, hsdts.Rows[0]["p40"].ToString());
                     stringDic.Add(new int[] { 7, 7 }, hsdts.Rows[0]["p50"].ToString());
                     #endregion
-
                     #region 库位WIP仓储量 - OP04~51（个）
                     if (s_库位A.ContainsKey("4"))
                     {
@@ -6266,7 +5721,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         {
                             row = "0";
                         }
-
                         stringDic.Add(new int[] { 88, 0 }, row);
                     }
                     else
@@ -6289,7 +5743,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         string row = "0";
                         stringDic.Add(new int[] { 89, 0 }, row);
                     }
-
                     if (s_库位A.ContainsKey("10"))
                     {
                         string row = "";
@@ -6320,8 +5773,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         string row = "0";
                         stringDic.Add(new int[] { 91, 0 }, row);
                     }
-
-
                     if (s_库位A.ContainsKey("30"))
                     {
                         string row = "";
@@ -6337,7 +5788,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         string row = "0";
                         stringDic.Add(new int[] { 92, 0 }, row);
                     }
-
                     if (s_库位A.ContainsKey("40"))
                     {
                         string row = "";
@@ -6379,7 +5829,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         stringDic.Add(new int[] { 29, 1 }, mmDT.Rows[0]["WIP仓储量OP50"].ToString());
                     }
                     #region  上架
-
                     stringDic.Add(new int[] { 14, 1 }, mmDT.Rows[0]["新上架OP05"] != DBNull.Value ? mmDT.Rows[0]["新上架OP05"].ToString() : "0");
                     stringDic.Add(new int[] { 14, 2 }, mmDT.Rows[0]["新上架OP10"] != DBNull.Value ? mmDT.Rows[0]["新上架OP10"].ToString() : "0");
                     stringDic.Add(new int[] { 14, 3 }, mmDT.Rows[0]["新上架OP20"] != DBNull.Value ? mmDT.Rows[0]["新上架OP20"].ToString() : "0");
@@ -6387,7 +5836,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     stringDic.Add(new int[] { 14, 5 }, mmDT.Rows[0]["新上架OP40"] != DBNull.Value ? mmDT.Rows[0]["新上架OP40"].ToString() : "0");
                     stringDic.Add(new int[] { 14, 6 }, mmDT.Rows[0]["新上架OP50"] != DBNull.Value ? mmDT.Rows[0]["新上架OP50"].ToString() : "0");
                     #endregion
-
                     #region 调试
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                     string ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -6405,9 +5853,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     dz20 += Convert.ToInt32(mmDT.Rows[0]["调试OP20"] != DBNull.Value ? mmDT.Rows[0]["调试OP20"].ToString() : "0");
                     dz30 += Convert.ToInt32(mmDT.Rows[0]["调试OP30"] != DBNull.Value ? mmDT.Rows[0]["调试OP30"].ToString() : "0");
                     dz40 += Convert.ToInt32(mmDT.Rows[0]["调试OP40"] != DBNull.Value ? mmDT.Rows[0]["调试OP40"].ToString() : "0");
-
                     #endregion
-
                     #region 可疑
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                     ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -6426,7 +5872,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     dz30 += Convert.ToInt32(mmDT.Rows[0]["可疑OP30"] != DBNull.Value ? mmDT.Rows[0]["可疑OP30"].ToString() : "0");
                     dz40 += Convert.ToInt32(mmDT.Rows[0]["可疑OP40"] != DBNull.Value ? mmDT.Rows[0]["可疑OP40"].ToString() : "0");
                     #endregion
-
                     #region 不合格
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                     ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -6459,24 +5904,19 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     Dictionary<int[], Dictionary<string, string>> diAll = new Dictionary<int[], Dictionary<string, string>>();
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                     string sqls1 = string.Format(" select * from Base_量产订单设备GY");
-
                     DataTable dtg = DataFactory.Database().FindTableBySql(sqls1);
                     string sqlZz = "";
-
                     for (int l = 0; l < dtg.Rows.Count; l++)
                     {
                         List<string> s_代制数据 = new List<string>();
                         List<string> s_代发数据 = new List<string>();
                         List<string> s_在制数量 = new List<string>();
                         List<string> s_设备名称 = new List<string>();
-                      
                         if (CWdt.Rows[0]["产品类型"].ToString() == "SWA")
                         {
                             if (dtg.Rows[l]["gx"].ToString() == "50")
                             {
-                                
                             }
-
                         }
                         if (dtg.Rows[l]["gx"].ToString() == "4" || dtg.Rows[l]["gx"].ToString() == "5" || dtg.Rows[l]["gx"].ToString() == "70" || dtg.Rows[l]["gx"].ToString() == "10")
                         {
@@ -6493,7 +5933,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             {
                                 gxs = "5";
                             }
-
                             sqlZz = string.Format(@"select -mpsl-(  select  isnull( sum(进出数量),0) from PMC_WIP生产计划 a
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}'   and 工序='{3}' and 工单号='{1}'  and 登记类型='出' 
@@ -6510,7 +5949,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             string dqgx = dtg.Rows[l]["gx"].ToString();
                             string qzgx = "";
                             qzgx = tim.LxBind(dqgx, qzgx, mmDT.Rows[0]["工单号"].ToString());
-
                             sqlZz = string.Format(@"  select isnull( -mpsl- (  select  isnull( sum(进出数量),0) from PMC_WIP生产计划 a
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}'   and 工序='{1}' and 工单号='{2}'  and 登记类型='出' and 设备编号='{3}'
@@ -6520,16 +5958,13 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}' and 登记类型 in ('入','交班') and 工序='{4}' and 工单号='{2}' and 设备编号='{3}'
  ) t ", mmDT.Rows[0]["产品型号"].ToString(), qzgx, gdh, dtg.Rows[l]["sbbh"].ToString(), dqgx);
-
                         }
-
                         DataTable dtZzz = DataFactory.Database().FindTableBySql(sqlZz);//总在制
                         int dzsl = 0;
                         if (DataHelper.IsExistRows(dtZzz))
                         {
                             dzsl = Convert.ToInt32(dtZzz.Rows[0]["sl"]);//待制数量
                         }
-
                         string sqlzzs = string.Format(@"	select isnull(zz,0) zz from OA_PMCSCPG  WHERE  Partnumber='{0}' and Processingnumber='{1}' and Processname='{2}' and Machineplatform='{3}' and   Datework='{4}'", mmDT.Rows[0]["产品型号"].ToString(), gdh, dtg.Rows[l]["gx"].ToString(), dtg.Rows[l]["sbbh"].ToString(), DateTime.Now.ToString("yyyy-MM-dd"));  //找当前设备当前班次当前工序加工单件码是否存在派工单然后取主轴数据即在制数据
                         DataTable dtzzs = DataFactory.Database().FindTableBySql(sqlzzs);
                         int zzsl = 0;//在制数量---主轴数
@@ -6537,7 +5972,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         {
                             zzsl = Convert.ToInt32(dtzzs.Rows[0]["zz"]);
                         }
-
                         //寻找当前有开门关门多少次，依据最后一盘出来的时间领料时间
                         string sqlDF = string.Format(@"select count(*) num from MFG_ProductInfo
   where jobNum =(
@@ -6548,38 +5982,33 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         int dfsl = 0;
                         DataTable dtdf = DataFactory.Database().FindTableBySql(sqlDF);
                         dfsl = Convert.ToInt32(dtdf.Rows[0]["num"]);//待发数量
-
                         dzsl = dzsl - zzsl - dfsl;//得到待制数量
-
-                        //if (dtg.Rows[l]["gx"].ToString() != "5")
-                        //{
-                            //if ((dzsl + zzsl + dfsl) != 0)
-                            //{
-                            //    stringDic.Add(new int[] { 9, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "OP" + dtg.Rows[l]["gx"].ToString());//工序
-                            //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]), Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dtg.Rows[l]["sbmc"].ToString());//设备名称
-                            //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 1, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dzsl.ToString());//待制
-                            //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 2, +Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, zzsl.ToString());//在制
-                            //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 3, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dfsl.ToString());//待发
-                            //}
-                            //else
-                            //{
-                                stringDic.Add(new int[] { 9, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "OP" + dtg.Rows[l]["gx"].ToString());//工序
-                                stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]), Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dtg.Rows[l]["sbmc"].ToString());//设备名称
-                                stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 1, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "0");//待制
-                                stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 2, +Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "0");//在制
-                                stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 3, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "0");//待发
-                            //}
-                        //}
-                        //else
-                        //{
-                        //    stringDic.Add(new int[] { 9, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "OP" + dtg.Rows[l]["gx"].ToString());//工序
-                        //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]), Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dtg.Rows[l]["sbmc"].ToString());//设备名称
-                        //}
-
+                                                  //if (dtg.Rows[l]["gx"].ToString() != "5")
+                                                  //{
+                                                  //if ((dzsl + zzsl + dfsl) != 0)
+                                                  //{
+                                                  //    stringDic.Add(new int[] { 9, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "OP" + dtg.Rows[l]["gx"].ToString());//工序
+                                                  //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]), Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dtg.Rows[l]["sbmc"].ToString());//设备名称
+                                                  //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 1, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dzsl.ToString());//待制
+                                                  //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 2, +Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, zzsl.ToString());//在制
+                                                  //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 3, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dfsl.ToString());//待发
+                                                  //}
+                                                  //else
+                                                  //{
+                        stringDic.Add(new int[] { 9, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "OP" + dtg.Rows[l]["gx"].ToString());//工序
+                        stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]), Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dtg.Rows[l]["sbmc"].ToString());//设备名称
+                        stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 1, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "0");//待制
+                        stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 2, +Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "0");//在制
+                        stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]) + 3, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "0");//待发
+                                                                                                                                       //}
+                                                                                                                                       //}
+                                                                                                                                       //else
+                                                                                                                                       //{
+                                                                                                                                       //    stringDic.Add(new int[] { 9, Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, "OP" + dtg.Rows[l]["gx"].ToString());//工序
+                                                                                                                                       //    stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[l]["Yzb"]), Convert.ToInt32(dtg.Rows[l]["Xzb"]) }, dtg.Rows[l]["sbmc"].ToString());//设备名称
+                                                                                                                                       //}
                         #endregion
                     }
-
-
                     int dz5 = 0;
                     int dz10 = 0;
                     int dz20 = 0;
@@ -6619,14 +6048,10 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         {
                             stringDic.Add(new int[] { 4, 2 }, xqlTemp.ToString());//订单量（个）	
                         }
-                       
                         stringDic.Add(new int[] { 2, 14 }, mmDT.Rows[0]["待出货"] != DBNull.Value ? mmDT.Rows[0]["待出货"].ToString() : "0");//OP04 待发（个）	
-
                         stringDic.Add(new int[] { 86, 0 }, mmDT.Rows[0]["累积出货台账"] != DBNull.Value ? mmDT.Rows[0]["累积出货台账"].ToString() : "0");//OP04 累积出货台账（个）	
-
                         string gxsql = string.Format(@"select (select sum(进出数量) from PMC_WIP进出登记记录 a where (经手人 not like '%孙少凯%' or 经手人 is null) and a.生产计划id=b.生产计划id  and 登记类型='入') sl,* from PMC_WIP生产计划 b where 工单号='{0}' and (工序='4'or 工序='5')  order by 工序 asc", gdh);
                         DataTable gxdt = DataFactory.Database().FindTableBySql(gxsql);
-
                         stringDic.Add(new int[] { 3, 15 }, gxdt.Rows[0]["sl"] != DBNull.Value ? gxdt.Rows[0]["sl"].ToString() : "0");//OP04 累积出货台账（个）	
                         stringDic.Add(new int[] { 4, 5 }, mmDT.Rows[0]["切割棒料"].ToString());
                         stringDic.Add(new int[] { 2, 5 }, mmDT.Rows[0]["耗损率"].ToString());
@@ -6634,7 +6059,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         DataTable sts = DataFactory.Database().FindTableBySql(sqlsss);
                         stringDic.Add(new int[] { 3, 8 }, sts.Rows[0]["每盘数量"].ToString());
                         #endregion
-
                         #region WIP旧库存
                         string hssql = string.Format(@"select isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='4')
 ,0) p4,isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='5')
@@ -6647,7 +6071,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
 ,0) p60 
 	  ", gdh);
                         DataTable hsdts = DataFactory.Database().FindTableBySql(hssql);
-
                         stringDic.Add(new int[] { 7, 1 }, hsdts.Rows[0]["p4"].ToString());
                         stringDic.Add(new int[] { 7, 2 }, hsdts.Rows[0]["p5"].ToString());
                         stringDic.Add(new int[] { 7, 3 }, hsdts.Rows[0]["p10"].ToString());
@@ -6657,7 +6080,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         stringDic.Add(new int[] { 7, 7 }, hsdts.Rows[0]["p50"].ToString());
                         stringDic.Add(new int[] { 7, 8 }, hsdts.Rows[0]["p60"].ToString());
                         #endregion
-
                         #region 库位WIP仓储量 - OP04~51（个）
                         if (s_库位A.ContainsKey("4"))
                         {
@@ -6667,7 +6089,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             {
                                 row = "0";
                             }
-
                             stringDic.Add(new int[] { 88, 0 }, row);
                         }
                         else
@@ -6690,7 +6111,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             string row = "0";
                             stringDic.Add(new int[] { 89, 0 }, row);
                         }
-
                         if (s_库位A.ContainsKey("10"))
                         {
                             string row = "";
@@ -6721,8 +6141,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             string row = "0";
                             stringDic.Add(new int[] { 91, 0 }, row);
                         }
-
-
                         if (s_库位A.ContainsKey("30"))
                         {
                             string row = "";
@@ -6738,7 +6156,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             string row = "0";
                             stringDic.Add(new int[] { 92, 0 }, row);
                         }
-
                         if (s_库位A.ContainsKey("40"))
                         {
                             string row = "";
@@ -6774,7 +6191,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         stringDic.Add(new int[] { 95, 0 }, mmDT.Rows[0]["WIP仓储量OP60"].ToString());
                         stringDic.Add(new int[] { 30, 1 }, mmDT.Rows[0]["WIP仓储量OP70"].ToString());
                         #region  上架
-
                         stringDic.Add(new int[] { 14, 1 }, mmDT.Rows[0]["新上架OP05"] != DBNull.Value ? mmDT.Rows[0]["新上架OP05"].ToString() : "0");
                         stringDic.Add(new int[] { 14, 2 }, mmDT.Rows[0]["新上架OP10"] != DBNull.Value ? mmDT.Rows[0]["新上架OP10"].ToString() : "0");
                         stringDic.Add(new int[] { 14, 3 }, mmDT.Rows[0]["新上架OP20"] != DBNull.Value ? mmDT.Rows[0]["新上架OP20"].ToString() : "0");
@@ -6784,7 +6200,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         stringDic.Add(new int[] { 14, 7 }, mmDT.Rows[0]["新上架OP60"] != DBNull.Value ? mmDT.Rows[0]["新上架OP60"].ToString() : "0");
                         stringDic.Add(new int[] { 14, 8 }, mmDT.Rows[0]["新上架OP70"] != DBNull.Value ? mmDT.Rows[0]["新上架OP70"].ToString() : "0");
                         #endregion
-
                         #region 调试
                         SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                         string ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -6806,9 +6221,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         dz50 += Convert.ToInt32(mmDT.Rows[0]["调试OP50"] != DBNull.Value ? mmDT.Rows[0]["调试OP50"].ToString() : "0");
                         dz60 += Convert.ToInt32(mmDT.Rows[0]["调试OP60"] != DBNull.Value ? mmDT.Rows[0]["调试OP60"].ToString() : "0");
                         dz70 += Convert.ToInt32(mmDT.Rows[0]["调试OP70"] != DBNull.Value ? mmDT.Rows[0]["调试OP70"].ToString() : "0");
-
                         #endregion
-
                         #region 可疑
                         SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                         ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -6831,7 +6244,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         dz60 += Convert.ToInt32(mmDT.Rows[0]["可疑OP60"] != DBNull.Value ? mmDT.Rows[0]["可疑OP60"].ToString() : "0");
                         dz70 += Convert.ToInt32(mmDT.Rows[0]["可疑OP70"] != DBNull.Value ? mmDT.Rows[0]["可疑OP70"].ToString() : "0");
                         #endregion
-
                         #region 不合格
                         SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                         ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -6859,7 +6271,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     #endregion
                 }
             }
-
             if (b_是否有值 == true)
             {
                 #region 下载
@@ -6893,15 +6304,12 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         FileInfo fi = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\SWA产线核数报告.xls");
                         fi.CopyTo(fileNewPath, true);
                     }
-
                     string dcsql = string.Format(@"--因上下岗刚刚绑定工单，缺少很多数据，数据稳定后，后期要更改开始时间和结束时间为上下岗的第一次开始时间和最后一次的结束时间
 select 工单号,产品型号 ,设备编号,devicedesc as 设备名称,DevicebadNumber as 工序,sl as 总产量,bhgsl as 不合格数量,良品率=Round((1.00-cast(bhgsl as decimal(15,2))/cast(sl as decimal(15,2)))*100.00,2) ,开始时间,结束时间
 结束时间,负荷时间,理论节拍,停机时间,稼动时间=负荷时间-停机时间-负荷时间/480*10-负荷时间/1440*10,净稼动率=case when 负荷时间<>0  and (负荷时间-停机时间-负荷时间/480*10-负荷时间/1440*10) <> 0 then 理论节拍*sl/(负荷时间-停机时间-负荷时间/480*10-负荷时间/1440*10)*100 else 0 end,
 时间稼动率=(1-case when 负荷时间<>0 and (负荷时间-停机时间-负荷时间/480*10-负荷时间/1440*10) <> 0  then 停机时间/(负荷时间-停机时间-负荷时间/480*10-负荷时间/1440*10) else 0 end)*100
 from (
-
 select 设备编号,devicedesc,DevicebadNumber,sl=sl+sum(isnull(d.登记数量,0)),bhgsl=sum(isnull(d.登记数量,0)),工单号,产品型号,开始时间,结束时间,负荷时间=datediff(minute, 开始时间,结束时间),理论节拍=(Select top 1 scsj from 获取理论加工时间(产品型号,设备编号)),停机时间=(Select top 1 A from dbo.获取规定时间内的停机时间(开始时间,结束时间,设备编号)) from (
-
 select distinct 设备编号,c.devicedesc,a.生产计划ID,cast(c.DevicebadNumber as int) DevicebadNumber,(sum(isnull(进出数量,0))) as sl,b.工单号,b.产品型号,
 开始时间=(select top 1 登记时间 from PMC_WIP进出登记记录 q left join PMC_WIP生产计划 w  on q.生产计划ID = w.生产计划ID  where q.设备编号=a.设备编号 and w.工单号=b.工单号 order by 登记时间)
 ,结束时间=(select top 1 登记时间 from PMC_WIP进出登记记录 q left join PMC_WIP生产计划 w  on q.生产计划ID = w.生产计划ID  where q.设备编号=a.设备编号 and w.工单号=b.工单号 order by 登记时间 desc) 
@@ -6911,16 +6319,12 @@ left join [10.2.50.27].myoa.dbo.T_Me_Device c on a.设备编号=c.sbbh
 left join 物料_问题物料登记记录 d on d.设备名称=a.设备编号 and d.生产计划ID=b.生产计划ID
 where b.工单号='{0}' and a.登记类型 in ('入','交班') and 工序 not in (4,5,50)
 group by 设备编号,c.devicedesc,c.DevicebadNumber,a.生产计划ID,b.工单号,b.产品型号
-
 ) m 
 left join 物料_问题物料登记记录 d on d.设备名称=设备编号 and d.生产计划ID=m.生产计划ID
 group by 设备编号,devicedesc,DevicebadNumber,sl,工单号,产品型号,开始时间,结束时间
-
-
 ) k
 order by DevicebadNumber
 ", gdh);
-
                     DataTable stds = DataFactory.Database().FindTableBySql(dcsql);
                     Dictionary<int[], string> sk = new Dictionary<int[], string>();
                     if (stds.Rows.Count > 0)
@@ -6928,31 +6332,24 @@ order by DevicebadNumber
                         //速度稼动率
                         string tsqld = string.Format(@"select * from PMC_WIP生产计划 where  工单号='{0}' and 工序 in (40,50)", gdh);
                         DataTable gdft = DataFactory.Database().FindTableBySql(tsqld);
-
                         for (int i = 0; i < stds.Rows.Count; i++)
                         {
-
                             double a1 = 0;
                             double a2 = 0;
                             double a3 = 0;
                             if (stds.Rows[i]["净稼动率"].ToString() != "")
                             {
                                 a1 = Math.Round(Convert.ToDouble(stds.Rows[i]["净稼动率"]));
-
                             }
                             if (stds.Rows[i]["时间稼动率"].ToString() != "")
                             {
                                 a2 = Math.Round(Convert.ToDouble(stds.Rows[i]["时间稼动率"]));
-
                             }
                             if (stds.Rows[i]["良品率"].ToString() != "")
                             {
                                 a3 = Math.Round(Convert.ToDouble(stds.Rows[i]["良品率"]));
-
                             }
                             stringDic.Add(new int[] { 24 + i, 12 }, stds.Rows[i]["设备名称"].ToString());
-
-
                             //统计料盘出入库时间-设备异常时间=最终时间
                             string sdsql = string.Format(@"select  isnull( sum( datediff(SECOND,cksj,登记时间)),0)/ 60.00 -isnull(sum( datediff(SECOND,暂停,开始)),0)/60.00
  -(   select 
@@ -6973,8 +6370,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
  and (登记时间 between '{0}' and  '{1} 16:30:00') 
  and 设备编号 =(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  where devicedesc= '{2}')  ) fg  
 ", Convert.ToDateTime(gdft.Rows[0]["计划日期"]).ToString("yyyy-MM-dd HH:mm:ss"), DateTime.Now.ToString("yyyy-MM-dd"), stds.Rows[i]["设备名称"].ToString(), gdh, stds.Rows[i]["产品型号"].ToString(), stds.Rows[i]["工序"].ToString());
-
-
                             DataTable jdlst = DataFactory.Database().FindTableBySql(sdsql);
                             double XMd = Convert.ToDouble(jdlst.Rows[0]["A"]) / Convert.ToDouble(gdft.Rows[0]["工单总量"]);
                             double XFR = 0;
@@ -6995,7 +6390,6 @@ left join [10.2.50.27].MYOA.dbo.T_Me_Device b on m.device=b.device
  where  m.mecode='{0}'  and m.menum='{1}' and b.devicedesc='{2}' and m.marks='1'	order by m.ID DESC))
 ,0) as float) as edcl", stds.Rows[i]["产品型号"].ToString(), stds.Rows[i]["工序"].ToString(), stds.Rows[i]["设备名称"].ToString());
                                 DataTable dtEDBC = DataFactory.Database().FindTableBySql(sqlEDBC);
-
                                 if (dtEDBC.Rows[0]["edcl"].ToString() == "0")
                                 {
                                     bccn = 0;
@@ -7009,7 +6403,6 @@ left join [10.2.50.27].MYOA.dbo.T_Me_Device b on m.device=b.device
                             {
                                 XFR = 480.00 / bccn;
                             }
-
                             if (XFR == 0 || XMd == 0)
                             {
                                 stringDic.Add(new int[] { 24 + i, 14 }, "N/A");
@@ -7031,8 +6424,6 @@ left join [10.2.50.27].MYOA.dbo.T_Me_Device b on m.device=b.device
                                 sumdf = a1 * a2 * a3;
                             }
                             stringDic.Add(new int[] { 24 + i, 18 }, Convert.ToInt32(sumdf / 100).ToString());
-
-
                             #region 第二页
                             DataTable a1dt = new DataTable();
                             a1dt.Columns.Add("ID", Type.GetType("System.Int32"));
@@ -7053,10 +6444,8 @@ left join [10.2.50.27].MYOA.dbo.T_Me_Device b on m.device=b.device
                                 string cssql = string.Format(@"  select 料盘号 ,登记类型,进出数量,开始,暂停,登记时间,(select top 1 devicedesc from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  where sbbh= 设备编号) 设备名称,经手人  from PMC_WIP进出登记记录 where 料盘号 like '%{0}%' and 设备编号='{1}'
   and 料盘号='{2}'  order by 登记类型,登记时间 asc", gdh, all.Rows[o]["设备编号"].ToString(), all.Rows[o]["料盘号"].ToString());
                                 DataTable dtr = DataFactory.Database().FindTableBySql(cssql);
-
                                 string 登记时间 = "";
                                 string 结束时间 = "";
-
                                 if (dtr.Rows.Count > 1)
                                 {
                                     for (int s = 0; s < dtr.Rows.Count; s++)
@@ -7068,9 +6457,7 @@ left join [10.2.50.27].MYOA.dbo.T_Me_Device b on m.device=b.device
                                                 if (dtr.Rows[s - 1]["登记类型"].ToString() == "出")
                                                 {
                                                     登记时间 = dtr.Rows[s - 1]["登记时间"].ToString();
-
                                                     结束时间 = dtr.Rows[s]["登记时间"].ToString();
-
                                                     double tnums = ExecDateMinuteDiff(Convert.ToDateTime(登记时间), Convert.ToDateTime(结束时间));
                                                     a1dt.Rows.Add(new object[] { null, dtr.Rows[s]["设备名称"].ToString(), dtr.Rows[s]["料盘号"].ToString(), dtr.Rows[s]["进出数量"].ToString(), Convert.ToDateTime(登记时间).ToString("yyyy-MM-dd HH:mm:ss"), Convert.ToDateTime(结束时间).ToString("yyyy-MM-dd HH:mm:ss"), tnums.ToString(), dtr.Rows[s]["经手人"].ToString() });
                                                 }
@@ -7088,21 +6475,18 @@ left join [10.2.50.27].MYOA.dbo.T_Me_Device b on m.device=b.device
                                             }
                                             if (dtr.Rows[s]["登记类型"].ToString() == "入")
                                             {
-
                                                 if (dtr.Rows[s - 1]["登记类型"].ToString() == "出")
                                                 {
                                                     登记时间 = dtr.Rows[s - 1]["登记时间"].ToString();
                                                 }
                                                 else
                                                 {
-
                                                     登记时间 = dtr.Rows[s - 1]["开始"].ToString();
                                                     if (dtr.Rows[s - 1]["开始"].ToString() == "")
                                                     {
                                                         登记时间 = dtr.Rows[s - 1]["登记时间"].ToString();
                                                     }
                                                 }
-
                                                 结束时间 = dtr.Rows[s]["登记时间"].ToString();
                                                 if (登记时间 == "")
                                                 {
@@ -7111,7 +6495,6 @@ left join [10.2.50.27].MYOA.dbo.T_Me_Device b on m.device=b.device
                                                 double tnums = ExecDateMinuteDiff(Convert.ToDateTime(登记时间), Convert.ToDateTime(结束时间));
                                                 a1dt.Rows.Add(new object[] { null, dtr.Rows[s]["设备名称"].ToString(), dtr.Rows[s]["料盘号"].ToString(), dtr.Rows[s]["进出数量"].ToString(), Convert.ToDateTime(登记时间).ToString("yyyy-MM-dd HH:mm:ss"), Convert.ToDateTime(结束时间).ToString("yyyy-MM-dd HH:mm:ss"), tnums.ToString(), dtr.Rows[s]["经手人"].ToString() });
                                             }
-
                                         }
                                     }
                                 }
@@ -7129,12 +6512,10 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                             dv.Sort = "lasttime";
                             if (i == 0)
                             {
-
                                 for (int k = 0; k < a1dt.Rows.Count; k++)
                                 {
                                     sk.Add(new int[] { 0, 0 }, stds.Rows[i]["设备名称"].ToString());
                                     sk.Add(new int[] { 2 + k, 0 }, "(" + dv[k]["xm"].ToString().Split('*')[2] + ")" + dv[k]["经手人"].ToString());
-
                                     string jcsql = string.Format(@"select isnull(sum(进出数量),0) sl  from PMC_WIP进出登记记录 where 登记类型 in('入','交班') and 登记时间>='{0}' and 登记时间<='{1}' and 经手人='{2}' and 设备编号=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  where devicedesc= '{3}') and 料盘号 like'%{4}%' ", dv[k]["lasttime"].ToString(), dv[k]["stoptime"].ToString(), dv[k]["xm"].ToString(), stds.Rows[i]["设备名称"].ToString(), gdh);
                                     DataTable sdt = DataFactory.Database().FindTableBySql(jcsql);
                                     sk.Add(new int[] { 2 + k, 1 }, dv[k]["进出数量"].ToString());
@@ -7152,7 +6533,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                 sk.Add(new int[] { 127, 0 }, gdh);
                                 sk.Add(new int[] { 127, 2 }, bccn.ToString());
                                 sk.Add(new int[] { 127, 3 }, gdft.Rows[0]["工单总量"].ToString());
-
                             }
                             if (i == 1)
                             {
@@ -7177,7 +6557,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                 sk.Add(new int[] { 127, 6 }, gdh);
                                 sk.Add(new int[] { 127, 8 }, bccn.ToString());
                                 sk.Add(new int[] { 127, 9 }, gdft.Rows[0]["工单总量"].ToString());
-
                             }
                             if (i == 2)
                             {
@@ -7202,7 +6581,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                 sk.Add(new int[] { 127, 12 }, gdh);
                                 sk.Add(new int[] { 127, 14 }, bccn.ToString());
                                 sk.Add(new int[] { 127, 15 }, gdft.Rows[0]["工单总量"].ToString());
-
                             }
                             if (i == 3)
                             {
@@ -7227,7 +6605,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                 sk.Add(new int[] { 127, 18 }, gdh);
                                 sk.Add(new int[] { 127, 20 }, bccn.ToString());
                                 sk.Add(new int[] { 127, 21 }, gdft.Rows[0]["工单总量"].ToString());
-
                             }
                             if (i == 4)
                             {
@@ -7252,7 +6629,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                 sk.Add(new int[] { 127, 24 }, gdh);
                                 sk.Add(new int[] { 127, 26 }, bccn.ToString());
                                 sk.Add(new int[] { 127, 27 }, gdft.Rows[0]["工单总量"].ToString());
-
                             }
                             if (i == 5)
                             {
@@ -7277,9 +6653,7 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                 sk.Add(new int[] { 127, 30 }, gdh);
                                 sk.Add(new int[] { 127, 32 }, bccn.ToString());
                                 sk.Add(new int[] { 127, 33 }, gdft.Rows[0]["工单总量"].ToString());
-
                             }
-
                             #endregion
                         }
                     }
@@ -7303,10 +6677,8 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                 stringDic.Add(new int[] { 45 + i, 2 }, jgddt.Rows[i]["QtyRequired"].ToString());
                                 stringDic.Add(new int[] { 45 + i, 3 }, jgddt.Rows[i]["QtyIssued"].ToString());
                             }
-
                         }
                     }
-
                     string gdjsql = string.Format(@" delete from PMC_HJGDJSBG where cpjm='{0}'   insert into PMC_HJGDJSBG values('{0}','{1}','{2}')", mmDT.Rows[0]["产品型号"].ToString(), fileNewPath, DateTime.Now.ToString());
                     DataFactory.Database().FindTableBySql(gdjsql);
                     //string fileNewPath = ""; //文件拷贝的目标路径
@@ -7318,11 +6690,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                     TimerTasks ti = new TimerTasks();
                     Dictionary<int[], string> qds = ti.OA_GDJSBGBind(mmDT.Rows[0]["产品型号"].ToString(), gdh);
                     DeriveExcel.DataToExcelAutoSheet(fileNewPath, "Sheet3", qds, null);
-
-
-
-
-
                     OfficeConverter oc = new OfficeConverter();
                     oc.ExcelConverterToPdf(fileNewPath, pdfPath);
                     string fgs = string.Format(@" delete from PMC_GDHJBG where jgd='{2}'      insert into PMC_GDHJBG(id,jm,jgd,qgdexcel) values('{0}','{1}','{2}','{3}')", Guid.NewGuid().ToString(), mmDT.Rows[0]["产品型号"].ToString(), gdh, fileNewPath);
@@ -7331,28 +6698,22 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                     string sqlsd = string.Format(@" delete from PMCPDF where gdh='{0}' insert into PMCPDF values('{0}','{1}','{2}')", gdh,
                         html.Replace("'", "*"), DateTime.Now.ToString());
                     DataFactory.Database().FindTableBySql(sqlsd);
-
                     路径1 = fileNewPath;
-
-
-
                     //return File(fs, "application/vnd.ms-excel", Url.Encode(name + ".xls"));
                 }
-                catch (Exception )
+                catch (Exception)
                 {
                     throw;
                 }
                 #endregion
             }
-
             List<string> attement = new List<string>();
             if (路径1 != "")
             {
                 attement.Add(路径1);
             }
-            HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "Liufu.Pan@herm-archer.com"}, null, null, attement, "发起结单报告（" + gdh + "）", "查看附件");
+            HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "Liufu.Pan@herm-archer.com" }, null, null, attement, "发起结单报告（" + gdh + "）", "查看附件");
         }
-
         public bool DownloadCSZY(string number)
         {
             Dictionary<int[], string> intDic = new Dictionary<int[], string>();
@@ -7362,7 +6723,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
             TimerTasks mmtk = new TimerTasks();
             string mmSQL = mmtk.SqlmmDt(number);
             #endregion
-
             DataTable mmDT = DataFactory.Database().FindTableBySql(mmSQL);
             if (mmDT.Rows.Count <= 0)
             {
@@ -7370,13 +6730,10 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
             }
             int sum = 500;
             #region  代制待发数据处理旧
-
             Dictionary<string, List<string>> s_代制总数据 = new Dictionary<string, List<string>>();
             Dictionary<string, List<string>> s_代发总数据 = new Dictionary<string, List<string>>();
             Dictionary<string, List<string>> s_在制总数据 = new Dictionary<string, List<string>>();
-
             Dictionary<string, List<string>> s_设备总数居 = new Dictionary<string, List<string>>();
-
             DataTable dt_当前班次工单号 = fun_today();
             Dictionary<string, string> s_库位A = new Dictionary<string, string>();
             Dictionary<string, string> s_上架 = new Dictionary<string, string>();
@@ -7401,8 +6758,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                         s_库位A.Add(dr["工序"].ToString(), sxss.ToString());
                         s_上架.Add(dr["工序"].ToString(), dr["生产库位结存"].ToString());
                     }
-
-
                     if (dr["工序"].ToString() == "50")
                     {
                         if (dr["入库汇总"].ToString() != "")
@@ -7411,7 +6766,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                             {
                                 dr["出库汇总"] = "0";
                             }
-
                             int xx = System.Math.Abs(int.Parse(dr["出库汇总"].ToString()));
                             s_51 = xx.ToString();
                         }
@@ -7421,26 +6775,20 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                         }
                     }
                 }
-
-
                 string[] nums = { "4", "5", "10", "20", "30", "40", "50" };
                 //string[] nums = { "10", "20", "30"};
                 double s_所有数量 = 0;
-
                 for (int i = 1; i < nums.Length; i++)
                 {
                     string sqlWhere = "";
-
                     sqlWhere += string.Format("工序='{0}'", nums[i].ToString());
                     DataRow[] dr_在制 = dt_在制.Select(sqlWhere);
                     if (dr_在制.Length > 0)
                     {
                         s_所有数量 = double.Parse(dr_在制[0]["在制数量"].ToString());
                     }
-
                     double do_代制 = 0;
                     double do_代发 = 0;
-
                     DataTable d_代发 = new DataTable();
                     double t_差 = 0;
                     List<string> s_代制数据 = new List<string>();
@@ -7449,7 +6797,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                     List<string> s_设备名称 = new List<string>();
                     DataRow[] dr_工单号 = dt_当前班次工单号.Select(string.Format("Processingnumber='{0}' and Processname='{1}' ", number, nums[i]));
                     double 盘数 = fun_整(s_所有数量 / Convert.ToInt32(mmDT.Rows[0]["每盘数量"]));
-
                     string qsl = string.Format(@"select 每盘数量 from PMC_WIP生产计划 where 工单号='{0}' and 产品型号='{1}'  and 工序='4'", number, mmDT.Rows[0]["产品型号"].ToString());
                     DataTable tdt = DataFactory.Database().FindTableBySql(qsl);
                     if (tdt.Rows.Count > 0)
@@ -7470,9 +6817,7 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                             ", DateTime.Now.ToShortDateString(), mmDT.Rows[0]["产品型号"].ToString(), number, nums[i].ToString(), nums[i - 1].ToString(), dr["id"].ToString());
                             d_代发 = DataFactory.Database().FindTableBySql(s_代发);
                             do_代发 = double.Parse(d_代发.Rows[0][0].ToString());
-
                             #region 在制数量判断
-
                             string sql = string.Format("select  top 1 * from MFG_ProductInfo  where   jobNum='{0}'    order by  dateTime desc", dr["Controlcode"].ToString());
                             DataTable dt_new = DataFactory.Database().FindTableBySql(sql);
                             int zZhi = 0;
@@ -7503,22 +6848,17 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                             }
                             #endregion
                             #region
-
-
                             if (dr_在制.Length > 0)
                             {
                                 //if (true)
                                 //{
-
                                 //}
                                 int i_工单数量 = dr_工单号.Length;
-
                                 if (dr_在制[0]["在制数量"].ToString() == "0")
                                 {
                                     do_代制 = 0;
                                     do_代发 = 0;
                                     s_代制数据.Add(do_代制.ToString());
-
                                 }
                                 else if (i_工单数量 == 1)
                                 {
@@ -7529,9 +6869,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                 {
                                     //if (代发_一次==true)
                                     //{
-
-
-
                                     if (盘数 > i_工单数量)
                                     {
                                         if (k < 盘数)
@@ -7546,7 +6883,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                                 do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                 s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                             }
-
                                         }
                                         else if (k == 盘数)
                                         {
@@ -7567,7 +6903,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                                 do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                 s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                             }
-
                                         }
                                         else if (k + 1 == 盘数)
                                         {
@@ -7580,7 +6915,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                         {
                                             if (nums[i].ToString() == "5")
                                             {
-
                                                 do_代制 = sum - do_代发 - zZhi;
                                                 s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                             }
@@ -7589,7 +6923,6 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                                 do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                 s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                             }
-
                                         }
                                         else if (k + 1 > 盘数)
                                         {
@@ -7606,9 +6939,7 @@ and worker=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  wher
                                 s_代发数据.Add(do_代发.ToString());
                             }
                             #endregion
-
                         }
-
                     }
                     #region
                     else
@@ -7621,7 +6952,6 @@ dateTime>=
 (select top 1 a.登记时间 from PMC_WIP进出登记记录 a left join PMC_WIP生产计划 b on a.生产计划ID=b.生产计划ID where 产品型号='{1}' and 工序='{4}' and a.登记类型='出' order by a.登记时间 desc)  
 ", DateTime.Now.ToShortDateString(), mmDT.Rows[0]["产品型号"].ToString(), number, nums[i].ToString(), nums[i - 1].ToString());
                         d_代发 = DataFactory.Database().FindTableBySql(s_代发);
-
                         if (dr_在制.Length > 0)
                         {
                             do_代发 = double.Parse(d_代发.Rows[0][0].ToString());
@@ -7636,15 +6966,11 @@ dateTime>=
                             }
                             do_代制 = double.Parse(do_代制.ToString());
                             do_代发 = double.Parse(do_代发.ToString());
-
-
                             s_代制数据.Add(do_代制.ToString());
                             s_代发数据.Add(do_代发.ToString());
                         }
                     }
-
                     #endregion
-
                     s_设备总数居.Add(nums[i].ToString(), s_设备名称);
                     s_代制总数据.Add(nums[i].ToString(), s_代制数据);
                     s_代发总数据.Add(nums[i].ToString(), s_代发数据);
@@ -7656,7 +6982,6 @@ dateTime>=
             Dictionary<int[], Dictionary<string, string>> diAll = new Dictionary<int[], Dictionary<string, string>>();
             SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
             string sqls1 = string.Format(" select * from Base_量产订单设备GY", number);
-
             DataTable dtg = DataFactory.Database().FindTableBySql(sqls1);
             string sqlZz = "";
             string CWsql = string.Format(@"select * from PMC_WIP生产计划 where 工单号='{0}'", mmDT.Rows[0]["工单号"].ToString());
@@ -7674,7 +6999,6 @@ dateTime>=
                     {
                         types = false;
                     }
-
                 }
                 if (types && (dtg.Rows[u]["gx"].ToString() == "4" || dtg.Rows[u]["gx"].ToString() == "5" || dtg.Rows[u]["gx"].ToString() == "50" || dtg.Rows[u]["gx"].ToString() == "10"))
                 {
@@ -7685,8 +7009,6 @@ dateTime>=
                     }
                     if (CWdt.Rows[0]["产品类型"].ToString() == "SWA")
                     {
-
-
                         if (dtg.Rows[u]["gx"].ToString() == "10")
                         {
                             gxs = "5";
@@ -7733,14 +7055,12 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     //where 产品型号='{1}' and 登记类型 in ('入','交班') and 工序='{4}' and 工单号='{2}'
                     // group by 设备编号 ) t where sbb='{0}'", dtg.Rows[u]["sbbh"].ToString(), mmDT.Rows[0]["产品型号"].ToString(), number, qzgx, dqgx);
                 }
-
                 DataTable dtZzz = DataFactory.Database().FindTableBySql(sqlZz);//总在制
                 int dzsl = 0;
                 if (DataHelper.IsExistRows(dtZzz))
                 {
                     dzsl = Convert.ToInt32(dtZzz.Rows[0]["sl"]);//待制数量
                 }
-
                 string sqlzzs = string.Format(@"	select isnull(zz,0) zz from OA_PMCSCPG  WHERE  Partnumber='{0}' and Processingnumber='{1}' and Processname='{2}' and Machineplatform='{3}' and   Datework='{4}'", mmDT.Rows[0]["产品型号"].ToString(), number, dtg.Rows[u]["gx"].ToString(), dtg.Rows[u]["sbbh"].ToString(), DateTime.Now.ToString("yyyy-MM-dd"));  //找当前设备当前班次当前工序加工单件码是否存在派工单然后取主轴数据即在制数据
                 DataTable dtzzs = DataFactory.Database().FindTableBySql(sqlzzs);
                 int zzsl = 0;//在制数量---主轴数
@@ -7748,7 +7068,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 {
                     zzsl = Convert.ToInt32(dtzzs.Rows[0]["zz"]);
                 }
-
                 //寻找当前有开门关门多少次，依据最后一盘出来的时间领料时间
                 string sqlDF = string.Format(@"select count(*) num from MFG_ProductInfo
   where jobNum =(
@@ -7763,7 +7082,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 {
                     if (true)
                     {
-
                         dzsl = dzsl - zzsl - dfsl;//得到待制数量
                         if ((dzsl + zzsl + dfsl) != 0)
                         {
@@ -7819,54 +7137,42 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[u]["Yzb"]), Convert.ToInt32(dtg.Rows[u]["Xzb"]) }, dtg.Rows[u]["sbmc"].ToString());//设备名称
                     }
                 }
-
             }
-
             #endregion
-
             int dz5 = 0;
-          
             int dz20 = 0;
             int dz30 = 0;
             int dz40 = 0;
             int dz50 = 0;
-         
             if (b_是否有值 == true)
             {
                 #region 左侧部分
                 stringDic.Add(new int[] { 2, 1 }, number);//工单号	
                 stringDic.Add(new int[] { 3, 1 }, mmDT.Rows[0]["产品型号"].ToString());//产品 P/C	
-                                                                              
                 TimerTasks ks = new TimerTasks();
                 string jkcsql = string.Format(@"   select jlsl from PMC_ProductionGreenLight where SaleNum='{0}'", number);
                 DataTable jkcdt = DataFactory.Database().FindTableBySql(jkcsql);
-
                 stringDic.Add(new int[] { 7, 8 }, ks.WIP旧库存(mmDT.Rows[0]["产品型号"].ToString(), number).ToString());
                 int xqlTemp = Convert.ToInt32(jkcdt.Rows[0]["jlsl"]) - ks.WIP旧库存(mmDT.Rows[0]["产品型号"].ToString(), number);
                 if (xqlTemp < 0)
                 {
-                    stringDic.Add(new int[] { 4, 2 },"0");//订单量（个）	
+                    stringDic.Add(new int[] { 4, 2 }, "0");//订单量（个）	
                 }
                 else
                 {
                     stringDic.Add(new int[] { 4, 2 }, xqlTemp.ToString());//订单量（个）	
                 }
-                
                 stringDic.Add(new int[] { 2, 13 }, mmDT.Rows[0]["待出货"] != DBNull.Value ? mmDT.Rows[0]["待出货"].ToString() : "0");//OP04 待发（个）	
                 stringDic.Add(new int[] { 86, 0 }, mmDT.Rows[0]["累积出货台账"] != DBNull.Value ? mmDT.Rows[0]["累积出货台账"].ToString() : "0");//OP04 累积出货台账（个）	
-
                 string gxsql = string.Format(@"select (select sum(进出数量) from PMC_WIP进出登记记录 a where (经手人 not like '%孙少凯%' or 经手人 is null) and a.生产计划id=b.生产计划id  and 登记类型='入') sl,* from PMC_WIP生产计划 b where 工单号='{0}' and (工序='4'or 工序='5')  order by 工序 asc", number);
                 DataTable gxdt = DataFactory.Database().FindTableBySql(gxsql);
-
                 stringDic.Add(new int[] { 3, 14 }, gxdt.Rows[0]["sl"] != DBNull.Value ? gxdt.Rows[0]["sl"].ToString() : "0");//OP04 累积出货台账（个）	
-
                 stringDic.Add(new int[] { 2, 5 }, mmDT.Rows[0]["耗损率"].ToString());
                 stringDic.Add(new int[] { 4, 5 }, mmDT.Rows[0]["切割棒料"].ToString());
                 string sqlsss = string.Format(@"select * from PMC_WIP生产计划 where 产品型号='{0}' and 工单号='{1}' ", mmDT.Rows[0]["产品型号"].ToString(), number);
                 DataTable sts = DataFactory.Database().FindTableBySql(sqlsss);
                 stringDic.Add(new int[] { 3, 8 }, sts.Rows[0]["每盘数量"].ToString());
                 #endregion
-
                 // WIP旧库存
                 string hssql = string.Format(@"select isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='4')
 ,0) p4,isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='5')
@@ -7883,7 +7189,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 stringDic.Add(new int[] { 7, 5 }, hsdts.Rows[0]["p30"].ToString());
                 stringDic.Add(new int[] { 7, 6 }, hsdts.Rows[0]["p40"].ToString());
                 stringDic.Add(new int[] { 7, 7 }, hsdts.Rows[0]["p50"].ToString());
-
                 #region 库位WIP仓储量 - OP04~51（个）
                 if (CWdt.Rows[0]["产品类型"].ToString() == "SWA")
                 {
@@ -7910,8 +7215,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 }
                 //    stringDic.Add(new int[] { 29, 1 }, s_51);
                 #endregion
-
-
                 #region  上架
                 int sjnum = 0;
                 sjnum += Convert.ToInt32(mmDT.Rows[0]["新上架OP05"] != DBNull.Value ? mmDT.Rows[0]["新上架OP05"].ToString() : "0");
@@ -7931,14 +7234,12 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 stringDic.Add(new int[] { 14, 5 }, mmDT.Rows[0]["新上架OP40"] != DBNull.Value ? mmDT.Rows[0]["新上架OP40"].ToString() : "0");
                 stringDic.Add(new int[] { 14, 6 }, mmDT.Rows[0]["新上架OP50"] != DBNull.Value ? mmDT.Rows[0]["新上架OP50"].ToString() : "0");
                 #endregion
-
                 #region 调试
                 SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
                 string ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
 	select (select top 1 xzb from Base_量产订单设备GY where sbbh=设备名称) zb,登记数量 zs  from 物料_问题物料登记记录 a
 	left join PMC_WIP生产计划 b on a.生产计划ID= b.生产计划ID  where b.工单号='{0}'and 登记类型='调试' ) t group by zb", number);
                 DataTable sls = DataFactory.Database().FindTableBySql(ssql);
-
                 if (sls.Rows.Count > 0)
                 {
                     for (int i = 0; i < sls.Rows.Count; i++)
@@ -7950,9 +7251,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 dz20 += Convert.ToInt32(mmDT.Rows[0]["调试OP20"] != DBNull.Value ? mmDT.Rows[0]["调试OP20"].ToString() : "0");
                 dz30 += Convert.ToInt32(mmDT.Rows[0]["调试OP30"] != DBNull.Value ? mmDT.Rows[0]["调试OP30"].ToString() : "0");
                 dz40 += Convert.ToInt32(mmDT.Rows[0]["调试OP40"] != DBNull.Value ? mmDT.Rows[0]["调试OP40"].ToString() : "0");
-
                 #endregion
-
                 #region 可疑
                 SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
                 ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -7976,7 +7275,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 dz40 += Convert.ToInt32(mmDT.Rows[0]["可疑OP40"] != DBNull.Value ? mmDT.Rows[0]["可疑OP40"].ToString() : "0");
                 dz50 += Convert.ToInt32(mmDT.Rows[0]["可疑OP50"] != DBNull.Value ? mmDT.Rows[0]["可疑OP50"].ToString() : "0");
                 #endregion
-
                 #region 不合格
                 SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
                 ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -8002,15 +7300,12 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 //stringDic.Add(new int[] { 17, 15 }, mmDT.Rows[0]["不合格OP40"] != DBNull.Value ? mmDT.Rows[0]["不合格OP40"].ToString() : "0");
                 //   stringDic.Add(new int[] { 17, 16 }, mmDT.Rows[0]["不合格OP50"] != DBNull.Value ? mmDT.Rows[0]["不合格OP50"].ToString() : "0");
                 #endregion
-
             }
             else
             {
-
             }
             return true;
         }
-
         public void JCDJBind(string JGD)
         {
             string gridtableStyle = @"font-family: verdana,arial,sans-serif;
@@ -8053,23 +7348,16 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["借出日期"].ToString() + "</td>");
                     if (dt.Rows[i]["实际归还日期"].ToString() == "")
                     {
-                       
-                            sb.Append("<td style='" + tdStyle + "'>未</td>");
-                        
-
-
+                        sb.Append("<td style='" + tdStyle + "'>未</td>");
                     }
                     else
                     {
                         sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["实际归还日期"].ToString() + "</td>");
                     }
-
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["加工单"].ToString() + "</td>");
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["姓名"].ToString() + "</td>");
                     sb.Append("</tr>");
                 }
-
-
             }
             else
             {
@@ -8081,11 +7369,9 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId
                 sb.Append("<td style='" + tdStyle + "'>暂无</td>");
                 sb.Append("</tr>");
             }
-
             sb.Append("</table>");
-            HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "PMC@herm-archer.com", "lan.ji@herm-archer.com", "Liufu.Pan@herm-archer.com", "Yousong.Chen@herm-archer.com", "dongfei.cai@herm-archer.com", "lingxian.shen@herm-archer.com", "Kelly.Ye@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com" }, new List<string> {  "kyle.sun@herm-archer.com" }, null, "工单结束所借的刀具、夹具、工装(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>以下是工单(" + JGD + ")借出的刀具、夹具、工装的最新状态。<br/>" + sb);
+            HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "PMC@herm-archer.com", "lan.ji@herm-archer.com", "Liufu.Pan@herm-archer.com", "Yousong.Chen@herm-archer.com", "dongfei.cai@herm-archer.com", "lingxian.shen@herm-archer.com", "Kelly.Ye@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com" }, new List<string> { "kyle.sun@herm-archer.com" }, null, "工单结束所借的刀具、夹具、工装(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>以下是工单(" + JGD + ")借出的刀具、夹具、工装的最新状态。<br/>" + sb);
         }
-
         public ActionResult WHDJ(string KeyValue)
         {
             string gridtableStyle = @"font-family: verdana,arial,sans-serif;
@@ -8123,8 +7409,6 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
             DataTable dt = DataFactory.Database().FindTableBySql(sql);
             if (dt.Rows.Count > 0)
             {
-
-
                 for (int i = 0; i < dt.Rows.Count; i++)
                 {
                     sb.Append("<tr>");
@@ -8136,7 +7420,6 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                     sb.Append("</tr>");
                 }
                 sb.Append("</table>");
-
             }
             else
             {
@@ -8150,8 +7433,6 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                 sb.Append("</table>");
             }
             HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "PMC@herm-archer.com", "lan.ji@herm-archer.com", "liufu.pan@herm-archer.com" }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "工单结束未归还的刀具、夹具、工装(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>以下是该工单(" + KeyValue + ")未归还的刀具、夹具、工装。<br/>" + sb);
-
-
             return Content(new JsonMessage { Success = true, Code = "1", Message = "发送成功！" }.ToString());
         }
         public void YJDJ(string JGD)
@@ -8217,9 +7498,8 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId
                 sb.Append("<td style='" + tdStyle + "'>暂无</td>");
                 sb.Append("</tr>");
             }
-
             sb.Append("</table>");
-            HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "PMC@herm-archer.com", "lan.ji@herm-archer.com","liufu.pan@herm-archer.com" }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "工单结束未归还的刀具、夹具、工装(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>以下是工单(" + JGD + ")已借出的刀具、夹具、工装。<br/>" + sb);
+            HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "PMC@herm-archer.com", "lan.ji@herm-archer.com", "liufu.pan@herm-archer.com" }, null, new List<string> { "kyle.sun@herm-archer.com" }, null, "工单结束未归还的刀具、夹具、工装(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>以下是工单(" + JGD + ")已借出的刀具、夹具、工装。<br/>" + sb);
         }
         public int JCDJBindTo(string JGD)
         {
@@ -8258,7 +7538,6 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                 sb.Append("<th style='" + thStyle + "'>工单号</th>");
                 sb.Append("<th style='" + thStyle + "'>姓名</th>");
                 sb.Append("</tr>");
-
                 for (int i = 0; i < dt.Rows.Count; i++)
                 {
                     sb.Append("<tr>");
@@ -8271,14 +7550,12 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                 }
                 sb.Append("</table>");
                 num = 1;
-                HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "Liufu.Pan@herm-archer.com", "PMC@herm-archer.com", "lan.ji@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com",  "lingxian.shen@herm-archer.com","juana.xu@herm-archer.com" }, new List<string> {  "kyle.sun@herm-archer.com" }, null, "工单结束未归还的刀具、夹具、工装(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>以下是工单(" + JGD + ")未归还的刀具、夹具、工装的最新状态。<br/>" + sb);
+                HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "Liufu.Pan@herm-archer.com", "PMC@herm-archer.com", "lan.ji@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com", "lingxian.shen@herm-archer.com", "juana.xu@herm-archer.com" }, new List<string> { "kyle.sun@herm-archer.com" }, null, "工单结束未归还的刀具、夹具、工装(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>以下是工单(" + JGD + ")未归还的刀具、夹具、工装的最新状态。<br/>" + sb);
             }
-
             return num;
         }
         public ActionResult DataHSXT(string name, string type)
         {
-
             string typename = "";
             if (type == "1")
             {
@@ -8291,7 +7568,6 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
             if (type == "3")
             {
                 typename = "MLTState";
-
             }
             string sesql = string.Format(@"select * from Base_HSXTGDB where {1}='1'and gdh='{0}' ", name, typename);
             DataTable dt = DataFactory.Database().FindTableBySql(sesql);
@@ -8306,12 +7582,10 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                     return Content(new JsonMessage { Success = true, Code = "1", Message = "操作失败、该工单还有未归还的刀具、夹具、工装！" }.ToString());
                 }
             }
-
             string tfsql = string.Format(@"select * from Base_HSXTGDB where gdh='{0}'", name);
             DataTable pmcdt = DataFactory.Database().FindTableBySql(tfsql);
             Base_HSXTGDB entity = DataFactory.Database().FindEntity<Base_HSXTGDB>(pmcdt.Rows[0]["id"].ToString());
             //更改逻辑
-
             if (typename == "PMCState")
             {
                 string tsql = string.Format(@"   select * from PMC_ProductionGreenLight where SaleNum='{0}'  order by CreateDate desc", entity.gdh);
@@ -8320,12 +7594,10 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                 {
                     PMC_ProductionGreenLightController psmc = new PMC_ProductionGreenLightController();
                     bool isok = psmc.PMCZDGDSubmitForm(sdts.Rows[0]["id"].ToString());
-
                     if (isok == true)
                     {
                         DataFactory.Database().FindTableBySql(string.Format(@" update Base_HSXTGDB set PMCState='1'where gdh='{0}' ", entity.gdh));
                     }
-
                 }
             }
             if (typename == "QAState")
@@ -8344,7 +7616,7 @@ select *, (select SUM(登记数量) from 物料_问题物料登记记录 n where
                     {
                         string update = string.Format(@"  update Base_HSXTGDB set QAState='1' where gdh='{0}'", entity.gdh);
                         DataFactory.Database().FindTableBySql(update);
-                        HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "yi.yang@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com" }, new List<string> {  "kyle.sun@herm-archer.com" }, null, "核数系统工单结束自动过灯通知(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>产品件码：" + entity.cpxh + "<br/>工单号：" + entity.gdh + "<br/>QA、系统已检测您的条件满足、已自动过灯<br/>");
+                        HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "yi.yang@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com" }, new List<string> { "kyle.sun@herm-archer.com" }, null, "核数系统工单结束自动过灯通知(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>产品件码：" + entity.cpxh + "<br/>工单号：" + entity.gdh + "<br/>QA、系统已检测您的条件满足、已自动过灯<br/>");
                         Thread.Sleep(1000);
                     }
                     else
@@ -8359,7 +7631,6 @@ select *, (select SUM(登记数量) from 物料_问题物料登记记录 n where
                     Thread.Sleep(1000);
                 }
             }
-
             if (typename == "MLTState")
             {
                 // if (entity.op04 == "0" && entity.op05 == "0" && entity.op20 == "0" && entity.op30 == "0" && entity.op40 == "0" && entity.op50 == "0")
@@ -8375,8 +7646,7 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                 {
                     string update = string.Format(@"  update Base_HSXTGDB set MLTState='1' where gdh='{0}'", entity.gdh);
                     DataFactory.Database().FindTableBySql(update);
-
-                    HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "PMC@herm-archer.com", "lan.ji@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com" }, new List<string> {  "kyle.sun@herm-archer.com" }, null, "核数系统工单结束自动过灯通知(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>产品件码：" + entity.cpxh + "<br/>工单号：" + entity.gdh + "<br/>MTL、系统已检测您的条件满足、已自动过灯<br/>");
+                    HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "PMC@herm-archer.com", "lan.ji@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com" }, new List<string> { "kyle.sun@herm-archer.com" }, null, "核数系统工单结束自动过灯通知(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>产品件码：" + entity.cpxh + "<br/>工单号：" + entity.gdh + "<br/>MTL、系统已检测您的条件满足、已自动过灯<br/>");
                     Thread.Sleep(1000);
                 }
                 else
@@ -8384,34 +7654,24 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                     HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> { "PMC@herm-archer.com", "lan.ji@herm-archer.com" }, new List<string> { "Peter.Tang@herm-archer.com" }, new List<string> { "kyle.sun@herm-archer.com" }, null, "核数系统工单结束自动过灯通知(" + DateTime.Now.ToString("yy-MM-dd") + ")", "Hi  Team,<br/>产品件码：" + entity.cpxh + "<br/>工单号：" + entity.gdh + "<br/>MTL、系统已检测您的条件不满足、原因刀具未全部归还、请归还后手动确认。<br/>");
                     Thread.Sleep(1000);
                 }
-
                 // }
             }
-
-
-
             // string sql = string.Format(@"update Base_HSXTGDB set {1}='1' where gdh='{0}'", name, typename);
             //DataFactory.Database().FindTableBySql(sql);
             string mysql = string.Format(@"select * from Base_HSXTGDB where PMCState='1' and QAState='1' and MLTState='1' and gdh='{0}'", name);
             DataTable mydt = DataFactory.Database().FindTableBySql(mysql);
             if (mydt.Rows.Count > 0)
             {
-
                 string del = string.Format(@"delete from MFG_SCLHJD where jdgdh='{0}'", mydt.Rows[0]["gdh"].ToString());
                 DataFactory.Database().FindTableBySql(del);
-
                 string sqls = string.Format(@"insert into MFG_SCLHJD values ('" + mydt.Rows[0]["gdh"].ToString() + "',0,'" + DateTime.Now.ToString("yyyy-MM-dd") + "')");
                 DataFactory.Database().FindTableBySql(sqls);
                 TimerTasks ss = new TimerTasks();
                 //发送给财务
                 ss.SelGDJSBG("", mydt.Rows[0]["id"].ToString(), mydt.Rows[0]["gdh"].ToString());
-       
-
             }
-
             return Content(new JsonMessage { Success = true, Code = "1", Message = "确认成功！" }.ToString());
         }
-
         public ActionResult DataHSXTSY(string name, string type)
         {
             string sql = string.Format(@"select * from Base_HSXTGDB where id='{0}'", name);
@@ -8422,7 +7682,6 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                 DataFactory.Database().FindTableBySql(upday);
                 TimerTasks ss = new TimerTasks();
                 ss.SelGDJSBG("1", "", dt.Rows[0]["gdh"].ToString());
-
                 string updateSql = string.Format("update PMC_WIP生产计划 set 是否关闭='{0}',关闭备注='{1}',关闭时间='{2}' where 工单号='{3}'", "是", "", DateTime.Now, dt.Rows[0]["gdh"].ToString());
                 DataFactory.Database().ExecuteBySql(new StringBuilder(updateSql));
             }
@@ -8444,11 +7703,9 @@ left join [10.2.50.27].MYOA.dbo.T_Crib_Tool_Borrow b on a.ID=b.ToolId and a.inst
                 {
                     string updateSql = @"update PMC_WIP进出登记记录 set 班次='白'
  where (班次 is null or 班次='') and 登记时间>=CONVERT(varchar(100), 登记时间, 23)+' 08:30:00' and 登记时间<CONVERT(varchar(100), 登记时间, 23)+' 16:30:00' 
-
 update PMC_WIP进出登记记录 set 班次='中'
  where (班次 is null or 班次='') and ((登记时间>=CONVERT(varchar(100), 登记时间, 23)+' 16:30:00' and 登记时间<CONVERT(varchar(100), 登记时间, 23)+' 23:59:59' ) or 
  (登记时间>=CONVERT(varchar(100), 登记时间, 23)+' 00:00:00' and 登记时间<CONVERT(varchar(100), 登记时间, 23)+' 00:30:00' ))
-
 update PMC_WIP进出登记记录 set 班次='夜'
  where (班次 is null or 班次='') and 登记时间>=CONVERT(varchar(100), 登记时间, 23)+' 00:30:00' and 登记时间<CONVERT(varchar(100), 登记时间, 23)+' 08:30:00' 
 ";
@@ -8462,7 +7719,6 @@ update PMC_WIP进出登记记录 set 班次='夜'
                         string updateSql = string.Format("update PMC_WIP进出登记记录 set 班次='{0}' where 登记记录ID='{1}'", bc, strKeyValue[i]);
                         IsOk = DataFactory.Database().ExecuteBySql(new StringBuilder(updateSql));
                     }
-
                 }
                 return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
             }
@@ -8479,8 +7735,6 @@ update PMC_WIP进出登记记录 set 班次='夜'
                 string Message = KeyValue == "" ? "新增成功。" : "编辑成功。";
                 string sql = @"select * from PMC_ProductionGreenLight where salenum = '" + entity.工单号 + "'";
                 DataTable dt = DataFactory.Database().FindTableBySql(sql);
-
-
                 if (DataHelper.IsExistRows(dt))
                 {
                     if (!string.IsNullOrEmpty(KeyValue))
@@ -8493,19 +7747,17 @@ update PMC_WIP进出登记记录 set 班次='夜'
                     {
                         string kdsql = string.Format(@"select (select kjrpc from PMC_ProState where Sid=a.id) zt from PMC_ProductionGreenLight a where SaleNum='{0}'", entity.工单号);
                         DataTable kddt = DataFactory.Database().FindTableBySql(kdsql);
-                        if (kddt.Rows.Count>0)
+                        if (kddt.Rows.Count > 0)
                         {
-                            if (kddt.Rows[0]["zt"].ToString()!="已同意")
+                            if (kddt.Rows[0]["zt"].ToString() != "已同意")
                             {
-                                   return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：此工单在生产开灯还未通过、请通过后在启动核数！" }.ToString());
+                                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：此工单在生产开灯还未通过、请通过后在启动核数！" }.ToString());
                             }
                         }
                         else
                         {
-                               return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：未能在生产开灯中找到此工单。" }.ToString());
+                            return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：未能在生产开灯中找到此工单。" }.ToString());
                         }
-
-
                         string HSsql = string.Format(@"select * from HS_系统子表 where bid =(select top 1 id from HS_系统主表 where jm='{0}' and gdh='{1}') and type <>'8' and ( xhbm=''or xhbm is null) and lhmc<>'' and lhmc<>'N/A'", entity.产品型号, entity.工单号);
                         DataTable HSdt = DataFactory.Database().FindTableBySql(HSsql);
                         if (HSdt.Rows.Count > 0)
@@ -8520,16 +7772,12 @@ select id,日期,供应商,件号,(来料数量- (select isnull(sum(CONVERT(floa
                         {
                             //if (Convert.ToInt32(SHSdt.Rows[0]["sl"]) >= entity.工单总量)
                             //{
-
                             //}
                             //else
                             //{
                             //    return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：原料数量:" + SHSdt.Rows[0]["sl"].ToString() + "小于工单总量:" + entity.工单总量 }.ToString());
                             //}
                         }
-
-
-
                         #region 发送报告
                         List<string> attement = new List<string>();
                         string pmcsql = string.Format(@" select * from PMC_ProductionGreenLight where itemnum='{0}' and salenum='{1}'", entity.产品型号, entity.工单号);
@@ -8551,12 +7799,9 @@ select id,日期,供应商,件号,(来料数量- (select isnull(sum(CONVERT(floa
                         {
                             外径 = wjdt.Rows[0]["大径"].ToString();
                         }
-
                         di1.Add(new int[] { 0, 1 }, SRentity.salenum);//加工单
                         di1.Add(new int[] { 1, 1 }, SRentity.itemnum);//件码
                         di1.Add(new int[] { 2, 1 }, 外径);//外径
-
-
                         di1.Add(new int[] { 24, 3 }, SRentity.OneText);//件码
                         di1.Add(new int[] { 24, 4 }, SRentity.Isok);//件码
                         di1.Add(new int[] { 24, 5 }, SRentity.pcremark);//件码
@@ -8574,23 +7819,17 @@ select id,日期,供应商,件号,(来料数量- (select isnull(sum(CONVERT(floa
                         // di1.Add(new int[] { 3, 1 }, ylname);//原料
                         int mbl = Convert.ToInt32(SRentity.jlsl) + 3;
                         di1.Add(new int[] { 4, 1 }, mbl.ToString());//目标量
-
                         string wlsql = string.Format(@"select *,(select top 1 lhmc from HS_系统子表 c  where c.bid=a.bid and type='8') ycl from HS_系统子表 a where bid=(select top 1 id from HS_系统主表 where gdh='{0}')  and type<>'8'", entity.工单号);
                         DataTable wldt = DataFactory.Database().FindTableBySql(wlsql);
                         if (wldt.Rows.Count > 0)
                         {
                             di1.Add(new int[] { 3, 1 }, wldt.Rows[0]["ycl"].ToString());
                         }
-
                         // StringBuilder sb = new StringBuilder();
                         string zbsqsl = string.Format(@" select (select top 1 devicedesc from [10.2.50.27].myoa.[dbo].T_Me_Device where device=a.device and devicedesc<>'N/A') sb,* from   [10.2.50.27].myoa.[dbo].T_Me_ProcessingData a where MeCode='{0}' and gdh='{1}' and marks='1'", SRentity.itemnum, SRentity.salenum);
                         DataTable tdt = DataFactory.Database().FindTableBySql(zbsqsl);
-
-
-
                         if (true)
                         {
-
                             string gxsql = string.Format(@" select distinct gx,sb from HS_系统子表 a where bid=(select top 1 id from HS_系统主表 where gdh='{0}')  and type<>'8' and type<>'4'", entity.工单号);
                             DataTable gxdt = DataFactory.Database().FindTableBySql(gxsql);
                             for (int i = 0; i < gxdt.Rows.Count; i++)
@@ -8608,13 +7847,10 @@ select id,日期,供应商,件号,(来料数量- (select isnull(sum(CONVERT(floa
                                 {
                                     if (djdt.Rows[t]["type"].ToString() == "2")
                                     {
-
                                         夹具 += djdt.Rows[t]["toolcodes"].ToString().Replace(djdt.Rows[t]["lhmc"].ToString(), djdt.Rows[t]["xhbm"].ToString()) + "、";
                                     }
                                     if (djdt.Rows[t]["type"].ToString() == "3")
                                     {
-
-
                                         刀具 += djdt.Rows[t]["toolcodes"].ToString().Replace(djdt.Rows[t]["lhmc"].ToString(), djdt.Rows[t]["xhbm"].ToString()) + "、";
                                     }
                                     else
@@ -8625,14 +7861,9 @@ select id,日期,供应商,件号,(来料数量- (select isnull(sum(CONVERT(floa
                                 di1.Add(new int[] { 7 + i, 2 }, 夹具);
                                 di1.Add(new int[] { 7 + i, 3 }, 刀具);
                             }
-
-
                         }
-
                         if (tdt.Rows.Count > 0)
                         {
-
-
                             string QAsql = string.Format(@"  SELECT distinct jcgjmc FROM [10.2.50.27].MYOA.dbo.GCYW_TZCS where 1=1  and  partcode='{0}'", SRentity.itemnum);
                             DataTable 检具dt = DataFactory.Database().FindTableBySql(QAsql);
                             string 检具 = "";
@@ -8650,13 +7881,10 @@ select id,日期,供应商,件号,(来料数量- (select isnull(sum(CONVERT(floa
                                         }
                                         检具 += 检具dt.Rows[i]["jcgjmc"].ToString() + "(" + djxh + ")" + "、";
                                     }
-
                                 }
                             }
                             di1.Add(new int[] { 7, 10 }, 检具);
-
                             //查询是否有PR 
-
                             string prsql = string.Format(@"select * from PR_ApplyItem where ParentID=(select ID from PR_ApplyMaster where PRNumber='{0}')", SRentity.PR);
                             DataTable prdt = DataFactory.Database().FindTableBySql(prsql);
                             if (prdt.Rows.Count > 0)
@@ -8666,7 +7894,6 @@ select id,日期,供应商,件号,(来料数量- (select isnull(sum(CONVERT(floa
                                     di1.Add(new int[] { 17 + i, 1 }, SRentity.PR);
                                     di1.Add(new int[] { 17 + i, 2 }, prdt.Rows[i]["PartNum"].ToString());
                                     di1.Add(new int[] { 17 + i, 3 }, prdt.Rows[i]["PartDesc"].ToString());
-
                                 }
                             }
                             else
@@ -8675,26 +7902,21 @@ select id,日期,供应商,件号,(来料数量- (select isnull(sum(CONVERT(floa
                                 di1.Add(new int[] { 17, 2 }, "暂无PR");
                                 di1.Add(new int[] { 17, 3 }, "暂无PR");
                             }
-
                             string filename = "上料准备清单" + DateTime.Now.ToShortDateString() + ".xls";//返回客户端文件名称
                                                                                                    //string 外径 =PURCLPURBIndTo(entity.itemnum);//正式
-
-
-                            //di2.Add(new int[] { 1, 0 }, dt);
+                                                                                                   //di2.Add(new int[] { 1, 0 }, dt);
                             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\上料准备清单.xls");
                             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
                             fileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\kqhz\" + name + ".xls";
                             fi1.CopyTo(fileNewPath, true);
                             DeriveExcel.DataToExcelAutoSheet(fileNewPath, "Sheet1", di1, di2);
                             attement.Add(fileNewPath);
-
                             HAWebMvc.Util.EmailUtil.SendSmtpEmailThread(new List<string> {
                                  "kyle.sun@herm-archer.com",
                                 "Liufu.Pan@herm-archer.com","mike.wang@herm-archer.com","PMC@herm-archer.com", "lan.ji@herm-archer.com","yi.yang@herm-archer.com"
                            }, new List<string> { "Peter.Tang@herm-archer.com", "allan.zhu@herm-archer.com", "lingxian.shen@herm-archer.com", "Judy.Sheng@herm-archer.com", "Juana.Xu@herm-archer.com" }, new List<string> { "kyle.sun@herm-archer.com" }, attement, " 核数启动物流清单（" + DateTime.Now.ToString("yyyyMMddHHmm") + "）", "HI Team, </br>工单号:" + entity.工单号 + "、HAT件码" + entity.产品型号 + "，已经启动核数。</br>附件是物流的清单信息（报告）、请查看");
                         }
                         #endregion
-
                         string tfgs = string.Format(@"
  select CustomerShortName,ItemNum,(select sum(QtyOrded) as sl from [10.2.50.27].QADProd.[dbo].[SalesOrdDetailNew] where ItemNum=m.ItemNum and
  left(replace(replace(replace(replace(SalesOrd,'S',''),'p',''),'B',''),'O',''),2)>=19 )  累计订单总数,(  select ISNULL( sum(qty),0) sl from OA_HatAutomation where HATPC=ItemNum) 累计发货数量,QtyOrded,已交量,待交量,库存量,还需生产数量,OP04,OP05,OP20,OP30,OP40,OP50 from (
@@ -8725,7 +7947,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                         entity.旧库存 = zlnum.ToString();
                         entity.Create();
                         IsOk = DataFactory.Database().Insert<PMC_WIP生产计划>(entity);
-
                     }
                 }
                 else
@@ -8739,19 +7960,14 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
-
         public ActionResult SubmitFormMover(string Remark, string KeyValue, string CardWords, int Number, string MoveToStorage, string StartStorage)
         {
-
             try
             {
                 int IsOk = 0;
                 if (!string.IsNullOrEmpty(KeyValue))
                 {
-
                     PMC_WIP生产计划 entity计划 = DataFactory.Database().FindEntity<PMC_WIP生产计划>(KeyValue);
-
                     string Users = "";
                     if (!string.IsNullOrEmpty(CardWords))
                     {
@@ -8772,7 +7988,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                             }
                         }
                     }
-
                     PMC_WIP进出登记记录 entity出 = new PMC_WIP进出登记记录();
                     entity出.登记记录ID = Guid.NewGuid().ToString();
                     entity出.生产计划ID = KeyValue;
@@ -8790,8 +8005,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                     {
                         entity出.物料类型 = "成品物料";
                     }
-
-
                     PMC_WIP进出登记记录 entity入 = new PMC_WIP进出登记记录();
                     entity入.登记记录ID = Guid.NewGuid().ToString();
                     entity入.生产计划ID = KeyValue;
@@ -8809,30 +8022,22 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                     {
                         entity入.物料类型 = "成品物料";
                     }
-
                     List<PMC_WIP进出登记记录> entitys = new List<PMC_WIP进出登记记录>();
                     entitys.Add(entity出);
                     entitys.Add(entity入);
-
                     IsOk = DataFactory.Database().Insert<PMC_WIP进出登记记录>(entitys);
-
                 }
-
                 return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = "移库成功" }.ToString());
             }
             catch (Exception ex)
             {
-
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         public ActionResult WIPReportForm()
         {
             return View();
         }
-
-
         public ActionResult CreateWorkCard(string KeyValue)
         {
             string sql = @"select t.*,产品类型,产品型号,工单号,工单总量,工序 from PMC_WIP进出登记记录 t
@@ -8843,66 +8048,51 @@ where t.登记记录ID = '" + KeyValue + "'";
             {
                 foreach (DataRow dr in dt.Rows)
                 {
-
                     bool? mm是否已生成工序流转卡 = dr["是否已生成工序流转卡"] != DBNull.Value ? (bool?)dr["是否已生成工序流转卡"] : null;
                     string mm登记类型 = dr["登记类型"].ToString();
                     if (mm登记类型 == "出" && mm是否已生成工序流转卡 != true)
                     {
                         int mm进出数量 = System.Math.Abs(Convert.ToInt32(dr["进出数量"]));
                         int mm流转卡个数 = 1;
-
                         int mm盘数量 = System.Math.Abs(int.Parse(dr["每盘数量"].ToString()));
                         if (mm进出数量 > mm盘数量)
                         {
                             mm流转卡个数 = (mm进出数量 % mm盘数量 == 0 ? mm进出数量 / mm盘数量 : mm进出数量 / mm盘数量 + 1) + 5;
                         }
-
                         //if (mm进出数量 >= 42)
                         //{
                         //    mm流转卡个数 = mm进出数量 % 42 == 0 ? mm进出数量 / 42 : mm进出数量 / 42 + 1;//一张流转卡 填一盘（42个）流转信息
                         //}
-
-
-
                         //填写到流转卡上的信息
                         string mm产品类型 = dr["产品类型"].ToString();
                         string mm产品型号 = dr["产品型号"].ToString();
-
                         if (mm产品型号.Contains("塑料盘（白色）"))
                         {
                             mm产品型号 = "SLPBS";//生产图片时 中文报错
                         }
-
                         string mm工单号 = dr["工单号"].ToString();
                         string mm工序 = dr["工序"].ToString();
                         string mm工单数量 = dr["工单总量"].ToString();
                         string mm流转数量 = "";
-
-
                         Dictionary<int[], string> dic_int = null;
-
                         Dictionary<int[], string> dic_image = null;
-
                         Dictionary<int, Dictionary<int[], string>> dic_ints = new Dictionary<int, Dictionary<int[], string>>();
                         Dictionary<int, Dictionary<int[], string>> dic_images = new Dictionary<int, Dictionary<int[], string>>();
                         int index = -1;//由于一个Excel两张流转卡
                         for (int i = 1; i <= mm流转卡个数; i++)
                         {
                             mm流转数量 = (mm进出数量 >= i * 42 ? 42 : mm进出数量 - (i - 1) * 42).ToString();
-
                             //一个Excel上含两张流转卡
                             if (i % 2 != 0)
                             {
                                 dic_int = new Dictionary<int[], string>();//每一次新的空Excel时候，new 一个字典
                                 dic_image = new Dictionary<int[], string>();
-
                                 dic_image.Add(new int[] { 5, 1, 6 }, mm产品型号 + "*" + mm工单号 + "*" + mm工序);
                                 dic_int.Add(new int[] { 2, 2 }, mm产品类型);
                                 dic_int.Add(new int[] { 2, 4 }, mm产品型号);
                                 dic_int.Add(new int[] { 2, 7 }, mm工单号);
                                 dic_int.Add(new int[] { 3, 4 }, mm工单数量);
                                 dic_int.Add(new int[] { 4, 7 }, mm流转数量);
-
                                 index++;
                             }
                             else
@@ -8913,14 +8103,10 @@ where t.登记记录ID = '" + KeyValue + "'";
                                 dic_int.Add(new int[] { 2, 16 }, mm工单号);
                                 dic_int.Add(new int[] { 3, 13 }, mm工单数量);
                                 dic_int.Add(new int[] { 4, 16 }, mm流转数量);
-
-
                             }
                             dic_ints[index] = dic_int;
                             dic_images[index] = dic_image;
                         }
-
-
                         string downFileNewPath = "";//最终下载的路径
                         string name = "工序流转卡" + DateTime.Now.ToString("yyyyMMddhhmmss");
                         Dictionary<string, Stream> test = new Dictionary<string, Stream>();
@@ -8940,19 +8126,14 @@ where t.登记记录ID = '" + KeyValue + "'";
                             Stream stream = fs;
                             test.Add(name + " - " + i + ".xls", stream);
                         }
-
                         string mmSQL_修改 = "update PMC_WIP进出登记记录 set 是否已生成工序流转卡 = '1' where 登记记录ID = '" + KeyValue + "'";
                         DataFactory.Database().ExecuteBySql(new StringBuilder(mmSQL_修改));
                         return File(GZipHelper.PackageManyZip(test), "application/vnd.ms-zip", Url.Encode(name + ".zip"));//压缩文件下载 
                     }
-
                 }
-
             }
             return null;
         }
-
-
         public ActionResult CreateWordCard(string KeyValue)
         {
             string mmSQL = @"select s.*,t.进出数量 from PMC_WIP进出登记记录 t
@@ -8972,7 +8153,6 @@ where t.登记记录ID = '" + KeyValue + "'";
                     {
                         mm标签个数 = (mm进出数量 % mm盘数量 == 0 ? mm进出数量 / mm盘数量 : mm进出数量 / mm盘数量 + 1) + 5;
                     }
-
                     string mm标签字符 = "";
                     Dictionary<int[], string> dic_int = new Dictionary<int[], string>();//每一次新的空Excel时候，new 一个字典
                     string mmNumberVarchar = "";
@@ -8993,10 +8173,8 @@ where t.登记记录ID = '" + KeyValue + "'";
                         mm标签字符 = mm产品型号 + "*" + mm工单号 + "*" + mmNumberVarchar;
                         dic_int.Add(new int[] { (i - 1), 0 }, mm标签字符);
                     }
-
                     string downFileNewPath = "";//最终下载的路径
                     string name = "流转卡标签" + DateTime.Now.ToString("yyyyMMddhhmmss");
-
                     string fileNewPath = ""; //文件拷贝的目标路径
                     FileInfo fi = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\流转卡标签.xls");
                     downFileNewPath = @"~\Resource\Document\PMC\" + name + ".xls";
@@ -9008,15 +8186,11 @@ where t.登记记录ID = '" + KeyValue + "'";
                     fi.CopyTo(fileNewPath, true);
                     DeriveExcel.BarDataToExcel(fileNewPath, null, dic_int, null);
                     FileStream fs = new FileStream(fileNewPath, FileMode.Open);
-
                     return File(fs, "application/vnd.ms-excel", Url.Encode(name + ".xls"));
                 }
             }
             return null;
         }
-
-
-
         public ActionResult CheckWorkCardIsCreate(string KeyValue)
         {
             string mmSQL = @"select * from PMC_WIP进出登记记录 where 登记记录ID = '" + KeyValue + "'";
@@ -9034,9 +8208,7 @@ where t.登记记录ID = '" + KeyValue + "'";
                         FileStream fs = new FileStream(mmNextFile.FullName, FileMode.Open);
                         Stream stream = fs;
                         test.Add(mmNextFile.Name, stream);
-
                     }
-
                     return File(GZipHelper.PackageManyZip(test), "application/vnd.ms-zip", Url.Encode(mmFolder.Name + ".zip"));//压缩文件下载 
                 }
                 else
@@ -9046,20 +8218,15 @@ where t.登记记录ID = '" + KeyValue + "'";
             }
             return null;
         }
-
         #endregion
-
-
         public ActionResult MobileWIPIndex()
         {
             return View();
         }
-
         public ActionResult MobileWIPForm(string IsInOrOut)
         {
             return View();
         }
-
         /// <summary>
         /// 保存移动端
         /// </summary>
@@ -9088,11 +8255,8 @@ where t.登记记录ID = '" + KeyValue + "'";
                         }
                     }
                 }
-
-
                 entity.物料类型 = ppGoodType;
                 entity.备注 = ppRemark;
-
                 entity.生产计划ID = GetCreateCode(ppCardInfo);
                 if (ppIsInOrOut.ToLower() == "in")
                 {
@@ -9104,21 +8268,15 @@ where t.登记记录ID = '" + KeyValue + "'";
                     entity.登记类型 = "出";
                     entity.进出数量 = -ppNumber;
                 }
-
-
                 int rows = DataFactory.Database().Insert<PMC_WIP进出登记记录>(entity);
                 return Content(rows.ToString());
             }
             catch (Exception ex)
             {
-
                 return Content(ex.ToString());
             }
         }
-
-
         #region 企业微信调用扫一扫功能
-
         #region 获取Jsapi_Ticket
         private static string GetWeiXinJsapi_Ticket(string accessToken)
         {
@@ -9175,7 +8333,6 @@ where t.登记记录ID = '" + KeyValue + "'";
             return FormsAuthentication.HashPasswordForStoringInConfigFile(string1, "SHA1");
         }
         #endregion
-
         //GET api/GetInfoMation
         /// <summary>
         ///初始化的数据调用微信接口返回参数
@@ -9211,8 +8368,6 @@ where t.登记记录ID = '" + KeyValue + "'";
             }
         }
         #endregion
-
-
         public string GetCreateCode(string MainCode)
         {
             string[] mmArray = MainCode.Split('*');
@@ -9227,32 +8382,24 @@ where t.登记记录ID = '" + KeyValue + "'";
             {
                 mm工单号 = "N/A";
             }
-
             string mmSQL = @"select * from PMC_WIP生产计划 where 产品型号 = '" + mm产品型号 + "'and 工单号='" + mm工单号 + "'and 工序= '" + mm工序 + "'";
             DataTable mmDT = DataFactory.Database().FindTableBySql(mmSQL);
             if (DataHelper.IsExistRows(mmDT))
             {
                 return mmDT.Rows[0]["生产计划id"].ToString();
-
             }
             return "";
         }
-
-
-
         public ActionResult XunJianQuestion_Index()
         {
             return View();
         }
-
         public ActionResult XunJain_Form(string QuestionID)
         {
             string mmSQL = "select * from 问卷_问卷 where 问卷ID = '" + QuestionID + "'";
             DataTable mmDT = DataFactory.Database().FindTableBySql(mmSQL);
             string mm问卷名称 = mmDT.Rows[0]["问卷名称"].ToString();
             ViewData["QuestionName"] = mm问卷名称;
-
-
             DateTime mmCurrentTime = DateTime.Now;
             DateTime mmStartTime = mmCurrentTime.AddHours(-1.5);//一个半小时内不能巡检下一个时间点
             mmSQL = "select * from 问卷_答卷 where 问卷ID = '" + QuestionID + "' and 答卷时间 >= '" + mmStartTime + "'";
@@ -9264,7 +8411,6 @@ where t.登记记录ID = '" + KeyValue + "'";
             }
             return View();
         }
-
         public ActionResult BindQuestionList(string QuestionID)
         {
             string mmSQL = "select * from 问卷_题目 t where t.问卷ID = '" + QuestionID + "'";
@@ -9272,19 +8418,16 @@ where t.登记记录ID = '" + KeyValue + "'";
             string mmJson = JsonHelper.DtToJson(mmDT);
             return Content(mmJson);
         }
-
         public ActionResult BindItem(string ItemID)
         {
             string mmSQL = "select * from 问卷_选项 where 题目ID= '" + ItemID + "'";
             DataTable mmDT = DataFactory.Database().FindTableBySql(mmSQL);
             return Content(JsonHelper.DtToJson(mmDT));
         }
-
         public List<string> dc_巡检时间点 = new List<string>()
         {
             "9:00","11:00","13:00","15:00","17:00","19:00","21:00","23:00","1:00","3:00","5:00","7:00"
         };
-
         public ActionResult SavePaper(string QuestionID)
         {
             string mm巡检时间点 = "";
@@ -9299,17 +8442,14 @@ where t.登记记录ID = '" + KeyValue + "'";
                     break;
                 }
             }
-
             //非合理巡检时间点
             if (mm巡检时间点 == "")
             {
                 return Content("-1");
             }
-
             string mmPagerID = Guid.NewGuid().ToString();
             string mmSQL = "insert into 问卷_答卷 values('" + mmPagerID + "','" + QuestionID + "','','" + DateTime.Now + "','" + mm巡检时间点 + "','','','','')";
             int rows = DataFactory.Database().ExecuteBySql(new StringBuilder(mmSQL));
-
             if (rows == 1)
             {
                 return Content("1:" + mmPagerID);
@@ -9319,16 +8459,12 @@ where t.登记记录ID = '" + KeyValue + "'";
                 return Content("-2");
             }
         }
-
-
         public ActionResult SaveItem(string PaperID, string ItemID, string Anser, string Remark)
         {
             if (!string.IsNullOrEmpty(Remark))
             {
                 Remark = HttpUtility.UrlDecode(Remark);
             }
-
-
             string mmSQL = "select * from 问卷_答案 where 答卷ID = '" + PaperID + "' and 题目ID = '" + ItemID + "'";
             DataTable mmDT = DataFactory.Database().FindTableBySql(mmSQL);
             if (DataHelper.IsExistRows(mmDT))
@@ -9339,7 +8475,6 @@ where t.登记记录ID = '" + KeyValue + "'";
             {
                 mmSQL += " insert into 问卷_答案 values('" + Guid.NewGuid().ToString() + "','" + ItemID + "','" + Anser + "','" + Remark + "','" + PaperID + "')";
             }
-
             int rows = DataFactory.Database().ExecuteBySql(new StringBuilder(mmSQL));
             if (rows > 0)
             {
@@ -9347,7 +8482,6 @@ where t.登记记录ID = '" + KeyValue + "'";
             }
             return Content("Error：请联系ISS部门");
         }
-
         public ActionResult BindAnserList(string PaperID)
         {
             string mmSQL = @"select t.*,tm.题目类型ID from 问卷_答案 t
@@ -9366,8 +8500,6 @@ where t.答卷ID = '" + PaperID + "'";
             }
             return Content(_ModuleId);
         }
-
-
         [ManagerPermission(PermissionMode.PassLogin)]
         public ActionResult XunJianShowCEO_Index()
         {
@@ -9384,7 +8516,6 @@ where t.答卷ID = '" + PaperID + "'";
             DataTable mmDT = DataFactory.Database().FindTableBySql(sql);
             return Content(new JsonMessage { Success = true, Code = "1", Message = "删除成功！" }.ToString());
         }
-
         public ActionResult ExportAll()
         {
             string mmSQL = "select * from 问卷_题目";
@@ -9401,13 +8532,10 @@ inner join 问卷_选项 xx on xx.选项ID = t.答案
 where CONVERT(date,dj.答卷时间) = CONVERT(date,DATEADD(DAY,1,GETDATE())) and dj.巡检时间点 in ('1:00','3:00','5:00','7:00')
 ";
             DataTable mmDT_答案 = DataFactory.Database().FindTableBySql(mmSQL);
-
-
             Dictionary<int[], string> dic_int = new Dictionary<int[], string>();
             dic_int.Add(new int[] { 2, 14 }, "巡检员：          日期：" + DateTime.Now.ToString("yyyy-MM-dd"));
             string mm答案 = "";
             DataRow[] mmDRs;
-
             for (int i = 0; i < mmDT_题目.Rows.Count; i++)
             {
                 string mm备注 = "";
@@ -9438,11 +8566,8 @@ where CONVERT(date,dj.答卷时间) = CONVERT(date,DATEADD(DAY,1,GETDATE())) and
                     dic_int.Add(new int[] { 4 + i, 14 }, mm备注);
                 }
             }
-
-
             string downFileNewPath = "";//最终下载的路径
             string name = "QA巡检" + DateTime.Now.ToString("yyyyMMddhhmmss");
-
             string fileNewPath = ""; //文件拷贝的目标路径
             FileInfo fi = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\QA巡检.xls");
             downFileNewPath = @"~\Resource\Document\QA\" + name + ".xls";
@@ -9470,10 +8595,8 @@ where CONVERT(date,dj.答卷时间) = CONVERT(date,DATEADD(DAY,1,GETDATE())) and
                     records = jqgridparam.records,
                     costtime = CommonHelper.TimerEnd(watch),
                     rows = ListData,
-
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -9488,7 +8611,6 @@ where CONVERT(date,dj.答卷时间) = CONVERT(date,DATEADD(DAY,1,GETDATE())) and
                 string Message = KeyValue == "" ? "审核成功。" : "审核成功。";
                 string sql = string.Format("update 问卷_答卷 set 是否审核='是', 审核人ID='{0}',审核人姓名='{1}',审核时间=GETDATE() where 答卷ID='{2}'", ManageProvider.Provider.Current().UserId, ManageProvider.Provider.Current().UserName, KeyValue);
                 DataFactory.Database().ExecuteBySql(new StringBuilder(sql));
-
                 return Content(new JsonMessage { Success = true, Code = "1", Message = Message }.ToString());
             }
             catch (Exception ex)
@@ -9496,7 +8618,6 @@ where CONVERT(date,dj.答卷时间) = CONVERT(date,DATEADD(DAY,1,GETDATE())) and
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         public ActionResult GetAnswerList(string keywords)
         {
             string mmSQL = @"
@@ -9508,16 +8629,12 @@ where t.答卷ID = '" + keywords + "'";
             DataTable mmDT = DataFactory.Database().FindTableBySql(mmSQL);
             return Content(JsonHelper.DtToJsonNonEscape(mmDT));
         }
-
         public ActionResult WIPForm()
         {
             return View();
         }
-
         public ActionResult SubmithWIPForm_All(PMC_WIP生产计划 entity, string KeyValue, string mpxs)
         {
-
-
             string HSsql = string.Format(@"select * from HS_系统子表 where bid =(select top 1 id from HS_系统主表 where jm='{0}' and gdh='{1}') and type <>'8' and ( xhbm=''or xhbm is null) and lhmc<>'' and lhmc<>'N/A'", entity.产品型号, entity.工单号);
             DataTable HSdt = DataFactory.Database().FindTableBySql(HSsql);
             if (HSdt.Rows.Count > 0)
@@ -9532,21 +8649,17 @@ select id,日期,供应商,件号,(来料数量- (select isnull(sum(CONVERT(floa
             {
                 //if (Convert.ToInt32(SHSdt.Rows[0]["sl"]) >= entity.工单总量)
                 //{
-
                 //}
                 //else
                 //{
                 //    return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：原料数量:" + SHSdt.Rows[0]["sl"].ToString() + "小于工单总量:" + entity.工单总量 }.ToString());
                 //}
             }
-
-
             int mps = Convert.ToInt32(entity.每盘数量);
             try
             {
                 int IsOk = 0;
                 string Message = KeyValue == "" ? "新增成功。" : "编辑成功。";
-
                 List<int> list_type = new List<int>()
                 {
                     4,5,20,30,40,50
@@ -9593,8 +8706,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                 {
                     zlnum = Convert.ToInt32(jkc.Rows[0]["待交量"].ToString().Replace(".00000", ""));
                 }
-
-
                 if (DataHelper.IsExistRows(dt))
                 {
                     if (entity.产品类型 == "SWA")
@@ -9609,8 +8720,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                                 {
                                     entity.每盘数量 = Convert.ToInt32(mpxs);
                                 }
-
-
                             }
                             else
                             {
@@ -9651,7 +8760,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                             }
                             entity.旧库存 = zlnum.ToString();
                             IsOk = DataFactory.Database().Insert(entity);
-
                         }
                     }
                     else
@@ -9666,8 +8774,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                                 {
                                     entity.每盘数量 = Convert.ToInt32(mpxs);
                                 }
-
-
                             }
                             else
                             {
@@ -9708,10 +8814,8 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                             }
                             entity.旧库存 = zlnum.ToString();
                             IsOk = DataFactory.Database().Insert(entity);
-
                         }
                     }
-
                     string updasql = string.Format(@"insert into Base_HSXTGDB(id,cpxh,gdh,op04,op05,op20,op30,op40,op50,state,createdate) values('{0}','{1}','{2}','{3}','{4}','{5}','{6}','{7}','{8}','{9}','{10}')", Guid.NewGuid().ToString(), entity.产品型号, entity.工单号, -op04, -op05, -op20, -op30, -op40, -op50, "1", DateTime.Now);
                     DataFactory.Database().FindTableBySql(updasql);
                 }
@@ -9726,8 +8830,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
-
         public ActionResult PCBJ(string KeyValue, string gx)
         {
             string sql = string.Format(@"select * from 锻件排除报警表 where PARTCODE='{0}' and GX='{1}'", KeyValue, gx);
@@ -9756,7 +8858,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
             DataTable list = DataFactory.Database().FindTableBySql(sql.ToString());
             return Content(list.ToJson());
         }
-
         public ActionResult BinDingItemsJsonToss(string jm)
         {
             string sql = "select distinct 工单号 as Code,工单号 as FullName,工单总量 as gdzl  from PMC_WIP生产计划 where 工单号 <> 'N/A'  and (是否关闭 is null or  是否关闭='否' or 是否关闭='') and 产品型号='" + jm + "' ";
@@ -9768,7 +8869,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
             }
             else
             {
-
             }
             return Content(list.ToJson());
         }
@@ -9782,14 +8882,10 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
             DataTable list = DataFactory.Database().FindTableBySql(sql.ToString());
             return Content(list.ToJson());
         }
-
         public ActionResult ProductionHighchart()
         {
-
             return View();
         }
-
-
         public ActionResult GetCategoriesArray()
         {
             string mmSQL = "select distinct 工单号,产品型号 from PMC_WIP生产计划 where 工单号 <> 'N/A' and (是否关闭 is null or  是否关闭='否' or 是否关闭='') order by 工单号";
@@ -9811,14 +8907,12 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
             sb.Append("]");
             return Content(sb.ToString());
         }
-
         public ActionResult GetSeriesArray()
         {
             string mmSQL = "select distinct 工单号,工单总量 from PMC_WIP生产计划 where 工单号 <> 'N/A' and (是否关闭 is null or  是否关闭='否' or 是否关闭='') order by 工单号";
             DataTable mmDT_工单号 = DataFactory.Database().FindTableBySql(mmSQL);
             mmSQL = "select * from 字典_工序 order by 排序号";
             DataTable mmDT_工序 = DataFactory.Database().FindTableBySql(mmSQL);
-
             mmSQL = @"select tt.工序,tt.工单号,(select sum(t.进出数量) from PMC_WIP进出登记记录 t where t.生产计划ID = tt.生产计划ID) as 加工量 from PMC_WIP生产计划 tt where 工单号 <> 'N/A'
 order by 工单号, 工序";
             DataTable mmDT_数量 = DataFactory.Database().FindTableBySql(mmSQL);
@@ -9849,11 +8943,9 @@ order by 工单号, 工序";
                 }
                 sb.Append("],\"stack\": \"male\"");
                 sb.Append("}");
-
                 if (i < mmDT_工序.Rows.Count - 1)
                 {
                     sb.Append(",");
-
                 }
             }
             sb.Append(",");
@@ -9873,13 +8965,10 @@ order by 工单号, 工序";
             sb.Append("]");
             return Content(sb.ToString());
         }
-
-
         public ActionResult ProductionDetails()
         {
             return View();
         }
-
         public ActionResult categoriesArrayDates(string KeyValue)
         {
             string mmSQL = "select distinct 结存日期 from 物料_流转记录 where 工单号 = '" + KeyValue + "' order by 结存日期";
@@ -9897,15 +8986,12 @@ order by 工单号, 工序";
             sb.Append("]");
             return Content(sb.ToString());
         }
-
         public ActionResult seriesArrayNumbers(string KeyValue)
         {
             string mmSQL = "select distinct 结存日期 from 物料_流转记录 where 工单号 = '" + KeyValue + "' order by 结存日期";
             DataTable mmDT_日期 = DataFactory.Database().FindTableBySql(mmSQL);
-
             mmSQL = "select * from 字典_工序 t order by 排序号";
             DataTable mmDT_工序 = DataFactory.Database().FindTableBySql(mmSQL);
-
             mmSQL = "select * from 物料_流转记录 where 工单号 = '" + KeyValue + "' order by 结存日期,工序";
             DataTable mmDT_结存 = DataFactory.Database().FindTableBySql(mmSQL);
             DataRow[] mmDRs = null;
@@ -9928,7 +9014,6 @@ order by 工单号, 工序";
                     {
                         sb.Append(0);
                     }
-
                     if (j < mmDT_日期.Rows.Count - 1)
                     {
                         sb.Append(",");
@@ -9944,18 +9029,14 @@ order by 工单号, 工序";
             sb.Append("]");
             return Content(sb.ToString());
         }
-
         public ActionResult MoveStorage()
         {
             return View();
         }
-
-
         public ActionResult QuestionGoodsIndex()
         {
             return View();
         }
-
         public ActionResult QuestionGoodsJson(string cpxh, string jgdh, JqGridParam jqgridparam)
         {
             string[] parameters = new string[2];
@@ -9971,10 +9052,8 @@ order by 工单号, 工序";
                     records = jqgridparam.records,
                     costtime = CommonHelper.TimerEnd(watch),
                     rows = ListData,
-
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -9982,7 +9061,6 @@ order by 工单号, 工序";
                 return null;
             }
         }
-
         public ActionResult QuestionGoodsDetialsJson(string keywords, JqGridParam jqgridparam)
         {
             物料_问题物料登记记录Bll bll = new 物料_问题物料登记记录Bll();
@@ -9997,10 +9075,8 @@ order by 工单号, 工序";
                     records = jqgridparam.records,
                     costtime = CommonHelper.TimerEnd(watch),
                     rows = ListData,
-
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -10008,12 +9084,10 @@ order by 工单号, 工序";
                 return null;
             }
         }
-
         public ActionResult QuestionGoodsForm()
         {
             return View();
         }
-
         public ActionResult SubmitQuestionGoodsForm(物料_问题物料登记记录 entity, string KeyValue)
         {
             try
@@ -10037,13 +9111,11 @@ order by 工单号, 工序";
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         public ActionResult SetQuestionGoodsForm(string KeyValue)
         {
             物料_问题物料登记记录 entity = DataFactory.Database().FindEntity<物料_问题物料登记记录>(KeyValue);
             return Content(entity.ToJson());
         }
-
         public ActionResult QuestionGoodsDelete(string KeyValue)
         {
             try
@@ -10056,20 +9128,16 @@ order by 工单号, 工序";
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         public ActionResult DownloadApproveCountOrderIndex()
         {
             return View();
         }
-
         public ActionResult GetProductionOrderNumberList()
         {
             string mmSQL = "select distinct 工单号 as Code, 工单号 as FullName from PMC_WIP生产计划 where 工单号 <> 'N/A' order by 工单号";
             DataTable mmDT = DataFactory.Database().FindTableBySql(mmSQL);
             return Content(JsonHelper.DtToJsonNonEscape(mmDT));
         }
-
-
         #region 工单数据
         public static DataTable fun_工单号(string s_班次)
         {
@@ -10101,17 +9169,12 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                          from OA_PMCSCPG a  left join OA_ABCBaiCitime f on a.Shift = f.Shift  
             			 where 1=1   and Machineplatform<>'CC-07-051'  and Datework >= '{0}' and Datework<='{1}'  and a.Shift='{2}'    ", year, year, s_班次);
             DataTable dt = DataFactory.Database().FindTableBySql(sql);
-
             DataView dv = new DataView(dt);
             dv.Sort = "id desc";
             return dt;
         }
-
-
-
         public DataTable fun_today()
         {
-
             string ss = "";
             string st_早 = "08:30";
             string st_中 = "16:30";
@@ -10121,38 +9184,27 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
             DateTime t2 = Convert.ToDateTime(st_中);
             DateTime t3 = DateTime.Now;
             DateTime t4 = Convert.ToDateTime(st_晚);
-
             if (DateTime.Compare(t3, t1) > 0 && DateTime.Compare(t3, t2) < 0)
             {
-
                 ss = "A";
             }
             else if (DateTime.Compare(t3, t2) > 0 && DateTime.Compare(t3, t4) < 0)
             {
                 ss = "B";
-
             }
             else
             {
                 ss = "C";
             }
             DataTable dt_tody = fun_工单号(ss);
-
-
             return dt_tody;
         }
-
         public double timespan(DateTime dt2)
         {
             TimeSpan ts = DateTime.Now - dt2;
             return ts.TotalMinutes;
         }
-
         #endregion
-
-
-
-
         public double fun_整(double dtemp)
         {
             var curValue = dtemp;
@@ -10169,8 +9221,6 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
             }
             return count;
         }
-
-
         public ActionResult DownloadProductionOrderNumberExcel(string number)
         {
             Dictionary<int[], string> intDic = new Dictionary<int[], string>();
@@ -10180,9 +9230,7 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
             TimerTasks mmtk = new TimerTasks();
             string mmSQL = mmtk.SqlmmDt(number);
             #endregion
-
             DataTable mmDT = DataFactory.Database().FindTableBySql(mmSQL);
-
             if (mmDT.Rows[0]["产品类型"].ToString() == "CW")
             {
                 if (mmDT.Rows.Count <= 0)
@@ -10191,13 +9239,10 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                 }
                 int sum = 500;
                 #region  代制待发数据处理旧
-
                 Dictionary<string, List<string>> s_代制总数据 = new Dictionary<string, List<string>>();
                 Dictionary<string, List<string>> s_代发总数据 = new Dictionary<string, List<string>>();
                 Dictionary<string, List<string>> s_在制总数据 = new Dictionary<string, List<string>>();
-
                 Dictionary<string, List<string>> s_设备总数居 = new Dictionary<string, List<string>>();
-
                 DataTable dt_当前班次工单号 = fun_today();
                 Dictionary<string, string> s_库位A = new Dictionary<string, string>();
                 Dictionary<string, string> s_上架 = new Dictionary<string, string>();
@@ -10222,8 +9267,6 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                             s_库位A.Add(dr["工序"].ToString(), sxss.ToString());
                             s_上架.Add(dr["工序"].ToString(), dr["生产库位结存"].ToString());
                         }
-
-
                         if (dr["工序"].ToString() == "50")
                         {
                             if (dr["入库汇总"].ToString() != "")
@@ -10232,7 +9275,6 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                                 {
                                     dr["出库汇总"] = "0";
                                 }
-
                                 int xx = System.Math.Abs(int.Parse(dr["出库汇总"].ToString()));
                                 s_51 = xx.ToString();
                             }
@@ -10242,26 +9284,20 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                             }
                         }
                     }
-
-
                     string[] nums = { "4", "5", "10", "20", "30", "40", "50" };
                     //string[] nums = { "10", "20", "30"};
                     double s_所有数量 = 0;
-
                     for (int i = 1; i < nums.Length; i++)
                     {
                         string sqlWhere = "";
-
                         sqlWhere += string.Format("工序='{0}'", nums[i].ToString());
                         DataRow[] dr_在制 = dt_在制.Select(sqlWhere);
                         if (dr_在制.Length > 0)
                         {
                             s_所有数量 = double.Parse(dr_在制[0]["在制数量"].ToString() == "" ? "0" : dr_在制[0]["在制数量"].ToString());
                         }
-
                         double do_代制 = 0;
                         double do_代发 = 0;
-
                         DataTable d_代发 = new DataTable();
                         double t_差 = 0;
                         List<string> s_代制数据 = new List<string>();
@@ -10270,7 +9306,6 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                         List<string> s_设备名称 = new List<string>();
                         DataRow[] dr_工单号 = dt_当前班次工单号.Select(string.Format("Processingnumber='{0}' and Processname='{1}' ", number, nums[i]));
                         double 盘数 = fun_整(s_所有数量 / Convert.ToInt32(mmDT.Rows[0]["每盘数量"]));
-
                         string qsl = string.Format(@"select 每盘数量 from PMC_WIP生产计划 where 工单号='{0}' and 产品型号='{1}'  and 工序='4'", number, mmDT.Rows[0]["产品型号"].ToString());
                         DataTable tdt = DataFactory.Database().FindTableBySql(qsl);
                         if (tdt.Rows.Count > 0)
@@ -10291,9 +9326,7 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                             ", DateTime.Now.ToShortDateString(), mmDT.Rows[0]["产品型号"].ToString(), number, nums[i].ToString(), nums[i - 1].ToString(), dr["id"].ToString());
                                 d_代发 = DataFactory.Database().FindTableBySql(s_代发);
                                 do_代发 = double.Parse(d_代发.Rows[0][0].ToString());
-
                                 #region 在制数量判断
-
                                 string sql = string.Format("select  top 1 * from MFG_ProductInfo  where   jobNum='{0}'    order by  dateTime desc", dr["Controlcode"].ToString());
                                 DataTable dt_new = DataFactory.Database().FindTableBySql(sql);
                                 int zZhi = 0;
@@ -10324,22 +9357,17 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                                 }
                                 #endregion
                                 #region
-
-
                                 if (dr_在制.Length > 0)
                                 {
                                     //if (true)
                                     //{
-
                                     //}
                                     int i_工单数量 = dr_工单号.Length;
-
                                     if (dr_在制[0]["在制数量"].ToString() == "0")
                                     {
                                         do_代制 = 0;
                                         do_代发 = 0;
                                         s_代制数据.Add(do_代制.ToString());
-
                                     }
                                     else if (i_工单数量 == 1)
                                     {
@@ -10350,9 +9378,6 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                                     {
                                         //if (代发_一次==true)
                                         //{
-
-
-
                                         if (盘数 > i_工单数量)
                                         {
                                             if (k < 盘数)
@@ -10367,7 +9392,6 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                                                     do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                     s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                                 }
-
                                             }
                                             else if (k == 盘数)
                                             {
@@ -10388,7 +9412,6 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                                                     do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                     s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                                 }
-
                                             }
                                             else if (k + 1 == 盘数)
                                             {
@@ -10401,7 +9424,6 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                                             {
                                                 if (nums[i].ToString() == "5")
                                                 {
-
                                                     do_代制 = sum - do_代发 - zZhi;
                                                     s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                                 }
@@ -10410,7 +9432,6 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                                                     do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                     s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                                 }
-
                                             }
                                             else if (k + 1 > 盘数)
                                             {
@@ -10427,9 +9448,7 @@ select      ROW_NUMBER() OVER(ORDER BY a.id DESC) as 编号,     a.*,( select co
                                     s_代发数据.Add(do_代发.ToString());
                                 }
                                 #endregion
-
                             }
-
                         }
                         #region
                         else
@@ -10442,7 +9461,6 @@ dateTime>=
 (select top 1 a.登记时间 from PMC_WIP进出登记记录 a left join PMC_WIP生产计划 b on a.生产计划ID=b.生产计划ID where 产品型号='{1}' and 工序='{4}' and a.登记类型='出' order by a.登记时间 desc)  
 ", DateTime.Now.ToShortDateString(), mmDT.Rows[0]["产品型号"].ToString(), number, nums[i].ToString(), nums[i - 1].ToString());
                             d_代发 = DataFactory.Database().FindTableBySql(s_代发);
-
                             if (dr_在制.Length > 0)
                             {
                                 do_代发 = double.Parse(d_代发.Rows[0][0].ToString());
@@ -10457,15 +9475,11 @@ dateTime>=
                                 }
                                 do_代制 = double.Parse(do_代制.ToString());
                                 do_代发 = double.Parse(do_代发.ToString());
-
-
                                 s_代制数据.Add(do_代制.ToString());
                                 s_代发数据.Add(do_代发.ToString());
                             }
                         }
-
                         #endregion
-
                         s_设备总数居.Add(nums[i].ToString(), s_设备名称);
                         s_代制总数据.Add(nums[i].ToString(), s_代制数据);
                         s_代发总数据.Add(nums[i].ToString(), s_代发数据);
@@ -10494,7 +9508,6 @@ dateTime>=
                         {
                             types = false;
                         }
-
                     }
                     if (types && (dtg.Rows[u]["gx"].ToString() == "4" || dtg.Rows[u]["gx"].ToString() == "5" || dtg.Rows[u]["gx"].ToString() == "50" || dtg.Rows[u]["gx"].ToString() == "10"))
                     {
@@ -10503,11 +9516,8 @@ dateTime>=
                         {
                             gxs = "40";
                         }
-
                         if (CWdt.Rows[0]["产品类型"].ToString() == "SWA")
                         {
-
-
                             if (dtg.Rows[u]["gx"].ToString() == "10")
                             {
                                 gxs = "5";
@@ -10520,7 +9530,6 @@ dateTime>=
                                 gxs = "4";
                             }
                         }
-
                         sqlZz = string.Format(@"select -mpsl-(  select  isnull( sum(进出数量),0) from PMC_WIP生产计划 a
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}'   and 工序='{3}' and 工单号='{1}'  and 登记类型='出' 
@@ -10537,7 +9546,6 @@ dateTime>=
                         string dqgx = dtg.Rows[u]["gx"].ToString();
                         string qzgx = "";
                         qzgx = tim.LxBind(dqgx, qzgx, mmDT.Rows[0]["工单号"].ToString());
-
                         sqlZz = string.Format(@"  select isnull( -mpsl- (  select  isnull( sum(进出数量),0) from PMC_WIP生产计划 a
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}'   and 工序='{1}' and 工单号='{2}'  and 登记类型='出' and 设备编号='{3}'
@@ -10547,16 +9555,13 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}' and 登记类型 in ('入','交班') and 工序='{4}' and 工单号='{2}' and 设备编号='{3}'
  ) t ", mmDT.Rows[0]["产品型号"].ToString(), qzgx, number, dtg.Rows[u]["sbbh"].ToString(), dqgx);
-
                     }
-
                     DataTable dtZzz = DataFactory.Database().FindTableBySql(sqlZz);//总在制
                     int dzsl = 0;
                     if (DataHelper.IsExistRows(dtZzz))
                     {
                         dzsl = Convert.ToInt32(dtZzz.Rows[0]["sl"]);//待制数量
                     }
-
                     string sqlzzs = string.Format(@"	select isnull(zz,0) zz from OA_PMCSCPG  WHERE  Partnumber='{0}' and Processingnumber='{1}' and Processname='{2}' and Machineplatform='{3}' and   Datework='{4}'", mmDT.Rows[0]["产品型号"].ToString(), number, dtg.Rows[u]["gx"].ToString(), dtg.Rows[u]["sbbh"].ToString(), DateTime.Now.ToString("yyyy-MM-dd"));  //找当前设备当前班次当前工序加工单件码是否存在派工单然后取主轴数据即在制数据
                     DataTable dtzzs = DataFactory.Database().FindTableBySql(sqlzzs);
                     int zzsl = 0;//在制数量---主轴数
@@ -10564,7 +9569,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     {
                         zzsl = Convert.ToInt32(dtzzs.Rows[0]["zz"]);
                     }
-
                     //寻找当前有开门关门多少次，依据最后一盘出来的时间领料时间
                     string sqlDF = string.Format(@"select count(*) num from MFG_ProductInfo
   where jobNum =(
@@ -10579,7 +9583,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     {
                         if (true)
                         {
-
                             dzsl = dzsl - zzsl - dfsl;//得到待制数量
                             if ((dzsl + zzsl + dfsl) != 0)
                             {
@@ -10635,13 +9638,8 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[u]["Yzb"]), Convert.ToInt32(dtg.Rows[u]["Xzb"]) }, dtg.Rows[u]["sbmc"].ToString());//设备名称
                         }
                     }
-
-
-
                 }
-
                 #endregion
-
                 int dz5 = 0;
                 int dz20 = 0;
                 int dz30 = 0;
@@ -10653,7 +9651,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     stringDic.Add(new int[] { 2, 1 }, number);//工单号	
                                                               //stringDic.Add(new int[] { 0, 4 }, DateTime.Now.ToString("HH:mm"));//时间	
                     stringDic.Add(new int[] { 3, 1 }, mmDT.Rows[0]["产品型号"].ToString());//产品 P/C	
-
                     TimerTasks ks = new TimerTasks();
                     string jkcsql = string.Format(@"   select jlsl from PMC_ProductionGreenLight where SaleNum='{0}'", number);
                     DataTable jkcdt = DataFactory.Database().FindTableBySql(jkcsql);
@@ -10667,24 +9664,18 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     {
                         stringDic.Add(new int[] { 4, 2 }, xqlTemp.ToString());//订单量（个）	
                     }
-
                     stringDic.Add(new int[] { 2, 13 }, mmDT.Rows[0]["待出货"] != DBNull.Value ? mmDT.Rows[0]["待出货"].ToString() : "0");//OP04 待发（个）	
                     stringDic.Add(new int[] { 86, 0 }, mmDT.Rows[0]["累积出货台账"] != DBNull.Value ? mmDT.Rows[0]["累积出货台账"].ToString() : "0");//OP04 累积出货台账（个）	
-
                     string gxsql = string.Format(@"select (select sum(进出数量) from PMC_WIP进出登记记录 a where (经手人 not like '%孙少凯%' or 经手人 is null) and a.生产计划id=b.生产计划id  and 登记类型='入') sl,* from PMC_WIP生产计划 b where 工单号='{0}' and (工序='4'or 工序='5')  order by 工序 asc", number);
                     DataTable gxdt = DataFactory.Database().FindTableBySql(gxsql);
-
                     stringDic.Add(new int[] { 3, 14 }, gxdt.Rows[0]["sl"] != DBNull.Value ? gxdt.Rows[0]["sl"].ToString() : "0");//OP04 累积出货台账（个）	
-
                     stringDic.Add(new int[] { 2, 5 }, mmDT.Rows[0]["耗损率"].ToString());
                     stringDic.Add(new int[] { 4, 5 }, mmDT.Rows[0]["切割棒料"].ToString());
                     string sqlsss = string.Format(@"select * from PMC_WIP生产计划 where 产品型号='{0}' and 工单号='{1}' ", mmDT.Rows[0]["产品型号"].ToString(), number);
                     DataTable sts = DataFactory.Database().FindTableBySql(sqlsss);
                     stringDic.Add(new int[] { 3, 8 }, sts.Rows[0]["每盘数量"].ToString());
                     #endregion
-
                     // WIP旧库存
-
                     string hssql = string.Format(@"select isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='4')
 ,0) p4,isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='5')
 ,0) p5,isnull( (select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='20')
@@ -10694,14 +9685,12 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
 ,0) p50 
 	  ", number);
                     DataTable hsdts = DataFactory.Database().FindTableBySql(hssql);
-
                     stringDic.Add(new int[] { 7, 1 }, hsdts.Rows[0]["p4"].ToString());
                     stringDic.Add(new int[] { 7, 2 }, hsdts.Rows[0]["p5"].ToString());
                     stringDic.Add(new int[] { 7, 4 }, hsdts.Rows[0]["p20"].ToString());
                     stringDic.Add(new int[] { 7, 5 }, hsdts.Rows[0]["p30"].ToString());
                     stringDic.Add(new int[] { 7, 6 }, hsdts.Rows[0]["p40"].ToString());
                     stringDic.Add(new int[] { 7, 7 }, hsdts.Rows[0]["p50"].ToString());
-
                     #region 库位WIP仓储量 - OP04~51（个）
                     if (CWdt.Rows[0]["产品类型"].ToString() == "SWA")
                     {
@@ -10722,18 +9711,13 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         stringDic.Add(new int[] { 92, 0 }, mmDT.Rows[0]["WIP仓储量OP40"].ToString());
                         stringDic.Add(new int[] { 29, 1 }, mmDT.Rows[0]["WIP仓储量OP50"].ToString());
                     }
-
                     if (s_51 == "")
                     {
                         s_51 = "0";//已出货（个）	
                     }
                     //    stringDic.Add(new int[] { 29, 1 }, s_51);
                     #endregion
-
-
                     #region  上架
-
-
                     stringDic.Add(new int[] { 14, 1 }, mmDT.Rows[0]["新上架OP05"] != DBNull.Value ? mmDT.Rows[0]["新上架OP05"].ToString() : "0");
                     stringDic.Add(new int[] { 14, 2 }, mmDT.Rows[0]["新上架OP10"] != DBNull.Value ? mmDT.Rows[0]["新上架OP10"].ToString() : "0");
                     stringDic.Add(new int[] { 14, 3 }, mmDT.Rows[0]["新上架OP20"] != DBNull.Value ? mmDT.Rows[0]["新上架OP20"].ToString() : "0");
@@ -10741,14 +9725,12 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     stringDic.Add(new int[] { 14, 5 }, mmDT.Rows[0]["新上架OP40"] != DBNull.Value ? mmDT.Rows[0]["新上架OP40"].ToString() : "0");
                     stringDic.Add(new int[] { 14, 6 }, mmDT.Rows[0]["新上架OP50"] != DBNull.Value ? mmDT.Rows[0]["新上架OP50"].ToString() : "0");
                     #endregion
-
                     #region 调试
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
                     string ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
 	select (select top 1  xzb from Base_量产订单设备GY where sbbh=设备名称) zb,登记数量 zs  from 物料_问题物料登记记录 a
 	left join PMC_WIP生产计划 b on a.生产计划ID= b.生产计划ID  where b.工单号='{0}'and 登记类型='调试' ) t group by zb", number);
                     DataTable sls = DataFactory.Database().FindTableBySql(ssql);
-
                     if (sls.Rows.Count > 0)
                     {
                         for (int i = 0; i < sls.Rows.Count; i++)
@@ -10760,9 +9742,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     dz20 += Convert.ToInt32(mmDT.Rows[0]["调试OP20"] != DBNull.Value ? mmDT.Rows[0]["调试OP20"].ToString() : "0");
                     dz30 += Convert.ToInt32(mmDT.Rows[0]["调试OP30"] != DBNull.Value ? mmDT.Rows[0]["调试OP30"].ToString() : "0");
                     dz40 += Convert.ToInt32(mmDT.Rows[0]["调试OP40"] != DBNull.Value ? mmDT.Rows[0]["调试OP40"].ToString() : "0");
-
                     #endregion
-
                     #region 可疑
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
                     ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -10782,7 +9762,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     dz40 += Convert.ToInt32(mmDT.Rows[0]["可疑OP40"] != DBNull.Value ? mmDT.Rows[0]["可疑OP40"].ToString() : "0");
                     dz50 += Convert.ToInt32(mmDT.Rows[0]["可疑OP50"] != DBNull.Value ? mmDT.Rows[0]["可疑OP50"].ToString() : "0");
                     #endregion
-
                     #region 不合格
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
                     ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -10801,12 +9780,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     dz30 += Convert.ToInt32(mmDT.Rows[0]["不合格OP30"] != DBNull.Value ? mmDT.Rows[0]["不合格OP30"].ToString() : "0");
                     dz40 += Convert.ToInt32(mmDT.Rows[0]["不合格OP40"] != DBNull.Value ? mmDT.Rows[0]["不合格OP40"].ToString() : "0");
                     #endregion
-
                 }
-
-
-
-
                 #region 下载
                 try
                 {
@@ -10823,7 +9797,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     FileStream fs = new FileStream(absoluteFileName, FileMode.Open);
                     return File(fs, "application/vnd.ms-excel", Url.Encode(name + ".xls"));
                 }
-                catch (Exception )
+                catch (Exception)
                 {
                     throw;
                 }
@@ -10838,13 +9812,10 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 }
                 int sum = 500;
                 #region  代制待发数据处理旧
-
                 Dictionary<string, List<string>> s_代制总数据 = new Dictionary<string, List<string>>();
                 Dictionary<string, List<string>> s_代发总数据 = new Dictionary<string, List<string>>();
                 Dictionary<string, List<string>> s_在制总数据 = new Dictionary<string, List<string>>();
-
                 Dictionary<string, List<string>> s_设备总数居 = new Dictionary<string, List<string>>();
-
                 DataTable dt_当前班次工单号 = fun_today();
                 Dictionary<string, string> s_库位A = new Dictionary<string, string>();
                 Dictionary<string, string> s_上架 = new Dictionary<string, string>();
@@ -10869,8 +9840,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             s_库位A.Add(dr["工序"].ToString(), sxss.ToString());
                             s_上架.Add(dr["工序"].ToString(), dr["生产库位结存"].ToString());
                         }
-
-
                         if (dr["工序"].ToString() == "70")
                         {
                             if (dr["入库汇总"].ToString() != "")
@@ -10879,7 +9848,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                                 {
                                     dr["出库汇总"] = "0";
                                 }
-
                                 int xx = System.Math.Abs(int.Parse(dr["出库汇总"].ToString()));
                                 s_51 = xx.ToString();
                             }
@@ -10889,26 +9857,20 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             }
                         }
                     }
-
-
                     string[] nums = { "5", "10", "20", "30", "40", "50", "60", "70" };
                     //string[] nums = { "10", "20", "30"};
                     double s_所有数量 = 0;
-
                     for (int i = 1; i < nums.Length; i++)
                     {
                         string sqlWhere = "";
-
                         sqlWhere += string.Format("工序='{0}'", nums[i].ToString());
                         DataRow[] dr_在制 = dt_在制.Select(sqlWhere);
                         if (dr_在制.Length > 0)
                         {
                             s_所有数量 = double.Parse(dr_在制[0]["在制数量"].ToString() == "" ? "0" : dr_在制[0]["在制数量"].ToString());
                         }
-
                         double do_代制 = 0;
                         double do_代发 = 0;
-
                         DataTable d_代发 = new DataTable();
                         double t_差 = 0;
                         List<string> s_代制数据 = new List<string>();
@@ -10917,7 +9879,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         List<string> s_设备名称 = new List<string>();
                         DataRow[] dr_工单号 = dt_当前班次工单号.Select(string.Format("Processingnumber='{0}' and Processname='{1}' ", number, nums[i]));
                         double 盘数 = fun_整(s_所有数量 / Convert.ToInt32(mmDT.Rows[0]["每盘数量"]));
-
                         string qsl = string.Format(@"select 每盘数量 from PMC_WIP生产计划 where 工单号='{0}' and 产品型号='{1}'  and 工序='4'", number, mmDT.Rows[0]["产品型号"].ToString());
                         DataTable tdt = DataFactory.Database().FindTableBySql(qsl);
                         if (tdt.Rows.Count > 0)
@@ -10938,9 +9899,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             ", DateTime.Now.ToShortDateString(), mmDT.Rows[0]["产品型号"].ToString(), number, nums[i].ToString(), nums[i - 1].ToString(), dr["id"].ToString());
                                 d_代发 = DataFactory.Database().FindTableBySql(s_代发);
                                 do_代发 = double.Parse(d_代发.Rows[0][0].ToString());
-
                                 #region 在制数量判断
-
                                 string sql = string.Format("select  top 1 * from MFG_ProductInfo  where   jobNum='{0}'    order by  dateTime desc", dr["Controlcode"].ToString());
                                 DataTable dt_new = DataFactory.Database().FindTableBySql(sql);
                                 int zZhi = 0;
@@ -10971,22 +9930,17 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                                 }
                                 #endregion
                                 #region
-
-
                                 if (dr_在制.Length > 0)
                                 {
                                     //if (true)
                                     //{
-
                                     //}
                                     int i_工单数量 = dr_工单号.Length;
-
                                     if (dr_在制[0]["在制数量"].ToString() == "0")
                                     {
                                         do_代制 = 0;
                                         do_代发 = 0;
                                         s_代制数据.Add(do_代制.ToString());
-
                                     }
                                     else if (i_工单数量 == 1)
                                     {
@@ -10997,9 +9951,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                                     {
                                         //if (代发_一次==true)
                                         //{
-
-
-
                                         if (盘数 > i_工单数量)
                                         {
                                             if (k < 盘数)
@@ -11014,7 +9965,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                                                     do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                     s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                                 }
-
                                             }
                                             else if (k == 盘数)
                                             {
@@ -11035,7 +9985,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                                                     do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                     s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                                 }
-
                                             }
                                             else if (k + 1 == 盘数)
                                             {
@@ -11048,7 +9997,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                                             {
                                                 if (nums[i].ToString() == "5")
                                                 {
-
                                                     do_代制 = sum - do_代发 - zZhi;
                                                     s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                                 }
@@ -11057,7 +10005,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                                                     do_代制 = Convert.ToInt32(mmDT.Rows[0]["每盘数量"]) - do_代发 - zZhi;
                                                     s_所有数量 = s_所有数量 - Convert.ToInt32(mmDT.Rows[0]["每盘数量"]);
                                                 }
-
                                             }
                                             else if (k + 1 > 盘数)
                                             {
@@ -11074,9 +10021,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                                     s_代发数据.Add(do_代发.ToString());
                                 }
                                 #endregion
-
                             }
-
                         }
                         #region
                         else
@@ -11089,7 +10034,6 @@ dateTime>=
 (select top 1 a.登记时间 from PMC_WIP进出登记记录 a left join PMC_WIP生产计划 b on a.生产计划ID=b.生产计划ID where 产品型号='{1}' and 工序='{4}' and a.登记类型='出' order by a.登记时间 desc)  
 ", DateTime.Now.ToShortDateString(), mmDT.Rows[0]["产品型号"].ToString(), number, nums[i].ToString(), nums[i - 1].ToString());
                             d_代发 = DataFactory.Database().FindTableBySql(s_代发);
-
                             if (dr_在制.Length > 0)
                             {
                                 do_代发 = double.Parse(d_代发.Rows[0][0].ToString());
@@ -11104,15 +10048,11 @@ dateTime>=
                                 }
                                 do_代制 = double.Parse(do_代制.ToString());
                                 do_代发 = double.Parse(do_代发.ToString());
-
-
                                 s_代制数据.Add(do_代制.ToString());
                                 s_代发数据.Add(do_代发.ToString());
                             }
                         }
-
                         #endregion
-
                         s_设备总数居.Add(nums[i].ToString(), s_设备名称);
                         s_代制总数据.Add(nums[i].ToString(), s_代制数据);
                         s_代发总数据.Add(nums[i].ToString(), s_代发数据);
@@ -11134,7 +10074,6 @@ dateTime>=
                     List<string> s_代发数据 = new List<string>();
                     List<string> s_在制数量 = new List<string>();
                     List<string> s_设备名称 = new List<string>();
-                   
                     if (dtg.Rows[u]["gx"].ToString() == "4" || dtg.Rows[u]["gx"].ToString() == "5" || dtg.Rows[u]["gx"].ToString() == "70" || dtg.Rows[u]["gx"].ToString() == "10")
                     {
                         string gxs = dtg.Rows[u]["gx"].ToString();
@@ -11150,7 +10089,6 @@ dateTime>=
                         {
                             gxs = "5";
                         }
-
                         sqlZz = string.Format(@"select -mpsl-(  select  isnull( sum(进出数量),0) from PMC_WIP生产计划 a
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}'   and 工序='{3}' and 工单号='{1}'  and 登记类型='出' 
@@ -11167,7 +10105,6 @@ dateTime>=
                         string dqgx = dtg.Rows[u]["gx"].ToString();
                         string qzgx = "";
                         qzgx = tim.LxBind(dqgx, qzgx, mmDT.Rows[0]["工单号"].ToString());
-
                         sqlZz = string.Format(@"  select isnull( -mpsl- (  select  isnull( sum(进出数量),0) from PMC_WIP生产计划 a
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}'   and 工序='{1}' and 工单号='{2}'  and 登记类型='出' and 设备编号='{3}'
@@ -11177,16 +10114,13 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
  left join PMC_WIP进出登记记录 b on a.生产计划ID=b.生产计划ID 
  where 产品型号='{0}' and 登记类型 in ('入','交班') and 工序='{4}' and 工单号='{2}' and 设备编号='{3}'
  ) t ", mmDT.Rows[0]["产品型号"].ToString(), qzgx, number, dtg.Rows[u]["sbbh"].ToString(), dqgx);
-
                     }
-
                     DataTable dtZzz = DataFactory.Database().FindTableBySql(sqlZz);//总在制
                     int dzsl = 0;
                     if (DataHelper.IsExistRows(dtZzz))
                     {
                         dzsl = Convert.ToInt32(dtZzz.Rows[0]["sl"]);//待制数量
                     }
-
                     string sqlzzs = string.Format(@"	select isnull(zz,0) zz from OA_PMCSCPG  WHERE  Partnumber='{0}' and Processingnumber='{1}' and Processname='{2}' and Machineplatform='{3}' and   Datework='{4}'", mmDT.Rows[0]["产品型号"].ToString(), number, dtg.Rows[u]["gx"].ToString(), dtg.Rows[u]["sbbh"].ToString(), DateTime.Now.ToString("yyyy-MM-dd"));  //找当前设备当前班次当前工序加工单件码是否存在派工单然后取主轴数据即在制数据
                     DataTable dtzzs = DataFactory.Database().FindTableBySql(sqlzzs);
                     int zzsl = 0;//在制数量---主轴数
@@ -11194,7 +10128,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     {
                         zzsl = Convert.ToInt32(dtzzs.Rows[0]["zz"]);
                     }
-
                     //寻找当前有开门关门多少次，依据最后一盘出来的时间领料时间
                     string sqlDF = string.Format(@"select count(*) num from MFG_ProductInfo
   where jobNum =(
@@ -11205,8 +10138,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     int dfsl = 0;
                     DataTable dtdf = DataFactory.Database().FindTableBySql(sqlDF);
                     dfsl = Convert.ToInt32(dtdf.Rows[0]["num"]);//待发数量
-
-
                     if (true)
                     {
                         dzsl = dzsl - zzsl - dfsl;//得到待制数量
@@ -11235,25 +10166,17 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         stringDic.Add(new int[] { 9, Convert.ToInt32(dtg.Rows[u]["Xzb"]) }, "OP" + dtg.Rows[u]["gx"].ToString());//工序
                         stringDic.Add(new int[] { Convert.ToInt32(dtg.Rows[u]["Yzb"]), Convert.ToInt32(dtg.Rows[u]["Xzb"]) }, dtg.Rows[u]["sbmc"].ToString());//设备名称
                     }
-
-
-
-
                 }
-
                 #endregion
-
                 if (b_是否有值 == true)
                 {
                     #region 左侧部分
                     stringDic.Add(new int[] { 2, 1 }, number);//工单号	
                                                               //stringDic.Add(new int[] { 0, 4 }, DateTime.Now.ToString("HH:mm"));//时间	
                     stringDic.Add(new int[] { 3, 1 }, mmDT.Rows[0]["产品型号"].ToString());//产品 P/C	
-
                     TimerTasks ks = new TimerTasks();
                     string jkcsql = string.Format(@"   select jlsl from PMC_ProductionGreenLight where SaleNum='{0}'", number);
                     DataTable jkcdt = DataFactory.Database().FindTableBySql(jkcsql);
-
                     stringDic.Add(new int[] { 7, 8 }, ks.WIP旧库存(mmDT.Rows[0]["产品型号"].ToString(), number).ToString());
                     int xqlTemp = Convert.ToInt32(jkcdt.Rows[0]["jlsl"]) - ks.WIP旧库存(mmDT.Rows[0]["产品型号"].ToString(), number);
                     if (xqlTemp < 0)
@@ -11266,21 +10189,16 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     }
                     stringDic.Add(new int[] { 2, 13 }, mmDT.Rows[0]["待出货"] != DBNull.Value ? mmDT.Rows[0]["待出货"].ToString() : "0");//OP04 待发（个）	
                     stringDic.Add(new int[] { 86, 0 }, mmDT.Rows[0]["累积出货台账"] != DBNull.Value ? mmDT.Rows[0]["累积出货台账"].ToString() : "0");//OP04 累积出货台账（个）	
-
                     string gxsql = string.Format(@"select (select sum(进出数量) from PMC_WIP进出登记记录 a where (经手人 not like '%孙少凯%' or 经手人 is null) and a.生产计划id=b.生产计划id  and 登记类型='入') sl,* from PMC_WIP生产计划 b where 工单号='{0}' and (工序='4'or 工序='5')  order by 工序 asc", number);
                     DataTable gxdt = DataFactory.Database().FindTableBySql(gxsql);
-
                     stringDic.Add(new int[] { 3, 14 }, gxdt.Rows[0]["sl"] != DBNull.Value ? gxdt.Rows[0]["sl"].ToString() : "0");//OP05 累积出货台账（个）	
-
                     stringDic.Add(new int[] { 2, 5 }, mmDT.Rows[0]["耗损率"].ToString());
                     stringDic.Add(new int[] { 4, 5 }, mmDT.Rows[0]["切割棒料"].ToString());
                     string sqlsss = string.Format(@"select * from PMC_WIP生产计划 where 产品型号='{0}' and 工单号='{1}' ", mmDT.Rows[0]["产品型号"].ToString(), number);
                     DataTable sts = DataFactory.Database().FindTableBySql(sqlsss);
                     stringDic.Add(new int[] { 3, 8 }, sts.Rows[0]["每盘数量"].ToString());
                     #endregion
-
                     // WIP旧库存
-
                     string hssql = string.Format(@"select isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='4')
 ,0) p4,isnull(( select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='5')
 ,0) p5,isnull( (select sum(cast(xhl as int)) as sl from PMC_核数库存 where jgd='{0}'  and gx='20')
@@ -11290,16 +10208,13 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
 ,0) p50 
 	  ", number);
                     DataTable hsdts = DataFactory.Database().FindTableBySql(hssql);
-
                     stringDic.Add(new int[] { 7, 1 }, hsdts.Rows[0]["p4"].ToString());
                     stringDic.Add(new int[] { 7, 2 }, hsdts.Rows[0]["p5"].ToString());
                     stringDic.Add(new int[] { 7, 4 }, hsdts.Rows[0]["p20"].ToString());
                     stringDic.Add(new int[] { 7, 5 }, hsdts.Rows[0]["p30"].ToString());
                     stringDic.Add(new int[] { 7, 6 }, hsdts.Rows[0]["p40"].ToString());
                     stringDic.Add(new int[] { 7, 7 }, hsdts.Rows[0]["p50"].ToString());
-
                     #region 库位WIP仓储量 - OP04~51（个）
-
                     stringDic.Add(new int[] { 23, 0 }, "OP10");
                     stringDic.Add(new int[] { 24, 0 }, "OP20");
                     stringDic.Add(new int[] { 25, 0 }, "OP30");
@@ -11313,19 +10228,13 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     stringDic.Add(new int[] { 93, 0 }, mmDT.Rows[0]["WIP仓储量OP50"].ToString());
                     stringDic.Add(new int[] { 95, 0 }, mmDT.Rows[0]["WIP仓储量OP60"].ToString());
                     stringDic.Add(new int[] { 29, 1 }, mmDT.Rows[0]["WIP仓储量OP70"].ToString());
-
-
                     if (s_51 == "")
                     {
                         s_51 = "0";//已出货（个）	
                     }
                     //    stringDic.Add(new int[] { 29, 1 }, s_51);
                     #endregion
-
-
                     #region  上架
-
-
                     stringDic.Add(new int[] { 14, 1 }, mmDT.Rows[0]["新上架OP10"] != DBNull.Value ? mmDT.Rows[0]["新上架OP10"].ToString() : "0");
                     stringDic.Add(new int[] { 14, 2 }, mmDT.Rows[0]["新上架OP20"] != DBNull.Value ? mmDT.Rows[0]["新上架OP20"].ToString() : "0");
                     stringDic.Add(new int[] { 14, 3 }, mmDT.Rows[0]["新上架OP30"] != DBNull.Value ? mmDT.Rows[0]["新上架OP30"].ToString() : "0");
@@ -11334,14 +10243,12 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     stringDic.Add(new int[] { 14, 6 }, mmDT.Rows[0]["新上架OP60"] != DBNull.Value ? mmDT.Rows[0]["新上架OP60"].ToString() : "0");
                     stringDic.Add(new int[] { 14, 7 }, mmDT.Rows[0]["新上架OP70"] != DBNull.Value ? mmDT.Rows[0]["新上架OP60"].ToString() : "0");
                     #endregion
-
                     #region 调试
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
                     string ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
 	select (select top 1  xzb from Base_量产订单设备GY where sbbh=设备名称) zb,登记数量 zs  from 物料_问题物料登记记录 a
 	left join PMC_WIP生产计划 b on a.生产计划ID= b.生产计划ID  where b.工单号='{0}'and 登记类型='调试' ) t group by zb", number);
                     DataTable sls = DataFactory.Database().FindTableBySql(ssql);
-
                     if (sls.Rows.Count > 0)
                     {
                         for (int i = 0; i < sls.Rows.Count; i++)
@@ -11349,9 +10256,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                             stringDic.Add(new int[] { 15, Convert.ToInt32(sls.Rows[i]["zb"]) }, sls.Rows[i]["zs"].ToString());
                         }
                     }
-
                     #endregion
-
                     #region 可疑
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
                     ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -11366,7 +10271,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         }
                     }
                     #endregion
-
                     #region 不合格
                     SBBHSZ(mmDT.Rows[0]["产品型号"].ToString(), number);
                     ssql = string.Format(@"	select isnull( zb,99) zb,isnull( sum(zs),0)   zs from(
@@ -11381,12 +10285,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                         }
                     }
                     #endregion
-
                 }
-
-
-
-
                 #region 下载
                 try
                 {
@@ -11403,16 +10302,13 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     FileStream fs = new FileStream(absoluteFileName, FileMode.Open);
                     return File(fs, "application/vnd.ms-excel", Url.Encode(name + ".xls"));
                 }
-                catch (Exception )
+                catch (Exception)
                 {
                     throw;
                 }
                 #endregion
             }
         }
-
-
-
         public ActionResult TSFile(string number)
         {
             Dictionary<int[], string> intDic = new Dictionary<int[], string>();
@@ -11424,7 +10320,6 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
             {
                 for (int i = 0; i < dtt.Rows.Count; i++)
                 {
-
                     string tsql = string.Format(@"select top 1 工单号,产品型号,料盘号,经手人,登记时间 from PMC_WIP进出登记记录 a 
 			left join PMC_WIP生产计划 b on a.生产计划ID=b.生产计划ID  where 设备编号='{1}'
 			and 登记时间<='{0}' order by 登记时间 desc", dtt.Rows[i]["starttime"].ToString(), dtt.Rows[i]["worker"].ToString());
@@ -11435,13 +10330,8 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                     stringDic.Add(new int[] { 1, 3 }, dtt.Rows[i]["starttime"].ToString());
                     stringDic.Add(new int[] { 1, 4 }, dtt.Rows[i]["stoptime"].ToString());
                     stringDic.Add(new int[] { 1, 5 }, Math.Round(Convert.ToDouble(dtt.Rows[i]["hs"].ToString()), 2).ToString());
-
                 }
             }
-
-
-
-
             #region 下载
             try
             {
@@ -11457,19 +10347,15 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
                 FileStream fs = new FileStream(absoluteFileName, FileMode.Open);
                 return File(fs, "application/vnd.ms-excel", Url.Encode(name + ".xls"));
             }
-            catch (Exception )
+            catch (Exception)
             {
                 throw;
             }
             #endregion
-
-
         }
-
         public void ExportExcel_inout(string keywords)
         {
             string filename = "登记记录" + DateTime.Now.ToShortDateString() + ".xls";//返回客户端文件名称
-
             string filepath = "";//文件虚拟路径
             string downFileNewPath = "";//最终下载的路径
             string fileNewPath = ""; //文件拷贝的目标路径
@@ -11481,9 +10367,7 @@ from PMC_WIP生产计划 t where 1=1  and 工单号 ='{2}' and 工序='{4}' ),0)
       select 登记记录ID,生产计划ID,登记时间,登记类型,登记数量 as 进出数量, 经手人,备注,'','生产库位','生产中物料','','','','','','','','','','','','','','' from [dbo].[物料_问题物料登记记录]
 	)  t where 生产计划ID = '{0}'
 order by  登记时间 desc", keywords);
-
             DataTable dt1 = DataFactory.Database().FindTableBySql(sqls.ToString());
-
             DataTable dt = new DataTable();
             //dt.Columns.Add("登记记录ID");
             //dt.Columns.Add("生产计划ID");
@@ -11496,17 +10380,9 @@ order by  登记时间 desc", keywords);
             dt.Columns.Add("WIP流水号");
             dt.Columns.Add("控制单号");
             dt.Columns.Add("料盘号");
-
-
-
             dt.Columns.Add("备注");
             dt.Columns.Add("是否已生成工序流转卡");
             dt.Columns.Add("设备名称");
-
-
-
-
-
             if (dt1 != null)
             {
                 for (int i = 0; i < dt1.Rows.Count; i++)
@@ -11514,7 +10390,6 @@ order by  登记时间 desc", keywords);
                     DataRow row = dt.NewRow();
                     dt.Rows.Add(row);
                     //row["登记记录ID"] = dt1.Rows[i]["登记记录ID"].ToString();
-
                     row["登记时间"] = DateTime.Parse(dt1.Rows[i]["登记时间"].ToString()).ToString("yyyy-MM-dd HH:mm");
                     row["WIP流水号"] = dt1.Rows[i]["WIP流水号"].ToString();
                     row["料盘号"] = dt1.Rows[i]["料盘号"].ToString();
@@ -11527,13 +10402,9 @@ order by  登记时间 desc", keywords);
                     row["库位类型"] = dt1.Rows[i]["库位类型"] != DBNull.Value ? dt1.Rows[i]["库位类型"].ToString() : "";
                     row["控制单号"] = dt1.Rows[i]["控制单号"] != DBNull.Value ? dt1.Rows[i]["控制单号"].ToString() : "";
                     row["设备名称"] = dt1.Rows[i]["sb"] != DBNull.Value ? dt1.Rows[i]["sb"].ToString() : "";
-
                 }
             }
-
-
             di2.Add(new int[] { 2, 0 }, dt);
-
             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\登记记录1.xls");
             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
             fileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\kqhz\" + name + ".xls";
@@ -11546,13 +10417,9 @@ order by  登记时间 desc", keywords);
                 FileDownHelper.DownLoadold(filepath, filename);
             }
         }
-
-
-
         public void ExportExcel_cpzs(string keywords, string cpxh, string gdh)
         {
             string filename = "产品追溯表" + DateTime.Now.ToShortDateString() + ".xls";//返回客户端文件名称
-
             string filepath = "";//文件虚拟路径
             string downFileNewPath = "";//最终下载的路径
             string fileNewPath = ""; //文件拷贝的目标路径
@@ -11569,7 +10436,6 @@ order by  登记时间 desc", keywords);
             int y = 0;
             if (dt.Rows.Count > 0)
             {
-
                 filename = cpxh + "-" + gdh + "-产品追溯表" + DateTime.Now.ToShortDateString() + ".xls";
                 for (int i = 0; i < dt.Rows.Count; i++)
                 {
@@ -11585,7 +10451,6 @@ order by  登记时间 desc", keywords);
                     di1.Add(new int[] { 5, 1 + y }, dt.Rows[i]["颜色"].ToString());
                     string tsql = string.Format(@"select count(*) sl from PMC_WIP进出IC卡 where 登记记录id='{0}' and ickh <>''", dt.Rows[i]["登记记录ID"].ToString());
                     DataTable gst = DataFactory.Database().FindTableBySql(tsql);
-
                     di1.Add(new int[] { 6, 1 + y }, gst.Rows[0]["sl"].ToString() + "盘");
                     string qls = string.Format(@"select *,(select top 1 devicedesc from  [10.2.50.27].MYOA.dbo.T_Me_Device where device=a.Device) sb from [10.2.50.27].myoa.dbo.T_Me_ProcessingData a where mecode='{0}'  and marks=1", cpxh);
                     DataTable st = DataFactory.Database().FindTableBySql(qls);
@@ -11624,7 +10489,6 @@ order by  登记时间 desc", keywords);
                                 op50 += st.Rows[k]["sb"].ToString() + "/";
                             }
                         }
-
                         if (op4.Length > 0)
                         {
                             di1.Add(new int[] { 7, 1 + y }, op4.Substring(0, op4.Length - 1));
@@ -11652,16 +10516,11 @@ order by  登记时间 desc", keywords);
                     }
                     y++;
                 }
-
             }
-
-
-
             FileInfo fi1 = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\产品追溯表.xls");
             downFileNewPath = @"~\Resource\Document\kqhz\" + name + ".xls";
             fileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\kqhz\" + name + ".xls";
             fi1.CopyTo(fileNewPath, true);
-
             DeriveExcel.DataToExcelAutoSheet(fileNewPath, "Sheet1", di1, null);
             string sql05 = string.Format(@"   select * from PMC_WIP生产计划 where  (是否关闭<>'是' or 是否关闭 is null) and 产品型号='{0}' and 工单号='{1}' and 工序='5'", cpxh, gdh);
             DataTable dt05 = DataFactory.Database().FindTableBySql(sql05);
@@ -11671,7 +10530,6 @@ order by  登记时间 desc", keywords);
                 DataTable sdt5 = DataFactory.Database().FindTableBySql(sqls);
                 for (int i = 0; i < sdt5.Rows.Count; i++)
                 {
-
                     string sqlr = string.Format(@"select b.批次号 from  PMC_WIP进出IC卡 a
 		left join PMC_WIP进出登记记录 b on a.登记记录id=b.登记记录ID where (b.批次号<>'' and b.批次号<>'&nbsp;' and 批次号 is not null) and a.dbdlph='{0}'", sdt5.Rows[i]["料盘号"].ToString());
                     DataTable pc = DataFactory.Database().FindTableBySql(sqlr);
@@ -11692,7 +10550,6 @@ order by  登记时间 desc", keywords);
                 DataTable sdt10 = DataFactory.Database().FindTableBySql(sqls);
                 for (int i = 0; i < sdt10.Rows.Count; i++)
                 {
-
                     string sqlr = string.Format(@"select b.批次号 from  PMC_WIP进出IC卡 a
 		left join PMC_WIP进出登记记录 b on a.登记记录id=b.登记记录ID where (b.批次号<>'' and b.批次号<>'&nbsp;' and 批次号 is not null) and a.dbdlph='{0}'", sdt10.Rows[i]["料盘号"].ToString());
                     DataTable pc = DataFactory.Database().FindTableBySql(sqlr);
@@ -11713,7 +10570,6 @@ order by  登记时间 desc", keywords);
                 DataTable sdt20 = DataFactory.Database().FindTableBySql(sqls);
                 for (int i = 0; i < sdt20.Rows.Count; i++)
                 {
-
                     string sqlr = string.Format(@"select b.批次号 from  PMC_WIP进出IC卡 a
 		left join PMC_WIP进出登记记录 b on a.登记记录id=b.登记记录ID where (b.批次号<>'' and b.批次号<>'&nbsp;' and 批次号 is not null) and a.dbdlph='{0}'", sdt20.Rows[i]["料盘号"].ToString());
                     DataTable pc = DataFactory.Database().FindTableBySql(sqlr);
@@ -11726,7 +10582,6 @@ order by  登记时间 desc", keywords);
                 OP20.Add(new int[] { 1, 0 }, sdt20);
                 DeriveExcel.DataToExcelAutoSheet(fileNewPath, "OP20", null, OP20);
             }
-
             string sql30 = string.Format(@"   select * from PMC_WIP生产计划 where  (是否关闭<>'是' or 是否关闭 is null) and 产品型号='{0}' and 工单号='{1}' and 工序='30'", cpxh, gdh);
             DataTable dt30 = DataFactory.Database().FindTableBySql(sql30);
             if (dt30.Rows.Count > 0)
@@ -11735,7 +10590,6 @@ order by  登记时间 desc", keywords);
                 DataTable sdt30 = DataFactory.Database().FindTableBySql(sqls);
                 for (int i = 0; i < sdt30.Rows.Count; i++)
                 {
-
                     string sqlr = string.Format(@"select b.批次号 from  PMC_WIP进出IC卡 a
 		left join PMC_WIP进出登记记录 b on a.登记记录id=b.登记记录ID where (b.批次号<>'' and b.批次号<>'&nbsp;' and 批次号 is not null) and a.dbdlph='{0}'", sdt30.Rows[i]["料盘号"].ToString());
                     DataTable pc = DataFactory.Database().FindTableBySql(sqlr);
@@ -11748,7 +10602,6 @@ order by  登记时间 desc", keywords);
                 OP30.Add(new int[] { 1, 0 }, sdt30);
                 DeriveExcel.DataToExcelAutoSheet(fileNewPath, "OP30", null, OP30);
             }
-
             string sql40 = string.Format(@"   select * from PMC_WIP生产计划 where  (是否关闭<>'是' or 是否关闭 is null) and 产品型号='{0}' and 工单号='{1}' and 工序='40'", cpxh, gdh);
             DataTable dt40 = DataFactory.Database().FindTableBySql(sql40);
             if (dt40.Rows.Count > 0)
@@ -11757,7 +10610,6 @@ order by  登记时间 desc", keywords);
                 DataTable sdt40 = DataFactory.Database().FindTableBySql(sqls);
                 for (int i = 0; i < sdt40.Rows.Count; i++)
                 {
-
                     string sqlr = string.Format(@"select b.批次号 from  PMC_WIP进出IC卡 a
 		left join PMC_WIP进出登记记录 b on a.登记记录id=b.登记记录ID where (b.批次号<>'' and b.批次号<>'&nbsp;' and 批次号 is not null) and a.dbdlph='{0}'", sdt40.Rows[i]["料盘号"].ToString());
                     DataTable pc = DataFactory.Database().FindTableBySql(sqlr);
@@ -11771,16 +10623,11 @@ order by  登记时间 desc", keywords);
                 DeriveExcel.DataToExcelAutoSheet(fileNewPath, "OP40", null, OP40);
             }
             filepath = downFileNewPath;//文件虚拟路径
-
             if (FileDownHelper.FileExists(filepath))
             {
                 FileDownHelper.DownLoadold(filepath, filename);
             }
         }
-
-
-
-
         public DataTable getMake(string jgdh)
         {
             StringBuilder sb = new StringBuilder();
@@ -11789,7 +10636,6 @@ select *, (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生
 (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生产计划ID = t.生产计划ID and 库位类型='WIP库位A') as WIP库位A结存,
 (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生产计划ID = t.生产计划ID and 库位类型='WIP库位B') as WIP库位B结存,
 (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生产计划ID = t.生产计划ID and 库位类型='生产库位') as 生产库位结存 from PMC_WIP生产计划 t where 1=1 and 工序<>4");
-
             if (!string.IsNullOrEmpty(jgdh))
             {
                 sb.Append(" and 工单号 = '" + jgdh + "'");
@@ -11797,18 +10643,10 @@ select *, (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生
             DataTable dt_main = DataFactory.Database().FindTableBySql(sb.ToString());
             return dt_main;
         }
-
-
-
-
-
-
         public ActionResult Form1()
         {
             return View();
         }
-
-
         /// <summary>
         /// 提交表单
         /// </summary>
@@ -11842,7 +10680,6 @@ select *, (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         /// <summary>
         /// 表单赋值
         /// </summary>
@@ -11861,12 +10698,10 @@ select *, (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生
         {
             return View();
         }
-
         public ActionResult PMCJHJH()
         {
             return View();
         }
-
         /// <summary>
         /// 绑定表格
         /// </summary>
@@ -11898,7 +10733,6 @@ select *, (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生
                 return null;
             }
         }
-
         /// <summary>
         /// 删除数据
         /// </summary>
@@ -11913,7 +10747,6 @@ select *, (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生
             {
                 var Message = "删除失败。";
                 int IsOk = 0;
-
                 IsOk = DataFactory.Database().Delete<PMC_JHJH>(array);
                 if (IsOk > 0)
                 {
@@ -11927,7 +10760,6 @@ select *, (select SUM(进出数量) from PMC_WIP进出登记记录 n where n.生
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         [ManagerPermission(PermissionMode.PassLogin)]
         public ActionResult WIPSSJCIndex()
         {
@@ -11988,7 +10820,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                         border-style: solid;
                         border-color: #666666;
                         background-color: #ffffff;";
-          
             string thStylele = @"border-width: 1px;
                         padding: 8px;
                         border-style: solid;
@@ -11996,7 +10827,6 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
                         background-color: green;";
             StringBuilder sb = new StringBuilder();
             sb.AppendFormat(@"
-
 SELECT 
       完工日期,CustomerShortName,SalesJob,产品型号,产品类型,工单号,isnull( xsddl,0) 工单总量 ,t.工单总量 as 总量,
       MAX(CASE 工序 WHEN '4' THEN 入库 ELSE 0 END) AS '4',
@@ -12067,7 +10897,6 @@ order by 完工日期
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["CustomerShortName"].ToString() + "</td>");
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["产品型号"].ToString() + "</td>");
                     sb.Append("<td style='" + tdStyle + "'>" + SQLBind(dt.Rows[i]["产品型号"].ToString()) + "</td>");
-
                     //string yjxcgdl = string.Format(@" select * from Base_FolwGL where 销售订单='{0}'  ", dt.Rows[i]["SalesJob"].ToString());
                     //DataTable yjxdt = DataFactory.Database().FindTableBySql(yjxcgdl);
                     //if (yjxdt.Rows.Count > 0)
@@ -12109,10 +10938,8 @@ order by 完工日期
                 }
             }
             sb.Append("</table>");
-
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
-
         public ActionResult SWAHtmlShow()
         {
             TimerTasks tt = new TimerTasks();
@@ -12221,7 +11048,6 @@ GROUP BY 产品型号,产品类型,工单号,xsddl,CustomerShortName,SalesJob,�
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["CustomerShortName"].ToString() + "</td>");
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["产品型号"].ToString() + "</td>");
                     sb.Append("<td style='" + tdStyle + "'>" + SQLBind(dt.Rows[i]["产品型号"].ToString()) + "</td>");
-
                     string yjxcgdl = string.Format(@" select * from Base_FolwGL where 销售订单='{0}'  ", dt.Rows[i]["SalesJob"].ToString());
                     DataTable yjxdt = DataFactory.Database().FindTableBySql(yjxcgdl);
                     if (yjxdt.Rows.Count > 0)
@@ -12264,10 +11090,8 @@ GROUP BY 产品型号,产品类型,工单号,xsddl,CustomerShortName,SalesJob,�
                 }
             }
             sb.Append("</table>");
-
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
-
         public ActionResult HtmlShowTo(string num)
         {
             TimerTasks tt = new TimerTasks();
@@ -12363,7 +11187,6 @@ order by 完工日期", num);
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["CustomerShortName"].ToString() + "</td>");
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["产品型号"].ToString() + "</td>");
                     sb.Append("<td style='" + tdStyle + "'>" + SQLBind(dt.Rows[i]["产品型号"].ToString()) + "</td>");
-
                     string yjxcgdl = string.Format(@" select * from Base_FolwGL where 销售订单='{0}'  ", dt.Rows[i]["SalesJob"].ToString());
                     DataTable yjxdt = DataFactory.Database().FindTableBySql(yjxcgdl);
                     if (yjxdt.Rows.Count > 0)
@@ -12399,7 +11222,6 @@ order by 完工日期", num);
             sb.Append("</table>");
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
-
         public ActionResult SWAHtmlShowTo(string num)
         {
             TimerTasks tt = new TimerTasks();
@@ -12503,7 +11325,6 @@ GROUP BY 产品型号,产品类型,工单号,xsddl,CustomerShortName,SalesJob,�
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["CustomerShortName"].ToString() + "</td>");
                     sb.Append("<td style='" + tdStyle + "'>" + dt.Rows[i]["产品型号"].ToString() + "</td>");
                     sb.Append("<td style='" + tdStyle + "'>" + SQLBind(dt.Rows[i]["产品型号"].ToString()) + "</td>");
-
                     string yjxcgdl = string.Format(@" select * from Base_FolwGL where 销售订单='{0}'  ", dt.Rows[i]["SalesJob"].ToString());
                     DataTable yjxdt = DataFactory.Database().FindTableBySql(yjxcgdl);
                     if (yjxdt.Rows.Count > 0)
@@ -12541,7 +11362,6 @@ GROUP BY 产品型号,产品类型,工单号,xsddl,CustomerShortName,SalesJob,�
             sb.Append("</table>");
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
-
         public ActionResult HtmlShowToS(string num)
         {
             TimerTasks tt = new TimerTasks();
@@ -12682,7 +11502,6 @@ GROUP BY 产品型号,工单号,xsddl,CustomerShortName,SalesJob,工单总量 ",
                 }
             }
             sb.Append("</table>");
-
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
         [ManagerPermission(PermissionMode.PassLogin)]
@@ -12690,10 +11509,8 @@ GROUP BY 产品型号,工单号,xsddl,CustomerShortName,SalesJob,工单总量 ",
         {
             return View();
         }
-
         public ActionResult YCHtmlShow()
         {
-
             string gridtableStyle = @"font-family: verdana,arial,sans-serif;
                           font-size:15px;
                           color:#333333;
@@ -12739,14 +11556,10 @@ order by CONVERT(date,rdt) desc");
                 for (int i = 0; i < dt.Rows.Count; i++)
                 {
                     //货架20中不存在此料盘1M2646-00101*08170004*247的出库数据，原因：货架20未做此料盘的出库操作！
-
                     string msg = dt.Rows[i]["EmailDoc"].ToString();
-
                     string rdt = dt.Rows[i]["RDT"].ToString();
                     if (msg.Contains("货架"))
                     {
-
-
                         string gx = msg.Substring(5, 2).Replace("中", "");
                         string lp = msg.Substring(12, 26).Replace("盘", "").Replace("的", "");
                         string wo = lp.Split('*')[1];
@@ -12765,7 +11578,6 @@ select *,gx=(select 工序 from PMC_WIP生产计划 where a.生产计划ID=生�
                         DataTable dtnr = DataFactory.Database().FindTableBySql(sql.ToString());
                         string sqlIsClose = "select top 1 是否关闭 from PMC_WIP生产计划  where 工单号='" + wo + "'";
                         DataTable dtIsClose = DataFactory.Database().FindTableBySql(sqlIsClose.ToString());
-
                         if (!DataHelper.IsExistRows(dtnr))
                         {
                             if (dtIsClose.Rows[0][0].ToString() != "是")
@@ -12799,10 +11611,8 @@ select *,gx=(select 工序 from PMC_WIP生产计划 where a.生产计划ID=生�
                                 if (msg.Contains("入库"))
                                 {
                                     sb.Append("<td style='" + tdStyle + "'>入库数据不存在</td>");
-
                                 }
                                 sb.Append("<td style='" + tdStyle + "'>" + msg.Split('：')[2].Substring(3, 3).Replace("未", "") + "</td>");
-
                                 string lds = string.Format(@"select * from MFG_调班倒班记录 where Catagory='MFG' and Manager='是' and 调班日期='{0}'  and 调班班次='{1}'", times, bc);
                                 DataTable sdt = DataFactory.Database().FindTableBySql(lds);
                                 if (sdt.Rows.Count > 0)
@@ -12820,7 +11630,6 @@ select *,gx=(select 工序 from PMC_WIP生产计划 where a.生产计划ID=生�
                                 if (msg.Contains("入库"))
                                 {
                                     sb.Append("<td style='" + tdStyle + "'>补做入架操作</td>");
-
                                 }
                                 string slsq = string.Format(@"select * from (
 select *,gx=(select 工序 from PMC_WIP生产计划 where a.生产计划ID=生产计划ID) from PMC_WIP进出登记记录 a where 料盘号='{0}'
@@ -12834,7 +11643,6 @@ select *,gx=(select 工序 from PMC_WIP生产计划 where a.生产计划ID=生�
                                 {
                                     sb.Append("<td style='" + tdStyle + "'><span style='color:red'>未处理</span></td>");
                                 }
-
                                 sb.Append("</tr>");
                                 count++;
                             }
@@ -12843,7 +11651,6 @@ select *,gx=(select 工序 from PMC_WIP生产计划 where a.生产计划ID=生�
                 }
             }
             sb.Append("</table>");
-
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
         [ManagerPermission(PermissionMode.PassLogin)]
@@ -12940,7 +11747,6 @@ group by X_RQ", yes));
                             sum = 1;
                             break;
                         }
-
                     }
                     if (sum != 1)
                     {
@@ -12952,11 +11758,9 @@ group by X_RQ", yes));
                     sb.AppendFormat("<th {0}>0</th>", thStyleToo);
                 }
             }
-
             sb.Append("</tr>");
             sb.Append("<tr>");
             sb.AppendFormat("<th {0}>净利润</th>", thStyle);
-
             for (int j = 0; j < 45; j++)
             {
                 string times = DateTime.Now.AddDays(j).ToString("yyyy-MM-dd");
@@ -12991,10 +11795,8 @@ group by X_RQ", yes));
                 }
             }
             sb.Append("</table></br>");
-
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
-
         public ActionResult Email()
         {
             try
@@ -13007,9 +11809,7 @@ group by X_RQ", yes));
             {
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "刷新失败：" + ex.StackTrace }.ToString());
             }
-
         }
-
         #region IC卡绑定
         OA_PMCSCPGBll sb = new OA_PMCSCPGBll();
         public ActionResult SetRowData(PMC_WIP进出IC卡 Data)
@@ -13021,7 +11821,6 @@ group by X_RQ", yes));
             catch (Exception) { }
             return null;
         }
-
         public void SaveRowData(PMC_WIP进出IC卡 Data)//保存
         {
             if (string.IsNullOrEmpty(Data.id))
@@ -13055,7 +11854,6 @@ group by X_RQ", yes));
             {
                 Stopwatch watch = CommonHelper.TimerStart();
                 DataTable ListData = sb.GetPageList(KeyValue, ys, ref jqgridparam);
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -13065,7 +11863,6 @@ group by X_RQ", yes));
                     rows = ListData,
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -13073,7 +11870,6 @@ group by X_RQ", yes));
                 return null;
             }
         }
-
         /// <summary>
         /// 绑定表格
         /// </summary>
@@ -13087,7 +11883,6 @@ group by X_RQ", yes));
             {
                 Stopwatch watch = CommonHelper.TimerStart();
                 DataTable ListData = sb.GetPageListTo(KeyValue, ref jqgridparam);
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -13097,7 +11892,6 @@ group by X_RQ", yes));
                     rows = ListData,
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -13118,7 +11912,6 @@ group by X_RQ", yes));
             {
                 Stopwatch watch = CommonHelper.TimerStart();
                 DataTable ListData = sb.GetPageList04(KeyValue, ref jqgridparam);
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -13128,7 +11921,6 @@ group by X_RQ", yes));
                     rows = ListData,
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -13136,8 +11928,6 @@ group by X_RQ", yes));
                 return null;
             }
         }
-
-
         public ActionResult ShowFrom()
         {
             return View();
@@ -13148,7 +11938,6 @@ group by X_RQ", yes));
             DataFactory.Database().FindTableBySql(sql);
             return Content(new JsonMessage { Success = false, Code = "1", Message = "刷新成功" }.ToString());
         }
-
         public ActionResult showxsd(string KeyValue)
         {
             string so = "";
@@ -13160,7 +11949,6 @@ group by X_RQ", yes));
             }
             return Content(new JsonMessage { Success = false, Code = "1", Message = so }.ToString());
         }
-
         [LoginAuthorize]
         public ActionResult WIPInOrOutWriteICLoadData04To(string KeyValue, string val, JqGridParam jqgridparam)
         {
@@ -13168,7 +11956,6 @@ group by X_RQ", yes));
             {
                 Stopwatch watch = CommonHelper.TimerStart();
                 DataTable ListData = sb.GetPageList04To(KeyValue, val, ref jqgridparam);
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -13178,7 +11965,6 @@ group by X_RQ", yes));
                     rows = ListData,
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -13191,7 +11977,6 @@ group by X_RQ", yes));
         {
             return View();
         }
-
         public ActionResult LCIndex()
         {
             return View();
@@ -13267,13 +12052,10 @@ group by X_RQ", yes));
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = ex.ToString() }.ToString());
             }
         }
-
-
         public ActionResult PCHForm()
         {
             return View();
         }
-
         public ActionResult SubmitFormTo(Base_KFHJPlay entity, string KeyValue, string gdh)
         {
             try
@@ -13308,7 +12090,6 @@ group by X_RQ", yes));
         }
         public ActionResult SetFormTo(string KeyValue)
         {
-
             Base_KFHJPlay entity = DataFactory.Database().FindEntity<Base_KFHJPlay>(KeyValue);
             return Content(entity.ToJson());
         }
@@ -13347,8 +12128,6 @@ group by X_RQ", yes));
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = ex.ToString() }.ToString());
             }
         }
-
-
         public ActionResult HJDownloadProduction(string number)
         {
             Dictionary<int[], string> intDic = new Dictionary<int[], string>();
@@ -13356,7 +12135,6 @@ group by X_RQ", yes));
             string basePath = AppDomain.CurrentDomain.BaseDirectory;
             try
             {
-
                 string sql = string.Format(@"	select distinct a.产品型号,a.工单号,(	SELECT  top 1 OrderNo  FROM [10.2.50.27].myoa.dbo.T_SaleOrderDetail a left join  [10.2.50.27].myoa.dbo.T_SaleOrderForm  b on a.FormId=b.id  
  where  b.Marks = '1' and  HAT_code=产品型号 order by odate desc) xsdh,(	SELECT  top 1 ref_po  FROM [10.2.50.27].myoa.dbo.T_SaleOrderDetail a left join  [10.2.50.27].myoa.dbo.T_SaleOrderForm  b on a.FormId=b.id  
  where  b.Marks = '1' and  HAT_code=产品型号 order by odate desc) khpo,(	SELECT  top 1 ref_no  FROM [10.2.50.27].myoa.dbo.T_SaleOrderDetail a left join  [10.2.50.27].myoa.dbo.T_SaleOrderForm  b on a.FormId=b.id  
@@ -13375,16 +12153,12 @@ group by X_RQ", yes));
                     stringDic.Add(new int[] { 2, 5 }, dt.Rows[0]["khpo"].ToString());
                     stringDic.Add(new int[] { 2, 6 }, dt.Rows[0]["kfjm"].ToString());
                     #endregion
-
-
                     #region 客户要求  
                     string ksql = string.Format(@"	select * from SalesOrderMonitoring where 1=1 and (  ModifyUserName<>'2' or ModifyUserName is null)  and partcode='{0}'", dt.Rows[0]["产品型号"].ToString());
                     DataTable kdt = DataFactory.Database().FindTableBySql(ksql);
                     if (kdt.Rows.Count > 0)
                     {
-
                         stringDic.Add(new int[] { 3, 1 }, kdt.Rows[0]["ckhwnt"].ToString());
-
                         Base_CommonAccessory bc = DataFactory.Database().FindEntityByWhere<Base_CommonAccessory>(" and commonid='" + kdt.Rows[0]["ID"].ToString() + "-CCX'");
                         if (bc.FileName != null)
                         {
@@ -13392,8 +12166,6 @@ group by X_RQ", yes));
                         }
                     }
                     #endregion
-
-
                     #region 尺寸报告表
                     string qksql = string.Format(@"	  select * from OA_HatAutomation where HATPC='{0}'", dt.Rows[0]["产品型号"].ToString());
                     DataTable qkdt = DataFactory.Database().FindTableBySql(qksql);
@@ -13406,8 +12178,6 @@ group by X_RQ", yes));
                         }
                     }
                     #endregion
-
-
                     #region 列表要求数量与交期
                     string lsql = string.Format(@"	SELECT a.ID,( select top 1 CustomerShortName from [10.2.50.27].myoa.dbo.C_CRM_Customer where QADCusID=b.Buyer) khbh,REF_Po,OrderNo,REF_No,HAT_Code,Quantity,ODate  FROM [10.2.50.27].myoa.dbo.T_SaleOrderDetail a left join  [10.2.50.27].myoa.dbo.T_SaleOrderForm  b on a.FormId=b.id  
  where  b.Marks = '1' and hat_code='{0}' order by odate desc", dt.Rows[0]["产品型号"].ToString());
@@ -13418,8 +12188,6 @@ group by X_RQ", yes));
                         stringDic.Add(new int[] { 5, 3 }, ldt.Rows[0]["ODate"].ToString());
                     }
                     #endregion
-
-
                     #region 发货信息
                     string fhsql = string.Format(@" select HATPC,Qty,Tracking,Shipper,zp from OA_HatAutomation where HATPC='{0}'", dt.Rows[0]["产品型号"].ToString());
                     DataTable fhdt = DataFactory.Database().FindTableBySql(fhsql);
@@ -13432,8 +12200,6 @@ group by X_RQ", yes));
                         stringDic.Add(new int[] { 7, 5 }, fhdt.Rows[0]["zp"].ToString());
                     }
                     #endregion
-
-
                     #region 工艺信息（开灯所有附件）
                     string kdsql = string.Format(@"  select distinct itemnum,context,sxsx from PMC_路径表 where itemnum='{0}'", dt.Rows[0]["产品型号"].ToString());
                     DataTable kddt = DataFactory.Database().FindTableBySql(kdsql);
@@ -13446,8 +12212,6 @@ group by X_RQ", yes));
                         }
                     }
                     #endregion
-
-
                     #region 工单结束报告
                     string gdjssql = string.Format(@" select * from PMC_HJGDJSBG where cpjm='{0}' order by times desc", dt.Rows[0]["产品型号"].ToString());
                     DataTable gdjssqldt = DataFactory.Database().FindTableBySql(gdjssql);
@@ -13456,10 +12220,7 @@ group by X_RQ", yes));
                         stringDic.Add(new int[] { 22, 1 }, gdjssqldt.Rows[0]["textlj"].ToString().Replace("D:\\wwwroot\\WebApp", "localhost:8083"));
                     }
                     #endregion
-
-
                     string yclsql = string.Format(@" 	select 规格,供应商,汉捷批号,炉批号 from PMC_WLSHTZ where id=(select top 1 bid from PMC_WLEJBM where 工单号='{0}')", dt.Rows[0]["工单号"].ToString());
-
                     DataTable clbag = DataFactory.Database().FindTableBySql(yclsql);
                     if (clbag.Rows.Count > 0)
                     {
@@ -13469,10 +12230,7 @@ group by X_RQ", yes));
                         stringDic.Add(new int[] { 24, 4 }, clbag.Rows[0]["炉批号"].ToString());
                     }
                 }
-
-
                 string name = "汉捷产品追溯表" + DateTime.Now.ToString("yyyyMMddmmss");
-
                 //读取本地模板并复制一份到客户端下载路径
                 FileInfo newFileInfo = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\汉捷产品追溯表.xls");
                 string downFileNewPath = @"~\Resource\Document\PMC\" + name + @".xls";
@@ -13483,12 +12241,11 @@ group by X_RQ", yes));
                 FileStream fs = new FileStream(absoluteFileName, FileMode.Open);
                 return File(fs, "application/vnd.ms-excel", Url.Encode(name + ".xls"));
             }
-            catch (Exception )
+            catch (Exception)
             {
                 throw;
             }
         }
-
         public ActionResult LYWZS()
         {
             return View();
@@ -13501,12 +12258,9 @@ group by X_RQ", yes));
                 int num = i * 7;
                 string sql = string.Format(@" select ItemId,ItemName,spell,Description,BudgetTypes,cs,number,Unit,price,CreateDate,ckname,kwname,wpfl,aqkc,(case when number<aqkc then 0 else 1 end) cy from (
   select itemid,itemname,b.spell,description,budgettypes,b.cs,
-
  ((select isnull(sum(number),0) from OA_BGSGConfirm where itemid=b.itemid and CreateDate<'{1}')-
  (select ISNULL(sum(number),0)  from OA_LYWZSon where itemid=b.itemid and CreateDate<'{1}')+(select ISNULL(sum( isnull(CONVERT(int, ghsl),0)),0) from OA_LYWZSon where itemid=b.itemid and CreateDate<'{1}')- isnull((  select h.bfsl from OA_LYWZSon g
   left join Base_Lywz h on g.mainid=h.bid where state='1'and  g.itemid=b.itemid and h.bfrq='{1}'  ),0)  ) as number,
-
-
  unit,price,max(b.CreateDate) as CreateDate ,c.ckname,c.kwname,c.wpfl,c.aqkc
  from OA_BGSGConfirm b   left join OA_ZCFL c on b.itemid=c.id 
   group by b.ItemId,b.itemname,b.spell,description,budgettypes,b.cs,unit,price,c.ckname,c.kwname,c.wpfl,c.aqkc ) t where 1=1 and ItemId='{0}'", KeyValue, DateTime.Now.AddDays(-num).ToString("yyyy-MM-dd"));
@@ -13518,11 +12272,8 @@ group by X_RQ", yes));
             }
             string tsql = string.Format(@"  select * from Base_KCZQB where id='{0}' order by   CONVERT(int, zq) desc ", KeyValue);
             DataTable sdt = DataFactory.Database().FindTableBySql(tsql);
-
             return Content(sdt.ToJson());
         }
-
-
         public ActionResult LYWZSSR()
         {
             return View();
@@ -13552,11 +12303,9 @@ union
   left join OA_ZCFL c on b.itemid=c.id where 1=1 and ItemName='{1}'and Description='{2}' 
   ) t
   order by CreateDate 
-
   SELECT id,createdate ,Number
 INTO dbo.ktemp1
 FROM  dbo.ktemp 
-
 DECLARE
   @Id Int   
   DECLARE
@@ -13573,7 +12322,6 @@ BEGIN
     --逻辑处理
 	  SELECT @bid=id FROM dbo.ktemp1;
     SELECT @Id=Number FROM dbo.ktemp1;
-
 		set @ValueTemp = @ValueTemp + @Id;
 		--print @ValueTemp;
     update ktemp set 当前库存=@ValueTemp where id=@bid
@@ -13583,7 +12331,6 @@ BEGIN
 END
 SELECT *, CONVERT(varchar(10),CreateDate,120) addtime FROM dbo.ktemp
 ", id, ItemName, Description);
-
             DataTable dt = DataFactory.Database().FindTableBySql(sql);
             //for (int i = 0; i < dt.Rows.Count; i++)
             //{
@@ -13591,7 +12338,6 @@ SELECT *, CONVERT(varchar(10),CreateDate,120) addtime FROM dbo.ktemp
             //}
             return Content(dt.ToJson());
         }
-
         public ActionResult JQPlay()
         {
             List<int> list = new List<int>();
@@ -13607,7 +12353,6 @@ SELECT *, CONVERT(varchar(10),CreateDate,120) addtime FROM dbo.ktemp
                 int BFB = 0;
                 if (Convert.ToInt32(dt2.Rows[0]["sl"]) == 0 && Convert.ToInt32(dt.Rows[0]["sl"]) == 0)
                 {
-
                 }
                 else
                 {
@@ -13619,13 +12364,9 @@ SELECT *, CONVERT(varchar(10),CreateDate,120) addtime FROM dbo.ktemp
                     {
                         BFB = Convert.ToInt32(Convert.ToDouble(dt2.Rows[0]["sl"]) / Convert.ToDouble(dt.Rows[0]["sl"]) * 100);
                     }
-
                 }
-
                 list.Add(BFB);
             }
-
-
             return Content(list.ToJson());
         }
         public ActionResult JQPlaysj()
@@ -13636,11 +12377,8 @@ SELECT *, CONVERT(varchar(10),CreateDate,120) addtime FROM dbo.ktemp
                 string sql2 = string.Format(@"	 select COUNT(*) sl from (
 	 select  isnull( datepart(mm,实际交期),0) jq ,* from Base_FolwGL where 1=1  and 交期 <>'&nbsp;' and 交期 <>'' and 交期>'2021/1/3' and 类别 <>'&nbsp;' and 类别 <>''  ) t where jq='{0}' ", i);
                 DataTable dt2 = DataFactory.Database().FindTableBySql(sql2);
-
                 list.Add(Convert.ToInt32(dt2.Rows[0]["sl"]));
             }
-
-
             return Content(list.ToJson());
         }
         public ActionResult JQPlayjq()
@@ -13651,17 +12389,14 @@ SELECT *, CONVERT(varchar(10),CreateDate,120) addtime FROM dbo.ktemp
                 string sql2 = string.Format(@"	 select COUNT(*) sl from (
 	 select  isnull( datepart(mm,交期),0) jq ,* from Base_FolwGL where 1=1  and 交期 <>'&nbsp;' and 交期 <>'' and 交期>'2021/1/3' and 类别 <>'&nbsp;' and 类别 <>''  ) t where jq='{0}' ", i);
                 DataTable dt2 = DataFactory.Database().FindTableBySql(sql2);
-
                 list.Add(Convert.ToInt32(dt2.Rows[0]["sl"]));
             }
-
             return Content(list.ToJson());
         }
         public ActionResult YLCP()
         {
             return View();
         }
-
         public ActionResult OA_WLSZSBSYLIndex()
         {
             return View();
@@ -13684,7 +12419,6 @@ SELECT *, CONVERT(varchar(10),CreateDate,120) addtime FROM dbo.ktemp
                         padding: 3px;
                         border-style: solid;
                         width:60px;'";
-
             string gridtableStyle = @"style=' font-family: verdana,arial,sans-serif;
     padding: 4px;
                           font-size:11px;
@@ -13727,7 +12461,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                 }
                 sb.Append("</tr>");
                 sb.Append("替换");
-
                 string sslq = string.Format(@" select ID,Sbbh,DeviceDesc,WorkCenter,DeviceNumber,devicebadnumber,Marks, isnull(( select sum( CONVERT(int, S_MRBC)) from Base_SCJGD where deviceDesc in (S_SB) ),0)  syl,isstate from [10.2.50.27].MYOA.dbo.T_Me_Device where Marks=1  and devicenumber !=''
   order by CONVERT(int, devicebadnumber )asc");
                 DataTable de = DataFactory.Database().FindTableBySql(sslq);
@@ -13753,10 +12486,8 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                 //decimal a20 = 0;
                 //decimal a21 = 0;
                 //decimal a22 = 0;
-
                 if (de.Rows.Count > 0)
                 {
-
                     shf.Append("<tr>");
                     shf.AppendFormat("<th {0}></th>", thStyleLKTo);
                     shf.AppendFormat("<th {0}>设备使用率</th>", thStyleLKTo);
@@ -13765,7 +12496,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                         sb.Append("<tr>");
                         sb.AppendFormat("<th {0}>" + de.Rows[i]["devicebadnumber"].ToString() + "</th>", thStyleLKTo);
                         sb.AppendFormat("<th {0}>" + de.Rows[i]["devicedesc"].ToString() + "</th>", thStyleLKTo);
-
                         string ls = string.Format(@" select * from Base_SCJGD where S_Sb='{0}'", de.Rows[i]["devicedesc"].ToString());
                         DataTable tsd = DataFactory.Database().FindTableBySql(ls);
                         if (tsd.Rows.Count > 0)
@@ -13783,10 +12513,8 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                                 sqtl += " '')";
                                 string qss = string.Format(@" select isnull( sum(CONVERT(int, X_PCL)),0)   X_PCL from Base_MRPCL where {0}  and X_RQ='{1}'", sqtl, times);
                                 DataTable sd = DataFactory.Database().FindTableBySql(qss);
-
                                 //最大班产表
                                 string fsf = string.Format(@"select top 1 * from PMC_最大产量表 where sb='{0}' and pc='{1}' order by cl desc", de.Rows[i]["devicedesc"].ToString(), tsd.Rows[0]["S_CPJM"].ToString());
-
                                 DataTable dhe = DataFactory.Database().FindTableBySql(fsf);
                                 int zdbc = 0;
                                 if (dhe.Rows.Count > 0)
@@ -13794,14 +12522,12 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                                     //最大班产
                                     zdbc = Convert.ToInt32(dhe.Rows[0]["cl"]);
                                 }
-
                                 //额定班产
                                 string edbc = string.Format(@"  select cast(isnull(
 ((select top 1 isnull(ProdTime,0) FROM [10.2.50.27].MYOA.dbo.T_Me_Tool m where  m.mecode='{0}'  and m.menum='{1}' and m.marks='1'	order by prodtime DESC)
 +(select top 1 isnull( MeZJTime,0) FROM [10.2.50.27].MYOA.dbo.T_Me_Tool m where  m.mecode='{0}'  and m.menum='{1}' and m.marks='1'	order by MeZJTime DESC))
 ,0) as float) as edcl", tsd.Rows[0]["S_CPJM"].ToString(), tsd.Rows[0]["S_GX"].ToString());
                                 DataTable tdedbc = DataFactory.Database().FindTableBySql(edbc);
-
                                 if (Convert.ToInt32(tdedbc.Rows[0]["edcl"]) > zdbc)
                                 {
                                     if (tdedbc.Rows[0]["edcl"].ToString() == "0")
@@ -13882,7 +12608,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                                 //{
                                 //    a11 += na;
                                 //}
-
                                 //if (j == 11)
                                 //{
                                 //    a12 += na;
@@ -13966,21 +12691,18 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                 shf.Append("</tr>");
                 #endregion
             }
-            catch (Exception )
+            catch (Exception)
             {
                 throw;
             }
-
             sb.Append("</table></br>");
             sb = sb.Replace("替换", shf.ToString());
             return Json(new { html = sb.ToString() });
-
         }
         public ActionResult WDIndex()
         {
             return View();
         }
-
         public ActionResult DJShowToS(string num)
         {
             string gridtableStyle = @"font-family: verdana,arial,sans-serif;
@@ -14000,7 +12722,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                         border-color: #666666;
                         background-color: #ffffff;";
             StringBuilder sb = new StringBuilder();
-
             sb.AppendFormat(@" select id,REPLACE( 锻件简称,'D','') 锻件简称,材料,汉捷件号,万昊通寄售量,汉捷消耗量,万昊通库存量,汉捷库存,CreateDate,ModifyDate,( isnull(万昊通寄售量,0)-ISNULL( 汉捷消耗量,0)) 寄售库剩余量,
 (( isnull(万昊通寄售量,0)-ISNULL( 汉捷消耗量,0))+ISNULL(万昊通库存量,0)+ISNULL(汉捷库存,0)) 总库存 from HJBack.dbo.HJ_GYSGL where 1=1
  ");
@@ -14035,15 +12756,12 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                 }
             }
             sb.Append("</table>");
-
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
-
         public ActionResult ZDBCIndex()
         {
             return View();
         }
-
         public ActionResult ZDBSelect()
         {
             string gridtableStyle = @"font-family: verdana,arial,sans-serif;
@@ -14062,7 +12780,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                         border-style: solid;
                         border-color: #666666;
                         background-color: #ffffff;";
-          
             StringBuilder sb = new StringBuilder();
             sb.Append("<table align=\"center\" style=\"" + gridtableStyle + "\">");
             sb.Append("<tr>");
@@ -14111,7 +12828,6 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
             sb.Append("</table>");
             return Content(new JsonMessage { Success = true, Code = "1", Message = sb.ToString() }.ToString());
         }
-
         public ActionResult HSIndex()
         {
             return View();
@@ -14120,14 +12836,10 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
         {
             return View();
         }
-
         public ActionResult SBLYWZS()
         {
             return View();
         }
-
-
-
         public ActionResult SCJHEamilTo(string taskId)
         {
             List<int> list = new List<int>();
@@ -14146,10 +12858,8 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
             DataTable dt = DataFactory.Database().FindTableBySql(sql);
             StringBuilder sb = new StringBuilder();
             StringBuilder shf = new StringBuilder();
-
             try
             {
-
                 string yes = DateTime.Now.ToString("MM");
                 for (int i = 0; i < 22; i++)
                 {
@@ -14158,15 +12868,11 @@ select *,isnull(csoun,0) coun,isnull((s_jisl-csoun)-S_YWCSL,0) counto from (
                     string timess = DateTime.Now.AddDays(i - 7).ToString("MMdd");
                     if (yes == ti)
                     {
-
                     }
                     else
                     {
-
                     }
                 }
-
-
                 string sslq = string.Format(@" select ID,Sbbh,DeviceDesc,WorkCenter,DeviceNumber,devicebadnumber,Marks, 
 isnull(( select sum( CONVERT(int, S_MRBC)) from Base_SCJGD where deviceDesc in (S_SB) ),0)  syl,isstate from [10.2.50.27].MYOA.dbo.T_Me_Device 
 where Marks=1  and devicenumber !='' and id='{0}'
@@ -14194,19 +12900,14 @@ where Marks=1  and devicenumber !='' and id='{0}'
                 decimal a20 = 0;
                 decimal a21 = 0;
                 decimal a22 = 0;
-
                 if (de.Rows.Count > 0)
                 {
-
-
                     for (int i = 0; i < de.Rows.Count; i++)
                     {
-
                         string ls = string.Format(@" select * from Base_SCJGD where S_Sb='{0}'  and S_JGD not in(	 select gdh from Base_HSXTGDB where FINState='1')", de.Rows[i]["devicedesc"].ToString());
                         DataTable tsd = DataFactory.Database().FindTableBySql(ls);
                         if (tsd.Rows.Count > 0)
                         {
-
                             for (int j = 0; j < 22; j++)
                             {
                                 decimal isnum = 0;
@@ -14225,7 +12926,6 @@ where Marks=1  and devicenumber !='' and id='{0}'
                                 {
                                     //最大班产表
                                     string fsf = string.Format(@"select top 1 * from PMC_最大产量表 where sb='{0}' and pc='{1}' order by cl desc", de.Rows[i]["devicedesc"].ToString(), sd.Rows[f]["S_CPJM"].ToString());
-
                                     DataTable dhe = DataFactory.Database().FindTableBySql(fsf);
                                     int zdbc = 0;
                                     if (dhe.Rows.Count > 0)
@@ -14233,7 +12933,6 @@ where Marks=1  and devicenumber !='' and id='{0}'
                                         //最大班产
                                         zdbc = Convert.ToInt32(dhe.Rows[0]["cl"]);
                                     }
-
                                     //额定班产
                                     string edbc = string.Format(@"  select cast(isnull(
 ((select top 1 isnull(ProdTime,0) FROM [10.2.50.27].MYOA.dbo.T_Me_Tool m where  m.mecode='{0}'  and m.menum='{1}' and m.marks='1'	order by prodtime DESC)
@@ -14248,13 +12947,10 @@ where Marks=1  and devicenumber !='' and id='{0}'
                                     {
                                         zdbc = Convert.ToInt32(8 / Convert.ToDouble(tdedbc.Rows[0]["edcl"]));
                                     }
-
                                     if (Convert.ToInt32(tdedbc.Rows[0]["edcl"]) > zdbc)
                                     {
                                         zdbc = Convert.ToInt32(tdedbc.Rows[0]["edcl"]);
                                     }
-
-
                                     if (sd.Rows.Count > 0)
                                     {
                                         string sfr = string.Format(@" select ID,Sbbh,DeviceDesc,WorkCenter,DeviceNumber,devicebadnumber,Marks, isnull(( select sum( CONVERT(int, S_MRBC)) from Base_SCJGD where deviceDesc in (S_SB) ),0)  syl,isstate from [10.2.50.27].MYOA.dbo.T_Me_Device where Marks=1  and devicenumber !='' and isstate='正常'
@@ -14265,14 +12961,11 @@ where Marks=1  and devicenumber !='' and id='{0}'
                                             na = Convert.ToInt32((Convert.ToDecimal(sd.Rows[f]["X_PCL"]) / zdbc / 3 * 100));
                                             isnum = na + isnum;
                                         }
-
                                     }
                                     else
                                     {
-
                                         na = 0;
                                     }
-
                                 }
                                 if (isnum <= 0)
                                 {
@@ -14329,7 +13022,6 @@ where Marks=1  and devicenumber !='' and id='{0}'
                                 {
                                     a11 += na;
                                 }
-
                                 if (j == 11)
                                 {
                                     a12 += na;
@@ -14375,42 +13067,28 @@ where Marks=1  and devicenumber !='' and id='{0}'
                                     a22 += na;
                                 }
                                 #endregion
-
                             }
-
                         }
                         else
                         {
                             for (int j = 0; j < 22; j++)
                             {
-
                                 lisdt.Rows.Add(j - 7, 0, de.Rows[i]["DeviceDesc"].ToString());
                             }
                         }
                     }
-
                 }
-
-
-
             }
-            catch (Exception )
+            catch (Exception)
             {
-
                 throw;
             }
-
             return Content(lisdt.ToJson());
-
         }
-
-
-
         public ActionResult JYBGHTM()
         {
             return View();
         }
-
         public ActionResult JDLIndex()
         {
             return View();
@@ -14452,7 +13130,6 @@ where Marks=1  and devicenumber !='' and id='{0}'
                         text-align:right;";
             StringBuilder sb = new StringBuilder();
             StringBuilder sbSon = new StringBuilder();
-
             string sql = "select top 1 * from MFG_SCLH where endtime = '" + createdate + "' order by createdate desc";
             DataTable dt = DataFactory.Database().FindTableBySql(sql);
             if (DataHelper.IsExistRows(dt))
@@ -14472,15 +13149,11 @@ where Marks=1  and devicenumber !='' and id='{0}'
                 string sqlYl = string.Format(@"select 预计盈利=isnull(sum(isnull(预计盈利,0))* 0.83-(cast(
 cast((select Code from Base_DataDictionaryDetail where fullname = '利润值') as decimal(9, 2))/26
  as decimal(9,2)))
-
 ,0),实际盈利=isnull(sum(isnull(实际盈利,0))* 0.83-(cast(
 cast((select Code from Base_DataDictionaryDetail where fullname = '利润值') as decimal(9, 2))/26
  as decimal(9,2)))
-
 ,0) from (
 select *,预计盈利=(计划数量*dj),实际盈利=(实际数量*dj) from (
-
-
 select pc,sum(wipyjkc) as 计划数量,(select sum(进出数量) as 结存 from PMC_WIP进出登记记录 a
  left join PMC_WIP生产计划 b on a.生产计划ID = b.生产计划ID
  where b.工单号 =wo and b.工序 =gx and b.产品型号 =pc and  (登记类型 = '入'  or 登记类型 = '交班' )  and 设备编号 =(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  where devicedesc= scxap) and (登记时间 between '{0} 08:30:00' and  '{1} 08:30:00')
@@ -14491,7 +13164,6 @@ group by pc,scxap,wo,gx
 ) as t
 ) as m", dt.Rows[0]["sarttime"].ToString(), dt.Rows[0]["endtime"].ToString());
                 DataTable dtYL = DataFactory.Database().FindTableBySql(sqlYl);
-
                 sb.Append("<span style='color:red;font-weight:bold;text-align:left;font-size:20px;'>" + Convert.ToDateTime(dt.Rows[0]["sarttime"].ToString()).ToString("yyyy年MM月dd日") + "排产计划执行结果</span></br>");
                 if (dtYL.Rows.Count > 0)
                 {
@@ -14505,10 +13177,8 @@ group by pc,scxap,wo,gx
                     sb.Append("<th style='" + thREDStyle + "'>¥" + Convert.ToInt32(dtYL.Rows[0][1]).ToString("###,###") + "</th>");
                     sb.Append("</tr></table> ");
                 }
-
                 sb.Append("<table align=\"left\" style=\"" + gridtableStyle + "\">");
                 sb.Append("<tr>");
-
                 sb.Append("<th style='" + thStyle + "'>工单</th>");
                 sb.Append("<th style='" + thStyle + "'>客户简称</th>");
                 sb.Append("<th style='" + thStyle + "'>类型</th>");
@@ -14526,13 +13196,9 @@ group by pc,scxap,wo,gx
                 sb.Append("<th style='" + stthStyle + "'>差异(=B-A)</th>");
                 sb.Append("<th style='" + stthStyle + "'>解释</th>");
                 sb.Append("<th style='" + stthStyle + "'>速度稼动率=理论节拍/实际节拍</th>");
-
                 sb.Append("</tr>");
-
                 if (DataHelper.IsExistRows(dtSubZR))
                 {
-
-
                     for (int i = 0; i < dtSubZR.Rows.Count; i++)
                     {
                         sb.Append("<tr>");
@@ -14552,7 +13218,6 @@ group by pc,scxap,wo,gx
                         {
                             if (dtSubZR.Rows[i]["gx"].ToString() == "30" && dtSubZR.Rows[i]["pc"].ToString() == "1M2646-00101")
                             {
-
                             }
                             string sqls = "";
                             if (dtSubZR.Rows[i]["gx"].ToString() == "4" || dtSubZR.Rows[i]["gx"].ToString() == "45" || dtSubZR.Rows[i]["gx"].ToString() == "5" || dtSubZR.Rows[i]["gx"].ToString() == "50")
@@ -14567,13 +13232,11 @@ group by pc,scxap,wo,gx
  left join PMC_WIP生产计划 b on a.生产计划ID = b.生产计划ID
  where b.工单号 = '{0}' and b.工序 = '{1}' and b.产品型号 = '{2}' and  (登记类型 = '入'  or 登记类型 = '交班' )  and 设备编号 =(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  where devicedesc= '{5}') and (登记时间 between '{3} 08:30:00' and  '{4} 08:30:00')", dtSubZR.Rows[i]["wo"], dtSubZR.Rows[i]["gx"], dtSubZR.Rows[i]["pc"], dt.Rows[0]["sarttime"].ToString(), dt.Rows[0]["endtime"].ToString(), dtSubZR.Rows[i]["scxap"].ToString());
                             }
-
                             DataTable dtt = DataFactory.Database().FindTableBySql(sqls);
                             if (DataHelper.IsExistRows(dtt))
                             {
                                 dtSubZR.Rows[i]["sjsl"] = Convert.ToInt32(dtt.Rows[0][0].ToString() == "" ? "0" : dtt.Rows[0][0].ToString());
                             }
-
                             //                           string sql1 = string.Format(@"select sum(进出数量) as 结存 from PMC_WIP进出登记记录 a
                             //left join PMC_WIP生产计划 b on a.生产计划ID = b.生产计划ID
                             //where b.工单号 = '{0}' and b.工序 = '{1}' and b.产品型号 = '{2}'", dtSubZR.Rows[i]["wo"].ToString(), dtSubZR.Rows[i]["gx"].ToString(), dtSubZR.Rows[i]["pc"].ToString());
@@ -14584,8 +13247,6 @@ group by pc,scxap,wo,gx
                             //                           }
                             dtSubZR.Rows[i]["cy"] = Convert.ToInt32(dtSubZR.Rows[i]["sjsl"]) - Convert.ToInt32(dtSubZR.Rows[i]["yqsl"]);
                         }
-
-
                         sb.Append("<td style='" + tdStyle + "'>" + dtSubZR.Rows[i]["sjsl"].ToString() + "</td>");
                         sb.Append("<td style='" + tdStyle + "'>" + dtSubZR.Rows[i]["sjwipkc"].ToString() + "</td>");
                         int sjcy = 0;
@@ -14619,12 +13280,9 @@ group by pc,scxap,wo,gx
                             }
                             else
                             {
-
                                 llsl = Math.Round(480 / Convert.ToDouble(dtSubZR.Rows[i]["bccn"]), 2);
                             }
                         }
-
-
                         string timesd = "";
                         int num = 1;
                         string isdid = "";
@@ -14639,17 +13297,13 @@ group by pc,scxap,wo,gx
                             }
                             num++;
                         }
-
                         //                        string sqlsr = string.Format(@"select  '白' bc, isnull(sum( datediff(n,case when  lasttime<'{0} 16:30:00' then '{0} 16:30:00' else lasttime end,
                         //  isnull( (case when  stoptime>'{1} 16:30:00' then '{1} 16:30:00' else stoptime end),case when  CONVERT(varchar(100), GETDATE(), 20) >'{1} 16:30:00' then '{1} 16:30:00' else CONVERT(varchar(100), GETDATE(), 20) end )))/60.00 ,0) A   from  OA_DeviceUserInfo
                         //where isnull( stoptime,CONVERT(varchar(100), GETDATE(), 20))>'{0} 16:30:00'
-
                         //and lasttime < '{1} 16:30:00' and device=(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  where devicedesc= '{3}') 
                         //and  isnull(stoptime,CONVERT(varchar(100), GETDATE(), 20))>'{2} 16:30:00'
                         //and gdh='{4}'
                         //", timesd, DateTime.Now.ToString("yyyy-MM-dd"), timesd, dtSubZR.Rows[i]["scxap"].ToString(), dtSubZR.Rows[i]["wo"].ToString());
-
-
                         string sqlsr = string.Format(@" select  (isnull(sum( datediff(n,lasttime,stoptime)),0)-isnull(sum( datediff(n,暂停,开始)),0))/60.00 A from (
  select 料盘号,工序,进出数量,暂停,开始,'入' lk,(case when 登记类型='交班' then NUll else 登记时间  end )  stoptime,'出' ck,(
  select q.登记时间 from PMC_WIP进出登记记录 q
@@ -14663,7 +13317,6 @@ group by pc,scxap,wo,gx
  and 设备编号 =(select top 1 sbbh from [10.2.50.27].[MYOA].[dbo].[T_Me_Device]  where devicedesc= '{2}')  ) fg
 ", timesd, DateTime.Now.ToString("yyyy-MM-dd"), dtSubZR.Rows[i]["scxap"].ToString(), dtSubZR.Rows[i]["wo"].ToString(), dtSubZR.Rows[i]["pc"].ToString(), dtSubZR.Rows[i]["gx"].ToString());
                         DataTable fgs = DataFactory.Database().FindTableBySql(sqlsr);
-
                         if (Convert.ToDouble(fgs.Rows[0]["A"]) <= 0 || dtSubZR.Rows[i]["yqsl"].ToString() == "0")
                         {
                             if (Convert.ToDouble(fgs.Rows[0]["A"]) <= 0)
@@ -14674,7 +13327,6 @@ group by pc,scxap,wo,gx
                             {
                                 sb.Append("<td style='" + tdStyle + "'>0%原因(1.要求数量为零)</td>");
                             }
-
                         }
                         else
                         {
@@ -14713,9 +13365,6 @@ and starttime < '{11}' and (wrong ='{2}' or wrong ='{4}' or wrong ='{5}' or wron
                                         zgsl += Convert.ToInt32(RTE.Rows[0]["A"]) > 480 ? 480 : Convert.ToInt32(RTE.Rows[0]["A"]);
                                     }
                                 }
-
-
-
                                 double sjsl = (Convert.ToDouble(fgs.Rows[0]["A"]) * 60 - zgsl) / Convert.ToInt32(dtSubZR.Rows[i]["sjsl"]);
                                 if (dtSubZR.Rows[i]["sjsl"].ToString() == "0" || sjsl <= 0)
                                 {
@@ -14724,23 +13373,16 @@ and starttime < '{11}' and (wrong ='{2}' or wrong ='{4}' or wrong ='{5}' or wron
                                 else
                                 {
                                     sb.Append("<td style='" + tdStyle + "'>" + Convert.ToInt32(llsl / sjsl * 100) + "%=" + Math.Round(llsl, 2) + "/" + Math.Round(Convert.ToDouble(sjsl), 2) + "<br/>实际总工时" + Math.Round((Convert.ToDouble(fgs.Rows[0]["A"]) - Convert.ToDouble(zgsl / 60)), 2).ToString() + "<br/>停机H:" + Math.Round(Convert.ToDouble(zgsl / 60), 2) + "</td>");
-
                                 }
                             }
-
                         }
-
                         sb.Append("</tr>");
                     }
                 }
-
-
-
                 sb.Append("</table>");
             }
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
-
         public ActionResult TSDaTaBind()
         {
             string gridtableStyle = @"font-family: verdana,arial,sans-serif;
@@ -14769,7 +13411,6 @@ and starttime < '{11}' and (wrong ='{2}' or wrong ='{4}' or wrong ='{5}' or wron
             ssb.Append("<th style='" + thStyle + "'>预计调试时间</th>");
             ssb.Append("<th style='" + thStyle + "'>开始时间</th>");
             ssb.Append("<th style='" + thStyle + "'>结束时间</th>");
-
             ssb.Append("<th style='" + thStyle + "'>上报操作人</th>");
             ssb.Append("<th style='" + thStyle + "'>消除操作人</th>");
             ssb.Append("<th style='" + thStyle + "'>耗时</th>");
@@ -14795,11 +13436,8 @@ where wrong='调机调试'  order by starttime desc
                     string djsj = string.Format(@"   select 登记时间 from PMC_WIP进出登记记录 a 
 			left join PMC_WIP生产计划 b on a.生产计划ID=b.生产计划ID  where 工单号='{0}'  order by 登记时间 asc", dts.Rows[0]["工单号"].ToString());
                     DataTable TGYSJ = DataFactory.Database().FindTableBySql(djsj);
-
-
                     ssb.Append("<td style='" + tdStyle + "'>" + TGYSJ.Rows[0]["登记时间"].ToString() + "</td>");
                     ssb.Append("<td style='" + tdStyle + "'>" + dtt.Rows[i]["sb"].ToString() + "</td>");
-
                     string zbsql = string.Format(@"	select * from (
 	select PrepTime,mecode from [10.2.50.27].MYOA.dbo.T_Me_Tool
 	union
@@ -14817,7 +13455,6 @@ where wrong='调机调试'  order by starttime desc
                     ssb.Append("<td style='" + tdStyle + "'>" + dtt.Rows[i]["starttime"].ToString() + "</td>");
                     ssb.Append("<td style='" + tdStyle + "'>" + dtt.Rows[i]["stoptime"].ToString() + "</td>");
                     ssb.Append("<td style='" + tdStyle + "'>" + dtt.Rows[i]["sbrs"].ToString() + "</td>");
-
                     ssb.Append("<td style='" + tdStyle + "'>" + dtt.Rows[i]["xcrs"].ToString() + "</td>");
                     string TFtdStyle = @"border-width: 1px;
                         padding: 8px;
@@ -14839,7 +13476,6 @@ where wrong='调机调试'  order by starttime desc
                             }
                             else
                             {
-
                             }
                         }
                     }
@@ -14851,7 +13487,6 @@ where wrong='调机调试'  order by starttime desc
             else
             {
                 ssb.Append("<tr>");
-
                 ssb.Append("<td style='" + tdStyle + "'>暂无</td>");
                 ssb.Append("<td style='" + tdStyle + "'>暂无</td>");
                 ssb.Append("<td style='" + tdStyle + "'>暂无</td>");
@@ -14865,14 +13500,10 @@ where wrong='调机调试'  order by starttime desc
             ssb.Append("</table>");
             return Content(new JsonMessage { Message = ssb.ToString() }.ToString());
         }
-
-
         public ActionResult SalesALL(string taskId)
         {
-
             string date = DateTime.Now.ToString("MM/dd/yyyy");
             string time = DateTime.Now.ToString("HH:mm");
-
             DataAccessManager dam = DataAccessFactory.Create();
             string sql = string.Format(@"
  select CustomerShortName,ItemNum,(select sum(QtyOrded) as sl from [10.2.50.27].QADProd.[dbo].[SalesOrdDetailNew] where ItemNum=m.ItemNum and
@@ -14895,11 +13526,9 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
 				 )m 
 				  	  order by 库存量 desc, m.CustomerShortName desc, m.待交量 desc  ");
             DataTable dt = DataFactory.Database().FindTableBySql(sql);
-
             Hashtable ht = new Hashtable();
             Hashtable htSJKCL = new Hashtable();//实际库存量
             DataView dv = dt.DefaultView;
-
             string[] strGX = new string[6];
             strGX[0] = "4";
             strGX[1] = "5";
@@ -14907,11 +13536,9 @@ select max(CustomerShortName) as CustomerShortName,max(ItemNum) as ItemNum,sum(Q
             strGX[3] = "30";
             strGX[4] = "40";
             strGX[5] = "50";
-
             for (int i = 0; i < dt.Rows.Count; i++)
             {
                 string partCode = dt.Rows[i]["ItemNum"].ToString();
-
                 int kcl = Convert.ToInt32(dt.Rows[i]["库存量"].ToString().Split('.')[0]);
                 string sqlXT = string.Format(@"select isnull(sum(结存),0) as 结存 from (
 select 
@@ -14920,7 +13547,6 @@ select
 and 产品型号='{0}' and 工序 in (40,50,51)
 ) t", partCode);
                 DataTable dtkcl = DataFactory.Database().FindTableBySql(sqlXT);
-
                 if (DataHelper.IsExistRows(dtkcl))
                 {
                     int kclxt = Convert.ToInt32(dtkcl.Rows[0][0].ToString());
@@ -14930,7 +13556,6 @@ and 产品型号='{0}' and 工序 in (40,50,51)
                 int wjhsl = Convert.ToInt32(dt.Rows[i]["待交量"].ToString().Split('.')[0]);
                 int hxmzl = (wjhsl - kcl) < 0 ? 0 : (wjhsl - kcl);
                 dt.Rows[i]["还需生产数量"] = hxmzl;
-
                 for (int k = 0; k < strGX.Length; k++)
                 {
                     string sqlsdf = string.Format(@"select * from Base_HSXTGDB where 1=1 and PMCState='1' and FINState='1' and cpxh='{0}' ", partCode);
@@ -14940,7 +13565,6 @@ and 产品型号='{0}' and 工序 in (40,50,51)
                         //总库存
                         string hssql = string.Format(@" select isnull(sum(CONVERT(int, op04)),0) p4,isnull(sum(CONVERT(int, op05)),0) p5,isnull(sum(CONVERT(int, op20)),0) p20,isnull(sum(CONVERT(int, op30)),0) p30,isnull(sum(CONVERT(int, op40)),0) p40,isnull(sum(CONVERT(int, op50)),0) p50 
 	 from Base_HSXTGDB where 1=1 and PMCState='1' and FINState='1' and cpxh='{0}'", partCode);
-
                         DataTable hssdt = DataFactory.Database().FindTableBySql(hssql);
                         //消耗库存
                         string xfsql = string.Format(@"select	(select isnull(sum(CONVERT(int, xhl)),0)  from PMC_核数库存 where bid in ( select id from Base_HSXTGDB where 1=1 and PMCState='1' and FINState='1'and cpxh='{0}') and gx='04') p4,
@@ -14968,14 +13592,13 @@ and 产品型号='{0}' and 工序 in (40,50,51)
                             dt.Rows[i]["OP40"] = op40;
                             dt.Rows[i]["OP50"] = op50;
                         }
-                        catch (Exception )
+                        catch (Exception)
                         {
                             throw;
                         }
                     }
                 }
             }
-
             string gridtableStyle = @"font-family: verdana,arial,sans-serif;
                           font-size:15px;
                           color:#333333;
@@ -14997,7 +13620,6 @@ and 产品型号='{0}' and 工序 in (40,50,51)
                         border-style: solid;
                         border-color: #666666;
                         background-color:#66B3FF";
-
             string sdsdStyle = @"border-width: 1px;
                         padding: 8px;
                         border-style: solid;
@@ -15028,7 +13650,6 @@ and 产品型号='{0}' and 工序 in (40,50,51)
             sb.Append("<th style='" + thREDStyle + "'>OP50(QAD)库存</th>");
             sb.Append("</tr>");
             int nums = 1;
-
             DataFactory.Database().FindTableBySql(string.Format(@"delete from PMC_旧库存"));
             for (int i = 0; i < dt.Rows.Count; i++)
             {
@@ -15056,7 +13677,6 @@ and 产品型号='{0}' and 工序 in (40,50,51)
                     sb.Append("</tr>");
                 }
             }
-
             sb.Append("</table>");
             return Content(new JsonMessage { Message = sb.ToString() }.ToString());
         }
@@ -15064,26 +13684,20 @@ and 产品型号='{0}' and 工序 in (40,50,51)
         {
             return View();
         }
-
         public ActionResult XZGDIndex()
         {
             return View();
         }
-
         public ActionResult XZGDSIndex()
         {
             return View();
         }
-
         public ActionResult ECKDFrom()
         {
             return View();
         }
-
-
         public ActionResult SubmithWIPFormSFG(string gd, string kd)
         {
-
             try
             {
                 if (gd == kd)
@@ -15092,11 +13706,8 @@ and 产品型号='{0}' and 工序 in (40,50,51)
                     DataTable dt = DataFactory.Database().FindTableBySql(sql);
                     if (dt.Rows.Count > 0)
                     {
-
                     }
                 }
-
-
                 return Content(new JsonMessage { Success = true, Code = "1", Message = "操作成功！" }.ToString());
             }
             catch (Exception ex)
@@ -15104,13 +13715,10 @@ and 产品型号='{0}' and 工序 in (40,50,51)
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
-
         public ActionResult XZLINdex()
         {
             return View();
         }
-
         public ActionResult SBSCSYLvoid(string sb)
         {
             #region 第一次更新代码
@@ -15130,7 +13738,6 @@ and 产品型号='{0}' and 工序 in (40,50,51)
             //            TJL.Columns.Add("日期", typeof(string));
             //            TJL.Columns.Add("设备", typeof(string));
             //            TimerTasks sk = new TimerTasks();
-
             //            for (int p = 0; p < 28; p++)
             //            {
             //                int drs = 28;
@@ -15153,7 +13760,6 @@ and 产品型号='{0}' and 工序 in (40,50,51)
             //                }
             //                string sscsql = string.Format(@"select * from MFG_SCLH where sarttime='{0}' order by sarttime desc", DateTime.Now.AddDays(-drs).ToString("yyyy-MM-dd"));
             //                DataTable sstd = DataFactory.Database().FindTableBySql(sscsql);
-
             //                if (sstd.Rows.Count > 0)
             //                {
             //                    string sql = string.Format(@"select DeviceDesc,sbbh,devicebadnumber,px,(select  isnull( sum( CONVERT(decimal, REPLACE( pbl,'%',''))),0)  pcs
@@ -15163,13 +13769,10 @@ and 产品型号='{0}' and 工序 in (40,50,51)
             //from [10.2.50.27].MYOA.dbo.T_Me_Device where Marks=1  and devicenumber !='' and devicebadnumber <>'10'  and sbbh <>'PKG-01-001'  order by CONVERT(int, px) asc
             //", isdid);
             //                    DataTable dt = DataFactory.Database().FindTableBySql(sql);
-
-
             //                    for (int i = 0; i < dt.Rows.Count; i++)
             //                    {
             //                        dt.Rows[i]["scjpcl"] = sk.SCJHEamilSCLH(dt.Rows[i]["sbbh"].ToString(), DateTime.Now.AddDays(-drs).ToString("yyyy-MM-dd"));
             //                        dt.Rows[i]["scpcl"] = sk.JRSCLH(sstd.Rows[0]["id"].ToString(), dt.Rows[i]["DeviceDesc"].ToString());
-
             //                        string mysql = string.Format(@"    select 
             //  (select  sum( datediff(n,case when  starttime<'{0} 08:30:00' then '{0} 08:30:00' else starttime end,
             //  isnull( stoptime,case when  CONVERT(varchar(100), GETDATE(), 20) >'{0} 16:30:00' then '{0} 16:30:00' else CONVERT(varchar(100), GETDATE(), 20) end )))  from  OA_PMCSCPGToWrongto
@@ -15225,12 +13828,9 @@ and 产品型号='{0}' and 工序 in (40,50,51)
             //                            {
             //                                htmls += "<br/>班次:" + tusd.Rows[l]["bc"].ToString() + ",停机H " + tusd.Rows[l]["A"].ToString() + ",原因:" + tusd.Rows[l]["wrong"].ToString();
             //                            }
-
             //                        }
-
             //                        zslna = zslna / 60;
             //                        dt.Rows[i]["sjpcs"] = Convert.ToInt32((Convert.ToDouble(dt.Rows[i]["sjpcs"]) * 8 - zslna) / 24 * 100) < 0 ? 0 : Convert.ToInt32((Convert.ToDouble(dt.Rows[i]["sjpcs"]) * 8 - zslna) / 24 * 100);
-
             //                        int sds = (100 - Convert.ToInt32(dt.Rows[i]["pcs"].ToString().Replace("%", ""))) - (100 - Convert.ToInt32(dt.Rows[i]["sjpcs"].ToString().Replace("%", "")));
             //                        if (sds > 20 || sds < -20)
             //                        {
@@ -15246,8 +13846,6 @@ and 产品型号='{0}' and 工序 in (40,50,51)
             //                                MFG实际 = (100 - Convert.ToInt32(dt.Rows[i]["sjpcs"])).ToString();
             //                                dr2[1] = MFG实际;
             //                            }
-
-
             //                        }
             //                        else
             //                        {
@@ -15263,31 +13861,20 @@ and 产品型号='{0}' and 工序 in (40,50,51)
             //                                MFG实际 = (100 - Convert.ToInt32(dt.Rows[i]["sjpcs"])).ToString();
             //                                dr2[1] = MFG实际;
             //                            }
-
-
             //                        }
-
-
             //                        int numsd = (100 - Convert.ToInt32(dt.Rows[i]["scpcl"].ToString().Replace("%", ""))) - (100 - Convert.ToInt32(dt.Rows[i]["scjpcl"].ToString().Replace("%", "")));
-
             //                        PMC计划 = (100 - Convert.ToInt32(dt.Rows[i]["scjpcl"].ToString().Replace("%", ""))).ToString();
             //                        MFG计划1 = (100 - Convert.ToInt32(dt.Rows[i]["scpcl"].ToString().Replace("%", ""))).ToString();
             //                        TJL.Rows.Add(new object[] { null, MFG计划, MFG实际, PMC计划, MFG计划1, DateTime.Now.AddDays(-drs).ToString("yyyy-MM-dd"), dt.Rows[i]["DeviceDesc"].ToString() });
             //                        DataFactory.Database().FindTableBySql(string.Format(@" insert into OA_每日设备闲置率 values('{0}','{1}','{2}','{3}','{4}','{5}','{6}')", Guid.NewGuid().ToString(), MFG计划, MFG实际, PMC计划, MFG计划1, DateTime.Now.AddDays(-drs).ToString("yyyy-MM-dd"), dt.Rows[i]["DeviceDesc"].ToString()));
             //                    }
-
             //                }
-
             //            } 
             #endregion
-
             string sql = string.Format(@"	select *,isnull( (select top 1   MFG实际 sl from OA_每日设备闲置率 b  where b.设备=a.设备 and b.日期>a.日期  order by  日期 asc),0) sj
 			from OA_每日设备闲置率  a where 设备='{0}'  and 日期>='{1}' order by 日期 asc", sb, DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd"));
             DataTable dt = DataFactory.Database().FindTableBySql(sql);
             return Content(dt.ToJson());
-
-
-
         }
         public void SBBHSZ(string jm, string gdh)
         {
@@ -15315,7 +13902,6 @@ insert into Base_量产订单设备GY values('50','','','10','6')
 insert into Base_量产订单设备GY values('60','','','10','7')
 insert into Base_量产订单设备GY values('70','','','10','8')"));
                         }
-
                         switch (gydt.Rows[i]["MeNum"].ToString())
                         {
                             case "5":
@@ -15373,7 +13959,6 @@ insert into Base_量产订单设备GY values('70','','','10','8')"));
                                 gcs = "7";
                                 break;
                             default:
-
                                 break;
                         }
                         if (i == 0)
@@ -15394,11 +13979,9 @@ insert into Base_量产订单设备GY values('70','','','10','8')"));
                     {
                         DataFactory.Database().FindTableBySql(string.Format(@" update Base_量产订单设备GY set sbmc='{0}',sbbh='{1}',xzb='{3}' where gx ='{2}'", gydt.Rows[i]["sbmc"].ToString(), gydt.Rows[i]["sbbh"].ToString(), gydt.Rows[i]["MeNum"].ToString(), gcs));
                     }
-
                 }
             }
         }
-
         public ActionResult HSXTGIndex()
         {
             return View();
@@ -15411,13 +13994,11 @@ insert into Base_量产订单设备GY values('70','','','10','8')"));
         {
             return View();
         }
-
         public ActionResult HSGridPageJsonNew(string keywords, JqGridParam jqgridparam)
         {
             try
             {
                 DataTable ListData = OA_PMCSCPGbll.HSGetPMCData(keywords, ref jqgridparam);
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -15431,16 +14012,12 @@ insert into Base_量产订单设备GY values('70','','','10','8')"));
             catch (Exception)
             {
                 return null;
-
             }
-
         }
-
         public ActionResult HSCSForm()
         {
             return View();
         }
-
         [LoginAuthorize]
         public ActionResult SetSgqk(string KeyValue)
         {
@@ -15478,8 +14055,6 @@ insert into Base_量产订单设备GY values('70','','','10','8')"));
             HS_系统子表 entity = DataFactory.Database().FindEntity<HS_系统子表>(KeyValue);
             return Content(entity.ToJson());
         }
-
-
         /// <summary>
         /// 提交表单
         /// </summary>
@@ -15498,7 +14073,6 @@ insert into Base_量产订单设备GY values('70','','','10','8')"));
                     string sql = string.Format(@" update HS_系统子表 set xhbm='{0}' where bid='{1}' and lhmc='{2}' ", item.xhbm, KeyValue, item.lhmc);
                     DataFactory.Database().FindTableBySql(sql);
                 }
-
                 return Content(new JsonMessage { Success = true, Code = "1", Message = "操作成功!" }.ToString());
             }
             catch (Exception ex)
@@ -15506,7 +14080,6 @@ insert into Base_量产订单设备GY values('70','','','10','8')"));
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-
         public ActionResult DJSFIndex()
         {
             return View();
@@ -15520,7 +14093,6 @@ insert into Base_量产订单设备GY values('70','','','10','8')"));
             try
             {
                 DataTable ListData = OA_PMCSCPGbll.SJSPMCData(keywords, ref jqgridparam);
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -15534,13 +14106,7 @@ insert into Base_量产订单设备GY values('70','','','10','8')"));
             catch (Exception)
             {
                 return null;
-
             }
-
         }
-
-
-
-
     }
 }

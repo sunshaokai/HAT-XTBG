@@ -2,14 +2,12 @@
     ViewBag.Title = "AffairControlNumer";
     Layout = "~/Views/Shared/_LayoutIndex.cshtml";
 }
-
 <script type="text/javascript">
     $(function () {
         GetGrid();
         $(window).resize(jqGridHeight);
         tabiframeName();
     });
-
     function GetGrid() {
         $("#gridTable").jqGrid({
             url: "@Url.Content("~/OA/Saler/GetAffairControlNumer")",
@@ -43,7 +41,6 @@
             },
             subGridRowExpanded: function (subgrid_id, row_id) {
                 debugger
-              
                 $("#gridTable").setSelection(row_id)
                 subgrid_table_id = subgrid_id + "_t";
                 $("#" + subgrid_id).html("<table id='" + subgrid_table_id + "'></table>");
@@ -76,9 +73,7 @@
                 });
             }
         });
-
     }
-
     function btn_add() {
         var url = "/OA/Saler/CreateAffairControlNumber";
         AjaxJson(url, null, function (data) {
@@ -86,7 +81,6 @@
             windowload();
         });
     }
-
     function btn_edit() {
         var KeyValue = GetJqGridRowValue("#gridTable", "控制单号ID");
         if (IsChecked(KeyValue)) {
@@ -96,7 +90,6 @@
             });
         }
     }
-
     function btn_delete() {
         var KeyValue = GetJqGridRowValue("#gridTable", "控制单号ID");
         if (IsDelData(KeyValue)) {
@@ -108,7 +101,6 @@
         $("#gridTable").trigger("reloadGrid"); //重新载入
     }
 </script>
-
 <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
     <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
         <div class="portlet-body">
@@ -118,7 +110,6 @@
                         @Html.Partial("_NewPartialButton")
                     </div>
                 </div>
-
                 <div class="col-xs-3">
                     <div class="input-group">
                         <input id="keywords" type="text" class="form-control" placeholder="关键字">
@@ -137,4 +128,3 @@
         </div>
     </div>
 </div>
-

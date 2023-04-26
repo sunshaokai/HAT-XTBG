@@ -4,17 +4,13 @@
  * Time: 下午16:34
  * 上传图片对话框逻辑代码,包括tab: 远程图片/上传图片/在线图片/搜索图片
  */
-
 (function () {
-
     var uploadFile,
         onlineFile;
-
     window.onload = function () {
         initTabs();
         initButtons();
     };
-
     /* 初始化tab标签 */
     function initTabs() {
         var tabs = $G('tabhead').children;
@@ -24,10 +20,8 @@
                 setTabFocus(target.getAttribute('data-content-id'));
             });
         }
-
         setTabFocus('upload');
     }
-
     /* 初始化tabbody */
     function setTabFocus(id) {
         if(!id) return;
@@ -51,10 +45,8 @@
                 break;
         }
     }
-
     /* 初始化onok事件 */
     function initButtons() {
-
         dialog.onok = function () {
             var list = [], id, tabs = $G('tabhead').children;
             for (var i = 0; i < tabs.length; i++) {
@@ -63,7 +55,6 @@
                     break;
                 }
             }
-
             switch (id) {
                 case 'upload':
                     list = uploadFile.getInsertList();
@@ -77,12 +68,9 @@
                     list = onlineFile.getInsertList();
                     break;
             }
-
             editor.execCommand('insertfile', list);
         };
     }
-
-
     /* 上传附件 */
     function UploadFile(target) {
         this.$wrap = target.constructor == String ? $('#' + target) : $(target);
@@ -146,7 +134,6 @@
                 actionUrl = editor.getActionUrl(editor.getOpt('fileActionName')),
                 fileMaxSize = editor.getOpt('fileMaxSize'),
                 acceptExtensions = (editor.getOpt('fileAllowFiles') || []).join('').replace(/\./g, ',').replace(/^[,]/, '');;
-
             if (!WebUploader.Uploader.support()) {
                 $('#filePickerReady').after($('<div>').html(lang.errorNotSupport)).hide();
                 return;
@@ -154,7 +141,6 @@
                 $('#filePickerReady').after($('<div>').html(lang.errorLoadConfig)).hide();
                 return;
             }
-
             uploader = _this.uploader = WebUploader.create({
                 pick: {
                     id: '#filePickerReady',
@@ -174,9 +160,7 @@
                 id: '#filePickerBtn',
                 label: lang.uploadAddFile
             });
-
             setState('pedding');
-
             // 当有文件添加进来时执行，负责view的创建
             function addFile(file) {
                 var $li = $('<li id="' + file.id + '">' +
@@ -184,7 +168,6 @@
                         '<p class="imgWrap"></p>' +
                         '<p class="progress"><span></span></p>' +
                         '</li>'),
-
                     $btns = $('<div class="file-panel">' +
                         '<span class="cancel">' + lang.uploadDelete + '</span>' +
                         '<span class="rotateRight">' + lang.uploadTurnRight + '</span>' +
@@ -192,7 +175,6 @@
                     $prgress = $li.find('p.progress span'),
                     $wrap = $li.find('p.imgWrap'),
                     $info = $('<p class="error"></p>').hide().appendTo($li),
-
                     showError = function (code) {
                         switch (code) {
                             case 'exceed_size':
@@ -213,7 +195,6 @@
                         }
                         $info.text(text).show();
                     };
-
                 if (file.getStatus() === 'invalid') {
                     showError(file.statusText);
                 } else {
@@ -240,14 +221,12 @@
                     }
                     percentages[ file.id ] = [ file.size, 0 ];
                     file.rotation = 0;
-
                     /* 检查文件格式 */
                     if (!file.ext || acceptExtensions.indexOf(file.ext.toLowerCase()) == -1) {
                         showError('not_allow_type');
                         uploader.removeFile(file);
                     }
                 }
-
                 file.on('statuschange', function (cur, prev) {
                     if (prev === 'progress') {
                         $prgress.hide().width(0);
@@ -268,21 +247,17 @@
                         $prgress.css('display', 'block');
                     } else if (cur === 'complete') {
                     }
-
                     $li.removeClass('state-' + prev).addClass('state-' + cur);
                 });
-
                 $li.on('mouseenter', function () {
                     $btns.stop().animate({height: 30});
                 });
                 $li.on('mouseleave', function () {
                     $btns.stop().animate({height: 0});
                 });
-
                 $btns.on('click', 'span', function () {
                     var index = $(this).index(),
                         deg;
-
                     switch (index) {
                         case 0:
                             uploader.removeFile(file);
@@ -294,7 +269,6 @@
                             file.rotation -= 90;
                             break;
                     }
-
                     if (supportTransition) {
                         deg = 'rotate(' + file.rotation + 'deg)';
                         $wrap.css({
@@ -306,12 +280,9 @@
                     } else {
                         $wrap.css('filter', 'progid:DXImageTransform.Microsoft.BasicImage(rotation=' + (~~((file.rotation / 90) % 4 + 4) % 4) + ')');
                     }
-
                 });
-
                 $li.insertBefore($filePickerBlock);
             }
-
             // 负责view的销毁
             function removeFile(file) {
                 var $li = $('#' + file.id);
@@ -319,36 +290,26 @@
                 updateTotalProgress();
                 $li.off().find('.file-panel').off().end().remove();
             }
-
             function updateTotalProgress() {
                 var loaded = 0,
                     total = 0,
                     spans = $progress.children(),
                     percent;
-
                 $.each(percentages, function (k, v) {
                     total += v[ 0 ];
                     loaded += v[ 0 ] * v[ 1 ];
                 });
-
                 percent = total ? loaded / total : 0;
-
                 spans.eq(0).text(Math.round(percent * 100) + '%');
                 spans.eq(1).css('width', Math.round(percent * 100) + '%');
                 updateStatus();
             }
-
             function setState(val, files) {
-
                 if (val != state) {
-
                     var stats = uploader.getStats();
-
                     $upload.removeClass('state-' + state);
                     $upload.addClass('state-' + val);
-
                     switch (val) {
-
                         /* 未选择文件 */
                         case 'pedding':
                             $queue.addClass('element-invisible');
@@ -357,7 +318,6 @@
                             $progress.hide(); $info.hide();
                             uploader.refresh();
                             break;
-
                         /* 可以开始上传 */
                         case 'ready':
                             $placeHolder.addClass('element-invisible');
@@ -367,30 +327,25 @@
                             $upload.text(lang.uploadStart);
                             uploader.refresh();
                             break;
-
                         /* 上传中 */
                         case 'uploading':
                             $progress.show(); $info.hide();
                             $upload.text(lang.uploadPause);
                             break;
-
                         /* 暂停上传 */
                         case 'paused':
                             $progress.show(); $info.hide();
                             $upload.text(lang.uploadContinue);
                             break;
-
                         case 'confirm':
                             $progress.show(); $info.hide();
                             $upload.text(lang.uploadStart);
-
                             stats = uploader.getStats();
                             if (stats.successNum && !stats.uploadFailNum) {
                                 setState('finish');
                                 return;
                             }
                             break;
-
                         case 'finish':
                             $progress.hide(); $info.show();
                             if (stats.uploadFailNum) {
@@ -400,23 +355,17 @@
                             }
                             break;
                     }
-
                     state = val;
                     updateStatus();
-
                 }
-
                 if (!_this.getQueueCount()) {
                     $upload.addClass('disabled')
                 } else {
                     $upload.removeClass('disabled')
                 }
-
             }
-
             function updateStatus() {
                 var text = '', stats;
-
                 if (state === 'ready') {
                     text = lang.updateStatusReady.replace('_', fileCount).replace('_KB', WebUploader.formatSize(fileSize));
                 } else if (state === 'confirm') {
@@ -429,42 +378,33 @@
                     text = lang.updateStatusFinish.replace('_', fileCount).
                         replace('_KB', WebUploader.formatSize(fileSize)).
                         replace('_', stats.successNum);
-
                     if (stats.uploadFailNum) {
                         text += lang.updateStatusError.replace('_', stats.uploadFailNum);
                     }
                 }
-
                 $info.html(text);
             }
-
             uploader.on('fileQueued', function (file) {
                 fileCount++;
                 fileSize += file.size;
-
                 if (fileCount === 1) {
                     $placeHolder.addClass('element-invisible');
                     $statusBar.show();
                 }
-
                 addFile(file);
             });
-
             uploader.on('fileDequeued', function (file) {
                 fileCount--;
                 fileSize -= file.size;
-
                 removeFile(file);
                 updateTotalProgress();
             });
-
             uploader.on('filesQueued', function (file) {
                 if (!uploader.isInProgress() && (state == 'pedding' || state == 'finish' || state == 'confirm' || state == 'ready')) {
                     setState('ready');
                 }
                 updateTotalProgress();
             });
-
             uploader.on('all', function (type, files) {
                 switch (type) {
                     case 'uploadFinished':
@@ -482,21 +422,17 @@
                         break;
                 }
             });
-
             uploader.on('uploadBeforeSend', function (file, data, header) {
                 //这里可以通过data对象添加POST参数
                 header['X_Requested_With'] = 'XMLHttpRequest';
             });
-
             uploader.on('uploadProgress', function (file, percentage) {
                 var $li = $('#' + file.id),
                     $percent = $li.find('.progress span');
-
                 $percent.css('width', percentage * 100 + '%');
                 percentages[ file.id ][ 1 ] = percentage;
                 updateTotalProgress();
             });
-
             uploader.on('uploadSuccess', function (file, ret) {
                 var $file = $('#' + file.id);
                 try {
@@ -512,7 +448,6 @@
                     $file.find('.error').text(lang.errorServerUpload).show();
                 }
             });
-
             uploader.on('uploadError', function (file, code) {
             });
             uploader.on('error', function (code, file) {
@@ -522,12 +457,10 @@
             });
             uploader.on('uploadComplete', function (file, ret) {
             });
-
             $upload.on('click', function () {
                 if ($(this).hasClass('disabled')) {
                     return false;
                 }
-
                 if (state === 'ready') {
                     uploader.upload();
                 } else if (state === 'paused') {
@@ -536,7 +469,6 @@
                     uploader.stop();
                 }
             });
-
             $upload.addClass('state-' + state);
             updateTotalProgress();
         },
@@ -562,8 +494,6 @@
             return list;
         }
     };
-
-
     /* 在线附件 */
     function OnlineFile(target) {
         this.container = utils.isString(target) ? document.getElementById(target) : target;
@@ -580,17 +510,14 @@
             this.container.innerHTML = '';
             this.list = document.createElement('ul');
             this.clearFloat = document.createElement('li');
-
             domUtils.addClass(this.list, 'list');
             domUtils.addClass(this.clearFloat, 'clearFloat');
-
             this.list.appendChild(this.clearFloat);
             this.container.appendChild(this.list);
         },
         /* 初始化滚动事件,滚动到地步自动拉取数据 */
         initEvents: function () {
             var _this = this;
-
             /* 滚动拉取图片 */
             domUtils.on($G('fileList'), 'scroll', function(e){
                 var panel = this;
@@ -602,7 +529,6 @@
             domUtils.on(this.list, 'click', function (e) {
                 var target = e.target || e.srcElement,
                     li = target.parentNode;
-
                 if (li.tagName.toLowerCase() == 'li') {
                     if (domUtils.hasClass(li, 'selected')) {
                         domUtils.removeClasses(li, 'selected');
@@ -614,20 +540,17 @@
         },
         /* 初始化第一次的数据 */
         initData: function () {
-
             /* 拉取数据需要使用的值 */
             this.state = 0;
             this.listSize = editor.getOpt('fileManagerListSize');
             this.listIndex = 0;
             this.listEnd = false;
-
             /* 第一次拉取数据 */
             this.getFileData();
         },
         /* 向后台拉取图片列表数据 */
         getFileData: function () {
             var _this = this;
-
             if(!_this.listEnd && !this.isLoadingData) {
                 this.isLoadingData = true;
                 ajax.request(editor.getActionUrl(editor.getOpt('fileManagerActionName')), {
@@ -673,7 +596,6 @@
                     item = document.createElement('li');
                     icon = document.createElement('span');
                     filetype = list[i].url.substr(list[i].url.lastIndexOf('.') + 1);
-
                     if ( "png|jpg|jpeg|gif|bmp".indexOf(filetype) != -1 ) {
                         preview = document.createElement('img');
                         domUtils.on(preview, 'load', (function(image){
@@ -700,7 +622,6 @@
                     if (list[i].original) {
                         item.setAttribute('data-title', list[i].original);
                     }
-
                     item.appendChild(preview);
                     item.appendChild(icon);
                     this.list.insertBefore(item, this.clearFloat);
@@ -711,7 +632,6 @@
         scale: function (img, w, h, type) {
             var ow = img.width,
                 oh = img.height;
-
             if (type == 'justify') {
                 if (ow >= oh) {
                     img.width = w;
@@ -749,6 +669,4 @@
             return list;
         }
     };
-
-
 })();

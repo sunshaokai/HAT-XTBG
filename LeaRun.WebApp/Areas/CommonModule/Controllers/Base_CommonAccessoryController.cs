@@ -14,7 +14,6 @@ using System.Linq;
 using System.Text;
 using System.Web;
 using System.Web.Mvc;
-
 namespace LeaRun.WebApp.Areas.CommonModule.Controllers
 {
     /// <summary>
@@ -51,7 +50,6 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
             AccessoryList.Add(Accessory);
             base_CommonAccessoryBll.SaveAccessoryCommonEntity(KeyValue, AccessoryList);
         }
-
         /// <summary>
         /// 公用的方法，用于获取公共资源交易中心所有页面的附件信息
         /// </summary>
@@ -102,7 +100,6 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
                 long filesize = Filedata.ContentLength;
                 string FileEextension = Path.GetExtension(Filedata.FileName);
                 string uploadDate = DateTime.Now.ToString("yyyyMMdd");
-
                 string virtualPath = string.Format("~/Resource/Document/Common/GGZY/{0}/{1}{2}", uploadDate, fileGuid, FileEextension);
                 string fullFileName = this.Server.MapPath(virtualPath);
                 //创建文件夹，保存文件

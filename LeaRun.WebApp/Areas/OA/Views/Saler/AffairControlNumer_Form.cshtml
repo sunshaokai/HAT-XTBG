@@ -2,31 +2,25 @@
     ViewBag.Title = "AffairControlNumer_Form";
     Layout = "~/Views/Shared/_LayoutForm.cshtml";
 }
-
 <script type="text/javascript">
     var KeyValue = GetQuery('KeyValue');
-
     $(function () {
         InitControl();
     });
-    
     function InitControl() {
         //得到一个对象实体
         if (!!GetQuery('KeyValue')) {
-           
             AjaxJson("/OA/Saler/SetAffairControlNumer", { KeyValue: KeyValue }, function (data) {
                 SetWebControls(data);
             });
         }
     }
-
     //保存事件
     function AcceptClick() {
         if (!CheckDataValid('#form1')) {
             return false;
         }
         var postData = GetWebControls("#form1");
-
         AjaxJson("/OA/Saler/SaveAffairControlNumer?KeyValue=" + KeyValue, postData, function (data) {
             tipDialog(data.Message, 3, data.Code);
             top.frames[tabiframeId()].windowload();
@@ -34,7 +28,6 @@
         });
     }
 </script>
-
 <form id="form1" style="margin: 1px">
     <div id="message"></div>
     <table class="form">

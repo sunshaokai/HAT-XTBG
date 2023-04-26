@@ -1,9 +1,7 @@
 $(function(){
     window.prettyPrint && prettyPrint();
 }(window.jQuery));
-
 jQuery(document).ready(function($) {
-
 	//Download Link Highlight
 	if($("body").data("page")==="frontpage"){
 		$(window).scroll(function(){
@@ -16,11 +14,8 @@ jQuery(document).ready(function($) {
 		    }
 		})
 	}
-
 	$('#myTab a').click(function (e) {
 	  e.preventDefault();
 	  $(this).tab('show');
 	})
-
-
 });

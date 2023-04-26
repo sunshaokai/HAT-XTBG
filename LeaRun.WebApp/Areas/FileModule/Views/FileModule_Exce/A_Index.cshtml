@@ -40,7 +40,6 @@
             gridview: true,
         });
     }
- 
     //搜索
     function btn_Search() {
         debugger
@@ -54,15 +53,12 @@
     //刷新
     function windowload() {
         $("#gridTable").trigger("reloadGrid"); //重新载入
-
     }
     //资料上传
     function btn_zlsc() {
             var url = "/FileModule/FileModule_Exce/Selec";
             FullDialog(url, "Detail", "明细");
-        
     }
-  
 </script>
 <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
     <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">

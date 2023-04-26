@@ -28,8 +28,6 @@ function DeleteFileAuto(id) {
         $Id.parent().remove();
     });
 }
-
-
 function SaveFileAuto(KeyValue, displayId) {
     var AccessoryJson = new Array();
     $("#" + displayId).find("a").each(function () {
@@ -47,7 +45,6 @@ function SaveFileAuto(KeyValue, displayId) {
     }
     AjaxJson1("/CommonModule/Base_CommonAccessory/SaveAccessoryCommon", AccessoryData);
 }
-
 function GetFileAuto(KeyValue,displayId) {
     AjaxJson("/CommonModule/Base_CommonAccessory/GetAccessoryCommon", { KeyValue: KeyValue }, function (data) {
         //附件
@@ -66,12 +63,10 @@ function GetFileFormAuto(value, displayId) {
         });
     });
 }
-
 function SelecAFile(id)
 {
     var url = '/OA/OA_HatAutomation/selectFr?id=' + id;
     location.href = url;
-
 }
 function GetFileAuto(value, displayId) {
     AjaxJson("/CommonModule/Base_CommonAccessory/GetAccessoryCommon", { KeyValue: value }, function (data) {
@@ -82,8 +77,6 @@ function GetFileAuto(value, displayId) {
         });
     });
 }
-
-
 function ShowFile(id) {
     debugger
     var KeyValue = id;

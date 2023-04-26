@@ -1,10 +1,7 @@
 /*
  Highcharts JS v10.0.0 (2022-03-07)
-
  Arc diagram module
-
  (c) 2021 Piotr Madej
-
  License: www.highcharts.com/license
 */
 (function(a){"object"===typeof module&&module.exports?(a["default"]=a,module.exports=a):"function"===typeof define&&define.amd?define("highcharts/modules/arc-diagram",["highcharts","highcharts/modules/sankey"],function(e){a(e);a.Highcharts=e;return a}):a("undefined"!==typeof Highcharts?Highcharts:void 0)})(function(a){function e(a,n,u,e){a.hasOwnProperty(n)||(a[n]=e.apply(null,u),"function"===typeof CustomEvent&&window.dispatchEvent(new CustomEvent("HighchartsModuleLoaded",{detail:{path:n,module:a[n]}})))}

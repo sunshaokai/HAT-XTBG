@@ -27,7 +27,6 @@ $.fn.ajaxSelectPicker.locale["es-ES"] = {
      * El texto que se utilizará para la etiqueta del grupo de opciones cuando se conservan las opciones seleccionadas.
      */
     currentlySelected: "Seleccionado",
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} emptyTitle = 'Select and begin typing'
@@ -35,7 +34,6 @@ $.fn.ajaxSelectPicker.locale["es-ES"] = {
      * El texto que se utilizará como título para el elemento de selección cuando no hay elementos para mostrar.
      */
     emptyTitle: "Seleccione y comience a escribir",
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} errorText = ''Unable to retrieve results'
@@ -43,7 +41,6 @@ $.fn.ajaxSelectPicker.locale["es-ES"] = {
      * El texto que se utilizan en el contenedor de estado cuando una solicitud devuelve con un error.
      */
     errorText: "No se puede recuperar resultados",
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} searchPlaceholder = 'Search...'
@@ -51,7 +48,6 @@ $.fn.ajaxSelectPicker.locale["es-ES"] = {
      * El texto que se utilizará para el atributo marcador de posición de entrada de búsqueda.
      */
     searchPlaceholder: "Buscar...",
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusInitialized = 'Start typing a search query'
@@ -59,7 +55,6 @@ $.fn.ajaxSelectPicker.locale["es-ES"] = {
      * El texto utilizado en el contenedor de estado cuando se inicializa.
      */
     statusInitialized: "Empieza a escribir una consulta de búsqueda",
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusNoResults = 'No Results'
@@ -67,7 +62,6 @@ $.fn.ajaxSelectPicker.locale["es-ES"] = {
      * El texto utilizado en el contenedor de estado cuando la solicitud no devolvió resultados.
      */
     statusNoResults: "Sin Resultados",
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusSearching = 'Searching...'

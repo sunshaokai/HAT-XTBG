@@ -3,7 +3,6 @@ using LeaRun.Repository;
 using System;
 using System.Collections.Generic;
 using System.Data;
-
 namespace LeaRun.WebApp
 {
     /// <summary>
@@ -13,7 +12,6 @@ namespace LeaRun.WebApp
     /// </remarks>
     public class AppCoreCache
     {
-      
         /// <summary>
         /// 定时任务集合。
         /// </summary>
@@ -22,8 +20,6 @@ namespace LeaRun.WebApp
         /// 在线用户列表。
         /// </summary>
         //private List<UserInfo> _onlineUsers = new List<UserInfo>();
-
-
         /// <summary>
         /// 系统核心缓存静态对象（单例模式）。
         /// </summary>
@@ -44,11 +40,8 @@ namespace LeaRun.WebApp
         /// </summary>
         public void InitAllList()
         {
-          
             SetTimerTaskList();
         }
-
-  
         /// <summary>
         /// 获取系统定时任务集合。
         /// </summary>
@@ -57,7 +50,6 @@ namespace LeaRun.WebApp
         {
             return _timerTasks;
         }
-     
         /// <summary>
         /// 设置系统定时任务集合。
         /// </summary>

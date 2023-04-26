@@ -26,7 +26,6 @@
     function _registerModule(obj, path, args, fn) {
         if (!obj.hasOwnProperty(path)) {
             obj[path] = fn.apply(null, args);
-
             if (typeof CustomEvent === 'function') {
                 window.dispatchEvent(
                     new CustomEvent(
@@ -346,7 +345,6 @@
          *  Default Export
          *
          * */
-
         return MultipleLinesComposition;
     });
     _registerModule(_modules, 'Stock/Indicators/ABands/ABandsIndicator.js', [_modules['Stock/Indicators/MultipleLinesComposition.js'], _modules['Core/Series/SeriesRegistry.js'], _modules['Core/Utilities.js']], function (MultipleLinesComposition, SeriesRegistry, U) {
@@ -613,11 +611,8 @@
          * @apioption series.abands
          */
         ''; // to include the above in jsdoc
-
         return ABandsIndicator;
     });
     _registerModule(_modules, 'masters/indicators/acceleration-bands.src.js', [], function () {
-
-
     });
 }));

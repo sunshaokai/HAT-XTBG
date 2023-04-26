@@ -24,7 +24,6 @@
     function _registerModule(obj, path, args, fn) {
         if (!obj.hasOwnProperty(path)) {
             obj[path] = fn.apply(null, args);
-
             if (typeof CustomEvent === 'function') {
                 window.dispatchEvent(
                     new CustomEvent(
@@ -100,13 +99,10 @@
          *  Default Export
          *
          * */
-
         return AvocadoTheme;
     });
     _registerModule(_modules, 'masters/themes/avocado.src.js', [_modules['Core/Globals.js'], _modules['Extensions/Themes/Avocado.js']], function (H, AvocadoTheme) {
-
         H.theme = AvocadoTheme.options;
         AvocadoTheme.apply();
-
     });
 }));

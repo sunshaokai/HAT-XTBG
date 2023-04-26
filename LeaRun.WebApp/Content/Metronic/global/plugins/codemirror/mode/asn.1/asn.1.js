@@ -1,6 +1,5 @@
 // CodeMirror, copyright (c) by Marijn Haverbeke and others
 // Distributed under an MIT license: http://codemirror.net/LICENSE
-
 (function(mod) {
   if (typeof exports == "object" && typeof module == "object") // CommonJS
     mod(require("../../lib/codemirror"));
@@ -10,7 +9,6 @@
     mod(CodeMirror);
 })(function(CodeMirror) {
   "use strict";
-
   CodeMirror.defineMode("asn.1", function(config, parserConfig) {
     var indentUnit = config.indentUnit,
         keywords = parserConfig.keywords || {},
@@ -25,7 +23,6 @@
         indentStatements = parserConfig.indentStatements !== false;
     var isOperatorChar = /[\|\^]/;
     var curPunc;
-
     function tokenBase(stream, state) {
       var ch = stream.next();
       if (ch == '"' || ch == "'") {
@@ -50,7 +47,6 @@
         stream.eatWhile(isOperatorChar);
         return "operator";
       }
-
       stream.eatWhile(/[\w\-]/);
       var cur = stream.current();
       if (keywords.propertyIsEnumerable(cur)) return "keyword";
@@ -61,10 +57,8 @@
       if (storage.propertyIsEnumerable(cur)) return "builtin storage";
       if (modifier.propertyIsEnumerable(cur)) return "string-2 modifier";
       if (accessTypes.propertyIsEnumerable(cur)) return "atom accessTypes";
-
       return "variable";
     }
-
     function tokenString(quote) {
       return function(stream, state) {
         var escaped = false, next, end = false;
@@ -86,7 +80,6 @@
         return "string";
       };
     }
-
     function Context(indented, column, type, align, prev) {
       this.indented = indented;
       this.column = column;
@@ -106,7 +99,6 @@
         state.indented = state.context.indented;
       return state.context = state.context.prev;
     }
-
     //Interface
     return {
       startState: function(basecolumn) {
@@ -117,7 +109,6 @@
           startOfLine: true
         };
       },
-
       token: function(stream, state) {
         var ctx = state.context;
         if (stream.sol()) {
@@ -130,7 +121,6 @@
         var style = (state.tokenize || tokenBase)(stream, state);
         if (style == "comment") return style;
         if (ctx.align == null) ctx.align = true;
-
         if ((curPunc == ";" || curPunc == ":" || curPunc == ",")
             && ctx.type == "statement"){
           popContext(state);
@@ -148,23 +138,19 @@
             && curPunc != ';') || (ctx.type == "statement"
             && curPunc == "newstatement")))
           pushContext(state, stream.column(), "statement");
-
         state.startOfLine = false;
         return style;
       },
-
       electricChars: "{}",
       lineComment: "--",
       fold: "brace"
     };
   });
-
   function words(str) {
     var obj = {}, words = str.split(" ");
     for (var i = 0; i < words.length; ++i) obj[words[i]] = true;
     return obj;
   }
-
   CodeMirror.defineMIME("text/x-ttcn-asn", {
     name: "asn.1",
     keywords: words("DEFINITIONS OBJECTS IF DERIVED INFORMATION ACTION" +

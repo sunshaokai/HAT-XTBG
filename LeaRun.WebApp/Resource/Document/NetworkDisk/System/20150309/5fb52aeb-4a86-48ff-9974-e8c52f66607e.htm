@@ -1,11 +1,9 @@
 <script language="javascript">
-
 function AddEmotion(strUrl)
 {
 	try
 	{
 		var cpAdder = new ActiveXObject("QQCPHelper.CPAdder");
-	
 		if (strUrl != "")
 		{	
 				cpAdder.AddCustomEmotion(strUrl);
@@ -16,12 +14,10 @@ function AddEmotion(strUrl)
 		alert("您未安装QQ或者本地的QQ文件已经被破坏，请重新安装QQ");
 	}
 }
-
 function OnContextMenu()
 {
 	var srcEvent = external.menuArguments.event;
 	var EventElement;
-	
 	if(typeof(srcEvent.clientX) == "undefined")
 	{
 		EventElement = external.menuArguments.document.elementFromPoint ( srcEvent.pointerX, srcEvent.pointerY );
@@ -30,7 +26,6 @@ function OnContextMenu()
 	{
 		EventElement = external.menuArguments.document.elementFromPoint ( srcEvent.clientX, srcEvent.clientY );
 	}
-		
 	if(EventElement != null && EventElement.tagName == "IMG")
 	{
 	     AddEmotion(EventElement.href);
@@ -41,7 +36,5 @@ function OnContextMenu()
 		alert("无法处理的超链接形式");
 	}
 }
-
 OnContextMenu();
 </script>
-

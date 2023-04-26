@@ -12,8 +12,6 @@ using System.Data.Common;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
-
-
 namespace LeaRun.WebApp.Areas.CommonModule.Controllers
 {
     /// <summary>
@@ -22,14 +20,10 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
     public class Base_User_PayController : PublicController<Base_User_Pay>
     {
         Base_User_PayBll tll = new Base_User_PayBll();
-      
         public ActionResult PayForm()
         {
             return View();
         }
-     
-    
-
         /// <summary>
         /// 提交表单
         /// </summary>
@@ -42,7 +36,6 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
             {
                 int IsOk = 0;
                 string Message = KeyValue == "" ? "新增成功。" : "编辑成功。";
-
                 Base_User_Pay Oldentity = DataFactory.Database().FindEntityByWhere<Base_User_Pay>(" and mainid='" + KeyValue + "'");//获取没更新之前实体对象
                 if (Oldentity.mainid != null)
                 {
@@ -62,12 +55,10 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }
-        
         public ActionResult SetPayFormNew(string KeyValue)
         {
             Base_User_Pay entity = DataFactory.Database().FindEntityByWhere<Base_User_Pay>(" and mainid='" + KeyValue + "'");
             return Content(entity.ToJson());
         }
-     
     }
 }

@@ -6,7 +6,6 @@ using System.Text;
 using System.Net;
 using System.Web;
 using System.Net.Http;
-
 namespace LeaRun.WebApp.Areas.PMC.Models
 {
     /// <summary>
@@ -15,16 +14,12 @@ namespace LeaRun.WebApp.Areas.PMC.Models
     public partial class BaiduAi : BaseHelper
     {
         #region 属性
-
         /// <summary>
         /// ocr文字
         /// </summary>
         private Ocr Ocr { get; }
-
         #endregion
-
         #region 构造函数
-
         /// <summary>
         /// 初始化构造函数
         /// </summary>
@@ -32,11 +27,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
         {
             Ocr = new Ocr(apiKey, SecretKey) { Timeout = timeOut };
         }
-
         #endregion
-
         #region 物理图片
-
         /// <summary>
         /// 物理图片
         /// </summary>
@@ -58,7 +50,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.GeneralBasic(image, options);
             return result.ToString();
         }
-
         /// <summary>
         /// 高精度
         /// </summary>
@@ -82,17 +73,14 @@ namespace LeaRun.WebApp.Areas.PMC.Models
         {
             var image = File.ReadAllBytes(filePath);
             var templateSign = "922bef9479723daea1960ec42c40a8d6";
-
             // 调用自定义模板文字识别，可能会抛出网络等异常，请使用try/catch捕获
             var result = Ocr.Custom(image, templateSign);
             return result.ToString();
         }
-
         public string CustomDemo2(string filePath)
         {
             var image = File.ReadAllBytes(filePath);
             var templateSign = "eb0df4fe1fddd098963e865e9a19c0b2";
-
             // 调用自定义模板文字识别，可能会抛出网络等异常，请使用try/catch捕获
             var result = Ocr.Custom(image, templateSign);
             return result.ToString();
@@ -101,7 +89,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
         {
             var image = File.ReadAllBytes(filePath);
             var templateSign = "cbee62941e376773e277e80b86f6208e";
-
             // 调用自定义模板文字识别，可能会抛出网络等异常，请使用try/catch捕获
             var result = Ocr.Custom(image, templateSign);
             return result.ToString();
@@ -110,7 +97,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
         {
             var image = File.ReadAllBytes(filePath);
             var templateSign = "f503b268dd48e6645fe70a3876a2228c";
-
             // 调用自定义模板文字识别，可能会抛出网络等异常，请使用try/catch捕获
             var result = Ocr.Custom(image, templateSign);
             return result.ToString();
@@ -119,15 +105,12 @@ namespace LeaRun.WebApp.Areas.PMC.Models
         {
             var image = File.ReadAllBytes(filePath);
             var templateSign = "45471f3dadea4917d890548709d15b04";
-
             // 调用自定义模板文字识别，可能会抛出网络等异常，请使用try/catch捕获
             var result = Ocr.Custom(image, templateSign);
             return result.ToString();
         }
         #endregion
-
         #region 网络图片
-
         /// <summary>
         /// 网络图片
         /// </summary>
@@ -149,11 +132,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = ocr.GeneralBasicUrl(imgUrl, options);
             return result.ToString();
         }
-
         #endregion
-
         #region 通用图片（包含文字位置）
-
         /// <summary>
         /// 通用图片（包含文字位置）
         /// </summary>
@@ -177,7 +157,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.General(image, options);
             return result.ToString();
         }
-
         /// <summary>
         /// 通用图片（包含文字位置）
         /// </summary>
@@ -200,7 +179,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.GeneralUrl(imgUrl, options);
             return result.ToString();
         }
-
         /// <summary>
         /// 高精度通用图片（包含文字位置）
         /// </summary>
@@ -222,11 +200,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.Accurate(image, options);
             return result.ToString();
         }
-
         #endregion
-
         #region 通用文字（含生僻字）
-
         /// <summary>
         /// 通用文字（含生僻字）
         /// </summary>
@@ -248,7 +223,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.GeneralEnhanced(image, options);
             return result.ToString();
         }
-
         /// <summary>
         /// 通用文字（含生僻字）
         /// </summary>
@@ -269,11 +243,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.GeneralEnhancedUrl(imgUrl, options);
             return result.ToString();
         }
-
         #endregion
-
         #region 身份证
-
         /// <summary>
         /// 身份证
         /// </summary>
@@ -281,7 +252,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
         {
             var image = File.ReadAllBytes(filePath);
             var idCardSide = "back";
-
             // 调用身份证，可能会抛出网络等异常，请使用try/catch捕获
             var result = Ocr.Idcard(image, idCardSide);
             Console.WriteLine(result);
@@ -295,11 +265,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.Idcard(image, idCardSide, options);
             return result.ToString();
         }
-
         #endregion
-
         #region 银行卡
-
         /// <summary>
         /// 银行卡
         /// </summary>
@@ -310,11 +277,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             var result = Ocr.Bankcard(image);
             return result.ToString();
         }
-
         #endregion
-
         #region 驾驶证
-
         /// <summary>
         /// 驾驶证
         /// </summary>
@@ -333,11 +297,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.DrivingLicense(image, options);
             return result.ToString();
         }
-
         #endregion
-
         #region 行驶证
-
         /// <summary>
         /// 行驶证
         /// </summary>
@@ -357,11 +318,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.VehicleLicense(image, options);
             return result.ToString();
         }
-
         #endregion
-
         #region 车牌
-
         /// <summary>
         /// 车牌
         /// </summary>
@@ -380,11 +338,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             result = Ocr.LicensePlate(image, options);
             return result.ToString();
         }
-
         #endregion
-
         #region 营业执照
-
         public string BusinessLicense(string filePath)
         {
             var image = File.ReadAllBytes(filePath);
@@ -392,11 +347,8 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             var result = Ocr.BusinessLicense(image);
             return result.ToString();
         }
-
         #endregion
-
         #region 通用票据
-
         /// <summary>
         /// 通用票据
         /// </summary>
@@ -440,7 +392,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             Console.WriteLine(result);
             return result;
         }
-
         public static String getFileBase64(String fileName)
         {
             FileStream filestream = new FileStream(fileName, FileMode.Open);
@@ -451,8 +402,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             return baser64;
         }
         #endregion
-
-
         // 调用getAccessToken()获取的 access_token建议根据expires_in 时间 设置缓存
         // 百度云中开通对应服务应用的 API Key 建议开通应用的时候多选服务
         private static String clientId = "yaG5pCq2kKtNmV7A0mn0QFAY";
@@ -466,7 +415,6 @@ namespace LeaRun.WebApp.Areas.PMC.Models
             paraList.Add(new KeyValuePair<string, string>("grant_type", "client_credentials"));
             paraList.Add(new KeyValuePair<string, string>("client_id", clientId));
             paraList.Add(new KeyValuePair<string, string>("client_secret", clientSecret));
-
             HttpResponseMessage response = client.PostAsync(authHost, new FormUrlEncodedContent(paraList)).Result;
             String result = response.Content.ReadAsStringAsync().Result;
             Console.WriteLine(result);

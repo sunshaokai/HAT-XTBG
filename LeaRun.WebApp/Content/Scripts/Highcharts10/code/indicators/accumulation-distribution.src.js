@@ -26,7 +26,6 @@
     function _registerModule(obj, path, args, fn) {
         if (!obj.hasOwnProperty(path)) {
             obj[path] = fn.apply(null, args);
-
             if (typeof CustomEvent === 'function') {
                 window.dispatchEvent(
                     new CustomEvent(
@@ -217,11 +216,8 @@
          * @apioption series.ad
          */
         ''; // add doclet above to transpiled file
-
         return ADIndicator;
     });
     _registerModule(_modules, 'masters/indicators/accumulation-distribution.src.js', [], function () {
-
-
     });
 }));

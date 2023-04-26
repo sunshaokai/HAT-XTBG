@@ -1,7 +1,5 @@
 select * from S_HR_CheckRecord where CheckCode='00369' or CheckCode='00368' or CheckCode='00337' and CheckDate='2019-08-06'
 --update S_HR_CheckRecord set AddressId='2',StartAddress='2' where ID='20190806093631637 '
- 
-
 SELECT * FROM(
                 SELECT row_number()over(order by DeptName ASC)as RowNum,ID,CheckCode,
                 CheckDate,StartTime,StartState,EndTime,EndState,HRMarksAm,HRMarksPm ,Const, UserName,DeptName,AddressName,StartAddress,UserId,WorkPlace,WorkPlaceName,Comments ,IsFlexible
@@ -17,7 +15,6 @@ SELECT * FROM(
                 INNER JOIN dbo.S_User d ON d.SignId=b.CheckCode
                 INNER JOIN dbo.S_Code e ON d.WorkPlace = e.Code AND e.CodeGroup = '1030'
                 WHERE b.Marks=1 AND CheckDate>='2019-08-06' AND CheckDate<='2019-08-06' 
-
 				 --AND UserId IN(SELECT ID FROM S_User WHERE Marks=1 AND (UserName LIKE'%³Â%' OR EUserName LIKE'%³Â%'))
 				 ) AS t) AS tt
           --      WHERE tt.RowNum BETWEEN 1 AND 10

@@ -38,7 +38,6 @@
     //刷新
     function windowload() {
         $("#gridTable").trigger("reloadGrid"); //重新载入
-
     }
     //搜索
     function btn_Search() {
@@ -47,7 +46,6 @@
             url: "@Url.Content("~/OA/Saler/PMCFGridPageListJsonAQ")?keywords=" + escape(keywords), page: 1
     }).trigger('reloadGrid');
     }
-
     //编辑
     function btn_edit() {
         var KeyValue = GetJqGridRowValue("#gridTable", "id");
@@ -60,13 +58,10 @@
             });
         }
     }
-
 </script>
-
 <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;min-width:800px;">
     <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
         <div class="portlet-body">
-     
             <div class="col-xs-4">
                 <div class="input-group">
                     <input id="kewoly" type="text" class="form-control" placeholder="请输入件号">
@@ -80,14 +75,12 @@
             <button type="button" id="lr-add" onclick="btn_edit()" class="btn green-meadow ">编辑</button>
             <div class="row">
                 <div class="col-xs-8">
-
                 </div>
             </div>
             <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
                 <table id="gridTable"></table>
                 <div id="gridPager"></div>
             </div>
-
         </div>
     </div>
 </div>

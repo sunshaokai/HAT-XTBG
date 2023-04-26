@@ -6,12 +6,8 @@
 //     重新生成代码，这些更改将会丢失。 
 // </自动生成>
 //------------------------------------------------------------------------------
-
 namespace LeaRun.WebApp.Report {
-    
-    
     public partial class BankAnalyze {
-        
         /// <summary>
         /// form1 控件。
         /// </summary>
@@ -20,7 +16,6 @@ namespace LeaRun.WebApp.Report {
         /// 若要进行修改，请将字段声明从设计器文件移到代码隐藏文件。
         /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
-        
         /// <summary>
         /// ScriptManager1 控件。
         /// </summary>
@@ -29,7 +24,6 @@ namespace LeaRun.WebApp.Report {
         /// 若要进行修改，请将字段声明从设计器文件移到代码隐藏文件。
         /// </remarks>
         protected global::System.Web.UI.ScriptManager ScriptManager1;
-        
         /// <summary>
         /// UpdatePanel1 控件。
         /// </summary>
@@ -38,7 +32,6 @@ namespace LeaRun.WebApp.Report {
         /// 若要进行修改，请将字段声明从设计器文件移到代码隐藏文件。
         /// </remarks>
         protected global::System.Web.UI.UpdatePanel UpdatePanel1;
-        
         /// <summary>
         /// BankAnalyzeView 控件。
         /// </summary>

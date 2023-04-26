@@ -74,16 +74,12 @@ var wysihtmlParserRules = {
         "wysiwyg-text-align-left": 1,
         "wysiwyg-text-align-right": 1
     },
-    
-    
     "type_definitions": {
-
         "visible_content_object": {
             "methods": {
                 "has_visible_contet": 1
             }
         },
-        
         "alignment_object": {
             "classes": {
                 "wysiwyg-text-align-center": 1,
@@ -98,26 +94,22 @@ var wysihtmlParserRules = {
                 "text-align": ["left", "right", "center"]
             }
         },
-        
         "valid_image_src": {
             "attrs": {
                 "src": /^[^data\:]/i
             }
         },
-        
         "text_color_object": {
           "styles": {
             "color": true,
             "background-color": true
           }
         },
-        
         "text_fontsize_object": {
           "styles": {
             "font-size": true
           }
         },
-        
         "text_formatting_object": {
             "classes": {
                 "wysiwyg-color-aqua": 1,
@@ -148,9 +140,7 @@ var wysihtmlParserRules = {
             }
         }
     },
-
     "comments": 1, // if set allows comments to pass
-    
     /**
      * Tag list
      *
@@ -348,7 +338,6 @@ var wysihtmlParserRules = {
         "object": {
             "remove": 1
         },
-        
         "div": {
             "one_of_type": {
                 "visible_content_object": 1
@@ -362,7 +351,6 @@ var wysihtmlParserRules = {
                 "align": "align_text"
             }
         },
-        
         "option": {
             "remove":1
         },

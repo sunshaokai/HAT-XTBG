@@ -1,6 +1,4 @@
-﻿
-
-@{
+﻿@{
     ViewBag.Title = "";
     Layout = "~/Views/Shared/_LayoutIndex.cshtml";
 }
@@ -19,8 +17,6 @@
             colModel: [
                     { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
                      { label: '检点日期', name: '时间', index: '时间', width: 500, align: 'left', sortable: true },
-                     
-
             ],
             pager: "#gridPager",
             viewrecords: true,
@@ -36,16 +32,13 @@
     //刷新
     function windowload() {
         $("#gridTable").trigger("reloadGrid"); //重新载入
-
     }
-  
     //新增
     function btn_add() {
         var url = "/HSE/HACT/HS_From";
         openDialog(url, "Form", "新增", 1900, 900, function (iframe) {
             iframe.AcceptClick();
         });
-
     }
     //编辑
     function btn_edit() {
@@ -80,7 +73,6 @@
             url: "@Url.Content("~/MFG/MFG_SCLH/GridPageJsonNewTo")?keywords=" + escape(keywords), page: 1
     }).trigger('reloadGrid');*@
     }
-
 </script>
 <div style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;margin:10px;margin-top:0px;min-width:800px;">
     <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">

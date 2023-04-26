@@ -12,12 +12,9 @@
 				stroke-width:0.5;
 			}
 		</style>
-
 		<amcharts:ammap projection="mercator" leftLongitude="44.760601" topLatitude="41.906070" rightLongitude="50.614493" bottomLatitude="38.353659"></amcharts:ammap>
-
 		<!-- All areas are listed in the line below. You can use this list in your script. -->
 		<!--{id:"AM-GR"},{id:"AZ-ABS"},{id:"AZ-AGA"},{id:"AZ-AGC"},{id:"AZ-AGM"},{id:"AZ-AGS"},{id:"AZ-AGU"},{id:"AZ-AST"},{id:"AZ-BA"},{id:"AZ-BAB"},{id:"AZ-BAL"},{id:"AZ-BAR"},{id:"AZ-BEY"},{id:"AZ-BIL"},{id:"AZ-CAB"},{id:"AZ-CAL"},{id:"AZ-CUL"},{id:"AZ-DAS"},{id:"AZ-FUZ"},{id:"AZ-GA"},{id:"AZ-GAD"},{id:"AZ-GOR"},{id:"AZ-GOY"},{id:"AZ-GYG"},{id:"AZ-HAC"},{id:"AZ-IMI"},{id:"AZ-ISM"},{id:"AZ-KAL"},{id:"AZ-KAN"},{id:"AZ-KUR"},{id:"AZ-LA"},{id:"AZ-LAC"},{id:"AZ-LAN"},{id:"AZ-LER"},{id:"AZ-MAS"},{id:"AZ-MI"},{id:"AZ-NA"},{id:"AZ-NEF"},{id:"AZ-NV"},{id:"AZ-OGU"},{id:"AZ-ORD"},{id:"AZ-QAB"},{id:"AZ-QAX"},{id:"AZ-QAZ"},{id:"AZ-QBA"},{id:"AZ-QBI"},{id:"AZ-QOB"},{id:"AZ-QUS"},{id:"AZ-SA"},{id:"AZ-SAB"},{id:"AZ-SAD"},{id:"AZ-SAH"},{id:"AZ-SAK"},{id:"AZ-SAL"},{id:"AZ-SAR"},{id:"AZ-SAT"},{id:"AZ-SBN"},{id:"AZ-SIY"},{id:"AZ-SKR"},{id:"AZ-SM"},{id:"AZ-SMI"},{id:"AZ-SMX"},{id:"AZ-SR"},{id:"AZ-SUS"},{id:"AZ-TAR"},{id:"AZ-TOV"},{id:"AZ-UCA"},{id:"AZ-XAC"},{id:"AZ-XCI"},{id:"AZ-XIZ"},{id:"AZ-XVD"},{id:"AZ-YAR"},{id:"AZ-YE"},{id:"AZ-YEV"},{id:"AZ-ZAN"},{id:"AZ-ZAQ"},{id:"AZ-ZAR"}-->
-
 	</defs>
 	<g>
 		<path id="AM-GR" title="Geġark'unik'" class="land" d="M94.41,213.98L92.51,216.97L93.21,219.76L96.32,222.69L99.88,222.75L101.34,220.46L101.91,218.36L99.24,215.25L96,213.34z"/>

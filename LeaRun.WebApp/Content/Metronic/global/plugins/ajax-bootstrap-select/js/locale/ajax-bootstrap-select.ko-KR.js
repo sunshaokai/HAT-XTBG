@@ -27,7 +27,6 @@ $.fn.ajaxSelectPicker.locale['ko-KR'] = {
      * The text to use for the label of the option group when currently selected options are preserved.
      */
     currentlySelected: '현재 선택된 항목',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} emptyTitle = 'Select and begin typing'
@@ -35,7 +34,6 @@ $.fn.ajaxSelectPicker.locale['ko-KR'] = {
      * The text to use as the title for the select element when there are no items to display.
      */
     emptyTitle: '클릭하고 입력 시작',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} errorText = ''Unable to retrieve results'
@@ -43,7 +41,6 @@ $.fn.ajaxSelectPicker.locale['ko-KR'] = {
      * The text to use in the status container when a request returns with an error.
      */
     errorText: '결과를 검색할 수 없습니다',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} searchPlaceholder = 'Search...'
@@ -51,7 +48,6 @@ $.fn.ajaxSelectPicker.locale['ko-KR'] = {
      * The text to use for the search input placeholder attribute.
      */
     searchPlaceholder: '검색',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusInitialized = 'Start typing a search query'
@@ -59,7 +55,6 @@ $.fn.ajaxSelectPicker.locale['ko-KR'] = {
      * The text used in the status container when it is initialized.
      */
     statusInitialized: '검색어를 입력',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusNoResults = 'No Results'
@@ -67,7 +62,6 @@ $.fn.ajaxSelectPicker.locale['ko-KR'] = {
      * The text used in the status container when the request returns no results.
      */
     statusNoResults: '검색결과가 없습니다',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusSearching = 'Searching...'

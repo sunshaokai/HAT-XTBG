@@ -26,7 +26,6 @@
     function _registerModule(obj, path, args, fn) {
         if (!obj.hasOwnProperty(path)) {
             obj[path] = fn.apply(null, args);
-
             if (typeof CustomEvent === 'function') {
                 window.dispatchEvent(
                     new CustomEvent(
@@ -201,11 +200,8 @@
          *  Default Export
          *
          * */
-
         return symbols;
     });
     _registerModule(_modules, 'masters/modules/arrow-symbols.src.js', [], function () {
-
-
     });
 }));

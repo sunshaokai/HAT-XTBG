@@ -1,6 +1,5 @@
 // CodeMirror, copyright (c) by Marijn Haverbeke and others
 // Distributed under an MIT license: http://codemirror.net/LICENSE
-
 /*
  * =====================================================================================
  *
@@ -16,7 +15,6 @@
  *
  * =====================================================================================
  */
-
 (function(mod) {
   if (typeof exports == "object" && typeof module == "object") // CommonJS
     mod(require("../../lib/codemirror"));
@@ -26,7 +24,6 @@
     mod(CodeMirror);
 })(function(CodeMirror) {
 "use strict";
-
 CodeMirror.defineMode("asterisk", function() {
   var atoms    = ["exten", "same", "include","ignorepat","switch"],
       dpcmd    = ["#include","#exec"],
@@ -62,7 +59,6 @@ CodeMirror.defineMode("asterisk", function() {
                   "vmsayname","voicemail","voicemailmain","wait","waitexten","waitfornoise","waitforring",
                   "waitforsilence","waitmusiconhold","waituntil","while","zapateller"
                  ];
-
   function basicToken(stream,state){
     var cur = '';
     var ch = stream.next();
@@ -120,7 +116,6 @@ CodeMirror.defineMode("asterisk", function() {
       return "atom";
     }
   }
-
   return {
     startState: function() {
       return {
@@ -133,7 +128,6 @@ CodeMirror.defineMode("asterisk", function() {
       };
     },
     token: function(stream, state) {
-
       var cur = '';
       if(stream.eatSpace()) return null;
       // extension started
@@ -185,12 +179,9 @@ CodeMirror.defineMode("asterisk", function() {
       } else{
         return basicToken(stream,state);
       }
-
       return null;
     }
   };
 });
-
 CodeMirror.defineMIME("text/x-asterisk", "asterisk");
-
 });

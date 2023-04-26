@@ -52,7 +52,6 @@ blockquote{background:#f9f9f9;padding:8px 20px;border:1px solid #ccc;}
 .link li a:hover{color:#0066FF  }
 .adlist{padding:20px;}
 .adlist li{float:left;diaplay:inline;margin-left:30px;margin-bottom:20px;width:110px;}
-
 .main { width:940px;margin:40px auto 10px auto;font-size:14px;display:table;padding-bottom:10px; border-bottom:1px solid #EEEEEE}
 .info { width:300px;float:left;margin-right:20px; }
 .info h3 { width:300px;height:26px;background:url('../img/ictb.png') no-repeat;font-size:0;margin-bottom:8px; }
@@ -70,7 +69,6 @@ blockquote{background:#f9f9f9;padding:8px 20px;border:1px solid #ccc;}
 .info p img { display:table;margin:10px 0; }
 .morelink{padding-top:20px;}
 .morelink li{float:left;width:180px;}
-
 .box { width:940px;margin:18px auto 0 auto; }
 .left { width:140px;border-bottom:2px solid #DDD;background:#FFF;float:left; }
 .left li:hover { border-left:3px solid #0066ff; }

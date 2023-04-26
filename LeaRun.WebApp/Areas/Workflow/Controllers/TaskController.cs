@@ -12,22 +12,16 @@ namespace LeaRun.WebApp.Areas.Workflow.Controllers
         Workflow_TaskBll tbll = new Workflow_TaskBll();
         //
         // GET: /Workflow/Task/
-
         public ActionResult Index()
         {
-
-
             return View();
         }
-      
         /// <summary>
         /// 待办
         /// </summary>
         /// <returns></returns>
         public ActionResult Todo()
         {
-
-
             return View();
         }
         /// <summary>
@@ -36,34 +30,25 @@ namespace LeaRun.WebApp.Areas.Workflow.Controllers
         /// <returns></returns>
         public ActionResult TodoDesklist()
         {
-
-
             return View();
         }
         public ActionResult TodoDesklistIndex()
         {
             return View();
         }
-      
-
         public ActionResult TodoDesklistOther(string id)
         {
             ViewBag.FlowId = id;
             return View();
         }
-
         /// <summary>
         /// 在途
         /// </summary>
         /// <returns></returns>
         public ActionResult GenerRuning()
         {
-
-
             return View();
         }
-        
-      
         /// <summary>
         /// 流程查询
         /// </summary>
@@ -72,9 +57,6 @@ namespace LeaRun.WebApp.Areas.Workflow.Controllers
         {
             return View();
         }
-
-       
-
         /// <summary>
         /// 已完成流程
         /// </summary>

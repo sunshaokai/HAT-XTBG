@@ -10,7 +10,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
-
 namespace LeaRun.WebApp.Areas.CommonModule.Controllers
 {
     /// <summary>
@@ -41,7 +40,6 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
                     rows = ListData,
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {

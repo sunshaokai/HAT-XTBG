@@ -10,7 +10,6 @@ using System.Web.Mvc;
 using LeaRun.DataAccess;
 using System.Data.Common;
 using System.Text;
-
 using Newtonsoft.Json;
 using System.Data.SqlClient;
 using System.Web.Configuration;
@@ -19,7 +18,6 @@ using Spire.Xls;
 using System.Data.OleDb;
 using HAWebMvc.DaoNAdo;
 using System.Text.RegularExpressions;
-
 namespace LeaRun.WebApp.Areas.OA.Controllers
 {
     /// <summary>
@@ -28,20 +26,15 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
     public class Base_PurchaseController : PublicController<Base_Saler>
     {
         Base_PurchaseBll pb = new Base_PurchaseBll();
-
         public override ActionResult Index()
         {
             return View();
         }
-
-        
-
         public ActionResult TbExcelData()
         {
             try
             {
                 DirectoryInfo dir = new DirectoryInfo(@"\\10.2.50.67\Prototype\lzx\PR");
-                
                 List<Base_Purchase> list = new List<Base_Purchase>();
                 DirectoryInfo[] dirs = dir.GetDirectories();
                 foreach (DirectoryInfo ds in dirs)
@@ -120,12 +113,9 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                             {
                                 continue;
                             }
-                           
-                           
                         }
                     }
                 }
-
                 StringBuilder sb = new StringBuilder();
                 foreach (var entity in list)
                 {
@@ -192,12 +182,10 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
             }
             return Content(new JsonMessage { Success = true, Code = "2", Message = "生成成功" }.ToString());
         }
-
         public static bool IsDateTime(string StrSource)
         {
             return Regex.IsMatch(StrSource, @"^(((((1[6-9]|[2-9]\d)\d{2})-(0?[13578]|1[02])-(0?[1-9]|[12]\d|3[01]))|(((1[6-9]|[2-9]\d)\d{2})-(0?[13456789]|1[012])-(0?[1-9]|[12]\d|30))|(((1[6-9]|[2-9]\d)\d{2})-0?2-(0?[1-9]|1\d|2[0-8]))|(((1[6-9]|[2-9]\d)(0[48]|[2468][048]|[13579][26])|((16|[2468][048]|[3579][26])00))-0?2-29-)) (20|21|22|23|[0-1]?\d):[0-5]?\d:[0-5]?\d)$ ");
         }
-
         public ActionResult FindPurchaseData(string keywords,string year, string StartTime, string EndTime, JqGridParam jqgridparam)
         {
             try
@@ -213,7 +201,6 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                     rows = ListData,
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {
@@ -221,13 +208,10 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 return null;
             }
         }
-
         public ActionResult ReportForm()
         {
             return View("");
         }
-
-
         /// 清空指定的文件夹，但不删除文件夹
         /// </summary>
         /// <param name="dir"></param>
@@ -253,7 +237,6 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 }
             }
         }
-
         /// <summary>
         /// 公用方法，根据datatable生成锐浪报表所需的xml数据
         /// </summary>
@@ -263,7 +246,6 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
         public ActionResult GetCommonXMLData(DataTable ListData, string reportname)
         {
             DeleteFolder(Server.MapPath("~") + "\\Content\\Report\\RLBB");
-
             string xmlstring = "";
             xmlstring = "<xml>" + '\n';
             int row = 1;
@@ -275,17 +257,14 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                     xmlstring += "<" + cl.ColumnName + ">" + dr[cl.ColumnName].ToString() + "</" + cl.ColumnName + ">" + '\n';
                 }
                 xmlstring += "</" + reportname + ">" + '\n';
-
                 row += 1;
             }
             xmlstring += "</xml>" + '\n';
             xmlstring = xmlstring.Replace("&", "&amp;");
             string xmlFilePath = Server.MapPath("~") + "/Content/Report/RLBB/";
-
             //Random ran = new Random();
             //int RandKey = ran.Next(1, 999);
             //reportname += RandKey.ToString();
-
             using (StreamWriter sw = new StreamWriter(xmlFilePath + reportname + ".xml", false, System.Text.Encoding.UTF8))
             {
                 sw.Write(xmlstring);
@@ -297,15 +276,11 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
             };
             return Content(JsonData.ToJson());
         }
-
-
         public ActionResult GetPurchaseReportData(string indistinct, string year, string StartTime, string EndTime, string reportname)
         {
             DataTable dt = pb.GetPageListPurchase(indistinct,year, StartTime, EndTime);
             ActionResult url = GetCommonXMLData(dt, reportname);
             return url;
         }
-
-
     }
 }

@@ -20,7 +20,6 @@ using System.Text;
 using System.Web;
 using System.Web.Mvc;
 using ViewAndShare;
-
 namespace LeaRun.WebApp.Areas.FlowModule.Controllers
 {
     public class ApplyController : PublicController<Flow_Form>
@@ -65,9 +64,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                             CurrentState = formContentBLL.GetCurrentFormState(r),
                             IsExternal = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).IsExternal,
                             ExternalURL = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).ExternalURL
-
                         }).ToArray()
-
             };
             return Json(json);
         }
@@ -84,20 +81,15 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             }
             return str;
         }
-       
-
         #region 详细
         public ActionResult Details(string id,string contentId)
         {
             FormModel flowFormModel = new FormModel();
             Flow_FormContent centent = DataFactory.Database().FindEntity<Flow_FormContent>(contentId);
             string currentStepName = formContentBLL.GetCurrentFormStep(centent);
-
             Flow_Form formTemp = DataFactory.Database().FindEntity<Flow_Form>(id);
             flowFormModel.Name = formTemp.Name;
-
             List<Flow_Step> formStepTemp = DataFactory.Database().FindList<Flow_Step>("FormId", id);
-
             List<FormStepModel> stepTemp = new List<FormStepModel>();
             for (int i = 0; i < formStepTemp.Count; i++)//获取步骤下面的步骤规则
             {
@@ -110,11 +102,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                 step.FlowRule = formStepTemp[i].FlowRule;
                 step.Id = formStepTemp[i].Id;
                 step.Execution = formStepTemp[i].Execution;
-
                 List<FormStepRuleModel> ruleList = new List<FormStepRuleModel>();
-
                 List<Flow_StepRule> rule = DataFactory.Database().FindList<Flow_StepRule>("StepId", formStepTemp[i].Id);
-
                 for (int j = 0; j < rule.Count; j++)
                 {
                     FormStepRuleModel fsrm = new FormStepRuleModel();
@@ -126,11 +115,9 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     Flow_FormAttr attrTemp = DataFactory.Database().FindEntityByWhere<Flow_FormAttr>(" and Id='" + rule[j].AttrId + "'");
                     fsrm.AttrName = attrTemp.Title;
                     Flow_Step stepTempNew = DataFactory.Database().FindEntityByWhere<Flow_Step>(" and Id='" + rule[j].NextStep + "'");
-
                     fsrm.NextStepName = stepTempNew.Name;
                     ruleList.Add(fsrm);
                 }
-
                 step.stepRuleList = ruleList;
                 stepTemp.Add(step);
             }
@@ -144,7 +131,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             return list;
         }
         #endregion
-        
         public ActionResult Edit(string formId,string id)
         {
             Flow_Form formModel = DataFactory.Database().FindEntity<Flow_Form>(formId);
@@ -168,7 +154,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             Flow_Form formModel = DataFactory.Database().FindEntity<Flow_Form>(formId);
             //是否已经设置布局获得详细页面
             ViewBag.Html = formModel.ExternalURL.Split(',')[1];
-
             ViewBag.StepCheckMes = formContentBLL.GetCurrentStepCheckMes(formId, id, ManageProvider.Provider.Current().UserId);
             Flow_FormContent model = DataFactory.Database().FindEntity<Flow_FormContent>("Id", id);
             FormContentModel modelNew = new FormContentModel();
@@ -185,7 +170,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             }
             return View(modelNew);
         }
-
         [HttpPost]
         public JsonResult EditExternal(FormContentModel model)
         {
@@ -230,7 +214,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                             stepCheckModel.CreateTime = DateTime.Now;
                             stepCheckModel.IsEnd = IsEnd;
                             stepCheckModel.IsCustom = stepModel.FlowRule == (int)FlowRuleEnum.Customer ? true : false;
-
                             if (stepCheckBLL.Create(stepCheckModel))//新建步骤成功
                             {
                                 InsertChecker(model, i, stepModel, stepCheckModel);
@@ -255,7 +238,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                                     stepCheckModelSon.CreateTime = DateTime.Now;
                                     stepCheckModelSon.IsEnd = IsEnd;
                                     stepCheckModelSon.IsCustom = stepModel.FlowRule == (int)FlowRuleEnum.Customer ? true : false;
-
                                     if (stepCheckBLL.Create(stepCheckModelSon))//新建步骤成功
                                     {
                                         InsertChecker(model, i, stepModel, stepCheckModelSon);
@@ -282,7 +264,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                                 }
                             }
                             #region 插入步骤
-
                             if (IsEnd)//如果是最后一步就无需要下面继续了
                             {
                                 break;
@@ -324,7 +305,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             {
                 userIdList = GetStepCheckMemberList(stepModel.Id, model.Id);
             }
-
             for (int j = 0; j < userIdList.Count(); j++)
             {
                 //只有第一条记录 或者是非自选人才会插入
@@ -413,7 +393,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             }
             return userModelList;
         }
-
         //根据设定公文，生成表单及控制条件
         private string ExceHtmlJs(string id)
         {
@@ -437,21 +416,17 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     sbHtml.Append(GetHtml(o.ToString(), str, ref sbJS));
                 }
             }
-            
-     
             #endregion
             sbJS.Append("return true}</script>");
             ViewBag.HtmlJS = sbJS.ToString();
             return sbHtml.ToString();
         }
-     
         //对比
         private bool JudgeVal(string attrId, string rVal, string cVal, string lVal)
         {
             string attrType = DataFactory.Database().FindEntity<Flow_FormAttr>("Id", attrId).AttrType;
             return new FlowHelper().Judge(attrType, rVal, cVal, lVal);
         }
-       
         //获取指定名称的HTML表单
         private string GetHtml(string id, string no, ref StringBuilder sbJS)
         {
@@ -463,7 +438,5 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             sbJS.Append(attrModel.CheckJS);
             return sb.ToString();
         }
-
-        
     }
 }

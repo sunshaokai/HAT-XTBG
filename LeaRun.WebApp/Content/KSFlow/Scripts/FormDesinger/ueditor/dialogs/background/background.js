@@ -1,13 +1,10 @@
 (function () {
-
     var onlineImage,
         backupStyle = editor.queryCommandValue('background');
-
     window.onload = function () {
         initTabs();
         initColorSelector();
     };
-
     /* 初始化tab标签 */
     function initTabs(){
         var tabs = $G('tabHeads').children;
@@ -30,7 +27,6 @@
             });
         }
     }
-
     /* 初始化颜色设置 */
     function initColorSelector () {
         var obj = editor.queryCommandValue('background');
@@ -42,16 +38,13 @@
                 pos = position.split(' '),
                 x = parseInt(pos[0]) || 0,
                 y = parseInt(pos[1]) || 0;
-
             if(repeat == 'no-repeat' && (x || y)) repeat = 'self';
-
             image = image.match(/url[\s]*\(([^\)]*)\)/);
             image = image ? image[1]:'';
             updateFormState('colored', color, image, repeat, x, y);
         } else {
             updateFormState();
         }
-
         var updateHandler = function () {
             updateFormState();
             updateBackground();
@@ -69,15 +62,12 @@
         domUtils.on($G('repeatType'), 'change', updateHandler);
         domUtils.on($G('x'), 'keyup', updateBackground);
         domUtils.on($G('y'), 'keyup', updateBackground);
-
         initColorPicker();
     }
-
     /* 初始化颜色选择器 */
     function initColorPicker() {
         var me = editor,
             cp = $G("colorPicker");
-
         /* 生成颜色选择器ui对象 */
         var popup = new UE.ui.Popup({
             content: new UE.ui.ColorPicker({
@@ -98,7 +88,6 @@
             onhide: function () {
             }
         });
-
         /* 设置颜色选择器 */
         domUtils.on(cp, "click", function () {
             popup.showAnchor(this);
@@ -111,17 +100,14 @@
             UE.ui.Popup.postHide();
         });
     }
-
     /* 初始化在线图片列表 */
     function initImagePanel() {
         onlineImage = onlineImage || new OnlineImage('imageList');
     }
-
     /* 更新背景色设置面板 */
     function updateFormState (radio, color, url, align, x, y) {
         var nocolorRadio = $G('nocolorRadio'),
             coloredRadio = $G('coloredRadio');
-
         if(radio) {
             nocolorRadio.checked = (radio == 'colored' ? false:'checked');
             coloredRadio.checked = (radio == 'colored' ? 'checked':false);
@@ -129,14 +115,12 @@
         if(color) {
             domUtils.setStyle($G("colorPicker"), "background-color", color);
         }
-
         if(url && /^\//.test(url)) {
             var a = document.createElement('a');
             a.href = url;
             browser.ie && (a.href = a.href);
             url = browser.ie ? a.href:(a.protocol + '//' + a.host + a.pathname + a.search + a.hash);
         }
-
         if(url || url === '') {
             $G('url').value = url;
         }
@@ -149,11 +133,9 @@
             $G('x').value = parseInt(x) || 0;
             $G('y').value = parseInt(y) || 0;
         }
-
         $G('alignment').style.display = coloredRadio.checked && $G('url').value ? '':'none';
         $G('custom').style.display = coloredRadio.checked && $G('url').value && $G('repeatType').value == 'self' ? '':'none';
     }
-
     /* 更新背景颜色 */
     function updateBackground () {
         if ($G('coloredRadio').checked) {
@@ -164,7 +146,6 @@
                     "background-repeat": "no-repeat",
                     "background-position": "center center"
                 };
-
             if (color) backgroundObj["background-color"] = color;
             if (bgimg) backgroundObj["background-image"] = 'url(' + bgimg + ')';
             if (align == 'self') {
@@ -172,14 +153,11 @@
             } else if (align == 'repeat-x' || align == 'repeat-y' || align == 'repeat') {
                 backgroundObj["background-repeat"] = align;
             }
-
             editor.execCommand('background', backgroundObj);
         } else {
             editor.execCommand('background', null);
         }
     }
-
-
     /* 在线图片 */
     function OnlineImage(target) {
         this.container = utils.isString(target) ? document.getElementById(target) : target;
@@ -195,10 +173,8 @@
             this.container.innerHTML = '';
             this.list = document.createElement('ul');
             this.clearFloat = document.createElement('li');
-
             domUtils.addClass(this.list, 'list');
             domUtils.addClass(this.clearFloat, 'clearFloat');
-
             this.list.id = 'imageListUl';
             this.list.appendChild(this.clearFloat);
             this.container.appendChild(this.list);
@@ -206,7 +182,6 @@
         /* 初始化滚动事件,滚动到地步自动拉取数据 */
         initEvents: function () {
             var _this = this;
-
             /* 滚动拉取图片 */
             domUtils.on($G('imageList'), 'scroll', function(e){
                 var panel = this;
@@ -219,7 +194,6 @@
                 var target = e.target || e.srcElement,
                     li = target.parentNode,
                     nodes = $G('imageListUl').childNodes;
-
                 if (li.tagName.toLowerCase() == 'li') {
                     updateFormState('nocolor', null, '');
                     for (var i = 0, node; node = nodes[i++];) {
@@ -236,13 +210,11 @@
         },
         /* 初始化第一次的数据 */
         initData: function () {
-
             /* 拉取数据需要使用的值 */
             this.state = 0;
             this.listSize = editor.getOpt('imageManagerListSize');
             this.listIndex = 0;
             this.listEnd = false;
-
             /* 第一次拉取数据 */
             this.getImageData();
         },
@@ -254,7 +226,6 @@
         /* 向后台拉取图片列表数据 */
         getImageData: function () {
             var _this = this;
-
             if(!_this.listEnd && !this.isLoadingData) {
                 this.isLoadingData = true;
                 var url = editor.getActionUrl(editor.getOpt('imageManagerActionName')),
@@ -303,7 +274,6 @@
                     item = document.createElement('li');
                     img = document.createElement('img');
                     icon = document.createElement('span');
-
                     domUtils.on(img, 'load', (function(image){
                         return function(){
                             _this.scale(image, image.parentNode.offsetWidth, image.parentNode.offsetHeight);
@@ -313,7 +283,6 @@
                     img.setAttribute('src', urlPrefix + list[i].url + (list[i].url.indexOf('?') == -1 ? '?noCache=':'&noCache=') + (+new Date()).toString(36) );
                     img.setAttribute('_src', urlPrefix + list[i].url);
                     domUtils.addClass(icon, 'icon');
-
                     item.appendChild(img);
                     item.appendChild(icon);
                     this.list.insertBefore(item, this.clearFloat);
@@ -324,7 +293,6 @@
         scale: function (img, w, h, type) {
             var ow = img.width,
                 oh = img.height;
-
             if (type == 'justify') {
                 if (ow >= oh) {
                     img.width = w;
@@ -359,12 +327,10 @@
                         floatStyle: align
                     });
                 }
-
             }
             return list;
         }
     };
-
     dialog.onok = function () {
         updateBackground();
         editor.fireEvent('saveScene');
@@ -372,5 +338,4 @@
     dialog.oncancel = function () {
         editor.execCommand('background', backupStyle);
     };
-
 })();

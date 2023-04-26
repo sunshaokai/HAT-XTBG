@@ -26,7 +26,6 @@
     function _registerModule(obj, path, args, fn) {
         if (!obj.hasOwnProperty(path)) {
             obj[path] = fn.apply(null, args);
-
             if (typeof CustomEvent === 'function') {
                 window.dispatchEvent(
                     new CustomEvent(
@@ -219,11 +218,8 @@
          * @apioption series.atr
          */
         ''; // to include the above in the js output
-
         return ATRIndicator;
     });
     _registerModule(_modules, 'masters/indicators/atr.src.js', [], function () {
-
-
     });
 }));

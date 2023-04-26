@@ -26,7 +26,6 @@
     function _registerModule(obj, path, args, fn) {
         if (!obj.hasOwnProperty(path)) {
             obj[path] = fn.apply(null, args);
-
             if (typeof CustomEvent === 'function') {
                 window.dispatchEvent(
                     new CustomEvent(
@@ -284,7 +283,6 @@
                 this.hcEvents = null;
             }
         };
-
         return eventEmitterMixin;
     });
     _registerModule(_modules, 'Extensions/Annotations/ControlPoint.js', [_modules['Core/Utilities.js'], _modules['Extensions/Annotations/Mixins/EventEmitterMixin.js']], function (U, eventEmitterMixin) {
@@ -433,7 +431,6 @@
             };
             return ControlPoint;
         }());
-
         return ControlPoint;
     });
     _registerModule(_modules, 'Extensions/Annotations/MockPoint.js', [_modules['Core/Series/Series.js'], _modules['Core/Utilities.js'], _modules['Core/Axis/Axis.js']], function (Series, U, Axis) {
@@ -886,7 +883,6 @@
             };
             return MockPoint;
         }());
-
         return MockPoint;
     });
     _registerModule(_modules, 'Extensions/Annotations/Mixins/ControllableMixin.js', [_modules['Extensions/Annotations/ControlPoint.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Tooltip.js'], _modules['Core/Utilities.js']], function (ControlPoint, MockPoint, Tooltip, U) {
@@ -1286,7 +1282,6 @@
                 this.redraw();
             }
         };
-
         return controllableMixin;
     });
     _registerModule(_modules, 'Extensions/Annotations/Mixins/MarkerMixin.js', [_modules['Core/Chart/Chart.js'], _modules['Core/Renderer/SVG/SVGRenderer.js'], _modules['Core/Utilities.js']], function (Chart, SVGRenderer, U) {
@@ -1477,7 +1472,6 @@
             //     }
             // }, this);
         });
-
         return markerMixin;
     });
     _registerModule(_modules, 'Extensions/Annotations/Controllables/ControllablePath.js', [_modules['Extensions/Annotations/Mixins/ControllableMixin.js'], _modules['Core/Globals.js'], _modules['Extensions/Annotations/Mixins/MarkerMixin.js'], _modules['Core/Utilities.js']], function (ControllableMixin, H, MarkerMixin, U) {
@@ -1665,7 +1659,6 @@
             };
             return ControllablePath;
         }());
-
         return ControllablePath;
     });
     _registerModule(_modules, 'Extensions/Annotations/Controllables/ControllableRect.js', [_modules['Extensions/Annotations/Mixins/ControllableMixin.js'], _modules['Extensions/Annotations/Controllables/ControllablePath.js'], _modules['Core/Utilities.js']], function (ControllableMixin, ControllablePath, U) {
@@ -1786,7 +1779,6 @@
             });
             return ControllableRect;
         }());
-
         return ControllableRect;
     });
     _registerModule(_modules, 'Extensions/Annotations/Controllables/ControllableCircle.js', [_modules['Extensions/Annotations/Mixins/ControllableMixin.js'], _modules['Extensions/Annotations/Controllables/ControllablePath.js'], _modules['Core/Utilities.js']], function (ControllableMixin, ControllablePath, U) {
@@ -1902,7 +1894,6 @@
             ControllableCircle.attrsMap = merge(ControllablePath.attrsMap, { r: 'r' });
             return ControllableCircle;
         }());
-
         return ControllableCircle;
     });
     _registerModule(_modules, 'Extensions/Annotations/Controllables/ControllableEllipse.js', [_modules['Extensions/Annotations/Mixins/ControllableMixin.js'], _modules['Extensions/Annotations/Controllables/ControllablePath.js'], _modules['Core/Utilities.js']], function (ControllableMixin, ControllablePath, U) {
@@ -2111,7 +2102,6 @@
             });
             return ControllableEllipse;
         }());
-
         return ControllableEllipse;
     });
     _registerModule(_modules, 'Extensions/Annotations/Controllables/ControllableLabel.js', [_modules['Extensions/Annotations/Mixins/ControllableMixin.js'], _modules['Core/FormatUtilities.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Renderer/SVG/SVGRenderer.js'], _modules['Core/Tooltip.js'], _modules['Core/Utilities.js']], function (ControllableMixin, F, MockPoint, SVGRenderer, Tooltip, U) {
@@ -2528,7 +2518,6 @@
             }
             return path || [];
         };
-
         return ControllableLabel;
     });
     _registerModule(_modules, 'Extensions/Annotations/Controllables/ControllableImage.js', [_modules['Extensions/Annotations/Controllables/ControllableLabel.js'], _modules['Extensions/Annotations/Mixins/ControllableMixin.js']], function (ControllableLabel, ControllableMixin) {
@@ -2642,7 +2631,6 @@
             };
             return ControllableImage;
         }());
-
         return ControllableImage;
     });
     _registerModule(_modules, 'Extensions/Annotations/Annotations.js', [_modules['Core/Animation/AnimationUtilities.js'], _modules['Core/Chart/Chart.js'], _modules['Extensions/Annotations/Mixins/ControllableMixin.js'], _modules['Extensions/Annotations/Controllables/ControllableRect.js'], _modules['Extensions/Annotations/Controllables/ControllableCircle.js'], _modules['Extensions/Annotations/Controllables/ControllableEllipse.js'], _modules['Extensions/Annotations/Controllables/ControllablePath.js'], _modules['Extensions/Annotations/Controllables/ControllableImage.js'], _modules['Extensions/Annotations/Controllables/ControllableLabel.js'], _modules['Extensions/Annotations/ControlPoint.js'], _modules['Extensions/Annotations/Mixins/EventEmitterMixin.js'], _modules['Core/Globals.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Pointer.js'], _modules['Core/Utilities.js']], function (A, Chart, ControllableMixin, ControllableRect, ControllableCircle, ControllableEllipse, ControllablePath, ControllableImage, ControllableLabel, ControlPoint, EventEmitterMixin, H, MockPoint, Pointer, U) {
@@ -4122,7 +4110,6 @@
          *     }Highcharts.AnnotationShapePointOptions
          */
         ''; // required by JSDoc parsing
-
         return Annotation;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/BasicAnnotation.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Utilities.js']], function (Annotation, MockPoint, U) {
@@ -4382,7 +4369,6 @@
          *  Default Export
          *
          * */
-
         return BasicAnnotation;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/CrookedLine.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/ControlPoint.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Utilities.js']], function (Annotation, ControlPoint, MockPoint, U) {
@@ -4575,7 +4561,6 @@
          *  Export Default
          *
          * */
-
         return CrookedLine;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/ElliottWave.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/Types/CrookedLine.js'], _modules['Core/Utilities.js']], function (Annotation, CrookedLine, U) {
@@ -4673,7 +4658,6 @@
          *  Default Export
          *
          * */
-
         return ElliottWave;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/Tunnel.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/ControlPoint.js'], _modules['Extensions/Annotations/Types/CrookedLine.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Utilities.js']], function (Annotation, ControlPoint, CrookedLine, MockPoint, U) {
@@ -4893,7 +4877,6 @@
          *  Default Export
          *
          * */
-
         return Tunnel;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/InfinityLine.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/Types/CrookedLine.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Utilities.js']], function (Annotation, CrookedLine, MockPoint, U) {
@@ -5074,7 +5057,6 @@
          * @apioption annotations.infinityLine
          */
         (''); // keeps doclets above in transpiled file
-
         return InfinityLine;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/TimeCycles.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/Types/CrookedLine.js'], _modules['Extensions/Annotations/ControlPoint.js'], _modules['Core/Utilities.js']], function (Annotation, CrookedLine, ControlPoint, U) {
@@ -5307,7 +5289,6 @@
          * @apioption annotations.timeCycles.typeOptions.points
          */
         (''); // keeps doclets above in transpiled file
-
         return TimeCycles;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/Fibonacci.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Extensions/Annotations/Types/Tunnel.js'], _modules['Core/Utilities.js']], function (Annotation, MockPoint, Tunnel, U) {
@@ -5532,7 +5513,6 @@
          *  Default Export
          *
          * */
-
         return Fibonacci;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/FibonacciTimeZones.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/ControlPoint.js'], _modules['Extensions/Annotations/Types/CrookedLine.js'], _modules['Extensions/Annotations/Types/InfinityLine.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Utilities.js']], function (Annotation, ControlPoint, CrookedLine, InfinityLine, MockPoint, U) {
@@ -5578,15 +5558,11 @@
              * */
             /*
             Method taken (and slightly changed) from the InfinityLine annotation.
-
             It uses x coordinate to create two mock points on the same x. Then,
             it uses some logic from InfinityLine to find equation of the line passing
             through our two points and, using that equation, it finds and returns
             the coordinates of where the line intersects the plot area edges.
-
             This is being done for each fibonacci time zone line.
-
-
                     this point here is found
                        |
                        v
@@ -5601,7 +5577,6 @@
              |                                                                  |
              |---------*--------------------------------------------------------|
                     and this point here is found (intersection with the plot area edge)
-
             */
             FibonacciTimeZones.prototype.edgePoint = function (startIndex, endIndex, fibonacciIndex) {
                 return function (target) {
@@ -5769,7 +5744,6 @@
          * @apioption annotations.fibonacciTimeZones.typeOptions.points
          */
         (''); // keeps doclets above in transpiled file
-
         return FibonacciTimeZones;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/Pitchfork.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/Types/InfinityLine.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Utilities.js']], function (Annotation, InfinityLine, MockPoint, U) {
@@ -5973,7 +5947,6 @@
          *  Default Export
          *
          * */
-
         return Pitchfork;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/VerticalLine.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/MockPoint.js'], _modules['Core/Utilities.js']], function (Annotation, MockPoint, U) {
@@ -6150,7 +6123,6 @@
          *  Default Export
          *
          * */
-
         return VerticalLine;
     });
     _registerModule(_modules, 'Extensions/Annotations/Types/Measure.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Extensions/Annotations/ControlPoint.js'], _modules['Core/Utilities.js']], function (Annotation, ControlPoint, U) {
@@ -7028,7 +7000,6 @@
          *  Default Export
          *
          * */
-
         return Measure;
     });
     _registerModule(_modules, 'Core/Chart/ChartNavigationComposition.js', [], function () {
@@ -7122,7 +7093,6 @@
          *  Default Export
          *
          * */
-
         return ChartNavigationComposition;
     });
     _registerModule(_modules, 'Extensions/Annotations/NavigationBindings.js', [_modules['Extensions/Annotations/Annotations.js'], _modules['Core/Chart/Chart.js'], _modules['Core/Chart/ChartNavigationComposition.js'], _modules['Core/FormatUtilities.js'], _modules['Core/Globals.js'], _modules['Core/DefaultOptions.js'], _modules['Core/Utilities.js']], function (Annotation, Chart, ChartNavigationComposition, F, H, D, U) {
@@ -8415,7 +8385,6 @@
         addEvent(NavigationBindings, 'closePopup', function () {
             this.deselectAnnotation();
         });
-
         return NavigationBindings;
     });
     _registerModule(_modules, 'Extensions/Annotations/Popup.js', [_modules['Core/Renderer/HTML/AST.js'], _modules['Core/Globals.js'], _modules['Extensions/Annotations/NavigationBindings.js'], _modules['Core/DefaultOptions.js'], _modules['Core/Pointer.js'], _modules['Core/Utilities.js']], function (AST, H, NavigationBindings, D, Pointer, U) {
@@ -9624,11 +9593,8 @@
                 this.popup.closePopup();
             }
         });
-
         return H.Popup;
     });
     _registerModule(_modules, 'masters/modules/annotations-advanced.src.js', [], function () {
-
-
     });
 }));

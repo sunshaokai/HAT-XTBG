@@ -12,13 +12,11 @@ function showSummaries(yesNo) {
     localStorage.setItem("showSummaries", yesNo);
   } catch (e) { }
 }
-
 $(document).ready(function () {
   var $showsumms = $("#showsumms");
   $showsumms.on("change", function () {
     showSummaries($showsumms.prop("checked"));
   })
-
   try {
     if (localStorage.getItem("showSummaries") === "true") {
       $showsumms.prop("checked") = true;
@@ -28,15 +26,11 @@ $(document).ready(function () {
     }
   } catch (e) { };
 });
-
-
 function hst(section) {
   $("#" + section).toggle(500); // span details
   $("#d" + section).toggle(500); // div details
   $("#x" + section).toggle(); // "More..."
-
 }
-
 $('#bluecss').click(function () {
   $('link[title="colorful"]').attr('rel', 'alternate stylesheet');
   $('link[title="blue"]').attr('rel', 'stylesheet');
@@ -45,7 +39,6 @@ $('#colorfulcss').click(function () {
   $('link[title="colorful"]').attr('rel', 'stylesheet');
   $('link[title="blue"]').attr('rel', 'alternate stylesheet');
 });
-
 var hash = null;
 function changeHash() {
   if (hash !== null) $(hash).css('background-color', '');
@@ -54,7 +47,6 @@ function changeHash() {
 }
 $(document).ready(changeHash);
 $(window).on('hashchange', changeHash);
-
 /* Based on typedoc search functionality */
 function initSearch () {
   var SearchLoadingState;
@@ -195,7 +187,6 @@ function initSearch () {
     if (preventPress)
       e.preventDefault();
   });
-
   /**
    * Start searching by pressing a key on the body.
    */
@@ -207,13 +198,11 @@ function initSearch () {
   });
 }
 $(document).ready(initSearch);
-
 (function (i, s, o, g, r, a, m) {
 i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
   (i[r].q = i[r].q || []).push(arguments)
 }, i[r].l = 1 * new Date(); a = s.createElement(o),
   m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
 })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
 ga('create', 'UA-1506307-5', 'auto');
 ga('send', 'pageview');

@@ -4,7 +4,6 @@ Copyright (c) 2003-2014, CKSource - Frederico Knabben. All rights reserved.
 For licensing, see LICENSE.md or http://ckeditor.com/license
 -->
 <html>
-
     <head>
         <meta charset="utf-8">
         <title>API Usage &mdash; CKEditor Sample</title>
@@ -20,7 +19,6 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
                 // Show this sample buttons.
                 document.getElementById('eButtons').style.display = 'block';
             });
-
             function InsertHTML()
             {
                 // Get the editor instance that we want to interact with.
@@ -35,7 +33,6 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
                 }
                 else alert('You must be in WYSIWYG mode!');
             }
-
             function InsertText()
             {
                 // Get the editor instance that we want to interact with.
@@ -50,7 +47,6 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
                 }
                 else alert('You must be in WYSIWYG mode!');
             }
-
             function SetContents()
             {
                 // Get the editor instance that we want to interact with.
@@ -60,7 +56,6 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
                 // http://docs.ckeditor.com/#!/api/CKEDITOR.editor-method-setData
                 editor.setData(value);
             }
-
             function GetContents()
             {
                 // Get the editor instance that you want to interact with.
@@ -69,7 +64,6 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
                 // http://docs.ckeditor.com/#!/api/CKEDITOR.editor-method-getData
                 alert(editor.getData());
             }
-
             function ExecuteCommand(commandName)
             {
                 // Get the editor instance that we want to interact with.
@@ -83,7 +77,6 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
                 }
                 else alert('You must be in WYSIWYG mode!');
             }
-
             function CheckDirty()
             {
                 // Get the editor instance that we want to interact with.
@@ -93,7 +86,6 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
                 // http://docs.ckeditor.com/#!/api/CKEDITOR.editor-method-checkDirty
                 alert(editor.checkDirty());
             }
-
             function ResetDirty()
             {
                 // Get the editor instance that we want to interact with.
@@ -103,24 +95,20 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
                 editor.resetDirty();
                 alert('The "IsDirty" status has been reset');
             }
-
             function Focus()
             {
                 CKEDITOR.instances.editor1.focus();
             }
-
             function onFocus()
             {
                 document.getElementById('eMessage').innerHTML = '<b>' + this.name + ' is focused </b>';
             }
-
             function onBlur()
             {
                 document.getElementById('eMessage').innerHTML = this.name + ' lost focus';
             }
         </script>
     </head>
-
     <body>
         <h1 class="samples">
             <a href="index.html">CKEditor Samples</a> &raquo; Using CKEditor JavaScript API </h1>
@@ -188,5 +176,4 @@ For licensing, see LICENSE.md or http://ckeditor.com/license
                 <a class="samples" href="http://cksource.com/">CKSource</a> - Frederico Knabben. All rights reserved. </p>
         </div>
     </body>
-
 </html>

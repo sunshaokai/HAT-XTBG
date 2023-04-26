@@ -1,5 +1,3 @@
-
-                                              
                                               --ÊÕ¼þ
                                               SELECT    CASE DATEDIFF(day,
                                                               SendDate,

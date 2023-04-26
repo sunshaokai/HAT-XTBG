@@ -6,26 +6,20 @@
     public class BaseHelper
     {
         #region 属性
-
         /// <summary>
         /// AppId
         /// </summary>
         public string AppId { get; set; }
-
         /// <summary>
         /// ApiKey
         /// </summary>
         public string ApiKey { get; set; }
-
         /// <summary>
         /// SecretKey
         /// </summary>
         public string SecretKey { get; set; }
-
         #endregion
-
         #region 构造函数
-
         /// <summary>
         /// 构造函数
         /// </summary>
@@ -39,7 +33,6 @@
             ApiKey = apiKey;
             SecretKey = secretKey;
         }
-
         #endregion
     }
 }

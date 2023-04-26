@@ -19,14 +19,12 @@
                 data['CreateDate'] = formatDate(data['CreateDate'], 'yyyy-MM-dd hh:mm:ss');
                 SetWebControls(data);
                 $("#pname").val(data['pj'].pname);
-
                 //var html = '<iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/WebCAD/Index?KeyValue=' + KeyValue + '"/>';
                 var html = SelectFileDetail(GetQuery('fileextensions'), KeyValue);
                 //$("#fileDiv").append(html);
             });
         }
     }
-
     //文件类型数组
     var feArr = [".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".txt"];//".pdf",
     var feArrImg = [".dwg", ".dxf", ".png", ".gif", ".jpg", ".jpeg", ".bmp", ".tiff", ".JPG"];
@@ -51,14 +49,12 @@
         } else if (fe == ".pdf") {
             /*
             html = '<iframe id="iframeFile" frameborder="0" scrolling="no" height="100%" width="100%" src="/PM/PM_tdgl/PDFViewer?KeyValue=' + KeyValue + '"/>';
-
             $("#fileDiv").removeAttr("style");
             var _width = 980;//$(window).width()
             var _height = 495;//$(window).height() - 105
             var _style = "width:" + _width.toString() + "px; height:" + _height.toString() + "px;"
             $("#fileDiv").attr("style", _style);
             */
-
             AjaxJson("/PM/PM_tdgl/OfficeConvertToHtml", { KeyValue: KeyValue }, function (data) {
                 var filename = data.FileInfo.FileName;
                 var filepath = "@Url.Content("~/Resource/DocumentCache/")" + filename;
@@ -73,7 +69,6 @@
         $("#fileDiv").append(html);
         return html;
     }
-
     //保存事件
     function AcceptClick() {
         if (!CheckDataValid('#form1')) {

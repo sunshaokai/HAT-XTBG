@@ -8,7 +8,6 @@
     $(function () {
         GetGrid();
     })
-
     function GetGrid() {
         $("#gridTable").jqGrid({
             url: "@Url.Content("~/OA/OA_ApplicationCar/GridPageListJsonNoSel")",
@@ -30,10 +29,8 @@
                     }
                   },
                  { label: '公司名称', name: 'companyname', index: 'companyname', width: 0, align: 'left', sortable: true },
-                
                 { label: '部门名称', name: 'departmentname', index: 'departmentname', width: 0, align: 'left', sortable: true },
                 { label: '申请人', name: 'createusername', index: 'createusername', width: 0, align: 'left', sortable: true },
-               
         ],
         pager: "#gridPager",
         sortname: '',
@@ -43,10 +40,8 @@
         gridview: true,
         });
     }
-
     //保存事件
     function AcceptClick(w_index) {
-        
         if (!CheckDataValid('#form1')) {
             return false;
         }
@@ -57,7 +52,6 @@
         var companyname = GetJqGridRowValue("#gridTable", "companyname");
         var departmentname = GetJqGridRowValue("#gridTable", "departmentname");
         var createusername = GetJqGridRowValue("#gridTable", "createusername");
-       
         if (IsChecked(acid)) {
             //top.frames["Form"].document.getElementById("AcId").value = acid;
             //top.frames["Form"].document.getElementById("AcName").value = title;
@@ -78,7 +72,6 @@
         }
     }
 </script>
-
 <div class="layoutPanel layout-center">
     <div id="grid_List" style=" width:700px;">
         <table id="gridTable"></table>

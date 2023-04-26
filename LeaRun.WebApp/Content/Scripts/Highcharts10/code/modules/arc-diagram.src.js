@@ -26,7 +26,6 @@
     function _registerModule(obj, path, args, fn) {
         if (!obj.hasOwnProperty(path)) {
             obj[path] = fn.apply(null, args);
-
             if (typeof CustomEvent === 'function') {
                 window.dispatchEvent(
                     new CustomEvent(
@@ -114,7 +113,6 @@
          *  Default Export
          *
          * */
-
         return ArcDiagramPoint;
     });
     _registerModule(_modules, 'Series/ArcDiagram/ArcDiagramSeries.js', [_modules['Series/ArcDiagram/ArcDiagramPoint.js'], _modules['Series/Sankey/SankeyColumnComposition.js'], _modules['Core/Series/Series.js'], _modules['Core/Series/SeriesRegistry.js'], _modules['Core/Renderer/SVG/SVGRenderer.js'], _modules['Core/Utilities.js']], function (ArcDiagramPoint, SankeyColumnComposition, Series, SeriesRegistry, SVGRenderer, U) {
@@ -760,11 +758,8 @@
          * @apioption series.arcdiagram.data
          */
         ''; // adds doclets above to the transpiled file
-
         return ArcDiagramSeries;
     });
     _registerModule(_modules, 'masters/modules/arc-diagram.src.js', [], function () {
-
-
     });
 }));

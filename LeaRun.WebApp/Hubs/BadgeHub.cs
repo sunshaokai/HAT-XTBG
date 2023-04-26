@@ -7,7 +7,6 @@ using LeaRun.Utilities;
 using LeaRun.Repository;
 using LeaRun.Entity;
 using System.Text;
-
 namespace LeaRun.WebApp.Hubs
 {
     [HubName("badgeHub")]
@@ -17,22 +16,17 @@ namespace LeaRun.WebApp.Hubs
         {
             MessagePusherBadge.Init();
         }
-
         public override Task OnConnected()
         {
             if (ManageProvider.Provider.Current() != null)
             {
                 Groups.Add(Context.ConnectionId, ManageProvider.Provider.Current().Account);
             }
-
             return base.OnConnected();
         }
-
         /// 
-
         /// 重新连接
         /// 
-
         /// 
         public override Task OnReconnected()
         {
@@ -40,15 +34,11 @@ namespace LeaRun.WebApp.Hubs
             {
                 Groups.Add(Context.ConnectionId, ManageProvider.Provider.Current().Account);
             }
-
             return base.OnReconnected();
         }
-
         /// 
-
         /// 断开连接
         /// 
-
         /// 
         /// 
         public override Task OnDisconnected()
@@ -57,18 +47,14 @@ namespace LeaRun.WebApp.Hubs
             {
                 Groups.Remove(Context.ConnectionId, ManageProvider.Provider.Current().Account);
             }
-
             return base.OnDisconnected();
         }
-
         [HubMethodName("isReceived")]
         public void IsReceived(string MyPKs)
         {
             MessagePusherBadge.SetAlert(MyPKs);
         }
-
     }
-
     public class WF_EmpWorks
     {
         public string WorkID { get; set; }
@@ -82,47 +68,26 @@ namespace LeaRun.WebApp.Hubs
         public string Title { get; set; }
         public string TodoEmps { get; set; }
     }
-
     public static class MessagePusherBadge
     {
-
-
         private static System.Timers.Timer _timer = new System.Timers.Timer(5000);
-
         private static IHubConnectionContext _clients = GlobalHost.ConnectionManager.GetHubContext<BadgeHub>().Clients;
         private static IHubContext _HubContext = GlobalHost.ConnectionManager.GetHubContext<BadgeHub>();
-
-
         private static List<WF_EmpWorks> _message_lists;
-
-
         public static void Init()
         {
-
-
-
             _timer.Elapsed += (sender, e) => Broadcast();
-
             _timer.Start();
         }
-
-
-
         public static void Broadcast()
         {
             _message_lists = DataFactory.Database().FindListBySql<WF_EmpWorks>("SELECT * FROM WF_EmpWorks WHERE (  WFState=8 OR WFState=2  OR WFState=11 OR WFState=6 OR WFState=5 OR WFState=9) AND TaskSta!=1  ORDER BY ADT DESC ");
-         
             IEnumerable<IGrouping<string, WF_EmpWorks>> query = _message_lists.GroupBy(x => x.FK_Emp);
             foreach (IGrouping<string, WF_EmpWorks> info in query)
             {
                 List<WF_EmpWorks> sl = info.ToList<WF_EmpWorks>();
-
                 _clients.Group(info.Key).showMessage(sl.Count);
-
-
             }
-
-
         }
         public static void SetAlert(string MyPKs)
         {
@@ -138,6 +103,5 @@ namespace LeaRun.WebApp.Hubs
             strSql.Append(")");
             DataFactory.Database().ExecuteBySql(strSql);
         }
-
     }
 }

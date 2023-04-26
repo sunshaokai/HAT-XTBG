@@ -23,9 +23,7 @@ var APIVAR = {
         jiankeyuangantt:"JiankeyuanGantt.aspx",
         upload: "handler/ProjectController.aspx?action=upload"
     }
-
 }
-
 /*如果采用web service的方式， 可以使用以下的配置*/
 //var APIVAR = {
 //	dependency:	{

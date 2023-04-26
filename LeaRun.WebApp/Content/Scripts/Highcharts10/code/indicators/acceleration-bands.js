@@ -1,10 +1,7 @@
 /*
  Highstock JS v10.0.0 (2022-03-07)
-
  Indicator series type for Highcharts Stock
-
  (c) 2010-2021 Daniel Studencki
-
  License: www.highcharts.com/license
 */
 (function(b){"object"===typeof module&&module.exports?(b["default"]=b,module.exports=b):"function"===typeof define&&define.amd?define("highcharts/indicators/acceleration-bands",["highcharts","highcharts/modules/stock"],function(l){b(l);b.Highcharts=l;return b}):b("undefined"!==typeof Highcharts?Highcharts:void 0)})(function(b){function l(b,g,e,l){b.hasOwnProperty(g)||(b[g]=l.apply(null,e),"function"===typeof CustomEvent&&window.dispatchEvent(new CustomEvent("HighchartsModuleLoaded",{detail:{path:g,

@@ -1,10 +1,7 @@
 /*
  Highcharts JS v10.0.0 (2022-03-07)
-
  Annotations module
-
  (c) 2009-2021 Torstein Honsi
-
  License: www.highcharts.com/license
 */
 (function(c){"object"===typeof module&&module.exports?(c["default"]=c,module.exports=c):"function"===typeof define&&define.amd?define("highcharts/modules/annotations-advanced",["highcharts"],function(v){c(v);c.Highcharts=v;return c}):c("undefined"!==typeof Highcharts?Highcharts:void 0)})(function(c){function v(g,c,n,k){g.hasOwnProperty(c)||(g[c]=k.apply(null,n),"function"===typeof CustomEvent&&window.dispatchEvent(new CustomEvent("HighchartsModuleLoaded",{detail:{path:c,module:g[c]}})))}c=c?c._modules:

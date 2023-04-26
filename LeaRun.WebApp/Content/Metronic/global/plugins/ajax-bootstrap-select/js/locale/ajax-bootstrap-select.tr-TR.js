@@ -27,7 +27,6 @@ $.fn.ajaxSelectPicker.locale['tr-TR'] = {
      * The text to use for the label of the option group when currently selected options are preserved.
      */
     currentlySelected: 'Seçili olanlar',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} emptyTitle = 'Select and begin typing'
@@ -35,7 +34,6 @@ $.fn.ajaxSelectPicker.locale['tr-TR'] = {
      * The text to use as the title for the select element when there are no items to display.
      */
     emptyTitle: 'Seç ve yazmaya başla',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} errorText = ''Unable to retrieve results'
@@ -43,7 +41,6 @@ $.fn.ajaxSelectPicker.locale['tr-TR'] = {
      * The text to use in the status container when a request returns with an error.
      */
     errorText: 'Sonuçlar alınamadı',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} searchPlaceholder = 'Search...'
@@ -51,7 +48,6 @@ $.fn.ajaxSelectPicker.locale['tr-TR'] = {
      * The text to use for the search input placeholder attribute.
      */
     searchPlaceholder: 'Ara...',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusInitialized = 'Start typing a search query'
@@ -59,7 +55,6 @@ $.fn.ajaxSelectPicker.locale['tr-TR'] = {
      * The text used in the status container when it is initialized.
      */
     statusInitialized: 'Arama için yazmaya başla',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusNoResults = 'No Results'
@@ -67,7 +62,6 @@ $.fn.ajaxSelectPicker.locale['tr-TR'] = {
      * The text used in the status container when the request returns no results.
      */
     statusNoResults: 'Sonuç yok',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusSearching = 'Searching...'
@@ -75,7 +69,6 @@ $.fn.ajaxSelectPicker.locale['tr-TR'] = {
      * The text to use in the status container when a request is being initiated.
      */
     statusSearching: 'Aranıyor...',
-	
 	/**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusToShort = 'Please enter more characters'

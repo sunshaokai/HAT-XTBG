@@ -3,14 +3,11 @@
 	Copyright 2006-2010, Dean Edwards
 	License: http://www.opensource.org/licenses/mit-license.php
 */
-
 var Base = function() {
 	// dummy
 };
-
 Base.extend = function(_instance, _static) { // subclass
 	var extend = Base.prototype.extend;
-	
 	// build the prototype
 	Base._prototyping = true;
 	var proto = new this;
@@ -19,7 +16,6 @@ Base.extend = function(_instance, _static) { // subclass
     // call this method from any other method to invoke that method's ancestor
   };
 	delete Base._prototyping;
-	
 	// create the wrapper for the constructor function
 	//var constructor = proto.constructor.valueOf(); //-dean
 	var constructor = proto.constructor;
@@ -34,7 +30,6 @@ Base.extend = function(_instance, _static) { // subclass
 			}
 		}
 	};
-	
 	// build the class interface
 	klass.ancestor = this;
 	klass.extend = this.extend;
@@ -51,7 +46,6 @@ Base.extend = function(_instance, _static) { // subclass
 	if (typeof klass.init == "function") klass.init();
 	return klass;
 };
-
 Base.prototype = {	
 	extend: function(source, value) {
 		if (arguments.length > 1) { // extending with a name/value pair
@@ -91,7 +85,6 @@ Base.prototype = {
 			while (key = hidden[i++]) {
 				if (source[key] != proto[key]) {
 					extend.call(this, key, source[key]);
-
 				}
 			}
 			// copy each of the source object's properties to this object
@@ -102,7 +95,6 @@ Base.prototype = {
 		return this;
 	}
 };
-
 // initialise
 Base = Base.extend({
 	constructor: function() {
@@ -111,7 +103,6 @@ Base = Base.extend({
 }, {
 	ancestor: Object,
 	version: "1.1",
-	
 	forEach: function(object, block, context) {
 		for (var key in object) {
 			if (this.prototype[key] === undefined) {
@@ -119,7 +110,6 @@ Base = Base.extend({
 			}
 		}
 	},
-		
 	implement: function() {
 		for (var i = 0; i < arguments.length; i++) {
 			if (typeof arguments[i] == "function") {
@@ -132,7 +122,6 @@ Base = Base.extend({
 		}
 		return this;
 	},
-	
 	toString: function() {
 		return String(this.valueOf());
 	}

@@ -56,7 +56,6 @@
         <td colspan="2" style="height:23px; text-align:center; color:blue;">提示：属性设置完成点击确定后即可在编辑器区域设计表单</td>
     </tr>
 </table>
-
 <script type="text/javascript">
     var attJSON = parent.formattributeJSON;
     var dbconn = attJSON.dbconn || "";
@@ -93,7 +92,6 @@
         $("#dbpk").html(opts);
         $("#dbtitle").html(opts);
     }
-    
     function typeChange(value)
     {
         $("#typeselect option").each(function ()
@@ -116,7 +114,6 @@
         json.apptype = $("#type").val();
         json.autotitle = $("#autotitle").prop("checked");
         json.validatealerttype = $(":checked[name='validatealerttype']").val() || "1";
-        
         parent.formattributeJSON.name = json.name;
         parent.formattributeJSON.dbconn = json.dbconn;
         parent.formattributeJSON.dbtable = json.dbtable;
@@ -125,7 +122,6 @@
         parent.formattributeJSON.apptype = json.apptype;
         parent.formattributeJSON.autotitle = json.autotitle;
         parent.formattributeJSON.validatealerttype = json.validatealerttype;
-        
         if (isnew)
         {
             parent.formattributeJSON.id = "";
@@ -135,4 +131,3 @@
 </script>
 </body>
 </html>
-

@@ -1,10 +1,7 @@
 /*
  Highstock JS v10.0.0 (2022-03-07)
-
  Indicator series type for Highcharts Stock
-
  (c) 2010-2021 Wojciech Chmiel
-
  License: www.highcharts.com/license
 */
 (function(a){"object"===typeof module&&module.exports?(a["default"]=a,module.exports=a):"function"===typeof define&&define.amd?define("highcharts/indicators/aroon-oscillator",["highcharts","highcharts/modules/stock"],function(g){a(g);a.Highcharts=g;return a}):a("undefined"!==typeof Highcharts?Highcharts:void 0)})(function(a){function g(a,c,e,g){a.hasOwnProperty(c)||(a[c]=g.apply(null,e),"function"===typeof CustomEvent&&window.dispatchEvent(new CustomEvent("HighchartsModuleLoaded",{detail:{path:c,

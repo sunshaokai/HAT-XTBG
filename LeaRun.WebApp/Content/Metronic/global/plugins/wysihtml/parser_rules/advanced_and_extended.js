@@ -3,7 +3,6 @@
  * Loosened and extended ruleset. Allows more freedom on user side
  * These rules define which tags and CSS classes are supported and which tags should be specially treated.
  */
-
 var wysihtmlParserRulesDefaults = {
     "blockLevelEl": {
         "keep_styles": {
@@ -17,7 +16,6 @@ var wysihtmlParserRulesDefaults = {
             "id": "any"
         }
     },
-
     "makeDiv": {
         "rename_tag": "div",
         "one_of_type": {
@@ -36,7 +34,6 @@ var wysihtmlParserRulesDefaults = {
         }
     }
 };
-
 var wysihtmlParserRules = {
     /**
      * CSS Class white-list
@@ -44,16 +41,13 @@ var wysihtmlParserRules = {
      * If all classes should pass "any" as classes value. Ex: "classes": "any"
      */
     "classes": "any",
-
     /* blacklist of classes is only available if classes is set to any */
     "classes_blacklist": {
         "Apple-interchange-newline": 1,
         "MsoNormal": 1,
         "MsoPlainText": 1
     },
-    
     "type_definitions": {
-        
         "alignment_object": {
             "classes": {
                 "wysiwyg-text-align-center": 1,
@@ -68,26 +62,22 @@ var wysihtmlParserRules = {
                 "text-align": ["left", "right", "center"]
             }
         },
-        
         "valid_image_src": {
             "attrs": {
                 "src": /^[^data\:]/i
             }
         },
-        
         "text_color_object": {
           "styles": {
             "color": true,
             "background-color": true
           }
         },
-        
         "text_fontsize_object": {
           "styles": {
             "font-size": true
           }
         },
-        
         "text_formatting_object": {
             "classes": {
                 "wysiwyg-color-aqua": 1,
@@ -118,9 +108,7 @@ var wysihtmlParserRules = {
             }
         }
     },
-
     "comments": 1, // if set allows comments to pass
-    
     /**
      * Tag list
      *
@@ -320,7 +308,6 @@ var wysihtmlParserRules = {
         "object": {
             "remove": 1
         },
-        
         "div": {
             "one_of_type": {
                 "alignment_object": 1
@@ -338,7 +325,6 @@ var wysihtmlParserRules = {
                 "contenteditable": "any"
             }
         },
-        
         "option": {
             "remove":1
         },
@@ -638,8 +624,6 @@ var wysihtmlParserRules = {
         "header": wysihtmlParserRulesDefaults.makeDiv
     }
 };
-
-
 (function() {
     // Paste cleanup rules universal for all rules (also applied to content copied from editor)
     var commonRules = wysihtml.lang.object(wysihtmlParserRules).clone(true);
@@ -648,7 +632,6 @@ var wysihtmlParserRules = {
     commonRules.tags.style  = { "remove": 1 };
     commonRules.tags.script = { "remove": 1 };
     commonRules.tags.head = { "remove": 1 };
-    
     // Paste cleanup for unindentified source
     var universalRules = wysihtml.lang.object(commonRules).clone(true);
     universalRules.tags.div.one_of_type.alignment_object = 1;
@@ -659,12 +642,10 @@ var wysihtmlParserRules = {
         "float": 1
     };
     universalRules.tags.span.keep_styles = false;
-
     // Paste cleanup for MS Office
     // TODO: should be extended to stricter ruleset, as current set will probably not cover all Office bizarreness
     var msOfficeRules = wysihtml.lang.object(universalRules).clone(true);
     msOfficeRules.classes = {};
-
     window.wysihtmlParserPasteRulesets = [
         {
             condition: /<font face="Times New Roman"|class="?Mso|style="[^"]*\bmso-|style='[^'']*\bmso-|w:WordDocument|class="OutlineElement|id="?docs\-internal\-guid\-/i,
@@ -676,5 +657,4 @@ var wysihtmlParserRules = {
             set: universalRules
         }
     ];
-
 })();

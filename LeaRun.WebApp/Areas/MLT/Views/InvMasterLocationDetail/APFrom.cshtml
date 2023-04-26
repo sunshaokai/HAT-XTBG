@@ -4,13 +4,11 @@
 }
 <script type="text/javascript">
     var KeyValue = GetQuery('KeyValue');//主键
-
     $(function () {
         BindDropItem("select[name='Status0']", "Status", "==请选择==");
         BindDropItem("select[name='Type0']", "TypesA", "==请选择==");
         InitControl();
         $("#Button_AddAQ").click(addcjf);
-       
     })
     //得到一个对象实体
     function InitControl() {
@@ -18,7 +16,6 @@
             AjaxJson("/MLT/InvMasterLocationDetail/SysSetForm", { KeyValue: KeyValue }, function (data) {
                 setScqk();
                 SetWebControls(data);
-
             });
         }
     }
@@ -46,19 +43,16 @@
               '<td class="formValue"><input id="[' + i + '].Bmtonde' + '" name ="Bmtonde' + i + '"  class="txt" /></td>' +
                 '<td class="formValue"><input id="[' + i + '].NewStaus' + '" name ="NewStaus' + i + '"  class="txt" /></td>' +
                   '<td class="formValue"><select id="[' + i + '].Status' + '" name ="Status' + i + '"  class="txt"  ></select></td>' +
-
           '<td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(' + i + ');"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除"/></a></td>' +
               '</tr>');
         BindDropItem("select[name='Status" + i + "']", "Status", "==请选择==");
         BindDropItem("select[name='Type" + i + "']", "TypesA", "==请选择==");
         i++;
     }
-
     function setScqk() {
         AjaxJson("/MLT/InvMasterLocationDetail/SetSgqk", { KeyValue: KeyValue }, function (data) {
             $.each(data, function (j) {
                 debugger
-
                 if (j > 0) {
                     addcjf();
                 }
@@ -107,16 +101,12 @@
                     var value = $.trim(data[j].NewStaus).replace("&nbsp;", "");
                     NewStaus.val(value);
                 }
-
             });
-
         });
     }
-
     function Deletecjf(id) {
         //if (id == 0) return;
         $("#hynr" + id).remove();
-
         arrobj = $("input[name^='审批人']");
         arrobj.each(function (j) {
             $(arrobj[j]).attr('id', '[' + j + '].审批人');
@@ -137,11 +127,8 @@
             $(arrobj[j]).attr('id', '[' + j + '].审批状态');
             $(arrobj[j]).attr('name', '审批状态' + j);
         });
-
         i--;
     }
-
-
     //角色用户批量
     function selectMultiName(g) {
         var username = "[" + g + "].审批人";
@@ -151,7 +138,6 @@
             iframe.AcceptClick(w_index);
         });
     }
-
 </script>
 <form id="form1" style="margin: 1px">
     <div id="message" style="display: none"></div>
@@ -175,9 +161,7 @@
             <td class='formValue'>
                 <input id="TypePart" maxlength=500 type="text" class="txt" />
             </td>
-
         </tr>
-
         <tr>
             <th class='formTitle '>Mateterial：</th>
             <td class='formValue'>
@@ -188,8 +172,6 @@
                 <input id="RawPart" maxlength=500 type="text" class="txt" />
             </td>
         </tr>
-
-
         <tr>
             <td class='formValue' colspan="4" style="padding:0;margin:0">
                 <table class="form" id="hynr" style="border:hidden">
@@ -202,7 +184,6 @@
                         <th class='formTitle ' style="text-align:center;width:3%">Bmtonde</th>
                         <th class='formTitle ' style="text-align:center;width:3%">NewStaus</th>
                         <th class='formTitle ' style="text-align:center;width:3%">Status</th>
-
                         <th class='formTitle ' style="text-align:center;width:3%;padding:0">
                             <a id="Button_AddAQ" href="javascript:void(0);">
                                 <img src="@Url.Content("~/Content/Metronic/Custom/images/add.png")" title="添加" />
@@ -215,12 +196,10 @@
                         </td>
                         <td class="formValue">
                             <input id="[0].bid" type="text" class="txt" datacol="yes" style="display: none">
-
                             <input id="[0].ItemNo" name="ItemNo0" maxlength=50 class="txt" />
                         </td>
                         <td class="formValue">
                             <input id="[0].ItemStatDate" name="ItemStatDate0" maxlength=500 type="text" class="txt" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd' })" />
-
                         </td>
                         <td class="formValue">
                             <input id="[0].Originalsue" name="Originalsue0" maxlength=500 type="text" class="txt" />
@@ -237,11 +216,8 @@
                         <td class="formValue">
                             <select id="[0].Status" name="Status0" class="txt"></select>
                         </td>
-
                         <td class="formValue" style="text-align:center;"><a id="delete" href="javascript:Deletecjf(0);"><img src="@Url.Content("~/Content/Metronic/Custom/images/delete.png")" title="删除" /></a></td>
                     </tr>
-
-
                 </table>
             </td>
         </tr>

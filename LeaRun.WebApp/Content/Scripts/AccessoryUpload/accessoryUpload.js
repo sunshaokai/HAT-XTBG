@@ -142,7 +142,6 @@ function GetFile(KeyValue)
         });
     });
 }
-
 function getRealPath() {
     //获取当前网址，如： http://localhost:8083/myproj/view/my.jsp
     var curWwwPath = window.document.location.href;
@@ -153,12 +152,10 @@ function getRealPath() {
     var localhostPaht = curWwwPath.substring(0, pos);
     //获取带"/"的项目名，如：/myproj
     var projectName = pathName.substring(0, pathName.substr(1).indexOf('/') + 1);
-
     //得到了 http://localhost:8083/myproj
     //var realPath = localhostPaht + projectName;
     return localhostPaht;
 }
-
 function GetFileForm()
 {
     AjaxJson("/CommonModule/Base_CommonAccessory/GetAccessoryCommon", { KeyValue: KeyValue }, function (data) {
@@ -169,15 +166,12 @@ function GetFileForm()
         });
     });
 }
-
-
 function btn_download(KeyValue) {
     if (IsChecked(KeyValue)) {
         var url = '/CommonModule/Base_CommonAccessory/Download?KeyValue=' + KeyValue;
         location.href = url;
     }
 }
-
 //删除文件
 function DeleteFile(id) {
     var $Id = $("#" + id);

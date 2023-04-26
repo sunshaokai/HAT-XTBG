@@ -11,27 +11,22 @@ using System.Web;
 using System.Web.Mvc;
 using LeaRun.Repository;
 using System.Text;
-
 using System.Reflection;
 using LeaRun.Entity.FileModule;
 using System.Data.Common;
 using LeaRun.DataAccess;
 using LeaRun.Entity.OA;
-
 namespace LeaRun.WebApp.Areas.OA.Controllers
 {
     public class Base_FlowDBController : PublicController<Base_FlowDB>
     {
         Base_FlowDBBll bll = new Base_FlowDBBll();
-
-
         public ActionResult GridPageListJson(string keywords, JqGridParam jqgridparam)
         {
             try
             {
                 Stopwatch watch = CommonHelper.TimerStart();
                 DataTable ListData = bll.GetPageListToo(keywords, ref jqgridparam);
-
                 var JsonData = new
                 {
                     total = jqgridparam.total,
@@ -41,7 +36,6 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                     rows = ListData,
                 };
                 return Content(JsonData.ToJson());
-
             }
             catch (Exception ex)
             {

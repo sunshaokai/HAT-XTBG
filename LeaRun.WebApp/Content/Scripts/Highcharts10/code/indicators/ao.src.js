@@ -26,7 +26,6 @@
     function _registerModule(obj, path, args, fn) {
         if (!obj.hasOwnProperty(path)) {
             obj[path] = fn.apply(null, args);
-
             if (typeof CustomEvent === 'function') {
                 window.dispatchEvent(
                     new CustomEvent(
@@ -277,11 +276,8 @@
          * @apioption series.ao
          */
         ''; // for including the above in the doclets
-
         return AOIndicator;
     });
     _registerModule(_modules, 'masters/indicators/ao.src.js', [], function () {
-
-
     });
 }));

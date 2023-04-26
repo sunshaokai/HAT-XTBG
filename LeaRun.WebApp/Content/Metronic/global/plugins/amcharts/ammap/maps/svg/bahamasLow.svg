@@ -12,12 +12,9 @@
 				stroke-width:0.5;
 			}
 		</style>
-
 		<amcharts:ammap projection="mercator" leftLongitude="-80.474946" topLatitude="27.933781" rightLongitude="-72.712069" bottomLatitude="20.912131"></amcharts:ammap>
-
 		<!-- All areas are listed in the line below. You can use this list in your script. -->
 		<!--{id:"BHS-1"},{id:"BHS-2"},{id:"BHS-3"},{id:"BHS-4"},{id:"BHS-5"},{id:"BHS-6"},{id:"BHS-7"},{id:"BHS-8"},{id:"BHS-9"},{id:"BHS-10"},{id:"BHS-11"},{id:"BHS-12"},{id:"BHS-13"},{id:"BHS-14"},{id:"BHS-15"},{id:"BHS-16"},{id:"BHS-17"},{id:"BHS-18"},{id:"BHS-19"},{id:"BHS-20"},{id:"BHS-21"},{id:"BHS-22"},{id:"BHS-23"},{id:"BHS-24"},{id:"BHS-25"},{id:"BHS-26"},{id:"BHS-27"},{id:"BHS-28"},{id:"BHS-29"},{id:"BHS-30"},{id:"BHS-31"},{id:"BHS-32"}-->
-
 	</defs>
 	<g>
 		<path id="BHS-1" title="Hope Town" class="land" d="M-82.42,-2357.73L-82.42,-2357.73L-82.2,-2355.87L-84.08,-2352.6L-82.42,-2357.73z"/>

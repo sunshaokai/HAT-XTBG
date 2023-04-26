@@ -15,7 +15,6 @@
  * Last build: 2017-01-05 6:25:16 PM CST
  */
 !(function ($, window) {
-
 /**
  * @class AjaxBootstrapSelect
  *
@@ -30,67 +29,56 @@
 var AjaxBootstrapSelect = function (element, options) {
     var i, l, plugin = this;
     options = options || {};
-
     /**
      * The select element this plugin is being attached to.
      * @type {jQuery}
      */
     this.$element = $(element);
-
     /**
      * The merged default and passed options.
      * @type {Object}
      */
     this.options = $.extend(true, {}, $.fn.ajaxSelectPicker.defaults, options);
-
     /**
      * Used for logging error messages.
      * @type {Number}
      */
     this.LOG_ERROR = 1;
-
     /**
      * Used for logging warning messages.
      * @type {Number}
      */
     this.LOG_WARNING = 2;
-
     /**
      * Used for logging informational messages.
      * @type {Number}
      */
     this.LOG_INFO = 3;
-
     /**
      * Used for logging debug messages.
      * @type {Number}
      */
     this.LOG_DEBUG = 4;
-
     /**
      * The jqXHR object of the last request, false if there was none.
      * @type {jqXHR|Boolean}
      */
     this.lastRequest = false;
-
     /**
      * The previous query that was requested.
      * @type {String}
      */
     this.previousQuery = '';
-
     /**
      * The current query being requested.
      * @type {String}
      */
     this.query = '';
-
     /**
      * The jqXHR object of the current request, false if there is none.
      * @type {jqXHR|Boolean}
      */
     this.request = false;
-
     // Maps deprecated options to new ones between releases.
     var deprecatedOptionsMap = [
         // @todo Remove these options in next minor release.
@@ -161,16 +149,13 @@ var AjaxBootstrapSelect = function (element, options) {
             }
         });
     }
-
     // Retrieve the element data attributes.
     var data = this.$element.data();
-
     // @todo Deprecated. Remove this in the next minor release.
     if (data['searchUrl']) {
         plugin.log(plugin.LOG_WARNING, 'Deprecated attribute name: "data-search-url". Update markup to use: \' data-abs-ajax-url="' + data['searchUrl'] + '" \'');
         this.options.ajax.url = data['searchUrl'];
     }
-
     // Helper functions.
     var matchToLowerCase = function (match, p1) { return p1.toLowerCase(); };
     var expandObject = function (keys, value, obj) {
@@ -178,10 +163,8 @@ var AjaxBootstrapSelect = function (element, options) {
         if (l) { var key = k.shift(); o[key] = expandObject(k, value, o[key]); }
         return l ? o : value;
     };
-
     // Filter out only the data attributes prefixed with 'data-abs-'.
     var dataKeys = Object.keys(data).filter(/./.test.bind(new RegExp('^abs[A-Z]')));
-
     // Map the data attributes to their respective place in the options object.
     if (dataKeys.length) {
         // Object containing the data attribute options.
@@ -190,7 +173,6 @@ var AjaxBootstrapSelect = function (element, options) {
         for (i = 0, l = dataKeys.length; i < l; i++) {
             var name = dataKeys[i].replace(/^abs([A-Z])/, matchToLowerCase).replace(/([A-Z])/g, '-$1').toLowerCase();
             var keys = name.split('-');
-
             // Certain options should be flattened to a single object
             // and not fully expanded (such as Locale).
             if (keys[0] && keys.length > 1 && flattenedOptions.indexOf(keys[0]) !== -1) {
@@ -209,7 +191,6 @@ var AjaxBootstrapSelect = function (element, options) {
         this.options = $.extend(true, {}, this.options, dataOptions);
         this.log(this.LOG_DEBUG, 'Merged in the data attribute options: ', dataOptions, this.options);
     }
-
     /**
      * Reference to the selectpicker instance.
      * @type {Selectpicker}
@@ -219,24 +200,19 @@ var AjaxBootstrapSelect = function (element, options) {
         this.log(this.LOG_ERROR, 'Cannot instantiate an AjaxBootstrapSelect instance without selectpicker first being initialized!');
         return null;
     }
-
     // Ensure there is a URL.
     if (!this.options.ajax.url) {
         this.log(this.LOG_ERROR, 'Option "ajax.url" must be set! Options:', this.options);
         return null;
     }
-
     // Initialize the locale strings.
     this.locale = $.extend(true, {}, $.fn.ajaxSelectPicker.locale);
-
     // Ensure the langCode is properly set.
     this.options.langCode = this.options.langCode || window.navigator.userLanguage || window.navigator.language || 'en';
     if (!this.locale[this.options.langCode]) {
         var langCode = this.options.langCode;
-
         // Reset the language code.
         this.options.langCode = 'en';
-
         // Check for both the two and four character language codes, using
         // the later first.
         var langCodeArray = langCode.split('-');
@@ -250,17 +226,14 @@ var AjaxBootstrapSelect = function (element, options) {
         }
         this.log(this.LOG_WARNING, 'Unknown langCode option: "' + langCode + '". Using the following langCode instead: "' + this.options.langCode + '".');
     }
-
     // Allow options to override locale specific strings.
     this.locale[this.options.langCode] = $.extend(true, {}, this.locale[this.options.langCode], this.options.locale);
-
     /**
      * The select list.
      * @type {AjaxBootstrapSelectList}
      */
     this.list = new window.AjaxBootstrapSelectList(this);
     this.list.refresh();
-
     // We need for selectpicker to be attached first. Putting the init in a
     // setTimeout is the easiest way to ensure this.
     // @todo Figure out a better way to do this (hopefully listen for an event).
@@ -268,13 +241,11 @@ var AjaxBootstrapSelect = function (element, options) {
         plugin.init();
     }, 500);
 };
-
 /**
  * Initializes this plugin on a selectpicker instance.
  */
 AjaxBootstrapSelect.prototype.init = function () {
     var requestDelayTimer, plugin = this;
-
     // Rebind select/deselect to process preserved selections.
     if (this.options.preserveSelected) {
         this.selectpicker.$menu.off('click', '.actions-btn').on('click', '.actions-btn', function (e) {
@@ -305,52 +276,42 @@ AjaxBootstrapSelect.prototype.init = function () {
             plugin.selectpicker.$element.change();
         });
     }
-
     // Add placeholder text to the search input.
     this.selectpicker.$searchbox
         .attr('placeholder', this.t('searchPlaceholder'))
         // Remove selectpicker events on the search input.
         .off('input propertychange');
-
     // Bind this plugin's event.
     this.selectpicker.$searchbox.on(this.options.bindEvent, function (e) {
         var query = plugin.selectpicker.$searchbox.val();
-
         plugin.log(plugin.LOG_DEBUG, 'Bind event fired: "' + plugin.options.bindEvent + '", keyCode:', e.keyCode, e);
-
         // Dynamically ignore the "enter" key (13) so it doesn't
         // create an additional request if the "cache" option has
         // been disabled.
         if (!plugin.options.cache) {
             plugin.options.ignoredKeys[13] = 'enter';
         }
-
         // Don't process ignored keys.
         if (plugin.options.ignoredKeys[e.keyCode]) {
             plugin.log(plugin.LOG_DEBUG, 'Key ignored.');
             return;
         }
-
         // Clear out any existing timer.
         clearTimeout(requestDelayTimer);
-
         // Process empty search value.
         if (!query.length) {
             // Clear the select list.
             if (plugin.options.clearOnEmpty) {
                 plugin.list.destroy();
             }
-
             // Don't invoke a request.
             if (!plugin.options.emptyRequest) {
                 return;
             }
         }
-
         // Store the query.
         plugin.previousQuery = plugin.query;
         plugin.query = query;
-
         // Return the cached results, if any.
         if (plugin.options.cache && e.keyCode !== 13) {
             var cache = plugin.list.cacheGet(plugin.query);
@@ -361,16 +322,13 @@ AjaxBootstrapSelect.prototype.init = function () {
                 return;
             }
         }
-
         requestDelayTimer = setTimeout(function () {
             // Abort any previous requests.
             if (plugin.lastRequest && plugin.lastRequest.jqXHR && $.isFunction(plugin.lastRequest.jqXHR.abort)) {
                 plugin.lastRequest.jqXHR.abort();
             }
-
             // Create a new request.
             plugin.request = new window.AjaxBootstrapSelectRequest(plugin);
-
             // Store as the previous request once finished.
             plugin.request.jqXHR.always(function () {
                 plugin.lastRequest = plugin.request;
@@ -379,7 +337,6 @@ AjaxBootstrapSelect.prototype.init = function () {
         }, plugin.options.requestDelay || 300);
     });
 };
-
 /**
  * Wrapper function for logging messages to window.console.
  *
@@ -408,16 +365,13 @@ AjaxBootstrapSelect.prototype.log = function (type, message) {
                 case 'debug':
                     this.options.log = this.LOG_DEBUG;
                     break;
-
                 case 'info':
                     this.options.log = this.LOG_INFO;
                     break;
-
                 case 'warn':
                 case 'warning':
                     this.options.log = this.LOG_WARNING;
                     break;
-
                 default:
                 case false:
                 case 'error':
@@ -427,7 +381,6 @@ AjaxBootstrapSelect.prototype.log = function (type, message) {
         }
         if (type <= this.options.log) {
             var args = [].slice.apply(arguments, [2]);
-
             // Determine the correct console method to use.
             switch (type) {
                 case this.LOG_DEBUG:
@@ -444,7 +397,6 @@ AjaxBootstrapSelect.prototype.log = function (type, message) {
                     type = 'error';
                     break;
             }
-
             // Prefix the message.
             var prefix = '[' + type.toUpperCase() + '] AjaxBootstrapSelect:';
             if (typeof message === 'string') {
@@ -454,13 +406,11 @@ AjaxBootstrapSelect.prototype.log = function (type, message) {
                 args.unshift(message);
                 args.unshift(prefix);
             }
-
             // Display the message(s).
             window.console[type].apply(window.console, args);
         }
     }
 };
-
 /**
  * Replaces an old value in an object or array with a new value.
  *
@@ -510,7 +460,6 @@ AjaxBootstrapSelect.prototype.replaceValue = function (obj, needle, value, optio
         }
     });
 };
-
 /**
  * Generates a translated {@link $.fn.ajaxSelectPicker.locale locale string} for a given locale key.
  *
@@ -530,7 +479,6 @@ AjaxBootstrapSelect.prototype.t = function (key, langCode) {
     this.log(this.LOG_WARNING, 'Unknown translation key:', key);
     return key;
 };
-
 /**
  * Use an existing definition in the Window object or create a new one.
  *
@@ -540,7 +488,6 @@ AjaxBootstrapSelect.prototype.t = function (key, langCode) {
  * @ignore
  */
 window.AjaxBootstrapSelect = window.AjaxBootstrapSelect || AjaxBootstrapSelect;
-
 /**
  * @class AjaxBootstrapSelectList
  *   Maintains the select options and selectpicker menu.
@@ -553,7 +500,6 @@ window.AjaxBootstrapSelect = window.AjaxBootstrapSelect || AjaxBootstrapSelect;
  */
 var AjaxBootstrapSelectList = function (plugin) {
     var that = this;
-
     /**
      * DOM element used for updating the status of requests and list counts.
      * @type {jQuery}
@@ -563,31 +509,26 @@ var AjaxBootstrapSelectList = function (plugin) {
     if (statusInitialized && statusInitialized.length) {
         this.setStatus(statusInitialized);
     }
-
     /**
      * Container for cached data.
      * @type {Object}
      */
     this.cache = {};
-
     /**
      * Reference the plugin for internal use.
      * @type {AjaxBootstrapSelect}
      */
     this.plugin = plugin;
-
     /**
      * Container for current selections.
      * @type {Array}
      */
     this.selected = [];
-
     /**
      * Containers for previous titles.
      */
     this.title = null;
     this.selectedTextFormat = plugin.selectpicker.options.selectedTextFormat;
-
     // Save initial options
     var initial_options = [];
     plugin.$element.find('option').each(function() {
@@ -603,7 +544,6 @@ var AjaxBootstrapSelectList = function (plugin) {
         });
     });
     this.cacheSet(/*query=*/'', initial_options);
-
     // Preserve selected options.
     if (plugin.options.preserveSelected) {
         that.selected = initial_options;
@@ -631,7 +571,6 @@ var AjaxBootstrapSelectList = function (plugin) {
         });
     }
 };
-
 /**
  * Builds the options for placing into the element.
  *
@@ -662,19 +601,15 @@ AjaxBootstrapSelectList.prototype.build = function (data) {
     var a, i, l = data.length;
     var $select = $('<select/>');
     var $preserved = $('<optgroup/>').attr('label', this.plugin.t('currentlySelected'));
-
     this.plugin.log(this.plugin.LOG_DEBUG, 'Building the select list options from data:', data);
-
     for (i = 0; i < l; i++) {
         var item = data[i];
         var $option = $('<option/>').appendTo(item.preserved ? $preserved : $select);
-
         // Detect dividers.
         if (item.hasOwnProperty('divider')) {
             $option.attr('data-divider', 'true');
             continue;
         }
-
         // Set various properties.
         $option.val(item.value).text(item.text).attr('title', item.text);
         if (item['class'].length) {
@@ -683,17 +618,14 @@ AjaxBootstrapSelectList.prototype.build = function (data) {
         if (item.disabled) {
             $option.attr('disabled', true);
         }
-
         // Remove previous selections, if necessary.
         if (item.selected && !this.plugin.selectpicker.multiple) {
             $select.find(':selected').prop('selected', false);
         }
-
         // Set this option's selected state.
         if (item.selected) {
             $option.attr('selected', true);
         }
-
         // Add data attributes.
         for (a in item.data) {
             if (item.data.hasOwnProperty(a)) {
@@ -701,17 +633,14 @@ AjaxBootstrapSelectList.prototype.build = function (data) {
             }
         }
     }
-
     // Append the preserved selections.
     if ($preserved.find('option').length) {
         $preserved[this.plugin.options.preserveSelectedPosition === 'before' ? 'prependTo' : 'appendTo']($select);
     }
-
     var options = $select.html();
     this.plugin.log(this.plugin.LOG_DEBUG, options);
     return options;
 };
-
 /**
  * Retrieve data from the cache.
  *
@@ -728,7 +657,6 @@ AjaxBootstrapSelectList.prototype.cacheGet = function (key, defaultValue) {
     this.plugin.log(this.LOG_DEBUG, 'Retrieving cache:', key, value);
     return value;
 };
-
 /**
  * Save data to the cache.
  *
@@ -743,7 +671,6 @@ AjaxBootstrapSelectList.prototype.cacheSet = function (key, value) {
     this.cache[key] = value;
     this.plugin.log(this.LOG_DEBUG, 'Saving to cache:', key, value);
 };
-
 /**
  * Destroys the select list.
  */
@@ -752,7 +679,6 @@ AjaxBootstrapSelectList.prototype.destroy = function () {
     this.plugin.list.setStatus();
     this.plugin.log(this.plugin.LOG_DEBUG, 'Destroyed select list.');
 };
-
 /**
  * Refreshes the select list.
  */
@@ -770,7 +696,6 @@ AjaxBootstrapSelectList.prototype.refresh = function (triggerChange) {
     this.plugin.selectpicker.refresh();
     // The "refresh" method sets the $lis property to null, it must be rebuilt.
     this.plugin.selectpicker.findLis();
-
     // Only trigger change event when specified.
     if(triggerChange){
       this.plugin.log(this.plugin.LOG_DEBUG, 'Triggering Change');
@@ -778,7 +703,6 @@ AjaxBootstrapSelectList.prototype.refresh = function (triggerChange) {
     }
     this.plugin.log(this.plugin.LOG_DEBUG, 'Refreshed select list.');
 };
-
 /**
  * Replaces the select list options with provided data.
  *
@@ -793,7 +717,6 @@ AjaxBootstrapSelectList.prototype.refresh = function (triggerChange) {
 AjaxBootstrapSelectList.prototype.replaceOptions = function (data) {
     var i, l, item, output = '', processedData = [], selected = [], seenValues = [];
     data = data || [];
-
     // Merge in selected options from the previous state (cannot be cached).
     if (this.selected && this.selected.length) {
         this.plugin.log(this.plugin.LOG_INFO, 'Processing preserved selections:', this.selected);
@@ -813,18 +736,15 @@ AjaxBootstrapSelectList.prototype.replaceOptions = function (data) {
         }
         data = processedData;
     }
-
     // Build the option output.
     if (data.length) {
         output = this.plugin.list.build(data);
     }
-
     // Replace the options.
     this.plugin.$element.html(output);
     this.refresh();
     this.plugin.log(this.plugin.LOG_DEBUG, 'Replaced options with data:', data);
 };
-
 /**
  * Restores the select list to the last saved state.
  *
@@ -839,7 +759,6 @@ AjaxBootstrapSelectList.prototype.restore = function () {
     this.plugin.log(this.plugin.LOG_DEBUG, 'Unable to restore select list to the previous query:', this.plugin.previousQuery);
     return false;
 };
-
 /**
  * Restores the previous title of the select element.
  *
@@ -857,7 +776,6 @@ AjaxBootstrapSelectList.prototype.restoreTitle = function () {
         this.title = null;
     }
 };
-
 /**
  * Sets a new title on the select element.
  *
@@ -872,7 +790,6 @@ AjaxBootstrapSelectList.prototype.setTitle = function (title) {
         this.plugin.$element.attr('title', title);
     }
 };
-
 /**
  * Sets a new status on the AjaxBootstrapSelectList.$status DOM element.
  *
@@ -890,7 +807,6 @@ AjaxBootstrapSelectList.prototype.setStatus = function (status) {
         this.$status.html('').hide();
     }
 };
-
 /**
  * Use an existing definition in the Window object or create a new one.
  *
@@ -900,7 +816,6 @@ AjaxBootstrapSelectList.prototype.setStatus = function (status) {
  * @ignore
  */
 window.AjaxBootstrapSelectList = window.AjaxBootstrapSelectList || AjaxBootstrapSelectList;
-
 /**
  * @class AjaxBootstrapSelectRequest
  *   Instantiates a new jQuery.ajax request for the current query.
@@ -925,13 +840,10 @@ var AjaxBootstrapSelectRequest = function (plugin) {
     };
     var events = ['beforeSend', 'success', 'error', 'complete'];
     var i, l = events.length;
-
     // Reference the existing plugin.
     this.plugin = plugin;
-
     // Clone the default ajax options.
     this.options = $.extend(true, {}, plugin.options.ajax);
-
     // Save any existing callbacks provided in the options and replace it with
     // the relevant method callback. The provided callback will be invoked
     // after this plugin has executed.
@@ -943,22 +855,18 @@ var AjaxBootstrapSelectRequest = function (plugin) {
         }
         this.options[event] = ajaxCallback(event);
     }
-
     // Allow the data option to be dynamically generated.
     if (this.options.data && $.isFunction(this.options.data)) {
         this.options.data = this.options.data.apply(this) || {
             q: '{{{q}}}'
         };
     }
-
     // Replace all data values that contain "{{{q}}}" with the value of the
     // current search query.
     this.plugin.replaceValue(this.options.data, '{{{q}}}', this.plugin.query);
-
     // Invoke the AJAX request.
     this.jqXHR = $.ajax(this.options);
 };
-
 /**
  * @event
  * A callback that can be used to modify the jqXHR object before it is sent.
@@ -974,13 +882,10 @@ var AjaxBootstrapSelectRequest = function (plugin) {
 AjaxBootstrapSelectRequest.prototype.beforeSend = function (jqXHR) {
     // Destroy the list currently there.
     this.plugin.list.destroy();
-
     // Set the status accordingly.
     this.plugin.list.setStatus(this.plugin.t('statusSearching'));
-
     //this.plugin.list.refresh();
 };
-
 /**
  * @event
  * The "complete" callback for the request.
@@ -1011,7 +916,6 @@ AjaxBootstrapSelectRequest.prototype.complete = function (jqXHR, status) {
         this.plugin.list.refresh(true);
     }
 };
-
 /**
  * @event
  * The "error" callback for the request.
@@ -1033,15 +937,12 @@ AjaxBootstrapSelectRequest.prototype.error = function (jqXHR, status, error) {
     if (status !== 'abort') {
         // Cache the result data.
         this.plugin.list.cacheSet(this.plugin.query);
-
         // Clear the list.
         if (this.plugin.options.clearOnError) {
             this.plugin.list.destroy();
         }
-
         // Set the status after the list has cleared and before the restore.
         this.plugin.list.setStatus(this.plugin.t('errorText'));
-
         // Restore previous request.
         if (this.plugin.options.restoreOnError) {
             this.plugin.list.restore();
@@ -1049,7 +950,6 @@ AjaxBootstrapSelectRequest.prototype.error = function (jqXHR, status, error) {
         }
     }
 };
-
 /**
  * Process incoming data.
  *
@@ -1068,9 +968,7 @@ AjaxBootstrapSelectRequest.prototype.error = function (jqXHR, status, error) {
 AjaxBootstrapSelectRequest.prototype.process = function (data) {
     var i, l, callbackResult, item, preprocessedData, processedData;
     var filteredData = [], seenValues = [];
-
     this.plugin.log(this.plugin.LOG_INFO, 'Processing raw data for:', this.plugin.query, data);
-
     // Invoke the preprocessData option callback.
     preprocessedData = data;
     if ($.isFunction(this.plugin.options.preprocessData)) {
@@ -1080,13 +978,11 @@ AjaxBootstrapSelectRequest.prototype.process = function (data) {
             preprocessedData = callbackResult;
         }
     }
-
     // Ensure the data is an array.
     if (!$.isArray(preprocessedData)) {
         this.plugin.log(this.plugin.LOG_ERROR, 'The data returned is not an Array. Use the "preprocessData" callback option to parse the results and construct a proper array for this plugin.', preprocessedData);
         return false;
     }
-
     // Filter preprocessedData.
     l = preprocessedData.length;
     for (i = 0; i < l; i++) {
@@ -1125,7 +1021,6 @@ AjaxBootstrapSelectRequest.prototype.process = function (data) {
             }
         }
     }
-
     // Invoke the processData option callback.
     processedData = [].concat(filteredData);
     if ($.isFunction(this.plugin.options.processData)) {
@@ -1141,14 +1036,11 @@ AjaxBootstrapSelectRequest.prototype.process = function (data) {
             }
         }
     }
-
     // Cache the processed data.
     this.plugin.list.cacheSet(this.plugin.query, processedData);
-
     this.plugin.log(this.plugin.LOG_INFO, 'Processed data:', processedData);
     return processedData;
 };
-
 /**
  * @event
  * The "success" callback for the request.
@@ -1170,12 +1062,10 @@ AjaxBootstrapSelectRequest.prototype.success = function (data, status, jqXHR) {
         this.plugin.list.destroy();
         return;
     }
-
     // Process the data.
     var processedData = this.process(data);
     this.plugin.list.replaceOptions(processedData);
 };
-
 /**
  * Use an existing definition in the Window object or create a new one.
  *
@@ -1185,7 +1075,6 @@ AjaxBootstrapSelectRequest.prototype.success = function (data, status, jqXHR) {
  * @ignore
  */
 window.AjaxBootstrapSelectRequest = window.AjaxBootstrapSelectRequest || AjaxBootstrapSelectRequest;
-
 /**
  * @class $.fn.ajaxSelectPicker
  * @chainable
@@ -1206,7 +1095,6 @@ $.fn.ajaxSelectPicker = function (options) {
         }
     });
 };
-
 /**
  * The locale object containing string translations.
  *
@@ -1214,7 +1102,6 @@ $.fn.ajaxSelectPicker = function (options) {
  * @type {Object}
  */
 $.fn.ajaxSelectPicker.locale = {};
-
 /**
  * The default options the plugin will use if none are provided.
  *
@@ -1229,7 +1116,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * @deprecated Since version `1.2.0`, see: {@link $.fn.ajaxSelectPicker.defaults#preprocessData}.
      * @cfg {Function} ajaxResultsPreHook
      */
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Object} ajax (required)
@@ -1255,13 +1141,11 @@ $.fn.ajaxSelectPicker.defaults = {
             q: '{{{q}}}'
         }
     },
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {String} ajaxSearchUrl
      * @deprecated Since version `1.2.0`, see: {@link $.fn.ajaxSelectPicker.defaults#ajax}.
      */
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {String} bindEvent = "keyup"
@@ -1269,7 +1153,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * The event to bind on the search input element to fire a request.
      */
     bindEvent: 'keyup',
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Boolean} cache = true
@@ -1278,7 +1161,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * allow users to force a refresh of the request.
      */
     cache: true,
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Boolean} clearOnEmpty = true
@@ -1286,7 +1168,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * Clears the previous results when the search input has no value.
      */
     clearOnEmpty: true,
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Boolean} clearOnError = true
@@ -1294,13 +1175,11 @@ $.fn.ajaxSelectPicker.defaults = {
      * Clears the select list when the request returned with an error.
      */
     clearOnError: true,
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Boolean} debug
      * @deprecated Since version `1.2.0`, see: {@link $.fn.ajaxSelectPicker.defaults#log}.
      */
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Boolean} emptyRequest = false
@@ -1308,7 +1187,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * Invoke a request for empty search values.
      */
     emptyRequest: false,
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Object} ignoredKeys
@@ -1344,7 +1222,6 @@ $.fn.ajaxSelectPicker.defaults = {
         40: "down",
         91: "meta"
     },
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {String} langCode = null
@@ -1354,7 +1231,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * you encounter inconsistencies, you may need to manually set this option.
      */
     langCode: null,
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Object} locale = null
@@ -1372,7 +1248,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * ```
      */
     locale: null,
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {String|Number|Number} log = 'error'
@@ -1386,19 +1261,16 @@ $.fn.ajaxSelectPicker.defaults = {
      * - __4, true, 'debug':__ Display all possible information. This will likely be highly verbose and is only recommended for development purposes or tracing an error with a request.
      */
     log: 'error',
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Boolean} mixWithCurrents
      * @deprecated Since version `1.2.0`, see: {@link $.fn.ajaxSelectPicker.defaults#preserveSelected}.
      */
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg placeHolderOption
      * @deprecated Since version `1.2.0`, see: {@link $.fn.ajaxSelectPicker.locale#emptyTitle}.
      */
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Function|null} preprocessData = function(){}
@@ -1437,7 +1309,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * ```
      */
     preprocessData: function(){},
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Boolean} preserveSelected = true
@@ -1448,7 +1319,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * request and let the server handle this responsibility.
      */
     preserveSelected: true,
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {String} preserveSelectedPosition = 'after'
@@ -1457,7 +1327,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * returned from the request.
      */
     preserveSelectedPosition: 'after',
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Function|null} processData = function(){}
@@ -1465,7 +1334,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * Process the data returned after this plugin, but before the list is built.
      */
     processData: function(){},
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Number} requestDelay = 300
@@ -1475,7 +1343,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * current delayed request and start a new one.
      */
     requestDelay: 300,
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Boolean} restoreOnError = false
@@ -1484,7 +1351,6 @@ $.fn.ajaxSelectPicker.defaults = {
      * returns with an error.
      */
     restoreOnError: false,
-
     /**
      * @member $.fn.ajaxSelectPicker.defaults
      * @cfg {Object} templates
@@ -1502,7 +1368,6 @@ $.fn.ajaxSelectPicker.defaults = {
         status: '<div class="status"></div>'
     }
 };
-
 /*
  * Note: You do not have to load this translation file. English is the
  * default language of this plugin and is compiled into it automatically.
@@ -1517,7 +1382,6 @@ $.fn.ajaxSelectPicker.defaults = {
  * When copying this file, remove all comments except the one above the
  * definition objection giving credit to the translation author.
  */
-
 /*!
  * English translation for the "en-US" and "en" language codes.
  * Mark Carver <mark.carver@me.com>
@@ -1530,7 +1394,6 @@ $.fn.ajaxSelectPicker.locale['en-US'] = {
      * The text to use for the label of the option group when currently selected options are preserved.
      */
     currentlySelected: 'Currently Selected',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} emptyTitle = 'Select and begin typing'
@@ -1538,7 +1401,6 @@ $.fn.ajaxSelectPicker.locale['en-US'] = {
      * The text to use as the title for the select element when there are no items to display.
      */
     emptyTitle: 'Select and begin typing',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} errorText = ''Unable to retrieve results'
@@ -1546,7 +1408,6 @@ $.fn.ajaxSelectPicker.locale['en-US'] = {
      * The text to use in the status container when a request returns with an error.
      */
     errorText: 'Unable to retrieve results',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} searchPlaceholder = 'Search...'
@@ -1554,7 +1415,6 @@ $.fn.ajaxSelectPicker.locale['en-US'] = {
      * The text to use for the search input placeholder attribute.
      */
     searchPlaceholder: 'Search...',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusInitialized = 'Start typing a search query'
@@ -1562,7 +1422,6 @@ $.fn.ajaxSelectPicker.locale['en-US'] = {
      * The text used in the status container when it is initialized.
      */
     statusInitialized: 'Start typing a search query',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusNoResults = 'No Results'
@@ -1570,7 +1429,6 @@ $.fn.ajaxSelectPicker.locale['en-US'] = {
      * The text used in the status container when the request returns no results.
      */
     statusNoResults: 'No Results',
-
     /**
      * @member $.fn.ajaxSelectPicker.locale
      * @cfg {String} statusSearching = 'Searching...'
@@ -1580,5 +1438,4 @@ $.fn.ajaxSelectPicker.locale['en-US'] = {
     statusSearching: 'Searching...'
 };
 $.fn.ajaxSelectPicker.locale.en = $.fn.ajaxSelectPicker.locale['en-US'];
-
 })(jQuery, window);

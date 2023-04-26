@@ -2,7 +2,6 @@ Ext.onReady(function(){
 	Ext.BLANK_IMAGE_URL = "ext-min/resources/themes/images/default/tree/s.gif";
 	Ext.application({
 	    name: 'BrazilJS',
-
 	    controllers: [
 	        'Project'
 	    ],

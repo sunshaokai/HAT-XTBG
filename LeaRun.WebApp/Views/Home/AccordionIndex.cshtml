@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <!--[if IE 8]> <html class="ie8 no-js"> <![endif]-->
 <!--[if IE 9]> <html class="ie9 no-js"> <![endif]-->
 <!--[if !IE]><!-->
@@ -39,11 +38,9 @@
     <link href="~/Content/Metronic/layouts/layout2/css/custom.css" rel="stylesheet" type="text/css" />
     <!-- END THEME LAYOUT STYLES -->
     <link rel="shortcut icon" href="~/Content/Metronic/Custom/images/favicon.ico" />
-
     <link href="~/Content/Styles/learunui-startmenu.css" rel="stylesheet" />
     <link href="~/Content/Metronic/Custom/StyleSheetCustom.css" rel="stylesheet" type="text/css" />
 </head>
-
 <body class="page-header-fixed page-sidebar-closed-hide-logo page-container-bg-solid page-sidebar-fixed">
     <div id="ajax-loader" style="cursor:progress;position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: #fff; z-index: 9996; overflow: hidden;">
         <!--<img src="~/Content/Metronic/Custom/images/loading_blue.gif" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;" />
@@ -570,11 +567,9 @@
                     <div class="og_prev"></div>
                     <div class="og_next"></div>
                     <div id="dww-menu" class="mod-tab">
-
                         <div class="mod-hd" id="mod-hd" style="position:relative;left:0">
                             <ul id="tabs_container" class="tab-nav" style="height:30px!important"></ul>
                         </div>
-
                         <input id="ModuleId" type="hidden" />
                     </div>
                     <div class="rightMenu">
@@ -1229,7 +1224,6 @@
         </div>
         &nbsp;<span>加载中...</span>&nbsp;
     </div>
-
     <!--[if lt IE 9]>
     <script src="~/Content/Metronic/global/plugins/respond.min.js"></script>
     <script src="~/Content/Metronic/global/plugins/excanvas.min.js"></script>
@@ -1308,24 +1302,20 @@
     <script>
         $(document).ready(function () {
             //AddTabMenu('7b2ff23d-d986-44e9-b4cd-34e7de1bdf30', '@Url.Content("~/CommonModule/DeskTop/PersonalCenter")', '首页', "house.png", 'false');
-
             AddTabMenu('30c2d383-7866-4194-b31e-3e6587072a1f', '@Url.Content("~/PM/PM_Map/Index")', '项目地图', "house.png", 'false');
             //AddTabMenu('7b2ff23d-d986-44e9-b4cd-34e7de1bdf30', '@Url.Content("~/CommonModule/DeskTop/PMLeader")', '领导桌面', "house.png", 'false');
             GetAccordionMenu();
             InitializeImpact();
-
             //tab滚动支持
             tabScroll();
             //消息通知
             messageNotify();
-
             //App.init();
             //Layout.init();
             //Demo.init();
         });
         //$(document).ready(function () {
         //});
-
         //初始化界面UI效果
         function InitializeImpact() {
             //设置自适应高度
@@ -1341,7 +1331,6 @@
                 }
             }
         }
-
         /*导航菜单begin====================*/
         //导航一级菜单 html += "<li class='nav-item' title=" + accordionJson[i].FullName + ">";   <i class='icon-" + accordionJson[i].Icon + "'></i>"
         var accordionJson = "";

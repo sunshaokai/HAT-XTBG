@@ -1,6 +1,5 @@
 // CodeMirror, copyright (c) by Marijn Haverbeke and others
 // Distributed under an MIT license: http://codemirror.net/LICENSE
-
 (function(mod) {
   if (typeof exports == "object" && typeof module == "object") // CommonJS
     mod(require("../../lib/codemirror"));
@@ -10,13 +9,11 @@
     mod(CodeMirror);
 })(function(CodeMirror) {
   "use strict";
-
   function errorIfNotEmpty(stream) {
     var nonWS = stream.match(/^\s*\S/);
     stream.skipToEnd();
     return nonWS ? "error" : null;
   }
-
   CodeMirror.defineMode("asciiarmor", function() {
     return {
       token: function(stream, state) {
@@ -66,7 +63,6 @@
       }
     };
   });
-
   CodeMirror.defineMIME("application/pgp", "asciiarmor");
   CodeMirror.defineMIME("application/pgp-keys", "asciiarmor");
   CodeMirror.defineMIME("application/pgp-signature", "asciiarmor");

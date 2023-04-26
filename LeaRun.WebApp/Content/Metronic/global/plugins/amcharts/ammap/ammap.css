@@ -7,7 +7,6 @@
     font-size:12px;
     color:#CC0000;
 }
-
 .ammapDescriptionWindow
 {
    font-size:11px;
@@ -22,7 +21,6 @@
    -moz-box-sizing: border-box;
    box-sizing: border-box;
 }
-
 .ammapDescriptionTitle
 {
    font-size:12px;
@@ -30,12 +28,9 @@
    font-family:verdana,helvetica,arial,sans-serif;
    padding-bottom:5px;
 }
-
 .ammapDescriptionWindowCloseButton
 {
-
 }
-
 .ammapObjectList ul
 {
     padding-left:20px;
@@ -44,17 +39,14 @@
     font-family:verdana,helvetica,arial,sans-serif;
     font-size: 12px;
 }
-
 .ammapObjectList ul ul
 {
     padding-left:14px;
 }
-
 .ammapObjectList a
 {
     color:#000000;
 }
-
 .ammapObjectList a
 {
     color:#000000;
@@ -62,7 +54,6 @@
     display:block;
     padding:2px;
 }
-
 .ammapObjectList a:hover
 {
     color:#CC0000;
@@ -71,14 +62,10 @@
     cursor:pointer;
     display:block;
 }
-
 .ammapDescriptionText
 {
 	overflow: auto;
 }
-
-
 .amChartsPlotArea
 {
-
 }

@@ -12,12 +12,9 @@
 				stroke-width:0.5;
 			}
 		</style>
-
 		<amcharts:ammap projection="mercator" leftLongitude="-73.584888" topLatitude="-21.777295" rightLongitude="-53.646671" bottomLatitude="-55.053654"></amcharts:ammap>
-
 		<!-- All areas are listed in the line below. You can use this list in your script. -->
 		<!--{id:"AR-B"},{id:"AR-K"},{id:"AR-H"},{id:"AR-U"},{id:"AR-C"},{id:"AR-X"},{id:"AR-W"},{id:"AR-E"},{id:"AR-P"},{id:"AR-Y"},{id:"AR-L"},{id:"AR-F"},{id:"AR-M"},{id:"AR-N"},{id:"AR-Q"},{id:"AR-R"},{id:"AR-A"},{id:"AR-Z"},{id:"AR-G"},{id:"AR-S"},{id:"AR-J"},{id:"AR-D"},{id:"AR-V"},{id:"AR-T"}-->
-
 	</defs>
 	<g>
 		<path id="AR-B " title="Buenos Aires" class="land"
