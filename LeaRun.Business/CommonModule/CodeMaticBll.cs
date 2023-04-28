@@ -618,6 +618,7 @@ namespace LeaRun.Business
             sb_List.Append("        shrinkToFit: true,\r\n");
             sb_List.Append("        gridview: true,\r\n");
             sb_List.Append("    });\r\n");
+            sb_List.Append("    columnModelData(\"#gridTable\");\r\n");
             sb_List.Append("}\r\n");
             Base_Module module = new Base_Module();
             module.Create();

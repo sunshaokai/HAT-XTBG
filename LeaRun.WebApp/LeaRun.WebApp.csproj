@@ -183,7 +183,7 @@
     </Reference>
     <Reference Include="Newtonsoft.Json, Version=6.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\VsCode\汉捷协同办公云平台\packages\Newtonsoft.Json.11.0.2\lib\net40\Newtonsoft.Json.dll</HintPath>
+      <HintPath>..\Lib\WebApp\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="NPOI, Version=2.0.1.0, Culture=neutral, PublicKeyToken=0df73ec7942b34e1, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -952,56 +952,6 @@
     <Content Include="Areas\Leader\Views\Leader\Index.cshtml" />
     <Content Include="Areas\PM\Views\Push\Index.html" />
     <Content Include="Areas\PM\Views\WebCAD\CADControl.aspx" />
-    <Content Include="ClientBin\CCFlowDesigner.xap" />
-    <Content Include="ClientBin\CCFormDesigner.xap" />
-    <Content Include="ClientBin\NodeIcon\CEO.png" />
-    <Content Include="ClientBin\NodeIcon\CFO.png" />
-    <Content Include="ClientBin\NodeIcon\CIO.png" />
-    <Content Include="ClientBin\NodeIcon\COO.png" />
-    <Content Include="ClientBin\NodeIcon\Default.jpg" />
-    <Content Include="ClientBin\NodeIcon\产品.png" />
-    <Content Include="ClientBin\NodeIcon\人-半身.png" />
-    <Content Include="ClientBin\NodeIcon\人.png" />
-    <Content Include="ClientBin\NodeIcon\人力资源.png" />
-    <Content Include="ClientBin\NodeIcon\仓库.png" />
-    <Content Include="ClientBin\NodeIcon\会计合算.png" />
-    <Content Include="ClientBin\NodeIcon\供应商.png" />
-    <Content Include="ClientBin\NodeIcon\供应商1.png" />
-    <Content Include="ClientBin\NodeIcon\保安.png" />
-    <Content Include="ClientBin\NodeIcon\信息服务.png" />
-    <Content Include="ClientBin\NodeIcon\出纳.png" />
-    <Content Include="ClientBin\NodeIcon\制造.png" />
-    <Content Include="ClientBin\NodeIcon\前台.png" />
-    <Content Include="ClientBin\NodeIcon\包装.png" />
-    <Content Include="ClientBin\NodeIcon\印刷品.png" />
-    <Content Include="ClientBin\NodeIcon\发货.png" />
-    <Content Include="ClientBin\NodeIcon\多人处理.png" />
-    <Content Include="ClientBin\NodeIcon\多人审核.png" />
-    <Content Include="ClientBin\NodeIcon\子公司.png" />
-    <Content Include="ClientBin\NodeIcon\实施.png" />
-    <Content Include="ClientBin\NodeIcon\审核.png" />
-    <Content Include="ClientBin\NodeIcon\客户服务.png" />
-    <Content Include="ClientBin\NodeIcon\工程.png" />
-    <Content Include="ClientBin\NodeIcon\归档.png" />
-    <Content Include="ClientBin\NodeIcon\打印.png" />
-    <Content Include="ClientBin\NodeIcon\接货.png" />
-    <Content Include="ClientBin\NodeIcon\操作.png" />
-    <Content Include="ClientBin\NodeIcon\文档.png" />
-    <Content Include="ClientBin\NodeIcon\文档集.png" />
-    <Content Include="ClientBin\NodeIcon\法律部门.png" />
-    <Content Include="ClientBin\NodeIcon\演示文稿.png" />
-    <Content Include="ClientBin\NodeIcon\申请.png" />
-    <Content Include="ClientBin\NodeIcon\电子表格.png" />
-    <Content Include="ClientBin\NodeIcon\研发.png" />
-    <Content Include="ClientBin\NodeIcon\网页.png" />
-    <Content Include="ClientBin\NodeIcon\设计.png" />
-    <Content Include="ClientBin\NodeIcon\财务.png" />
-    <Content Include="ClientBin\NodeIcon\质保.png" />
-    <Content Include="ClientBin\NodeIcon\车队.png" />
-    <Content Include="ClientBin\NodeIcon\邮件服务.png" />
-    <Content Include="ClientBin\NodeIcon\采购.png" />
-    <Content Include="ClientBin\NodeIcon\销售.png" />
-    <Content Include="ClientBin\NodeIcon\顾客.png" />
     <Content Include="Content\chat\client.hub.js" />
     <Content Include="Content\chat\close.png" />
     <Content Include="Content\chat\lay\images\fileD.jpg" />

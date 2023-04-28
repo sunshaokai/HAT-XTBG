@@ -255,7 +255,7 @@ input.disabled{cursor:not-allowed;display:block;overflow:hidden;color:#666;backg
 .layoutPanel{width:100%; overflow:hidden; margin:0px; padding:0px;}
 .layoutResize{width: 1px; background: #fff url("../Images/vgrabber.gif") no-repeat center; border-left: 1px solid #bbb; border-right: 1px solid #bbb;}
 .hsplitbar{height: 1px; background: #fff url("../Images/hgrabber.gif") no-repeat center; border-top: 1px solid #bbb; border-bottom: 1px solid #bbb;}
-.UserCard{float:left;width:200px;height:75px;border:solid 1px #EBEBEB;overflow:hidden;margin:6px;padding:6px;box-shadow:0px 0px 8px rgba(0,0,0,0.2);-moz-border-radius:4px;/* Gecko browsers */ -webkit-border-radius:4px;/* Webkit browsers */ border-radius:4px;/* W3C syntax */ cursor:pointer;}
+.UserCard{float:left;width:200px;height:90px;border:solid 1px #EBEBEB;overflow:hidden;margin:6px;padding:6px;box-shadow:0px 0px 8px rgba(0,0,0,0.2);-moz-border-radius:4px;/* Gecko browsers */ -webkit-border-radius:4px;/* Webkit browsers */ border-radius:4px;/* W3C syntax */ cursor:pointer;}
 .UserCard:hover{background-color:#F5F5F6;}
 .UserCard .Cardhead{height:20px;border-bottom:solid 1px #EBEBEB;}
 .UserCard .Cardphoto{margin-top:5px;float:left;height:45px;width:40px;background:url(../Images/UserCard01.png);margin-right:10px;}

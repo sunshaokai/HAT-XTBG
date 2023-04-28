@@ -54,6 +54,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                         select new FormContentModel()
                         {
                             Id = r.Id,
+                            OrdNo = r.OrdNo,
                             Title = r.Title,
                             UserId = r.UserId,
                             FormId = r.FormId,

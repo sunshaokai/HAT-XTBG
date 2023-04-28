@@ -14,6 +14,31 @@
         if (!!GetQuery('KeyValue')) {
             AjaxJson("/FlowModule/Flow_Step/SetForm", { KeyValue: KeyValue }, function (data) {
                 SetWebControlsCheckBox(data);
+                switch (data.FlowRule) {
+                    case 5:
+                        $("#UserName").removeAttr("disabled");
+                        $("#UserName").val(data.ExecutionName);
+                        $("#DepartName").attr("disabled", "disabled");
+                        $("#PostName").attr("disabled", "disabled");
+                        break;
+                    case 4:
+                        $("#DepartName").removeAttr("disabled");
+                        $("#DepartName").val(data.ExecutionName);
+                        $("#UserName").attr("disabled", "disabled");
+                        $("#PostName").attr("disabled", "disabled");
+                        break;
+                    case 3:
+                        $("#PostName").removeAttr("disabled");
+                        $("#PostName").val(data.ExecutionName);
+                        $("#UserName").attr("disabled", "disabled");
+                        $("#DepartName").attr("disabled", "disabled");
+                        break;
+                    default:
+                        $("#DepartName").attr("disabled", "disabled");
+                        $("#UserName").attr("disabled", "disabled");
+                        $("#PostName").attr("disabled", "disabled");
+                        break;
+                }
             });
         }
     }
@@ -38,7 +63,7 @@
         var frame = null;
         var iframes = top.frames;
         for (var i = 0; i < iframes.length; i++) {
-            if (iframes[i].name == "tabs_iframe_"+FormId+"-2") {
+            if (iframes[i].name == "tabs_iframe_" + FormId + "-2") {
                 frame = iframes[i]; break;
             }
         }
@@ -60,10 +85,11 @@
     }
     //多选人员
     function selectMoreName(userid, username) {
-        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + username+ "&FrameName=Form";
+        var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + username + "&FrameName=Form";
         openDialog(url, "UserSelect", "选择人员", 700, 457, function (iframe) {
             var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
             iframe.AcceptClick(w_index);
+            $("#ExecutionName").val($("#UserName").val());
         });
     }
     //选择部门
@@ -72,6 +98,7 @@
         openDialog(url, "DepartmentSelectForm", "选择部门", 450, 500, function (iframe) {
             var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
             iframe.AcceptClick(w_index);
+            $("#ExecutionName").val($("#DepartName").val());
         });
     }
 
@@ -81,39 +108,28 @@
         openDialog(url, "PostSelectForm", "选择岗位", 450, 500, function (iframe) {
             var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
             iframe.AcceptClick(w_index);
+            $("#ExecutionName").val($("#PostName").val());
         });
     }
     function funKsChange() {
         var ks = $("#FlowRule").val();
         if (ks == "5") {
-            $("#t1").attr('style', 'display:block;');
-            $("#t1").attr('style', 'display:block;');
-            $("#t2").attr('style', 'display:none;');
-            $("#t2").attr('style', 'display:none;');
-            $("#t3").attr('style', 'display:none;');
-            $("#t3").attr('style', 'display:none;');
+            $("#UserName").removeAttr("disabled");
+            $("#DepartName").attr("disabled", "disabled");
+            $("#PostName").attr("disabled","disabled");
         } else if (ks == "4") {
-            $("#t2").attr('style', 'display:block;');
-            $("#t2").attr('style', 'display:block;');
-            $("#t1").attr('style', 'display:none;');
-            $("#t1").attr('style', 'display:none;');
-            $("#t3").attr('style', 'display:none;');
-            $("#t3").attr('style', 'display:none;');
+            $("#DepartName").removeAttr("disabled");
+            $("#UserName").attr("disabled", "disabled");
+            $("#PostName").attr("disabled", "disabled");
         } else if (ks == "3") {
-            $("#t3").attr('style', 'display:block;');
-            $("#t3").attr('style', 'display:block;');
-            $("#t1").attr('style', 'display:none;');
-            $("#t1").attr('style', 'display:none;');
-            $("#t2").attr('style', 'display:none;');
-            $("#t2").attr('style', 'display:none;');
+            $("#PostName").removeAttr("disabled");
+            $("#UserName").attr("disabled", "disabled");
+            $("#DepartName").attr("disabled", "disabled");
         }
         else {
-            $("#t1").attr('style', 'display:none;');
-            $("#t1").attr('style', 'display:none;');
-            $("#t2").attr('style', 'display:none;');
-            $("#t2").attr('style', 'display:none;');
-            $("#t3").attr('style', 'display:none;');
-            $("#t3").attr('style', 'display:none;');
+            $("#DepartName").attr("disabled", "disabled");
+            $("#UserName").attr("disabled", "disabled");
+            $("#PostName").attr("disabled", "disabled");
         }
     }
 </script>
@@ -143,30 +159,25 @@
             <td class='formValue' colspan="3">
                 <select id="FlowRule" class="txtselect" datacol="yes" err="流转规则" checkexpession="NotNull" onchange="funKsChange()"></select>
                 <input id="Execution" maxlength=4000 type="hidden" class="txt" />
+                <input id="ExecutionName" maxlength=4000 type="hidden" class="txt" />
             </td>
         </tr>
-        <tr id="t1" style="display: none;">
+        <tr id="t1">
             <th class='formTitle '>请选择人员：</th>
             <td class='formValue' colspan="3">
-                <div class="form-group">
-                    <input id="ExecutionName" name="ExecutionName" maxlength=23 type="text" class="form-control" onclick="selectMoreName('Execution', 'ExecutionName')" />
-                </div>
+                <input id="UserName" name="UserName" maxlength=23 type="text" disabled="disabled" class="txt" onclick="selectMoreName('Execution', 'UserName')" />
             </td>
         </tr>
-        <tr id="t2" style="display: none;">
+        <tr id="t2">
             <th class='formTitle '>请选择部门：</th>
             <td class='formValue' colspan="3">
-                <div class="form-group">
-                    <input id="DepartName" name="DepartName" maxlength=23 type="text" class="form-control" onclick="selectDepartment('Execution', 'DepartName')" />
-                </div>
+                <input id="DepartName" name="DepartName" maxlength=23 disabled="disabled" type="text" class="txt" onclick="selectDepartment('Execution', 'DepartName')" />
             </td>
         </tr>
-        <tr id="t3" style="display: none;">
+        <tr id="t3">
             <th class='formTitle '>请选择岗位：</th>
             <td class='formValue' colspan="3">
-                <div class="form-group">
-                    <input id="PostName" name="PostName" maxlength=23 type="text" class="form-control" onclick="selectPost('Execution', 'PostName')" />
-                </div>
+                <input id="PostName" name="PostName" maxlength=23 type="text" disabled="disabled" class="txt" onclick="selectPost('Execution', 'PostName')" />
             </td>
         </tr>
         <tr>
@@ -197,17 +208,17 @@
             </td>
         </tr>
         @*<tr>
-            <th class='formTitle '>下一步：</th>
-            <td class='formValue'>
-                <select id="NextStep" class="txt">
-                    <option value="">请选择</option>
-                    <option value="0">结束流程</option>
-                    @foreach (var r in (List<LeaRun.Entity.Flow_Step>)ViewBag.StepList)
-                    {
-                        <option value="@r.Id">@r.Name</option>
-                    }
-                </select>
-            </td>
-        </tr>*@
+                <th class='formTitle '>下一步：</th>
+                <td class='formValue'>
+                    <select id="NextStep" class="txt">
+                        <option value="">请选择</option>
+                        <option value="0">结束流程</option>
+                        @foreach (var r in (List<LeaRun.Entity.Flow_Step>)ViewBag.StepList)
+                        {
+                            <option value="@r.Id">@r.Name</option>
+                        }
+                    </select>
+                </td>
+            </tr>*@
     </table>
 </form>

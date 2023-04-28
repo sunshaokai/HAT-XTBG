@@ -149,20 +149,29 @@
         <div id="RuleHead" style="height: 30px; line-height: 30px;">
             <table class="form">
                 <tr>
-                    <th class="formTitle">单据名称：
+                    <th class="formTitle">
+                        单据名称：
                     </th>
                     <td class="formValue">
                         <input id="FullName" maxlength="50" type="text" class="txt" datacol="yes" err="单据名称" checkexpession="NotNull" />
                     </td>
-                    <th class="formTitle">编码代号：
+                    <th class="formTitle">
+                        编码代号：
                     </th>
                     <td class="formValue">
                         <input id="Code" maxlength="50" type="text" class="txt" datacol="yes" err="Excel文件名" checkexpession="NotNull" />
                     </td>
-                    <th class="formTitle">对应模块：
+                    <th class="formTitle">
+                        对应模块Id：
                     </th>
+                    <td>
+                        <input id="ModuleId" maxlength="50" type="text" class="txt" datacol="yes" err="对应模块Id" checkexpession="NotNull" />
+                    </td>
+                    <th class="formTitle">
+                        对应模块：
+                    </th>
+
                     <td class="formValue">
-                        <input id="ModuleId" type="hidden" />
                         <input id="ModuleName" maxlength="50" type="text" class="txt required" datacol="yes" err="对应模块" checkexpession="NotNull" />
                     </td>
                 </tr>

@@ -24,6 +24,16 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
 {
     public class DrafController : PublicController<Flow_Form>
     {
+        Base_CodeRuleBll base_coderulebll = new Base_CodeRuleBll();
+        /// <summary>
+        /// 获取自动单据编码
+        /// </summary>
+        /// <returns></returns>
+        private string BillCode(string id)
+        {
+            string UserId = ManageProvider.Provider.Current().UserId;
+            return base_coderulebll.GetBillCode(UserId, id);
+        }
         Flow_FormContentBll formContentBLL = new Flow_FormContentBll();
         Flow_FormContentStepCheckBll stepCheckBLL = new Flow_FormContentStepCheckBll();
         Flow_FormContentStepCheckStateBll stepCheckStateBLL = new Flow_FormContentStepCheckStateBll();
@@ -49,6 +59,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         //外部的表单
         public ActionResult CreateExternal(string id)
         {
+            ViewBag.BillNo = this.BillCode(id);
             Flow_Form formModel = DataFactory.Database().FindEntity<Flow_Form>(id);
             //属于外部的页面，直接用于外部
             ViewBag.Html = formModel.ExternalURL.Split(',')[0];
@@ -72,6 +83,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         [HttpPost]
         public JsonResult CreateExternal(FormContentModel model)
         {
+            IDatabase database = DataFactory.Database();
+            DbTransaction isOpenTrans = database.BeginTrans();
             //当前的Form模版
             Flow_Form formModel = DataFactory.Database().FindEntity<Flow_Form>(model.FormId);
             DesignJSON designJSONs = formModel.DesignJSON.FromJson<DesignJSON>();
@@ -158,6 +171,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                             }
                             #endregion
                         }
+                        base_coderulebll.OccupyBillCode(ManageProvider.Provider.Current().UserId, model.FormId, isOpenTrans);
+                        database.Commit();
                         return Json(new JsonMessage { Success = true, Code = "1", Message = "插入成功" });
                     }
                     catch
@@ -183,8 +198,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         //内部的表单
         public ActionResult Create(string id)
         {
+            ViewBag.BillNo = this.BillCode(id);
             Flow_Form formModel = repositoryfactory.Repository().FindEntity("Id", id);
-
             //是否已经设置布局
             if (!string.IsNullOrEmpty(formModel.HtmlForm))
             {
@@ -214,6 +229,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         [HttpPost]
         public JsonResult Create(Flow_FormContent model)
         {
+            IDatabase database = DataFactory.Database();
+            DbTransaction isOpenTrans = database.BeginTrans();
             //当前的Form模版
             Flow_Form formModel = repositoryfactory.Repository().FindEntity("Id", model.FormId);
            
@@ -318,6 +335,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                             }
                             #endregion
                         }
+                        base_coderulebll.OccupyBillCode(ManageProvider.Provider.Current().UserId, model.FormId, isOpenTrans);
+                        database.Commit();
                         return Json(new JsonMessage { Success = true, Code = "1", Message = "创建成功" });
                     }
                     catch (Exception)

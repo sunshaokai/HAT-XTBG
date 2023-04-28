@@ -50,6 +50,8 @@ namespace LeaRun.Entity
 
         [Display(Name = "审批人")]
         public string Execution { get; set; }
+        [Display(Name = "审批人名称")]
+        public string ExecutionName { get; set; }
 
         [Display(Name = "强制完成")]
         public bool CompulsoryOver { get; set; }

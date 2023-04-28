@@ -68,7 +68,9 @@
         });
     });
 </script>
-
+<div class="mvctool ">
+    流程编号：@ViewBag.BillNo
+</div>
 <div id="setFormLayout" class="easyui-panel">
     @if (html.Contains("External"))
     {
@@ -88,6 +90,7 @@
     <input id="CreateTime" type="hidden" name="CreateTime" value="2000-1-1" />
     <input id="TimeOut" type="hidden" name="TimeOut" value="2111-1-1" />
     <input id="Title" type="hidden" name="Title" value="User Post" />
+    <input id="OrdNo" type="hidden" name="OrdNo" value="@ViewBag.BillNo" />
 
     <table class="formtable">
         <tr>
@@ -128,7 +131,7 @@
                             arrayObj[1] = $("#" + val).val();
                             return arrayObj;
                         }
-                      
+
                     </script>
                 </td>
             </tr>

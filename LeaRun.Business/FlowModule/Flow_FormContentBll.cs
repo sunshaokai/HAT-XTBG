@@ -35,6 +35,7 @@ namespace LeaRun.Business
                 int IsOk = 0;
                 Flow_FormContent entity = new Flow_FormContent();
                 entity.Id = model.Id;
+                entity.OrdNo = model.OrdNo;
                 entity.Title = model.Title;
                 entity.UserId = model.UserId;
                 entity.FormId = model.FormId;

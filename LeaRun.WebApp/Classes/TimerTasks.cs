@@ -26227,5 +26227,138 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                 DataFactory.Database().Insert(glysListInsert);
             }
         }
+
+        /// <summary>
+        /// 发送工装领用情况统计报表
+        /// </summary>
+        /// <param name="id"></param>
+        public void SendGZData(string id)
+        {
+            Dictionary<int[], string> stringDic = new Dictionary<int[], string>();
+            DataTable dt = DataFactory.Database().FindTableBySql(@"select code,username,departmentname, companyname, wlax=cast((wla-ylwla) as int),wlbx=cast((wlb-ylwlb) as int),wlcx=cast((wlc-ylwlc) as int),wldx=cast((wld-ylwld) as int),wlex=cast((wle-ylwle) as int),CreateDate
+from (
+select a.*,b.code as code,b.departmentname,  companyname=(select top 1 FullName from Base_Company where CompanyId=b.companyid),
+ylwla=(select isnull(sum(m.number),0) sl from OA_LYWZ k 
+left join oa_lywzson m on k.id=m.mainid
+where k.applicationId = b.userid and m.itemid='24f0b769-34dd-4d37-9ebd-59308a542313' and m.CreateDate<=dateadd(yyyy,2,a.createdate)
+), 
+ylwlb=(select isnull(sum(m.number),0) sl from OA_LYWZ k 
+left join oa_lywzson m on k.id=m.mainid
+where k.applicationId = b.userid and m.itemid='50d28c97-6b39-4c67-9a39-7197652c07ef' and m.CreateDate<=dateadd(yyyy,2,a.createdate)
+),
+ylwlc=(select isnull(sum(m.number),0) sl from OA_LYWZ k 
+left join oa_lywzson m on k.id=m.mainid
+where k.applicationId = b.userid and m.itemid='2e22d6b2-c423-41a7-8775-4d3650f541de' and m.CreateDate<=dateadd(yyyy,2,a.createdate)
+),
+ylwld=(select isnull(sum(m.number),0) sl from OA_LYWZ k 
+left join oa_lywzson m on k.id=m.mainid
+where k.applicationId = b.userid and m.itemid='49fe05af-4c14-4939-a644-266396c7203c' and m.CreateDate<=dateadd(yyyy,2,a.createdate)
+),
+ylwle=(select isnull(sum(m.number),0) sl from OA_LYWZ k 
+left join oa_lywzson m on k.id=m.mainid
+where k.applicationId = b.userid and m.itemid='5ee0e00f-db4f-40c9-98d6-f6770aa583b5' and m.CreateDate<=dateadd(yyyy,2,a.createdate)
+)
+from QG_GZGL a 
+left join Base_User b on a.userid=b.userid) p where wla>ylwla or wlb>ylwlb or wlc>ylwlc or wld>ylwld or wle>ylwle ");
+            stringDic.Add(new int[] { 0, 0 }, DateTime.Now.ToString("yyyy年MM月份 工装统计报表"));
+            for (int i = 0; i < dt.Rows.Count; i++)
+            {
+                stringDic.Add(new int[] { i+2, 0 }, dt.Rows[i]["code"].ToString());
+                stringDic.Add(new int[] { i+2, 1 }, dt.Rows[i]["username"].ToString());
+                stringDic.Add(new int[] { i+2, 2 }, dt.Rows[i]["departmentname"].ToString());
+                stringDic.Add(new int[] { i+2, 3 }, dt.Rows[i]["companyname"].ToString());
+                int wlax = Convert.ToInt32(dt.Rows[i]["wlax"].ToString());
+                int wlbx = Convert.ToInt32(dt.Rows[i]["wlbx"].ToString());
+                int wlcx = Convert.ToInt32(dt.Rows[i]["wlcx"].ToString());
+                int wldx = Convert.ToInt32(dt.Rows[i]["wldx"].ToString());
+                int wlex = Convert.ToInt32(dt.Rows[i]["wlex"].ToString());
+                #region 差
+                if (wlax > 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 4 }, "差" + wlax.ToString() + "件");
+                }
+                if (wlbx > 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 5 }, "差" + wlbx.ToString() + "件");
+                }
+                if (wlcx > 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 6 }, "差" + wlcx.ToString() + "件");
+                }
+                if (wldx > 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 7 }, "差" + wldx.ToString() + "件");
+                }
+                if (wlex > 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 8 }, "差" + wlex.ToString() + "件");
+                }
+                #endregion
+                #region 等
+                if (wlax == 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 4 }, "已领完");
+                }
+                if (wlbx == 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 5 }, "已领完");
+                }
+                if (wlcx == 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 6 }, "已领完");
+                }
+                if (wldx == 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 7 }, "已领完");
+                }
+                if (wlex == 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 8 }, "已领完");
+                }
+                #endregion
+                #region 小
+                if (wlax < 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 4 }, "多领" + Math.Abs(wlax).ToString() + "件");
+                }
+                if (wlbx < 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 5 }, "多领" + Math.Abs(wlbx).ToString() + "件");
+                }
+                if (wlcx < 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 6 }, "多领" + Math.Abs(wlcx).ToString() + "件");
+                }
+                if (wldx < 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 7 }, "多领" + Math.Abs(wldx).ToString() + "件");
+                }
+                if (wlex < 0)
+                {
+                    stringDic.Add(new int[] { i + 2, 8 }, "多领" + Math.Abs(wlex).ToString() + "件");
+                }
+                #endregion
+                DateTime createDate = Convert.ToDateTime(dt.Rows[i]["CreateDate"].ToString());
+                TimeSpan ts = DateTime.Now - createDate;
+                if (ts.TotalDays / 365 < 2)
+                {
+                    stringDic.Add(new int[] { i + 2, 9 }, createDate.ToShortDateString()+"【未满2年，无需更换】");
+                }
+                else
+                {
+                    stringDic.Add(new int[] { i + 2, 9 }, createDate.ToShortDateString() + "【已超2年，可更换】");
+                }
+            }
+           
+            string SfileNewPath = ""; //文件拷贝的目标路径
+            string Sname = "工装申领统计表" + DateTime.Now.ToString("yyyy年MM月") + ".xls";
+            SfileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\QG\" + Sname;
+            FileInfo Sfi = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\QG\工装统计模板.xls");
+            Sfi.CopyTo(SfileNewPath, true);
+            DeriveExcel.DataToExcelAutoSheet(SfileNewPath, "sheet1", stringDic, null);
+            IList<attachment> attachments = new List<attachment>();
+            attachments.Add(new attachment { file_name = Sname, content = SfileNewPath });
+            SendEmailQWByTaskID(id, "每月工装申领统计表数据推送", attachments);
+        }
     }
 }

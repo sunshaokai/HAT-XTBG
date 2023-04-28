@@ -33,6 +33,12 @@ namespace LeaRun.Entity
         [DisplayName("Id")]
         public string Id { get; set; }
         /// <summary>
+        /// OrdName
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("OrdName")]
+        public string OrdName { get; set; }
+        /// <summary>
         /// Name
         /// </summary>
         /// <returns></returns>

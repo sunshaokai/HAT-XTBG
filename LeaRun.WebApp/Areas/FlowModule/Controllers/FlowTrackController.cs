@@ -51,6 +51,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                         {
 
                             Id = r.Id,
+                            OrdNo = r.OrdNo,
                             Title = r.Title,
                             UserId = r.UserId,
                             UserName = DataFactory.Database().FindEntity<Base_User>("UserId", r.UserId).RealName,

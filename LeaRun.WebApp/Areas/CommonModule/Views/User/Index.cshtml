@@ -371,7 +371,9 @@
     /*视图begin=========================================================================*/
     //切换到列表/视图
     function SwitchListAndView() {
-        $('#grid_View').height($(window).height() - 78)
+        $('#grid_List').show();
+        $('#grid_View').hide();
+        $('#grid_View').height($(window).height() - 138)
         $('.switch-btns li').click(function () {
             $('.switch-btns li').removeClass('selected');
             $(this).addClass('selected');
@@ -437,24 +439,31 @@
         </div>
     </div>
     <div class="portlet light" style="position:absolute;top:0;left:310px;bottom:0;right:0;margin-bottom:0!important;">
-        @*<div class="portlet-title">
-                <div class="caption caption-md">
-                    <i class="icon-bar-chart theme-font hide"></i>
-                    用户列表<span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
-                    <span class="caption-helper hide"></span>
-                </div>
-            </div>*@
-        <div class="portlet-body">
+        <div class="portlet-title">
             <div class="row">
-                <div class="col-xs-8">
+                <div class="col-xs-10">
                     <div class="btn-toolbar">
                         @Html.Partial("_NewPartialButton")
                     </div>
                 </div>
                 <div class="col-xs-2">
+                    <ul class="switch-btns" style="float: right;">
+                        <li id="li-switch-list" class="selected" style="border: 1px solid #ccc;" title="切换到列表视图">
+                            <div class="icon icon-btn-switch-list-select"></div>
+                        </li>
+                        <li id="li-switch-view" style="border: 1px solid #ccc; border-left: none;" title="切换到大图视图">
+                            <div class="icon icon-btn-switch-view"></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="portlet-body">
+            <div class="row">
+                <div class="col-xs-4">
                     <select id="State" class="form-control"></select>
                 </div>
-                <div class="col-xs-2">
+                <div class="col-xs-8">
                     <div class="input-group">
                         <input id="keywords" type="text" class="form-control" placeholder="关键字">
                         <span class="input-group-btn">
@@ -465,9 +474,11 @@
                     </div>
                 </div>
             </div>
-            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:64px;">
+            <div id="grid_List" style="position:absolute;top:0;left:20px;bottom:0;right:20px;margin-top:124px;">
                 <table id="gridTable"></table>
                 <div id="gridPager"></div>
+            </div>
+            <div id="grid_View" class="ScrollBar">
             </div>
         </div>
     </div>
