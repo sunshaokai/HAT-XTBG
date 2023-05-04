@@ -661,6 +661,7 @@
     <Compile Include="Areas\OA\Controllers\WX_UserInfoController.cs" />
     <Compile Include="Areas\OA\Controllers\ZTUI_AttrMainController.cs" />
     <Compile Include="Areas\OA\Models\CommonModelTemp.cs" />
+    <Compile Include="Areas\OA\Models\QG_GZGLModel.cs" />
     <Compile Include="Areas\OA\OAAreaRegistration.cs" />
     <Compile Include="Areas\OWN\Controllers\OWNController.cs" />
     <Compile Include="Areas\OWN\OWNAreaRegistration.cs" />
@@ -9778,6 +9779,8 @@
     <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Forms\475bda65-9c5f-5fcc-a008-9d65d0c1a533.cshtml" />
     <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Forms\59137107-1594-1f6c-9d7d-ca7e912acec8.cshtml" />
     <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Index.cshtml" />
+    <Content Include="Areas\OA\Views\QG_GZGL\IndexLY.cshtml" />
+    <Content Include="Areas\OA\Views\QG_GZGL\IndexHistory.cshtml" />
     <None Include="Content\Scripts\adn\jquery-1.9.0.intellisense.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.min.js" />

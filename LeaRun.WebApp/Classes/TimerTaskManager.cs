@@ -417,7 +417,7 @@ namespace LeaRun.WebApp
                     //tt.SendMenuData(((S_TimerTask)sTimerTask).id);
                     //tt.SaveDBInfoToSQLServer(((S_TimerTask)sTimerTask).id);
                     //tt.SendDltjReport(((S_TimerTask)sTimerTask).id);
-                    tt.SendGZData(((S_TimerTask)sTimerTask).id);//工装申领统计报表
+                    //tt.SendGZData(((S_TimerTask)sTimerTask).id);//工装申领统计报表
                     #endregion
                 }
 

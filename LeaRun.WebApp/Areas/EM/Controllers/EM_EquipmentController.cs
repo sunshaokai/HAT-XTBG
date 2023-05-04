@@ -305,7 +305,7 @@ namespace LeaRun.WebApp.Areas.EM.Controllers
         }
         public decimal GetGlysAvgByRQ(int year, int month)
         {
-            string sql = string.Format(@"select sum(glys)/count(glys) as avgglys from devGlys  where sbbh='{0}'  and year(rq)={1} and month(rq)={2}", "db151", year, month);
+            string sql = string.Format(@"select isnull(sum(glys)/count(glys),0) as avgglys from devGlys  where sbbh='{0}'  and year(rq)={1} and month(rq)={2}", "db151", year, month);
             DataTable ListData = DataFactory.Database().FindTableBySql(sql);
             if (DataHelper.IsExistRows(ListData))
             {

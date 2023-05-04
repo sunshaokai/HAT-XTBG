@@ -25888,19 +25888,29 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                 {
                     for (int i = 0; i < entity.data.dataList.Count; i++)
                     {
-                        //if (entity.data.dataList[i].lastname == "张学涛")
+                        //if (entity.data.dataList[i].lastname == "张欣雨")
                         //{
                         //    k = i;
                         //}
                         k = i;
+                        string Code = "";
+                        if (entity.data.dataList[i].loginid != "")
+                        {
+                            Code = entity.data.dataList[i].loginid;
+                        }
                         if (entity.data.dataList[i].workcode != "")
+                        {
+                            Code = entity.data.dataList[i].workcode;
+                        }
+
+                        if (Code != "")
                         {
                             Base_User base_user = new Base_User();
                             base_user.InnerUser = 1;
                             base_user.RealName = entity.data.dataList[i].lastname;
                             base_user.EName = entity.data.dataList[i].lastname;
                             base_user.DepartmentId = entity.data.dataList[i].departmentid;
-                            base_user.Code = entity.data.dataList[i].workcode;
+                            base_user.Code = Code;
                             base_user.UserId = entity.data.dataList[i].id;
                             base_user.jrCompanyName = entity.data.dataList[i].subcompanyname;
                             if (entity.data.dataList[i].startdate != "")
@@ -25912,13 +25922,13 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                                 base_user.IsFixedDate = 0;
                                 base_user.ContractEndDate = Convert.ToDateTime(entity.data.dataList[i].enddate);
                             }
-                            else if(entity.data.dataList[i].enddate == "无固定")
+                            else if (entity.data.dataList[i].enddate == "无固定")
                             {
                                 base_user.IsFixedDate = 1;
                             }
                             base_user.NativePlace = entity.data.dataList[i].nativeplace;
                             base_user.IdentityCardNumber = entity.data.dataList[i].certificatenum;
-                            base_user.Account = entity.data.dataList[i].workcode;
+                            base_user.Account = Code;
                             base_user.Degree = entity.data.dataList[i].degree;
                             base_user.Mobile = entity.data.dataList[i].mobile;
                             base_user.RegisteredResidence = entity.data.dataList[i].regresidentplace;
@@ -25970,7 +25980,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                             base_user.Remark = entity.data.dataList[i].jobtitleremark;
                             base_user.SortCode = i;
                             Base_User base_userModify = DataFactory.Database().FindEntity<Base_User>("UserId", entity.data.dataList[i].id);
-                            Base_User base_userModify2 = DataFactory.Database().FindEntity<Base_User>("Account", entity.data.dataList[i].workcode);
+                            Base_User base_userModify2 = DataFactory.Database().FindEntity<Base_User>("Account", Code);
                             if (base_userModify.UserId != "" && base_userModify.UserId != null)
                             {
                                 int count = DataFactory.Database().Update(base_user);
@@ -26259,7 +26269,16 @@ left join oa_lywzson m on k.id=m.mainid
 where k.applicationId = b.userid and m.itemid='5ee0e00f-db4f-40c9-98d6-f6770aa583b5' and m.CreateDate<=dateadd(yyyy,2,a.createdate)
 )
 from QG_GZGL a 
-left join Base_User b on a.userid=b.userid) p where wla>ylwla or wlb>ylwlb or wlc>ylwlc or wld>ylwld or wle>ylwle ");
+left join Base_User b on a.userid=b.userid where a.CreateDate >='2023-04-23'
+union all
+select a.*,b.code as code,b.departmentname,  companyname=(select top 1 FullName from Base_Company where CompanyId=b.companyid),
+ylwla=wla, 
+ylwlb=wlb,
+ylwlc=wlc,
+ylwld=wld,
+ylwle=wle
+from QG_GZGL a 
+left join Base_User b on a.userid=b.userid where a.CreateDate <'2023-04-23') p where wla>ylwla or wlb>ylwlb or wlc>ylwlc or wld>ylwld or wle>ylwle ");
             stringDic.Add(new int[] { 0, 0 }, DateTime.Now.ToString("yyyy年MM月份 工装统计报表"));
             for (int i = 0; i < dt.Rows.Count; i++)
             {

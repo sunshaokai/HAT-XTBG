@@ -43,6 +43,12 @@ namespace LeaRun.Entity
         [DisplayName("username")]
         public string username { get; set; }
         /// <summary>
+        /// remark
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("remark")]
+        public string remark { get; set; }
+        /// <summary>
         /// wla
         /// </summary>
         /// <returns></returns>
