@@ -9,6 +9,9 @@ using LeaRun.Repository;
 using HAWebMvc.Util;
 using System.Data;
 using LeaRun.Utilities;
+using System.Web.UI.WebControls;
+using System.Security.Cryptography;
+using System.Web.Mvc;
 
 namespace LeaRun.Entity
 {
@@ -254,6 +257,78 @@ namespace LeaRun.Entity
 
             ICropMessage cm = new CropMessage();
             CommonResult result = cm.SendMessage(ctx);
+        }
+        public static void SendTextXTXZS(string content, string to, string userid, string username)
+        {
+            List<Select_listItem> list = new List<Select_listItem>();
+            Select_listItem sl = new Select_listItem();
+            sl.question_key = "selectItem1";
+            sl.title = "公司为您准备了一份面条请选择在哪个食堂享用:";
+            sl.selected_id = "selection_id1";
+            sl.option_list = new List<Option_listItem>();
+            Option_listItem oli1 = new Option_listItem();
+            oli1.id = "1-"+ userid;
+            oli1.text = "行政食堂中餐";
+            Option_listItem oli2 = new Option_listItem();
+            oli2.id = "2-" + userid;
+            oli2.text = "行政食堂晚餐";
+            Option_listItem oli3 = new Option_listItem();
+            oli3.id = "3-" + userid;
+            oli3.text = "综合食堂中餐";
+            Option_listItem oli4 = new Option_listItem();
+            oli4.id = "4-" + userid;
+            oli4.text = "综合食堂晚餐";
+            Option_listItem oli5 = new Option_listItem();
+            oli5.id = "5-" + userid;
+            oli5.text = "河西食堂中餐";
+            Option_listItem oli6 = new Option_listItem();
+            oli6.id = "6-" + userid;
+            oli6.text = "河西食堂晚餐";
+            sl.option_list.Add(oli1);
+            sl.option_list.Add(oli2);
+            sl.option_list.Add(oli3);
+            sl.option_list.Add(oli4);
+            sl.option_list.Add(oli5);
+            sl.option_list.Add(oli6);
+            list.Add(sl);
+            RandomHelper rh = new RandomHelper();
+            //发送文字消息
+            CorpTemplateCardMessage ctx = new CorpTemplateCardMessage
+            {
+                agentid = "1000038",
+                touser = to,
+                toparty = "",
+                totag = "",
+                template_card = new Template_card {
+                    card_type = "multiple_interaction",
+                    source = new Source { icon_url = "", desc = "生日祝福" },
+                    main_title = new Main_title { title = "尊敬的"+ username + "先生/女生您好", desc = content },
+                    task_id = rh.GetRandomInt(0, 100000).ToString(),
+                    select_list = list,
+                    submit_button = new Submit_button { text="提交", key="key"}
+                },
+                enable_id_trans = 0,
+                enable_duplicate_check = 0,
+                duplicate_check_interval = 1800
+            };
+            ICropMessage cm = new CropMessage();
+            CommonResult result = cm.SendMessageXTXZS(ctx);
+        }
+
+        public static void SendTextXTXZS(string content, string to)
+        {
+            //发送文字消息
+            CorpTextMessage ctx = new CorpTextMessage
+            {
+                touser = to,
+                toparty = "",
+                totag = "",
+                text = new Text { content = content },
+                safe = 0
+            };
+            ICropMessage cm = new CropMessage();
+            CommonResult result = cm.SendMessage(ctx);
+
         }
         #endregion
         //写入日志

@@ -34,7 +34,7 @@ namespace Common.Wechat.Model
         /// <summary>
         /// 企业应用的id，整型。可在应用的设置页面查看
         /// </summary>
-        public readonly string agentid = WechatCommonPara.AgentId;
+        public string agentid = WechatCommonPara.AgentId;
 
         /// <summary>
         /// 表示是否是保密消息，0表示否，1表示是，默认0

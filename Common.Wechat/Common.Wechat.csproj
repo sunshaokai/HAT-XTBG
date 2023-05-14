@@ -52,6 +52,7 @@
     <Compile Include="Model\CommonResult.cs" />
     <Compile Include="Model\CorpDkBase.cs" />
     <Compile Include="Model\CorpSendResult.cs" />
+    <Compile Include="Model\CorpTemplateCardMessage.cs" />
     <Compile Include="Model\CropTokenResult.cs" />
     <Compile Include="Model\Department.cs" />
     <Compile Include="Model\DepartmentList.cs" />

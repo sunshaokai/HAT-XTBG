@@ -18,6 +18,7 @@ namespace Common.Wechat.Service
         /// <param name="sendData"></param>
         /// <returns></returns>
         CommonResult SendMessage(CorpMessageBase sendData);
-       
+        CommonResult SendMessageXTXZS(CorpMessageBase sendData);
+
     }
 }

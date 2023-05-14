@@ -15,10 +15,18 @@
         height: jqGridHp(),
         autowidth: true,
         colModel: [
-                { label: 'id', name: 'id', index: 'id', width: 0, align: 'left',sortable: true ,hidden:true },
-            { label: '员工工号', name: 'code', index: 'code', width: 80, align: 'left',sortable: true  },
-            { label: '员工姓名', name: 'username', index: 'username', width: 80, align: 'left', sortable: true },
-            { label: '备注', name: 'remark', index: 'remark', width: 50, align: 'left', sortable: true },
+            { label: 'id', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true, frozen: true },
+            { label: '员工工号', name: 'code', index: 'code', width: 80, align: 'left', sortable: true, frozen: true },
+            { label: '员工姓名', name: 'username', index: 'username', width: 80, align: 'left', sortable: true, frozen: true },
+            {
+                label: '状态', name: 'state', index: 'state', width: 50, align: 'left', sortable: true, frozen: true, formatter: function (cellvalue, options, rowObject) {
+                    if (cellvalue == "离职") {
+                        return "<span style='color:red'>" + cellvalue +"</span>";
+                    } else {
+                        return "<span style='color:blue'>" + cellvalue +"</span>";
+                    }
+                } },
+            { label: '备注', name: 'remark', index: 'remark', width: 0, align: 'left', sortable: true, frozen: true },
             { label: '公司', name: 'companyname', index: 'companyname', width: 0, align: 'left', sortable: true },
             { label: '部门', name: 'departmentname', index: 'departmentname', width: 0, align: 'left', sortable: true },
                 {
@@ -76,23 +84,48 @@
                 }
 },
                 {
-                    label: '申请日期', name: 'createdate', index: 'createdate', width: 200, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    label: '申请日期', name: 'createdate', index: 'createdate', width: 90, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        //var sDate = formatDate((new Date), 'yyyy-MM-dd');
+                        //var eDate = formatDate(cellvalue, 'yyyy-MM-dd');
+                        //var sArr = sDate.split("-");
+                        //var eArr = eDate.split("-");
+                        //var sRDate = new Date(sArr[0], sArr[1], sArr[2]);
+                        //var eRDate = new Date(eArr[0], eArr[1], eArr[2]);
+                        //var result = (sRDate - eRDate) / (365 * 24 * 60 * 60 * 1000);
+                        //if (result >= 2) {
+                        //    return formatDate(cellvalue, 'yyyy-MM-dd')+"<span style='color:red'>【已超2年，可更换】</span>";
+                        //} else {
+                        //    return formatDate(cellvalue, 'yyyy-MM-dd') + "<span style='color:blue'>【未满2年，无需更换】</span>";
+                        //}
+                        return formatDate(cellvalue, 'yyyy-MM-dd')
+                    }
+            },
+            {
+                label: '工装状态', name: 'contractstartdate', index: 'contractstartdate', width: 200, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    var rz = "";
+                   
+                    if (rowObject.zjycslrq == "" || rowObject.zjycslrq == null) {
+                        rz += "<span style='color:red'>【未做】</span>";
+                    } else {
                         var sDate = formatDate((new Date), 'yyyy-MM-dd');
-                        var eDate = formatDate(cellvalue, 'yyyy-MM-dd');
+                        var eDate = formatDate(rowObject.zjycslrq, 'yyyy-MM-dd');
                         var sArr = sDate.split("-");
                         var eArr = eDate.split("-");
                         var sRDate = new Date(sArr[0], sArr[1], sArr[2]);
                         var eRDate = new Date(eArr[0], eArr[1], eArr[2]);
                         var result = (sRDate - eRDate) / (365 * 24 * 60 * 60 * 1000);
                         if (result >= 2) {
-                            return formatDate(cellvalue, 'yyyy-MM-dd')+"<span style='color:red'>【已超2年，可更换】</span>";
+                            rz += "<span style='color:red'>【已做,已超2年,可更换】</span>";
                         } else {
-                            return formatDate(cellvalue, 'yyyy-MM-dd') + "<span style='color:blue'>【未满2年，无需更换】</span>";
+                            rz += "<span style='color:blue'>【已做,未满2年,无需更换】</span>";
                         }
                     }
+                    
+                    return rz;
+                }
             },
             {
-                label: '最后操作时间', name: 'zhczsj', index: 'zhczsj', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                label: '最后操作时间', name: 'zhczsj', index: 'zhczsj', width: 90, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
                     if (cellvalue == "1900-01-01T00:00:00") {
                         return '';
                     }
@@ -108,9 +141,10 @@
             sortname: 'companyname desc, createdate',
         sortorder: 'desc',
         rownumbers: true,
-        shrinkToFit: true,
+            shrinkToFit: false,
         gridview: true,
-    });
+        });
+        $("#gridTable").jqGrid('setFrozenColumns');
 }
     //新增
     function btn_add() {

@@ -1,5 +1,6 @@
 ﻿using LeaRun.Entity;
 using LeaRun.Entiy;
+using LeaRun.Repository;
 using LeaRun.Utilities;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,7 @@ using System.Net.Http;
 using System.Text;
 using System.Web;
 using System.Web.Http;
+using System.Xml;
 
 namespace LeaRun.WebApp.Areas.OAAPI.Controllers
 {
@@ -29,7 +31,6 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
             string timestamp =HttpContext.Current.Request["timestamp"];
             string nonce = HttpContext.Current.Request["nonce"];
             string echostr = HttpContext.Current.Request["echostr"];
-
             //messageHelp.SendText();
             //messageHelp.SendNews();
             //WeiXinHelper.GetUserMessageList();
@@ -37,7 +38,6 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
             if (HttpContext.Current.Request.HttpMethod == "GET")
             {
                 //get method - 仅在微信后台填写URL验证时触发
-
                 WXBizMsgCrypt wxcpt = new WXBizMsgCrypt(Token, EncodingAESKey, CorpId);
                 int ret = 0;
                 string sEchoStr = "";
@@ -64,7 +64,35 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
                     {
                         postString = sMsg;
                     }
-
+                    XmlDocument doc = new XmlDocument();
+                    doc.LoadXml(sMsg);
+                    XmlNode root = doc.FirstChild;
+                    /*
+                    <xml>
+<ToUserName><![CDATA[ww30187eb9dcaca962]]></ToUserName>
+<FromUserName><![CDATA[20018416]]></FromUserName>
+<MsgType><![CDATA[event]]></MsgType>
+<Event><![CDATA[template_card_event]]></Event>
+<CreateTime>1684029409</CreateTime>
+<AgentID>1000038</AgentID>
+<EventKey><![CDATA[key]]></EventKey>
+<TaskId><![CDATA[102]]></TaskId>
+<CardType><![CDATA[vote_interaction]]></CardType>
+<SelectedItems>
+<SelectedItem>
+<QuestionKey><![CDATA[question_key1]]></QuestionKey>
+	<OptionIds>
+		<OptionId><![CDATA[option_id1]]></OptionId>
+		<OptionId><![CDATA[option_id2]]></OptionId>
+	</OptionIds>
+	</SelectedItem>
+</SelectedItems>
+<ResponseCode><![CDATA[L2tKNqDtHvrMgLn1245Ng6CBBMTntR8KWbAd8rTG9as]]></ResponseCode>
+</xml> 
+                     */
+                    XmlNode Content = doc.SelectSingleNode("/xml/SelectedItems/SelectedItem/OptionIds/OptionId");
+                    //messageHelp.SendTextXTXZS("值是：4" + postString+"</br>" + Content.InnerText, "20018416");
+                    UpdateBirthDayInfo(Content.InnerText);
                     Handle(postString, wxcpt, timestamp, nonce);
                 }
             }
@@ -123,5 +151,44 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
             }
         }
 
+        public void UpdateBirthDayInfo(string KeyValue)
+        {
+            string st = "行政食堂";
+            string wcxz = "中餐";
+            switch (Convert.ToInt32(KeyValue.Split('-')[0]))
+            {
+                case 1:
+                    st = "行政食堂";
+                    wcxz = "中餐";
+                    break;
+                case 2:
+                    st = "行政食堂";
+                    wcxz = "晚餐";
+                    break;
+                case 3:
+                    st = "综合食堂";
+                    wcxz = "中餐";
+                    break;
+                case 4:
+                    st = "综合食堂";
+                    wcxz = "晚餐";
+                    break;
+                case 5:
+                    st = "河西食堂";
+                    wcxz = "中餐";
+                    break;
+                case 6:
+                    st = "河西食堂";
+                    wcxz = "晚餐";
+                    break;
+                default:
+                    break;
+            }
+            string updateSql = string.Format("update Base_User_BirthDayInfo set st='{0}', wcxz='{1}' where userid='{2}' and nf=year(getdate())", st, wcxz, KeyValue.Split('-')[1]);
+
+            DataFactory.Database().ExecuteBySql(new System.Text.StringBuilder(updateSql));
+            Base_User entity = DataFactory.Database().FindEntity<Base_User>(KeyValue.Split('-')[1]);
+            messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您已成功预定【" + DateTime.Now.Year + "年" + entity.IdentityCardNumber.Substring(10, 2) + "月" + entity.IdentityCardNumber.Substring(12, 2) + "日" + st + "-" + wcxz + "】,您在该食堂就餐的时候出示您的此信息即可享用！", "20018416");
+        }
     }
 }

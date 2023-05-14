@@ -25888,10 +25888,10 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                 {
                     for (int i = 0; i < entity.data.dataList.Count; i++)
                     {
-                        //if (entity.data.dataList[i].lastname == "张欣雨")
-                        //{
-                        //    k = i;
-                        //}
+                        if (entity.data.dataList[i].lastname == "孙少凯")
+                        {
+                            k = i;
+                        }
                         k = i;
                         string Code = "";
                         if (entity.data.dataList[i].loginid != "")
@@ -25913,8 +25913,10 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                             base_user.Code = Code;
                             base_user.UserId = entity.data.dataList[i].id;
                             base_user.jrCompanyName = entity.data.dataList[i].subcompanyname;
+                            
                             if (entity.data.dataList[i].startdate != "")
                             {
+                                //合同开始日期即入职日期
                                 base_user.ContractStartDate = Convert.ToDateTime(entity.data.dataList[i].startdate);
                             }
                             if (entity.data.dataList[i].enddate != "" && entity.data.dataList[i].enddate != "无固定")
@@ -26378,6 +26380,52 @@ left join Base_User b on a.userid=b.userid where a.CreateDate <'2023-04-23') p w
             IList<attachment> attachments = new List<attachment>();
             attachments.Add(new attachment { file_name = Sname, content = SfileNewPath });
             SendEmailQWByTaskID(id, "每月工装申领统计表数据推送", attachments);
+        }
+
+        /// <summary>
+        /// 发送生日祝福
+        /// </summary>
+        /// <param name="id"></param>
+        public async void SendBirthDayInfo(string id)
+        {
+            DataTable dt = DataFactory.Database().FindTableBySql("select * from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(getdate()) and day(t.sr)=day(getdate())   and CompanyId ='Company17'");
+
+            DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Base_User_BirthDayInfo select *,year(getdate()) as nf,'' as wcxz,'' as st from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(getdate()) and day(t.sr)=day(getdate())   and CompanyId ='Company17'and userid not in (select userid from Base_User_BirthDayInfo where nf=year(getdate()) and userid=t.userid)"));
+            string[] strSrzf = new string[10];
+            strSrzf[0] = "一份祝福，一份真诚，在你这个特别的日子里，公司全体同仁给您送上生日最最真挚的祝福，祝您生日快乐家庭幸福！";
+            strSrzf[1] = "在今天这个特别的日子里我要送上一句古老又时尚的祝福：生日快乐，天天快乐，每天都很炫，每日都很酷，你最有才！";
+            strSrzf[2] = "夏去秋来，在这个金秋送爽的季节，公司全体同仁给您送上生日最真挚的祝福，祝您生日快乐，愿我们在今后的工作中和谐、同心、共创美好明天！";
+            strSrzf[3] = "在你生日这一天，没能陪在你身边，不能给你我的温暖，只能留下我的祝愿，愿你快乐每一天!生日快乐，美梦成真!";
+            strSrzf[4] = "荧荧的背景灯照耀你的脸颊，虽然微弱，却可以延伸很远，看完这张卡片，许个心愿，让满天的星都为你祝福！最后所有同事敬上我们最真挚的祝福：祝你生日快乐！";
+            strSrzf[5] = "愿公司温暖你们每一个人，带给你们家的感觉、生日快乐！";
+            strSrzf[6] = "俗话说：百善孝为先;可俗话又说：忠孝难两全。乌鸦尚知反哺之恩，更何况人呢。多陪陪父母，多关心关心父母，多跟父母聊聊，这就是最简单的孝!祝你生日快乐!";
+            strSrzf[7] = "日月星辰将友情的天空照亮，快乐的心是多么的热情奔放，乐悠悠地看着你微笑的脸庞，让欢笑在温暖的烛光中飘荡。祝你生日快乐，一生顺利幸福走四方！";
+            strSrzf[8] = "感谢您将黄金岁月和聪明智慧献给了公司，公司的今日有你的辛勤耕耘。真诚的祝福你：生日快乐！";
+            strSrzf[9] = "愿你的生日充满无穷的快乐，愿你今天的回忆温馨，愿你今天的梦想甜美，愿你这一年称心如意！";
+            RandomHelper rh = new RandomHelper();
+            if (DataHelper.IsExistRows(dt))
+            {
+                for (int i = 0; i < dt.Rows.Count; i++)
+                {
+                    List<string> emails = GetEmailQWList(dt.Rows[i]["userid"].ToString());
+                    List<string> ccEmails = new List<string>();
+                    List<string> bccEmails = new List<string>();
+
+                    if (!TimerTaskManager.isLocal)
+                    {
+                        WeiXinHelper.SendEmailQW(emails, ccEmails, bccEmails, null, "生日祝福", strSrzf[rh.GetRandomInt(0, 9)] + "</br>公司为您准备了一份面条请选择在哪个食堂享用：</br><a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=1'>行政食堂-中餐</a>或<a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=2'>行政食堂-晚餐</a></br><a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=3'>综合食堂-中餐</a>或<a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=4'>综合食堂-晚餐</a></br><a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=5'>河西食堂-中餐</a>或<a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=6'>河西食堂-晚餐</a>");
+                    }
+                    else
+                    {
+                        
+                        //messageHelp.SendTextXTXZS(strSrzf[rh.GetRandomInt(0, 9)] + "</br></br>公司为您准备了一份面条请选择在哪个食堂享用：</br></br><a href='http://mes.baorunsteel.com:8002/api/cd_api?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=1' onclick='return false'>行政食堂-中餐</a>或<a href='http://mes.baorunsteel.com:8002/api/cd_api?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=2' onclick='return false'>行政食堂-晚餐</a></br></br><a href='http://mes.baorunsteel.com:8002/api/cd_api?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=3'>综合食堂-中餐</a>或<a href='http://mes.baorunsteel.com:8002/api/cd_api?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=4'>综合食堂-晚餐</a></br></br><a href='http://mes.baorunsteel.com:8002/api/cd_api?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=5'>河西食堂-中餐</a>或<a href='http://mes.baorunsteel.com:8002/api/cd_api?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=6'>河西食堂-晚餐</a>", "20018416");
+
+                        messageHelp.SendTextXTXZS(strSrzf[rh.GetRandomInt(0, 9)], "20018416", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["realname"].ToString());
+                       // messageHelp.SendTextXTXZS("您已成功预定【】,您在该食堂就餐的时候出示您的工号牌即可享用！", "20018416");
+                        //WeiXinHelper.SendEmailQW(new List<string> { "20018416" }, ccEmails, bccEmails, null, "生日祝福", strSrzf[rh.GetRandomInt(0, 9)] + "</br>公司为您准备了一份面条请选择在哪个食堂享用：</br><a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=1'>行政食堂-中餐</a>或<a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=2'>行政食堂-晚餐</a></br><a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=3'>综合食堂-中餐</a>或<a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=4'>综合食堂-晚餐</a></br><a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=5'>河西食堂-中餐</a>或<a href='http://mes.baorunsteel.com:8002/api/cd_api/SaveBirthDayInfo?UserId=" + dt.Rows[i]["userid"].ToString() + "&KeyValue=6'>河西食堂-晚餐</a>");
+                    }
+                }
+            }
         }
     }
 }

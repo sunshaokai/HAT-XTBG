@@ -60,7 +60,13 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
             result.Data = modelList.ToArray();
             return result;
         }
-
+        // GET api/<controller>/5
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="KeyValue"></param>
+        /// <returns></returns>
+        
         // POST api/<controller>
         public JsonResult Post(string KeyValue, string ztdpcontent)
         {
