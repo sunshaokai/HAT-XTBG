@@ -260,6 +260,7 @@ namespace LeaRun.Entity
         }
         public static void SendTextXTXZS(string content, string to, string userid, string username)
         {
+            
             List<Select_listItem> list = new List<Select_listItem>();
             Select_listItem sl = new Select_listItem();
             sl.question_key = "selectItem1";
@@ -295,6 +296,42 @@ namespace LeaRun.Entity
             sl.option_list.Add(oli6);
             sl.option_list.Add(oli7);
             list.Add(sl);
+
+            int d = 7;
+            Select_listItem s2 = new Select_listItem();
+            s2.question_key = "selectItem2";
+            s2.title = "选择就餐日期:("+ DateTime.Now.AddDays(d + 3).ToString("MM/dd") + "前不提交视为放弃该福利)";
+            s2.selected_id = "selection_id2";
+            s2.option_list = new List<Option_listItem>();
+            Option_listItem oli21 = new Option_listItem();
+            oli21.id = DateTime.Now.AddDays(d - 3).ToShortDateString();
+            oli21.text = DateTime.Now.AddDays(d - 3).ToShortDateString();
+            Option_listItem oli22 = new Option_listItem();
+            oli22.id = DateTime.Now.AddDays(d - 2).ToShortDateString();
+            oli22.text = DateTime.Now.AddDays(d - 2).ToShortDateString();
+            Option_listItem oli23 = new Option_listItem();
+            oli23.id = DateTime.Now.AddDays(d - 1).ToShortDateString();
+            oli23.text = DateTime.Now.AddDays(d - 1).ToShortDateString();
+            Option_listItem oli24 = new Option_listItem();
+            oli24.id = DateTime.Now.AddDays(d).ToShortDateString();
+            oli24.text = DateTime.Now.AddDays(d).ToShortDateString();
+            Option_listItem oli25 = new Option_listItem();
+            oli25.id = DateTime.Now.AddDays(d+1).ToShortDateString();
+            oli25.text = DateTime.Now.AddDays(d+1).ToShortDateString();
+            Option_listItem oli26 = new Option_listItem();
+            oli26.id = DateTime.Now.AddDays(d + 2).ToShortDateString();
+            oli26.text = DateTime.Now.AddDays(d + 2).ToShortDateString();
+            Option_listItem oli27 = new Option_listItem();
+            oli27.id = DateTime.Now.AddDays(d + 3).ToShortDateString();
+            oli27.text = DateTime.Now.AddDays(d + 3).ToShortDateString();
+            s2.option_list.Add(oli21);
+            s2.option_list.Add(oli22);
+            s2.option_list.Add(oli23);
+            s2.option_list.Add(oli24);
+            s2.option_list.Add(oli25);
+            s2.option_list.Add(oli26);
+            s2.option_list.Add(oli27);
+            list.Add(s2);
             RandomHelper rh = new RandomHelper();
             //发送文字消息
             CorpTemplateCardMessage ctx = new CorpTemplateCardMessage

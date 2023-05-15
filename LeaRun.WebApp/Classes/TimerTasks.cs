@@ -26388,13 +26388,13 @@ left join Base_User b on a.userid=b.userid where a.CreateDate <'2023-04-23') p w
         /// <param name="id"></param>
         public async void SendBirthDayInfo(string id)
         {
-            DataTable dt = DataFactory.Database().FindTableBySql("select * from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(getdate()) and day(t.sr)=day(getdate())   and CompanyId ='Company17'");
+            DataTable dt = DataFactory.Database().FindTableBySql("select * from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(dateadd(d,7,GETDATE())) and day(t.sr)=day(dateadd(d,7,GETDATE()))   and CompanyId ='Company17'");
 
-            DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Base_User_BirthDayInfo select *,year(getdate()) as nf,'' as wcxz,'' as st from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(getdate()) and day(t.sr)=day(getdate())   and CompanyId ='Company17'and userid not in (select userid from Base_User_BirthDayInfo where nf=year(getdate()) and userid=t.userid)"));
+            DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Base_User_BirthDayInfo select *,'' as mtrq,year(dateadd(d,7,GETDATE())) as nf,'' as wcxz,'' as st from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(dateadd(d,7,GETDATE())) and day(t.sr)=day(dateadd(d,7,GETDATE()))   and CompanyId ='Company17'and userid not in (select userid from Base_User_BirthDayInfo where nf=year(dateadd(d,7,GETDATE())) and userid=t.userid)"));
             string[] strSrzf = new string[10];
             strSrzf[0] = "一份祝福，一份真诚，在你这个特别的日子里，公司全体同仁给您送上生日最最真挚的祝福，祝您生日快乐家庭幸福！";
             strSrzf[1] = "在今天这个特别的日子里我要送上一句古老又时尚的祝福：生日快乐，天天快乐，每天都很炫，每日都很酷，你最有才！";
-            strSrzf[2] = "夏去秋来，在这个金秋送爽的季节，公司全体同仁给您送上生日最真挚的祝福，祝您生日快乐，愿我们在今后的工作中和谐、同心、共创美好明天！";
+            strSrzf[2] = "公司全体同仁给您送上生日最真挚的祝福，祝您生日快乐，愿我们在今后的工作中和谐、同心、共创美好明天！";
             strSrzf[3] = "在你生日这一天，没能陪在你身边，不能给你我的温暖，只能留下我的祝愿，愿你快乐每一天!生日快乐，美梦成真!";
             strSrzf[4] = "荧荧的背景灯照耀你的脸颊，虽然微弱，却可以延伸很远，看完这张卡片，许个心愿，让满天的星都为你祝福！最后所有同事敬上我们最真挚的祝福：祝你生日快乐！";
             strSrzf[5] = "愿公司温暖你们每一个人，带给你们家的感觉、生日快乐！";

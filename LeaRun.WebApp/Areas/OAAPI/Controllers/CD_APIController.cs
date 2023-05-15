@@ -66,7 +66,29 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
         /// </summary>
         /// <param name="KeyValue"></param>
         /// <returns></returns>
-        
+        public JsonResult Get(string rq)
+        {
+            System.Data.DataTable dt = DataFactory.Database().FindTableBySql(@"select RealName from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(getdate()) and day(t.sr)=day(getdate()) and CompanyId ='Company17'");
+            JsonResult result = new JsonResult();
+            string birthName = "";
+            if (DataHelper.IsExistRows(dt))
+            {
+                for (int i = 0; i < dt.Rows.Count; i++)
+                {
+                    birthName += dt.Rows[i][0].ToString() + ",";
+                }
+            }
+            birthName = birthName.TrimEnd(',');
+            result.Data = birthName;
+            return result;
+        }
+        // GET api/<controller>/5
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="KeyValue"></param>
+        /// <returns></returns>
+
         // POST api/<controller>
         public JsonResult Post(string KeyValue, string ztdpcontent)
         {
