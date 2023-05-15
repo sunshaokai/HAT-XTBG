@@ -284,12 +284,16 @@ namespace LeaRun.Entity
             Option_listItem oli6 = new Option_listItem();
             oli6.id = "6-" + userid;
             oli6.text = "河西食堂晚餐";
+            Option_listItem oli7 = new Option_listItem();
+            oli7.id = "7-" + userid;
+            oli7.text = "放弃福利";
             sl.option_list.Add(oli1);
             sl.option_list.Add(oli2);
             sl.option_list.Add(oli3);
             sl.option_list.Add(oli4);
             sl.option_list.Add(oli5);
             sl.option_list.Add(oli6);
+            sl.option_list.Add(oli7);
             list.Add(sl);
             RandomHelper rh = new RandomHelper();
             //发送文字消息
@@ -302,7 +306,7 @@ namespace LeaRun.Entity
                 template_card = new Template_card {
                     card_type = "multiple_interaction",
                     source = new Source { icon_url = "", desc = "生日祝福" },
-                    main_title = new Main_title { title = "尊敬的"+ username + "先生/女生您好", desc = content },
+                    main_title = new Main_title { title = "尊敬的"+ username + "您好", desc = content },
                     task_id = rh.GetRandomInt(0, 100000).ToString(),
                     select_list = list,
                     submit_button = new Submit_button { text="提交", key="key"}
@@ -320,6 +324,7 @@ namespace LeaRun.Entity
             //发送文字消息
             CorpTextMessage ctx = new CorpTextMessage
             {
+                agentid = "1000038",
                 touser = to,
                 toparty = "",
                 totag = "",
@@ -327,7 +332,7 @@ namespace LeaRun.Entity
                 safe = 0
             };
             ICropMessage cm = new CropMessage();
-            CommonResult result = cm.SendMessage(ctx);
+            CommonResult result = cm.SendMessageXTXZS(ctx);
 
         }
         #endregion

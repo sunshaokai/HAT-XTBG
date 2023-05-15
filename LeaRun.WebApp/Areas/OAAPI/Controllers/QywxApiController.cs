@@ -66,7 +66,7 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
                     }
                     XmlDocument doc = new XmlDocument();
                     doc.LoadXml(sMsg);
-                    XmlNode root = doc.FirstChild;
+              
                     /*
                     <xml>
 <ToUserName><![CDATA[ww30187eb9dcaca962]]></ToUserName>
@@ -181,6 +181,10 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
                     st = "河西食堂";
                     wcxz = "晚餐";
                     break;
+                case 7:
+                    st = "放弃";
+                    wcxz = "放弃";
+                    break;
                 default:
                     break;
             }
@@ -188,7 +192,14 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
 
             DataFactory.Database().ExecuteBySql(new System.Text.StringBuilder(updateSql));
             Base_User entity = DataFactory.Database().FindEntity<Base_User>(KeyValue.Split('-')[1]);
-            messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您已成功预定【" + DateTime.Now.Year + "年" + entity.IdentityCardNumber.Substring(10, 2) + "月" + entity.IdentityCardNumber.Substring(12, 2) + "日" + st + "-" + wcxz + "】,您在该食堂就餐的时候出示您的此信息即可享用！", "20018416");
+            if (Convert.ToInt32(KeyValue.Split('-')[0]) == 7)
+            {
+                messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您为了不增加食堂工作人员的压力，选择了放弃该福利，感谢您为公司做出的贡献，再次祝您生日快乐！", "20018416");
+            }
+            else
+            {
+                messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您已成功预定【" + DateTime.Now.Year + "年" + entity.IdentityCardNumber.Substring(10, 2) + "月" + entity.IdentityCardNumber.Substring(12, 2) + "日" + st + "-" + wcxz + "】,您在该食堂就餐的时候出示您的此信息即可享用！", "20018416");
+            }
         }
     }
 }

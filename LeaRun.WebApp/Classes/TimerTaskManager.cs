@@ -282,11 +282,6 @@ namespace LeaRun.WebApp
                 object obj = ass.CreateInstance(((S_TimerTask)sTimerTask).ClassName);
                 TimerTasks tt = new TimerTasks();
                 start = DateTime.Now;
-                sqlTaskRunRecord = string.Format(@"INSERT INTO S_TimerTask_Run(ID,
-                                TaskId,StartTime,EndTime,RunState,Marks)
-                                VALUES ('{0}','{1}','{2}','{3}','1',1)", HAWebMvc.Util.GuidUtil.NewTimeTagGuid18(),
-                   ((S_TimerTask)sTimerTask).id, start, start);
-                sb.Append(sqlTaskRunRecord);
                 if (isLocal)
                 {
                     #region 2022
@@ -431,7 +426,7 @@ namespace LeaRun.WebApp
                 sqlTaskRunRecord = string.Format(@"INSERT INTO S_TimerTask_Run(ID,
                                 TaskId,StartTime,EndTime,RunState,Marks)
                                 VALUES ('{0}','{1}','{2}','{3}','1',1)", HAWebMvc.Util.GuidUtil.NewTimeTagGuid18(),
-                   ((S_TimerTask)sTimerTask).id, end, end);
+                   ((S_TimerTask)sTimerTask).id, start, end);
                 sb.Append(sqlTaskRunRecord);
             }
             catch (Exception ex)
