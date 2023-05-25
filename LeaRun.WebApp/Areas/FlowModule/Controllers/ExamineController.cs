@@ -198,6 +198,71 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
 
             return View(modelNew);
         }
+
+        public ActionResult EditMobile(string formId, string id, string userId)
+        {
+            //获得当前步骤ID
+            string currentStepId = formContentBLL.GetCurrentStepCheckId(formId, id);
+
+            Flow_Form formModel = DataFactory.Database().FindEntity<Flow_Form>(formId);
+            //是否已经设置布局
+            if (!string.IsNullOrEmpty(formModel.HtmlForm))
+            {
+                ViewBag.Html = formModel.HtmlForm;
+            }
+            else
+            {
+                ViewBag.Html = ExceHtmlJs(formId);
+            }
+            ViewBag.StepCheckMes = formContentBLL.GetCurrentStepCheckMes(formId, id, userId);
+            //获取可审核步骤的人
+            List<Flow_FormContentStepCheckState> stepCheckStateModel = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", currentStepId);
+            //决定是否显示审核框
+            string currentUser = userId;
+            if (stepCheckStateModel.Where(a => a.UserId == currentUser).Count() == 0)
+            {
+                ViewBag.StepCheckId = "";
+            }
+            else
+            {
+                ViewBag.StepCheckId = currentStepId;
+            }
+
+
+            ViewBag.IsCustomMember = false;
+
+            if (!string.IsNullOrEmpty(currentStepId))
+            {
+                List<Flow_FormContentStepCheck> stepCheckModelList = stepCheckBLL.GetListByFormId(formId, id);
+                int j = 0;//下一个步骤
+                for (int i = 0; i < stepCheckModelList.Count(); i++)
+                {
+                    if (currentStepId == stepCheckModelList[i].Id)
+                    {
+                        j = i;
+                    }
+                }
+                //获得下个步骤
+                if (j + 1 < stepCheckModelList.Count())
+                {
+                    //查询第二步是否是自选
+                    Flow_FormContentStepCheck stepModel = stepCheckModelList[j + 1];
+                    if (stepModel.IsCustom)
+                    {
+                        ViewBag.IsCustomMember = true;
+                    }
+                }
+            }
+            Flow_FormContent model = DataFactory.Database().FindEntity<Flow_FormContent>("Id", id);
+            FormContentModel modelNew = new FormContentModel();
+            modelNew = AutoMapperHelper.MapperToModel(modelNew, model);
+            modelNew.ExternalURL = formModel.ExternalURL;
+            Base_User base_user = DataFactory.Database().FindEntity<Base_User>("UserId", modelNew.UserId);
+            modelNew.UserName = base_user.RealName;
+            modelNew.DepName = base_user.DepartmentName;
+
+            return View(modelNew);
+        }
         //批阅
         [HttpPost]
         
@@ -305,7 +370,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             }
 
         }
-
+     
 
         public ActionResult EditExternal(string formId, string id)
         {

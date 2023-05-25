@@ -470,6 +470,7 @@
     <Compile Include="Areas\FIN\Controllers\Fin_DepartmentalExpenditureBudgetController.cs" />
     <Compile Include="Areas\FIN\FINAreaRegistration.cs" />
     <Compile Include="Areas\FlowModule\Controllers\ApplyController.cs" />
+    <Compile Include="Areas\FlowModule\Controllers\Flow_FormContentController.cs" />
     <Compile Include="Areas\FlowModule\Controllers\DrafController.cs" />
     <Compile Include="Areas\FlowModule\Controllers\ExamineController.cs" />
     <Compile Include="Areas\FlowModule\Controllers\FlowTrackController.cs" />
@@ -9781,6 +9782,7 @@
     <Content Include="Areas\FlowModule\Views\WorkFlowFormDesigner\Index.cshtml" />
     <Content Include="Areas\OA\Views\QG_GZGL\IndexLY.cshtml" />
     <Content Include="Areas\OA\Views\QG_GZGL\IndexHistory.cshtml" />
+    <Content Include="Areas\FlowModule\Views\Examine\EditMobile.cshtml" />
     <None Include="Content\Scripts\adn\jquery-1.9.0.intellisense.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.min.js" />

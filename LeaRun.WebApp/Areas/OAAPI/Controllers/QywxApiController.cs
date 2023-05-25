@@ -4,6 +4,7 @@ using LeaRun.Repository;
 using LeaRun.Utilities;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -123,15 +124,16 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
                     //XmlNode Content = doc.SelectSingleNode("/xml/SelectedItems/SelectedItem/OptionIds/OptionId");
 
                     XmlNodeList topM = doc.SelectNodes("/xml/SelectedItems");
-                    string opt1 = "",opt2="";
+                    string opt1 = "",opt2="", opt3 = "";
                     foreach (XmlElement element in topM)
                     {
                         opt1 = element.GetElementsByTagName("OptionId")[0].InnerText;
                         opt2 = element.GetElementsByTagName("OptionId")[1].InnerText;
+                        opt3 = element.GetElementsByTagName("OptionId")[2].InnerText;
                     }
                     //输出获取到的内容
                     //messageHelp.SendTextXTXZS(postString+"</br>" + opt1+"</br>"+ opt2, "20018416");
-                    UpdateBirthDayInfo(opt1,opt2);
+                    UpdateBirthDayInfo(opt1, opt2, opt3);
                     Handle(postString, wxcpt, timestamp, nonce);
                 }
             }
@@ -190,35 +192,20 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
             }
         }
 
-        public void UpdateBirthDayInfo(string KeyValue, string mtrq)
+        public void UpdateBirthDayInfo(string KeyValue, string zwc,string mtrq)
         {
             string st = "行政食堂";
             string wcxz = "中餐";
-            switch (Convert.ToInt32(KeyValue.Split('-')[0]))
+            switch (Convert.ToInt32(KeyValue.Split('_')[0]))
             {
                 case 1:
                     st = "行政食堂";
-                    wcxz = "中餐";
                     break;
                 case 2:
-                    st = "行政食堂";
-                    wcxz = "晚餐";
+                    st = "综合食堂";
                     break;
                 case 3:
-                    st = "综合食堂";
-                    wcxz = "中餐";
-                    break;
-                case 4:
-                    st = "综合食堂";
-                    wcxz = "晚餐";
-                    break;
-                case 5:
                     st = "河西食堂";
-                    wcxz = "中餐";
-                    break;
-                case 6:
-                    st = "河西食堂";
-                    wcxz = "晚餐";
                     break;
                 case 7:
                     st = "放弃";
@@ -227,20 +214,52 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
                 default:
                     break;
             }
-            string updateSql = string.Format("update Base_User_BirthDayInfo set st='{0}', wcxz='{1}',mtrq='{3}' where userid='{2}' and nf=year(getdate())", st, wcxz, KeyValue.Split('-')[1],mtrq);
 
-            DataFactory.Database().ExecuteBySql(new System.Text.StringBuilder(updateSql));
-            Base_User entity = DataFactory.Database().FindEntity<Base_User>(KeyValue.Split('-')[1]);
-            if (Convert.ToInt32(KeyValue.Split('-')[0]) == 7)
+            switch (Convert.ToInt32(zwc.Split('_')[0]))
             {
-                messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您为了不增加食堂工作人员的压力，选择了放弃该福利，感谢您为公司做出的贡献，再次祝您生日快乐！", "20018416");
+                case 1:
+                    wcxz = "中餐";
+                    break;
+                case 2:
+                    wcxz = "晚餐";
+                    break;
+                default:
+                    break;
+            }
+            string selectSql = string.Format("select * from Base_User_BirthDayInfo where userid='{0}' and nf=year(getdate()) and st <>''", KeyValue.Split('_')[1]);
+            DataTable dtTemp = DataFactory.Database().FindTableBySql(selectSql);
+            if (DataHelper.IsExistRows(dtTemp))
+            {
+                messageHelp.SendTextXTXZS("您已经提交过一次了，请勿重复提交！", "20018416");
             }
             else
             {
-                DateTime dt = Convert.ToDateTime(mtrq);
-                //messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您已成功预定【" + DateTime.Now.Year + "年" + entity.IdentityCardNumber.Substring(10, 2) + "月" + entity.IdentityCardNumber.Substring(12, 2) + "日" + st + "-" + wcxz + "】,您在该食堂就餐的时候出示您的此信息即可享用！", "20018416");
-                messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您已成功预定【" + dt.Year + "年" + dt.Month + "月" + dt.Day + "日" + st + "-" + wcxz + "】,您在该食堂就餐的时候出示您的此信息即可享用！", "20018416");
+                string updateSql = string.Format("update Base_User_BirthDayInfo set st='{0}', wcxz='{1}',mtrq='{3}' where userid='{2}' and nf=year(getdate())", st, wcxz, KeyValue.Split('_')[1], mtrq);
+
+                DataFactory.Database().ExecuteBySql(new System.Text.StringBuilder(updateSql));
+                Base_User entity = DataFactory.Database().FindEntity<Base_User>(KeyValue.Split('_')[1]);
+                if (Convert.ToInt32(KeyValue.Split('_')[0]) == 7)
+                {
+                    messageHelp.SendNewsXTXZS("尊敬的" + entity.RealName + "您好", "您为了不增加食堂工作人员的压力，选择了放弃该福利，感谢您为公司做出的贡献，再次祝您生日快乐！", "http://menu.baorunsteel.com:8002/Content/Images/DLImg/srzf1.jpg", "", "20018416");
+                    //messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您为了不增加食堂工作人员的压力，选择了放弃该福利，感谢您为公司做出的贡献，再次祝您生日快乐！", "20018416");
+                }
+                else
+                {
+                    DateTime dt = Convert.ToDateTime(mtrq);
+                    if (dt <= Convert.ToDateTime(DateTime.Now.ToShortDateString()).AddDays(2))
+                    {
+                        messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，为了让食堂有充分的时间为您准备美食，您选择的日期不能小于" + Convert.ToDateTime(DateTime.Now.ToShortDateString()).AddDays(2).ToString("yyyy年MM月dd日") + "！", "20018416");
+                    }
+                    else
+                    {
+                        messageHelp.SendNewsXTXZS("尊敬的" + entity.RealName + "您好", "您已成功预定【" + dt.Year + "年" + dt.Month + "月" + dt.Day + "日" + st + "-" + wcxz + "】,您在该食堂就餐的时候出示您的此信息即可享用！", "http://menu.baorunsteel.com:8002/Content/Images/DLImg/srzf1.jpg", "", "20018416");
+                    }
+
+                    //messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您已成功预定【" + DateTime.Now.Year + "年" + entity.IdentityCardNumber.Substring(10, 2) + "月" + entity.IdentityCardNumber.Substring(12, 2) + "日" + st + "-" + wcxz + "】,您在该食堂就餐的时候出示您的此信息即可享用！", "20018416");
+                    //messageHelp.SendTextXTXZS("尊敬的" + entity.RealName + "您好，您已成功预定【" + dt.Year + "年" + dt.Month + "月" + dt.Day + "日" + st + "-" + wcxz + "】,您在该食堂就餐的时候出示您的此信息即可享用！", "20018416");
+                }
             }
+           
         }
     }
 }

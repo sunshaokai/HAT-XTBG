@@ -51,15 +51,14 @@ namespace LeaRun.Business
                         INSERT  INTO @TableName
                                 ( name
                                 )
-                                SELECT  o.name
+                               SELECT  o.name
                                 FROM    sysobjects o ,
                                         sysindexes i
                                 WHERE   o.id = i.id
                                         AND o.Xtype = 'U'
-                                        --AND i.indid < 2
-										and i.name like '%Base%'
-                                ORDER BY i.rows DESC ,
-                                        o.name
+                                        AND i.indid < 2
+										and o.name like '%Base%'  
+                                ORDER BY o.name
                         WHILE EXISTS ( SELECT   1
                                        FROM     @TableName ) 
                             BEGIN

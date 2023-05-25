@@ -258,79 +258,69 @@ namespace LeaRun.Entity
             ICropMessage cm = new CropMessage();
             CommonResult result = cm.SendMessage(ctx);
         }
-        public static void SendTextXTXZS(string content, string to, string userid, string username)
+        public static void SendTextXTXZS(string content, string to, string userid, string code, string username)
         {
-            
             List<Select_listItem> list = new List<Select_listItem>();
             Select_listItem sl = new Select_listItem();
             sl.question_key = "selectItem1";
-            sl.title = "公司为您准备了一份面条请选择在哪个食堂享用:";
+            sl.title = "用餐地点";
             sl.selected_id = "selection_id1";
             sl.option_list = new List<Option_listItem>();
             Option_listItem oli1 = new Option_listItem();
-            oli1.id = "1-"+ userid;
-            oli1.text = "行政食堂中餐";
+            oli1.id = "1_" + userid + "_" + code;
+            oli1.text = "行政食堂";
             Option_listItem oli2 = new Option_listItem();
-            oli2.id = "2-" + userid;
-            oli2.text = "行政食堂晚餐";
+            oli2.id = "2_" + userid + "_" + code;
+            oli2.text = "综合食堂";
             Option_listItem oli3 = new Option_listItem();
-            oli3.id = "3-" + userid;
-            oli3.text = "综合食堂中餐";
-            Option_listItem oli4 = new Option_listItem();
-            oli4.id = "4-" + userid;
-            oli4.text = "综合食堂晚餐";
-            Option_listItem oli5 = new Option_listItem();
-            oli5.id = "5-" + userid;
-            oli5.text = "河西食堂中餐";
-            Option_listItem oli6 = new Option_listItem();
-            oli6.id = "6-" + userid;
-            oli6.text = "河西食堂晚餐";
+            oli3.id = "3_" + userid + "_" + code;
+            oli3.text = "河西食堂";
             Option_listItem oli7 = new Option_listItem();
-            oli7.id = "7-" + userid;
-            oli7.text = "放弃福利";
+            oli7.id = "7_" + userid + "_" + code;
+            oli7.text = "感谢，暂不需要！";
             sl.option_list.Add(oli1);
             sl.option_list.Add(oli2);
             sl.option_list.Add(oli3);
-            sl.option_list.Add(oli4);
-            sl.option_list.Add(oli5);
-            sl.option_list.Add(oli6);
             sl.option_list.Add(oli7);
             list.Add(sl);
 
-            int d = 7;
+            Select_listItem s3 = new Select_listItem();
+            s3.question_key = "selectItem3";
+            s3.title = "用餐时间";
+            s3.selected_id = "selection_id3";
+            s3.option_list = new List<Option_listItem>();
+            Option_listItem oli31 = new Option_listItem();
+            oli31.id = "1_" + userid + "_" + code;
+            oli31.text = "中餐";
+            Option_listItem oli32 = new Option_listItem();
+            oli32.id = "2_" + userid + "_" + code;
+            oli32.text = "晚餐";
+         
+            s3.option_list.Add(oli31);
+            s3.option_list.Add(oli32);
+          
+            list.Add(s3);
+
+            int d = 10;
             Select_listItem s2 = new Select_listItem();
             s2.question_key = "selectItem2";
-            s2.title = "选择就餐日期:("+ DateTime.Now.AddDays(d + 3).ToString("MM/dd") + "前不提交视为放弃该福利)";
+            s2.title = "可选用餐日期(生日前后五天均可选择)";
             s2.selected_id = "selection_id2";
             s2.option_list = new List<Option_listItem>();
-            Option_listItem oli21 = new Option_listItem();
-            oli21.id = DateTime.Now.AddDays(d - 3).ToShortDateString();
-            oli21.text = DateTime.Now.AddDays(d - 3).ToShortDateString();
-            Option_listItem oli22 = new Option_listItem();
-            oli22.id = DateTime.Now.AddDays(d - 2).ToShortDateString();
-            oli22.text = DateTime.Now.AddDays(d - 2).ToShortDateString();
-            Option_listItem oli23 = new Option_listItem();
-            oli23.id = DateTime.Now.AddDays(d - 1).ToShortDateString();
-            oli23.text = DateTime.Now.AddDays(d - 1).ToShortDateString();
-            Option_listItem oli24 = new Option_listItem();
-            oli24.id = DateTime.Now.AddDays(d).ToShortDateString();
-            oli24.text = DateTime.Now.AddDays(d).ToShortDateString();
-            Option_listItem oli25 = new Option_listItem();
-            oli25.id = DateTime.Now.AddDays(d+1).ToShortDateString();
-            oli25.text = DateTime.Now.AddDays(d+1).ToShortDateString();
-            Option_listItem oli26 = new Option_listItem();
-            oli26.id = DateTime.Now.AddDays(d + 2).ToShortDateString();
-            oli26.text = DateTime.Now.AddDays(d + 2).ToShortDateString();
-            Option_listItem oli27 = new Option_listItem();
-            oli27.id = DateTime.Now.AddDays(d + 3).ToShortDateString();
-            oli27.text = DateTime.Now.AddDays(d + 3).ToShortDateString();
-            s2.option_list.Add(oli21);
-            s2.option_list.Add(oli22);
-            s2.option_list.Add(oli23);
-            s2.option_list.Add(oli24);
-            s2.option_list.Add(oli25);
-            s2.option_list.Add(oli26);
-            s2.option_list.Add(oli27);
+            for (int i = -5; i < 0; i++)
+            {
+                Option_listItem oli21 = new Option_listItem();
+                oli21.id = DateTime.Now.AddDays(d + i).ToShortDateString();
+                oli21.text = DateTime.Now.AddDays(d + i).ToShortDateString();
+                s2.option_list.Add(oli21);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                Option_listItem oli21 = new Option_listItem();
+                oli21.id = DateTime.Now.AddDays(d + i).ToShortDateString();
+                oli21.text = DateTime.Now.AddDays(d + i).ToShortDateString();
+                s2.option_list.Add(oli21);
+            }
             list.Add(s2);
             RandomHelper rh = new RandomHelper();
             //发送文字消息
@@ -371,6 +361,30 @@ namespace LeaRun.Entity
             ICropMessage cm = new CropMessage();
             CommonResult result = cm.SendMessageXTXZS(ctx);
 
+        }
+        public static void SendNewsXTXZS(string title, string description, string picurl, string url, string to)
+        {
+            List<NewsArticle> li = new List<NewsArticle>();
+            NewsArticle mna = new NewsArticle();
+            mna.title = title;
+            mna.description = description;
+            mna.picurl = picurl;
+            mna.url = url;
+            li.Add(mna);
+            News mn = new News();
+            mn.articles = li;
+            CorpNewsMessage ctx = new CorpNewsMessage
+            {
+                agentid = "1000038",
+                touser = to,
+                toparty = "",
+                totag = "",
+                news = mn,
+                safe = 0
+            };
+
+            ICropMessage cm = new CropMessage();
+            CommonResult result = cm.SendMessageXTXZS(ctx);
         }
         #endregion
         //写入日志

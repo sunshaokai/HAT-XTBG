@@ -33,6 +33,8 @@ using LeaRun.Entiy;
 using LeaRun.Utilities.Base.Model;
 using System.Net.Http;
 using LeaRun.Entity.WX.Models;
+using NPOI.POIFS.FileSystem;
+
 namespace LeaRun.WebApp
 {
     public class TimerTasks
@@ -25888,7 +25890,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                 {
                     for (int i = 0; i < entity.data.dataList.Count; i++)
                     {
-                        if (entity.data.dataList[i].lastname == "孙少凯")
+                        if (entity.data.dataList[i].lastname == "张如红")
                         {
                             k = i;
                         }
@@ -25913,7 +25915,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                             base_user.Code = Code;
                             base_user.UserId = entity.data.dataList[i].id;
                             base_user.jrCompanyName = entity.data.dataList[i].subcompanyname;
-                            
+
                             if (entity.data.dataList[i].startdate != "")
                             {
                                 //合同开始日期即入职日期
@@ -26001,7 +26003,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                         }
                     }
                 }
-                catch (Exception )
+                catch (Exception)
                 {
                     throw;
                 }
@@ -26149,7 +26151,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
             Dictionary<int[], string> stringDic = new Dictionary<int[], string>();
             DataTable dt = DataFactory.Database().FindTableBySql("select * from devData");
             DataView dv = dt.DefaultView;
-            stringDic.Add(new int[] { 0, 1}, DateTime.Now.ToString("yyyy年MM月份 电量统计"));
+            stringDic.Add(new int[] { 0, 1 }, DateTime.Now.ToString("yyyy年MM月份 电量统计"));
             for (int i = 0; i < DateTimeHelper.GetDaysOfMonth(DateTime.Now.Year, DateTime.Now.Month); i++)
             {
                 stringDic.Add(new int[] { 6 + i, 0 }, (new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1)).AddDays(i).ToString("MM月dd日"));
@@ -26160,7 +26162,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                 }
             }
             string SfileNewPath = ""; //文件拷贝的目标路径
-            string Sname = "溧德变电量统计" + DateTime.Now.ToString("yyyy年MM月")+".xls";
+            string Sname = "溧德变电量统计" + DateTime.Now.ToString("yyyy年MM月") + ".xls";
             SfileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\NYMES\" + Sname;
             FileInfo Sfi = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + @"Resource\Template\NYMES\溧德变电量统计模板.xls");
             Sfi.CopyTo(SfileNewPath, true);
@@ -26284,10 +26286,10 @@ left join Base_User b on a.userid=b.userid where a.CreateDate <'2023-04-23') p w
             stringDic.Add(new int[] { 0, 0 }, DateTime.Now.ToString("yyyy年MM月份 工装统计报表"));
             for (int i = 0; i < dt.Rows.Count; i++)
             {
-                stringDic.Add(new int[] { i+2, 0 }, dt.Rows[i]["code"].ToString());
-                stringDic.Add(new int[] { i+2, 1 }, dt.Rows[i]["username"].ToString());
-                stringDic.Add(new int[] { i+2, 2 }, dt.Rows[i]["departmentname"].ToString());
-                stringDic.Add(new int[] { i+2, 3 }, dt.Rows[i]["companyname"].ToString());
+                stringDic.Add(new int[] { i + 2, 0 }, dt.Rows[i]["code"].ToString());
+                stringDic.Add(new int[] { i + 2, 1 }, dt.Rows[i]["username"].ToString());
+                stringDic.Add(new int[] { i + 2, 2 }, dt.Rows[i]["departmentname"].ToString());
+                stringDic.Add(new int[] { i + 2, 3 }, dt.Rows[i]["companyname"].ToString());
                 int wlax = Convert.ToInt32(dt.Rows[i]["wlax"].ToString());
                 int wlbx = Convert.ToInt32(dt.Rows[i]["wlbx"].ToString());
                 int wlcx = Convert.ToInt32(dt.Rows[i]["wlcx"].ToString());
@@ -26363,14 +26365,14 @@ left join Base_User b on a.userid=b.userid where a.CreateDate <'2023-04-23') p w
                 TimeSpan ts = DateTime.Now - createDate;
                 if (ts.TotalDays / 365 < 2)
                 {
-                    stringDic.Add(new int[] { i + 2, 9 }, createDate.ToShortDateString()+"【未满2年，无需更换】");
+                    stringDic.Add(new int[] { i + 2, 9 }, createDate.ToShortDateString() + "【未满2年，无需更换】");
                 }
                 else
                 {
                     stringDic.Add(new int[] { i + 2, 9 }, createDate.ToShortDateString() + "【已超2年，可更换】");
                 }
             }
-           
+
             string SfileNewPath = ""; //文件拷贝的目标路径
             string Sname = "工装申领统计表" + DateTime.Now.ToString("yyyy年MM月") + ".xls";
             SfileNewPath = AppDomain.CurrentDomain.BaseDirectory + @"Resource\Document\QG\" + Sname;
@@ -26388,20 +26390,61 @@ left join Base_User b on a.userid=b.userid where a.CreateDate <'2023-04-23') p w
         /// <param name="id"></param>
         public async void SendBirthDayInfo(string id)
         {
-            DataTable dt = DataFactory.Database().FindTableBySql("select * from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(dateadd(d,7,GETDATE())) and day(t.sr)=day(dateadd(d,7,GETDATE()))   and CompanyId ='Company17'");
+            DataTable dt = DataFactory.Database().FindTableBySql("select * from (select userid,CompanyId,code,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(dateadd(d,10,GETDATE())) and day(t.sr)=day(dateadd(d,10,GETDATE())) ");
 
-            DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Base_User_BirthDayInfo select *,'' as mtrq,year(dateadd(d,7,GETDATE())) as nf,'' as wcxz,'' as st from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(dateadd(d,7,GETDATE())) and day(t.sr)=day(dateadd(d,7,GETDATE()))   and CompanyId ='Company17'and userid not in (select userid from Base_User_BirthDayInfo where nf=year(dateadd(d,7,GETDATE())) and userid=t.userid)"));
-            string[] strSrzf = new string[10];
-            strSrzf[0] = "一份祝福，一份真诚，在你这个特别的日子里，公司全体同仁给您送上生日最最真挚的祝福，祝您生日快乐家庭幸福！";
-            strSrzf[1] = "在今天这个特别的日子里我要送上一句古老又时尚的祝福：生日快乐，天天快乐，每天都很炫，每日都很酷，你最有才！";
-            strSrzf[2] = "公司全体同仁给您送上生日最真挚的祝福，祝您生日快乐，愿我们在今后的工作中和谐、同心、共创美好明天！";
-            strSrzf[3] = "在你生日这一天，没能陪在你身边，不能给你我的温暖，只能留下我的祝愿，愿你快乐每一天!生日快乐，美梦成真!";
-            strSrzf[4] = "荧荧的背景灯照耀你的脸颊，虽然微弱，却可以延伸很远，看完这张卡片，许个心愿，让满天的星都为你祝福！最后所有同事敬上我们最真挚的祝福：祝你生日快乐！";
-            strSrzf[5] = "愿公司温暖你们每一个人，带给你们家的感觉、生日快乐！";
-            strSrzf[6] = "俗话说：百善孝为先;可俗话又说：忠孝难两全。乌鸦尚知反哺之恩，更何况人呢。多陪陪父母，多关心关心父母，多跟父母聊聊，这就是最简单的孝!祝你生日快乐!";
-            strSrzf[7] = "日月星辰将友情的天空照亮，快乐的心是多么的热情奔放，乐悠悠地看着你微笑的脸庞，让欢笑在温暖的烛光中飘荡。祝你生日快乐，一生顺利幸福走四方！";
-            strSrzf[8] = "感谢您将黄金岁月和聪明智慧献给了公司，公司的今日有你的辛勤耕耘。真诚的祝福你：生日快乐！";
-            strSrzf[9] = "愿你的生日充满无穷的快乐，愿你今天的回忆温馨，愿你今天的梦想甜美，愿你这一年称心如意！";
+            DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Base_User_BirthDayInfo select *,'' as mtrq,year(dateadd(d,7,GETDATE())) as nf,'' as wcxz,'' as st from (select userid,CompanyId,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(dateadd(d,10,GETDATE())) and day(t.sr)=day(dateadd(d,10,GETDATE()))   and userid not in (select userid from Base_User_BirthDayInfo where nf=year(dateadd(d,10,GETDATE())) and userid=t.userid)"));
+            string[] strSrzf = new string[50];
+            strSrzf[0] = "努力地在漆黑的道路上追寻着光芒，我愿化成星星伴你前行，溧阳德龙祝你早日找到专属于你的耀眼光芒，生日快乐！   ";
+            strSrzf[1] = "光匆匆，岁月荏苒，愿你喜乐围绕，温柔恬静依然善良可爱永远。不祝你事事顺心，人生需要波折，经点风雨才能更加从容，溧阳德龙祝你生日快乐！";
+            strSrzf[2] = "你所想之事，皆能如愿，希望你身体一直健康，生活幸福，溧阳德龙祝你生日快乐！";
+            strSrzf[3] = "埋怨谁，不嘲笑谁，也不羡慕谁。在阳光下灿烂，在风雨中奔跑，做自己的梦，走自己的路。溧阳德龙祝你生日快乐！";
+            strSrzf[4] = "望往后的日子里，眼里是阳光，笑里是坦荡，感谢相遇，感谢陪伴，溧阳德龙祝你生日快乐！";
+            strSrzf[5] = "里是阳光，笑里是坦荡，未来美好的日子里，不将就，不辜负，溧阳德龙祝你生日快乐！";
+            strSrzf[6] = "长的距离，长长的线，长长的时间，长长的挂念，长长的日子，长长的祝愿，每逢今日送身边，溧阳德龙祝你生日快乐，不止今天！";
+            strSrzf[7] = "阳德龙愿你的生日充满无穷的快乐，愿你今天的回忆温馨，愿你所有的梦想甜美，愿你这一年称心如意！";
+            strSrzf[8] = "岁千般皆如意，今年万事定称心。愿未来日子，不负自己，不负流年，溧阳德龙祝你生日快乐！";
+            strSrzf[9] = "时光清浅处，一岁一安然，溧阳德龙祝你生日快乐，愿往后的日子，喜乐无虞，庆平常安！";
+            strSrzf[10] = "新的一岁，愿始终温暖有光，溧阳德龙祝你生日快乐！";
+            strSrzf[11] = "新的一岁，不辜负自己，不将就生活，陶然无喜亦无忧，人生有趣且自由，溧阳德龙祝你生日快乐！";
+            strSrzf[12] = "愿你岁岁良辰，朝朝美景，安稳于日常，浅喜于光阴，溧阳德龙祝你生日快乐！";
+            strSrzf[13] = "溧阳德龙祝你生日快乐！愿你在新的年岁里，继续奔赴璀璨的四季，好梦成真，万事胜意！";
+            strSrzf[14] = "感谢每个阶段不同的自己。前路浩浩荡荡，万事尽可期待，溧阳德龙祝你生日快乐！";
+            strSrzf[15] = "溧阳德龙祝你生日快乐！愿你，历遍山河，依然觉得人生值得。愿你，往后余生，水远山长安适如常！";
+            strSrzf[16] = "万事顺遂，毫无蹉跎，生而无畏，爱而自由。溧阳德龙祝你生日快乐！";
+            strSrzf[17] = "愿你能精致到老，眼里长着太阳，笑里全是坦荡。溧阳德龙祝你生日快乐！";
+            strSrzf[18] = "生而自由，日日欢愉，快意人生，乐得自在。溧阳德龙祝你生日快乐！";
+            strSrzf[19] = "溧阳德龙祝你生日快乐！愿你今后的日子一切顺遂，爱你所爱，幸福安康！";
+            strSrzf[20] = "溧阳德龙祝你生日快乐！愿你平安无疾，前程似锦，被这个世界温柔以待。";
+            strSrzf[21] = "一生幸福，一世平安。亲爱的溧阳德龙家人，祝你生日快乐！";
+            strSrzf[22] = "溧阳德龙在你的生日到来之际，诚挚地献上三个祝愿：一愿你身体健康；二愿你幸福快乐；三愿你万事如意。";
+            strSrzf[23] = "在这个专属你的日子里，让我送上最真挚的祝福，溧阳德龙祝你生日快乐，愿你生活如意，工作顺利，家庭和睦!";
+            strSrzf[24] = "溧阳德龙祝你生日快乐，愿你爱情甜蜜，身体健康，笑口常开！";
+            strSrzf[25] = "愿你登高台，愿你摘清月，愿你抖落一身灰与嘈杂的流言，归来依然是张扬热烈的烈焰，溧阳德龙祝你生日快乐！";
+            strSrzf[26] = "愿从此旅途坦荡，衣襟带花，在未来的年岁与前行的征途中肆意穿行，能摘自己的月亮和风，溧阳德龙祝你生日快乐！";
+            strSrzf[27] = "寒来暑往，四序迁流，光彩依旧，兴致盎然，溧阳德龙祝你生日快乐！";
+            strSrzf[28] = "何其有幸，年岁并进，前路浩浩荡荡，万事尽可期待，溧阳德龙祝你生日快乐！";
+            strSrzf[29] = "岁岁年年，深情未减，以梦为马，期待人间，溧阳德龙祝你生日快乐！";
+            strSrzf[30] = "溧阳德龙祝你生日快乐！愿你此生，梦想光芒，野蛮生长，永不彷徨！";
+            strSrzf[31] = "无事绊心弦，所念皆所愿。溧阳德龙祝你生日快乐！";
+            strSrzf[32] = "溧阳德龙祝你生日快乐！愿你温柔浪漫，不失爱与果敢!";
+            strSrzf[33] = "借来星云万万与皓月同光，无需酝酿，便可摘取盛夏的怦然，溧阳德龙祝你生日快乐！愿世事常安，岁岁平安！";
+            strSrzf[34] = "溧阳德龙祝你生日快乐，愿你朝朝如愿，岁岁平安！";
+            strSrzf[35] = "没有人规定一朵花必须长成向日葵还是玫瑰，所以希望你闪闪发光，永远快乐，溧阳德龙祝你生日快乐！";
+            strSrzf[36] = "所求皆如愿，所行化坦途，多喜乐，长安宁。心中有太阳，眼里溢霞光，溧阳德龙祝你生日快乐！";
+            strSrzf[37] = "溧阳德龙祝你生日快乐！愿你想要的都得到，得到的都美好。人生人山人海人来人往，自己自尊自爱自由自在！";
+            strSrzf[38] = "溧阳德龙祝你生日快乐！愿时光能缓，愿故人不散，愿如梁上燕，岁岁常相见！";
+            strSrzf[39] = "溧阳德龙祝你生日快乐！愿你无忧无疾百岁安生不离笑，盼你春暖花开一生喜乐幸福绕！";
+            strSrzf[40] = "溧阳德龙祝你生日快乐！愿你自信明媚，昂首向前，前途光明，知己相伴！";
+            strSrzf[41] = "溧阳德龙祝你生日快乐！愿你历经山河，觉得人间值得。以后的日子里，全部都是自己喜欢的人和事！";
+            strSrzf[42] = "溧阳德龙祝你生日快乐！愿前路有人为你挡风尘，愿生活将你温柔相待。";
+            strSrzf[43] = "溧阳德龙祝你生日快乐！愿你从此前程似锦，无疾病侵扰，无风雨相困！";
+            strSrzf[44] = "溧阳德龙祝你生日快乐！愿你每一岁都能奔走在自己的热爱里，美好的事物一定会在新的一岁如约而至！";
+            strSrzf[45] = "每一年是诗句泼洒的画面，美丽的容颜，每一天是旋律书写的笑脸，溧阳德龙祝你生日快乐，祝你分分秒秒都有平安幸福陪伴！";
+            strSrzf[46] = "未来所有的绊脚石都是惊喜的铺垫，希望以后的日子里，眼里是阳光，笑里是坦荡，未来美好的岁月里不将就，不辜负，从此生活满是幸运，溧阳德龙祝你生日快乐！ ";
+            strSrzf[47] = "在你生日这一天，初升旭日，照耀你一生的幸运。清风白云，送去你永远的安宁。漫天晚霞，织起你人生的彩锦，溧阳德龙祝你生日快乐！";
+            strSrzf[48] = "落日余辉，映着彩霞，迎着微风，向着天际。丝丝柔柔的微风，传去了生日的祝辞，飘向远方的你，愿你度过这美好的一切，溧阳德龙祝你生日快乐！";
+            strSrzf[49] = "甜甜的蛋糕，甜甜的祝福，柔柔的烛光，深深的祝福。今天是你生日，愿所有的快乐、所有的幸福、所有的温馨、所有的好运围绕在您身边。溧阳德龙祝你生日快乐！";
+            string zf = "    亲爱的德龙家人再过一周就是您的生日了，提前祝您生日快乐，在这个温暖的日子里德龙特别为您定制了一份专属生日餐，请根据您的就餐习惯选择： ";
             RandomHelper rh = new RandomHelper();
             if (DataHelper.IsExistRows(dt))
             {
@@ -26413,12 +26456,30 @@ left join Base_User b on a.userid=b.userid where a.CreateDate <'2023-04-23') p w
 
                     if (!TimerTaskManager.isLocal)
                     {
-                        messageHelp.SendTextXTXZS(strSrzf[rh.GetRandomInt(0, 9)], "20018416", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["realname"].ToString());
+                        messageHelp.SendTextXTXZS(zf, "20018416", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["code"].ToString(), dt.Rows[i]["realname"].ToString());
+                        messageHelp.SendTextXTXZS(zf, "20017788", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["code"].ToString(), dt.Rows[i]["realname"].ToString());//蒋露
+                        messageHelp.SendTextXTXZS(zf, "20017558", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["code"].ToString(), dt.Rows[i]["realname"].ToString());//吴慧
+                        messageHelp.SendTextXTXZS(zf, "20018938", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["code"].ToString(), dt.Rows[i]["realname"].ToString());//孟祥波
                     }
                     else
                     {
-                        messageHelp.SendTextXTXZS(strSrzf[rh.GetRandomInt(0, 9)], "20018416", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["realname"].ToString());
+                        messageHelp.SendTextXTXZS(zf, "20018416", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["code"].ToString(), dt.Rows[i]["realname"].ToString());
+                        messageHelp.SendTextXTXZS(zf, "20017788", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["code"].ToString(), dt.Rows[i]["realname"].ToString());//蒋露
+                        messageHelp.SendTextXTXZS(zf, "20017558", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["code"].ToString(), dt.Rows[i]["realname"].ToString());//吴慧
+                        messageHelp.SendTextXTXZS(zf, "20018938", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["code"].ToString(), dt.Rows[i]["realname"].ToString());//孟祥波
+                        //messageHelp.SendTextXTXZS(strSrzf[rh.GetRandomInt(0, 49)], "20017788", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["realname"].ToString());
+                        //messageHelp.SendTextXTXZS(strSrzf[rh.GetRandomInt(0, 49)], "20017558", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["realname"].ToString());
+                        //messageHelp.SendTextXTXZS(strSrzf[rh.GetRandomInt(0, 49)], "20018938", dt.Rows[i]["userid"].ToString(), dt.Rows[i]["realname"].ToString());
                     }
+                }
+            }
+
+            DataTable dtDay = DataFactory.Database().FindTableBySql("select * from (select userid,CompanyId,code,realname,IdentityCardNumber,SUBSTRING(IdentityCardNumber,7,4)+ '-'+SUBSTRING(IdentityCardNumber,11,2)+'-'+SUBSTRING(IdentityCardNumber,13,2) as sr from Base_User where state <> '离职') t where sr is not null and sr<>'--' and month(t.sr)=month(GETDATE()) and day(t.sr)=day(GETDATE()) ");
+            if (DataHelper.IsExistRows(dtDay))
+            {
+                for (int i = 0; i < dtDay.Rows.Count; i++)
+                {
+                    messageHelp.SendNewsXTXZS("尊敬的" + dtDay.Rows[i]["realname"].ToString() + "您好", strSrzf[rh.GetRandomInt(0, 49)], "http://menu.baorunsteel.com:8002/Content/Images/DLImg/srzf1.jpg", "", "20018416");
                 }
             }
         }

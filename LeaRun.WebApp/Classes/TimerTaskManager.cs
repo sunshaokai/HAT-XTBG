@@ -408,8 +408,8 @@ namespace LeaRun.WebApp
                     #endregion
 
                     #region 2023
-                   // tt.GetFWOAData(((S_TimerTask)sTimerTask).id);
-                    tt.SendBirthDayInfo(((S_TimerTask)sTimerTask).id);//生日祝福
+                    //tt.GetFWOAData(((S_TimerTask)sTimerTask).id);
+                    //tt.SendBirthDayInfo(((S_TimerTask)sTimerTask).id);//生日祝福
                     //tt.SendMenuData(((S_TimerTask)sTimerTask).id);
                     //tt.SaveDBInfoToSQLServer(((S_TimerTask)sTimerTask).id);
                     //tt.SendDltjReport(((S_TimerTask)sTimerTask).id);

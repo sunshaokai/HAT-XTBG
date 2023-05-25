@@ -12,6 +12,7 @@
     function InitControl() {
         if (!!KeyValue) {
             AjaxJson("/CommonModule/Base_Server/SetForm", { KeyValue: KeyValue }, function (data) {
+                debugger
                 SetWebLable(data);
             });
         }
