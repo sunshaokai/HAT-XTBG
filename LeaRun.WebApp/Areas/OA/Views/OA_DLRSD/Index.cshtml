@@ -18,7 +18,28 @@
                 { label: '', name: 'id', index: 'id', width: 0, align: 'left',sortable: true, hidden:true },
                 { label: '本人名字', name: 'username', index: 'username', width: 0, align: 'left',sortable: true  },
                 { label: '代理人名字', name: 'angetusername', index: 'angetusername', width: 0, align: 'left', sortable: true },
-                { label: '代理流程', name: 'dllc', index: 'dllc', width: 0, align: 'left', sortable: true },
+            {
+                label: '代理流程', name: 'dllcname', index: 'dllcname', width: 0, align: 'left', sortable: true,
+                formatter: function (cellvalue, options, rowObject) {
+                    if (cellvalue == undefined) {
+                        return "全部流程";
+                    } else {
+                        return cellvalue;
+                    }
+                }
+},
+            {
+                label: '开始时间', name: 'starttime', index: 'starttime', width: 0, align: 'left', sortable: true,
+                formatter: function (cellvalue, options, rowObject) {
+                    return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                }
+},
+            {
+                label: '结束时间', name: 'endtime', index: 'endtime', width: 0, align: 'left', sortable: true,
+                formatter: function (cellvalue, options, rowObject) {
+                    return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                }
+},
                 { label: '备注', name: 'remake', index: 'remake', width: 0, align: 'left',sortable: true  },
         ],
         pager: "#gridPager",
@@ -85,9 +106,9 @@
     <div class="portlet light" style="position:absolute;top:0;left:0;bottom:0;right:0;margin-bottom:0!important;">
         <div class="portlet-title">
             <div class="caption caption-md">
-                <i class="icon-bar-chart theme-font hide"></i>
+                <i class="icon-bar-chart theme-font"></i>
                 <span id="CenterTitle" class="caption-subject font-blue-madison bold uppercase"></span>
-                <span class="caption-helper hide"></span>
+                <span class="caption-helper">用于KSFLOW工作流代理人设定</span>
             </div>
         </div>
         <div class="portlet-body">

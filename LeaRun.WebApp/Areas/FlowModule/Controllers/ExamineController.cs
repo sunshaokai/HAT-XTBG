@@ -5,6 +5,7 @@ using LeaRun.MobileBLL;
 using LeaRun.Repository;
 using LeaRun.Utilities;
 using LeaRun.WebApp.Areas.FlowModule.Models;
+using Microsoft.Exchange.WebServices.Data;
 using Microsoft.Office.Interop.Excel;
 using NPOI.SS.Formula;
 using System;
@@ -27,7 +28,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         Flow_FormContentBll formContentBLL = new Flow_FormContentBll();
         public override ActionResult Index()
         {
-            List<FormContentModel> list = AutoMapperHelper.MapToList<Flow_FormContent, FormContentModel>(DataFactory.Database().FindList<Flow_FormContent>("UserId", ManageProvider.Provider.Current().UserId));
+            List<FormContentModel> list = AutoMapperHelper.MapToList<Flow_FormContent, FormContentModel>(DataFactory.Database().FindList<Flow_FormContent>("UserId", ManageProvider.Provider.Current().UserId).Where(u => u.IsDelete.Equals(true)));
             foreach (var model in list)
             {
                 List<Flow_FormContentStepCheck> stepCheckModelList = stepCheckBLL.GetListByFormId(model.FormId, model.Id);
@@ -60,19 +61,33 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                              CreateTime = r.CreateTime,
                              TimeOut = r.TimeOut,
                              CurrentStep = formContentBLL.GetCurrentFormStep(r),
+                             CurrentStepStateId = formContentBLL.GetCurrentFormStepStateId(r),
                              CurrentStepUserId = formContentBLL.GetCurrentFormStepUserId(r),
+                             CurrentAngetUserId = formContentBLL.GetCurrentFormAngetUserId(r, userId),
                              CurrentState = formContentBLL.GetCurrentFormState(r),
                              IsExternal = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).IsExternal,
                              ExternalURL = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).ExternalURL
                          });
-
-            var json = new
-            {
-                total = pager.totalRows,
-                rows = query.Where(u => u.CurrentStepUserId.Contains(userId)).ToArray()
-
-            };
-            return Json(json);
+            //查询代理人
+        
+            //if (dlr.id != null)
+            //{
+            //    var json = new
+            //    {
+            //        total = pager.totalRows,
+            //        rows = query.Where(u => (u.CurrentStepUserId.Contains(userId) || u.CurrentStepUserId.Contains(dlr.userid))).ToArray()
+            //    };
+            //    return Json(json);
+            //}
+            //else
+            //{
+                var json = new
+                {
+                    total = pager.totalRows,
+                    rows = query.Where(u => (u.CurrentStepUserId.Contains(userId)) || u.CurrentAngetUserId.Contains(userId)).ToArray()
+                };
+                return Json(json);
+            //}
         }
 
         #region 详细
@@ -274,8 +289,14 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                 return Json(new JsonMessage { Success = true, Code = "0", Message = "编辑失败" });
             }
             string currentUser = ManageProvider.Provider.Current().UserId;
-            List<Flow_FormContentStepCheckState> stepCheckStateModelList = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", stepCheckId); 
+            List<Flow_FormContentStepCheckState> stepCheckStateModelList = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", stepCheckId);
+            OA_DLRSD dlr = DataFactory.Database().FindEntityBySql<OA_DLRSD>(string.Format("select * from oa_dlrsd where angetuserid='{0}' and getdate() between starttime and endtime and (dllc='{1}' or dllc='0')", currentUser, FormId));
             Flow_FormContentStepCheckState stepCheckStateModel = stepCheckStateModelList.SingleOrDefault(a => a.UserId == currentUser);
+            if (dlr.id != null)
+            {
+                stepCheckStateModel = stepCheckStateModelList.SingleOrDefault(a => a.UserId == dlr.userid);
+            }
+            
             //决定是否显示审核框
             if (stepCheckStateModel == null)
             {
@@ -386,7 +407,17 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             List<Flow_FormContentStepCheckState> stepCheckStateModel = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", currentStepId); 
             //决定是否显示审核框
             string currentUser = ManageProvider.Provider.Current().UserId;
-            if (stepCheckStateModel.Where(a => a.UserId == currentUser).Count() == 0)
+            OA_DLRSD dlr = DataFactory.Database().FindEntityBySql<OA_DLRSD>(string.Format("select * from oa_dlrsd where angetuserid='{0}' and getdate() between starttime and endtime and (dllc='{1}' or dllc='0')", currentUser, formId));
+            int sfxs = 0;
+            if (dlr.id != null)
+            {
+                sfxs = stepCheckStateModel.Where(a => a.UserId == currentUser || a.UserId == dlr.userid).Count();
+            }
+            else
+            {
+                sfxs = stepCheckStateModel.Where(a => a.UserId == currentUser).Count();
+            }
+            if (sfxs == 0)
             {
                 ViewBag.StepCheckId = "";
             }
@@ -434,6 +465,10 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             else if (formModel.ExternalURL.Contains("/Base_Server/"))
             {
                 modelNew.server = DataFactory.Database().FindEntity<Base_Server>(id);
+            }
+            else if (formModel.ExternalURL.Contains("/OA_SQDKF/"))
+            {
+                modelNew.oa_sqdkf = DataFactory.Database().FindEntity<OA_SQDKF>(id);
             }
             Base_User base_user = DataFactory.Database().FindEntity<Base_User>("UserId", modelNew.UserId);
             modelNew.UserName = base_user.RealName;

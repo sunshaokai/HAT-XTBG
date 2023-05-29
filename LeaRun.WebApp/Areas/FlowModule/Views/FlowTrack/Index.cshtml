@@ -35,7 +35,10 @@
             rownumbers: true,//行号
             columns: [[
                 { field: 'Id', title: 'ID', width: 80,hidden:true },
-                { field: 'OrdNo', title: '流程编号', width: 100, sortable: true },
+                {
+                    field: 'OrdNo', title: '流程编号', width: 100, sortable: true, formatter: function (value, row, index) {
+                        return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>" + value + "</a>";
+                    } },
                 { field: 'Title', title: '流程名称', width: 80, sortable: true },
                 { field: 'UserName', title: '发起用户', width: 80, sortable: true },
                 { field: 'FormId', title: '对应表单', width: 80, sortable: true, hidden: true },
@@ -56,6 +59,7 @@
                         return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
                     } },
                 { field: 'CurrentStep', title: '当前环节', width: 80, sortable: true, align: 'center' },
+                { field: 'CurrentStepStateId', title: '当前步骤状态信息ID', width: 80, sortable: true, align: 'center', hidden: true },
                 { field: 'CurrentStepUserId', title: '当前人员', width: 80, sortable: true, align: 'center' },
                 {
                     field: 'CurrentState', title: '当前状态', width: 80, sortable: true, align: 'center',
@@ -72,7 +76,7 @@
 
     },
     { field: 'Action', title: '操作', width: 80, sortable: true, align: 'center',formatter:function(value,row,index){
-        return "<a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a>";
+        return "<a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a> | <a href='#' title='转发'  onclick='zfFlow(\"" + row.CurrentStepStateId + "\")'>转发</a> | <a href='#' title='删除'  onclick='DeleteFlow(\"" + row.Id + "\")'>删除</a>";
     }}
     ]]
     });
@@ -96,10 +100,48 @@
         $("#modalwindow").html("<iframe width='100%' height='100%' scrolling='no' frameborder='0' src='@Url.Action("DetailNew")?FormId=" + formId + "&contentId="+contentId+"&Ieguid=" + GetGuid() + "'></iframe>");
         $("#modalwindow").window({ title: '图例', width: 800, height: 500, iconCls: 'fa fa-list' }).window('open');
     }
-   function ManageFlow(winTitle, formId, id)
-    {
-        var url = "@Url.Action("Edit")?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
-        $("#modalwindow").html("<iframe width='100%' height='100%' scrolling='auto' frameborder='0'' src='"+url+"'></iframe>");
-        $("#modalwindow").window({ title: winTitle, width:  SetGridHeightSub(10), height: SetGridHeightSub(10), iconCls: 'fa fa-file-text-o' }).window('open');
+    function ManageFlow(winTitle, formId, id, IsExternal)
+   {
+        var url = "/FlowModule/Apply/Edit?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
+        if(IsExternal=="true")
+        {
+            url = "/FlowModule/Apply/EditExternal?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
+        }
+        lcDialog(url, winTitle, winTitle, 800, 800, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    function zfFlow(CurrentStepStateId) {
+        var url = "/FlowModule/FlowTrack/UserSelect?CurrentStepStateId=" + CurrentStepStateId;
+        openDialog(url, "zfFlow", "选择转发人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function DeleteFlow(KeyValue) {
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+
+            delConfigTrack('/FlowModule/FlowTrack/DeleteFlowContent', delparm, KeyValue.split(",").length);
+            //应当同步删除流程
+        }
+    }
+    function delConfigTrack(url, parm, count) {
+        if (count == undefined) {
+            count = 1;
+        }
+        confirmDialog("提示", "注：您确定要删除 " + count + " 笔记录？", function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+                window.setTimeout(function () {
+                    AjaxJson(url, parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            frameReturnByReload(false);
+                        }
+                    });
+                }, 200);
+            }
+        });
     }
 </script>

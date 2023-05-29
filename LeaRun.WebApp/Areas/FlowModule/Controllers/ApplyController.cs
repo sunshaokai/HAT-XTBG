@@ -29,7 +29,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         Flow_FormContentStepCheckStateBll stepCheckStateBLL = new Flow_FormContentStepCheckStateBll();
         public override ActionResult Index()
         {
-            List<FormContentModel> list = AutoMapperHelper.MapToList<Flow_FormContent,FormContentModel>(DataFactory.Database().FindList<Flow_FormContent>("UserId", ManageProvider.Provider.Current().UserId));
+            List<FormContentModel> list = AutoMapperHelper.MapToList<Flow_FormContent,FormContentModel>(DataFactory.Database().FindList<Flow_FormContent>("UserId", ManageProvider.Provider.Current().UserId).Where(u => u.IsDelete.Equals(true)));
             foreach (var model in list)
             {
                 List<Flow_FormContentStepCheck> stepCheckModelList = stepCheckBLL.GetListByFormId(model.FormId, model.Id);
@@ -148,6 +148,10 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             Flow_FormContent model = DataFactory.Database().FindEntity<Flow_FormContent>(id);
             FormContentModel modelNew = new FormContentModel();
             modelNew = AutoMapperHelper.MapperToModel(modelNew, model);
+            modelNew.ExternalURL = formModel.ExternalURL;
+            Base_User base_user = DataFactory.Database().FindEntity<Base_User>("UserId", modelNew.UserId);
+            modelNew.UserName = base_user.RealName;
+            modelNew.DepName = base_user.DepartmentName;
             return View(modelNew);
         }
         public ActionResult EditExternal(string formId, string id)
@@ -160,6 +164,9 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             FormContentModel modelNew = new FormContentModel();
             modelNew = AutoMapperHelper.MapperToModel(modelNew, model);
             modelNew.ExternalURL = formModel.ExternalURL;
+            Base_User base_user = DataFactory.Database().FindEntity<Base_User>("UserId", modelNew.UserId);
+            modelNew.UserName = base_user.RealName;
+            modelNew.DepName = base_user.DepartmentName;
             //来自外部，所有情况都需要枚举，每加一个，这里加一句，必须的，与前端相互对应
             if (formModel.ExternalURL.Contains("/External/"))
             {
@@ -168,6 +175,10 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             else if (formModel.ExternalURL.Contains("/Base_Server/"))
             {
                 modelNew.server = DataFactory.Database().FindEntity<Base_Server>(id);
+            }
+            else if (formModel.ExternalURL.Contains("/OA_SQDKF/"))
+            {
+                modelNew.oa_sqdkf = DataFactory.Database().FindEntity<OA_SQDKF>(id);
             }
             return View(modelNew);
         }

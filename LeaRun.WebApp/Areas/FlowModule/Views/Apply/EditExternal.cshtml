@@ -85,6 +85,10 @@
     {
         @Html.Partial(html, Model.server)
     }
+    else if (Model.ExternalURL.Contains("OA_SQDKF"))
+    {
+        @Html.Partial(html, Model.oa_sqdkf)
+    }
 </div>
 <form id="form">
     @Html.HiddenFor(model => model.Id)
@@ -95,7 +99,7 @@
         <tbody>
             <tr>
                 <th>申请人：</th>
-                <td>@(Model.DepName+"-"+Model.PosName+"|"+Model.TrueName+"("+Model.UserName+")")</td>
+                <td>@(Model.DepName +"|"+Model.UserName)</td>
                 <th>@Html.LabelFor(model => model.TimeOut)：</th>
                 <td>@(Convert.ToDateTime(Model.TimeOut).ToShortDateString())</td>
                 <th style='width:100px;'>紧急程度 :</th>

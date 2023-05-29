@@ -67,6 +67,18 @@ namespace LeaRun.Entity
         [DisplayName("备注")]
         public string remake { get; set; }
         /// <summary>
+        /// 开始时间
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("开始时间")]
+        public DateTime? starttime { get; set; }
+        /// <summary>
+        /// 结束时间
+        /// </summary>
+        /// <returns></returns>
+        [DisplayName("结束时间")]
+        public DateTime? endtime { get; set; }
+        /// <summary>
         /// 创建时间
         /// </summary>
         /// <returns></returns>

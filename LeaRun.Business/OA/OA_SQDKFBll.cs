@@ -64,7 +64,7 @@ namespace LeaRun.Business
             }
             jqgridparam.sidx = "Apdate";
             jqgridparam.sord = "desc";
-            strSql.AppendFormat(@"select *,case when CLWCSJ is not NUll then DATEDIFF(hh,Apdate,CLWCSJ) else DATEDIFF(hh,Apdate,GETDATE()) end as sh from OA_SQDKF where 1=1  {0}", nas);
+            strSql.AppendFormat(@"select *,case when CLWCSJ is not NUll then DATEDIFF(hh,Apdate,CLWCSJ) else DATEDIFF(hh,Apdate,GETDATE()) end as sh,FormId=(select top 1 id from flow_form where ExternalURL like '%OA_SQDKF%') from OA_SQDKF where 1=1  {0}", nas);
             return Repository().FindTablePageBySql(strSql.ToString(), parameter.ToArray(), ref jqgridparam);
         }
     }

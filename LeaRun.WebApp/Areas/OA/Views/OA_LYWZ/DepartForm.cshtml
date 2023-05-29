@@ -18,13 +18,13 @@
                  "</td>");
             $("#IsDaynmic").append($userName);
         }
-        else {
-            var $cardCode = $("<th class='formTitle required'>ÃÅ½û¿¨ºÅ£º</th>" +
-            "<td class='formValue' colspan=\"3\">" +
-                "<textarea id=\"ÃÅ½û¿¨ºÅ\" maxlength=100 type=\"text\" style=\"height:100px\" class=\"txt\" datacol=\"yes\" err=\"ÃÅ½û¿¨ºÅ\" checkexpession=\NotNull\></textarea>" +
-            "</td>");
-            $("#IsDaynmic").append($cardCode);
-        }
+        //else {
+        //    var $cardCode = $("<th class='formTitle required'>ÃÅ½û¿¨ºÅ£º</th>" +
+        //    "<td class='formValue' colspan=\"3\">" +
+        //        "<textarea id=\"ÃÅ½û¿¨ºÅ\" maxlength=100 type=\"text\" style=\"height:100px\" class=\"txt\" datacol=\"yes\" err=\"ÃÅ½û¿¨ºÅ\" checkexpession=\NotNull\></textarea>" +
+        //    "</td>");
+        //    $("#IsDaynmic").append($cardCode);
+        //}
 
         if (!!KeyValue) {
             AjaxJson("/OA/OA_LYWZ/SetForm", { KeyValue: KeyValue }, function (data) {

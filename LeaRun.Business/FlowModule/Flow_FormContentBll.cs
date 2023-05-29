@@ -7,6 +7,7 @@ using LeaRun.DataAccess;
 using LeaRun.Entity;
 using LeaRun.Repository;
 using LeaRun.Utilities;
+using Microsoft.Exchange.WebServices.Data;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -178,12 +179,8 @@ namespace LeaRun.Business
         {
             StringBuilder strSql = new StringBuilder();
             List<DbParameter> parameter = new List<DbParameter>();
-            strSql.Append(@"select * from Flow_FormContent a where 1=1 ");
-            //if (!ManageProvider.Provider.Current().IsSystem)
-            //{
-            //    strSql.Append(@" AND k.UserId = '" + userId + "' ");
-            //}
-           
+            strSql.Append(@"select * from Flow_FormContent a where IsDelete=1 ");
+
             if (!string.IsNullOrEmpty(queryStr))
             {
                 strSql.Append(@" AND a.title like '%" + queryStr + "%'");
@@ -201,7 +198,7 @@ namespace LeaRun.Business
         {
             StringBuilder strSql = new StringBuilder();
             List<DbParameter> parameter = new List<DbParameter>();
-            strSql.Append(@"select * from Flow_FormContent where 1=1 ");
+            strSql.Append(@"select * from Flow_FormContent where IsDelete=1 ");
             if (!ManageProvider.Provider.Current().IsSystem)
             {
                 strSql.Append(@" AND UserId = '" + userId + "' ");
@@ -226,10 +223,35 @@ namespace LeaRun.Business
 
         public string GetCurrentFormStepUserId(Flow_FormContent model)
         {
-            string Execution = GetCurrentFormStepModel(model).Execution;
+            string Execution = GetCurrentFormStepCheckStateModel(model).UserId;
+            //string Execution = GetCurrentFormStepModel(model).Execution;
             if (!string.IsNullOrEmpty(Execution))
             {
                 return Execution;
+            }
+            return "结束";
+        }
+        /// <summary>
+        /// 获取当前流程代理人当前用户代理人
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        public string GetCurrentFormAngetUserId(Flow_FormContent model,string userId)
+        {
+            List<OA_DLRSD> dlr = DataFactory.Database().FindListBySql<OA_DLRSD>(string.Format("select * from oa_dlrsd where userid='{2}' and angetuserid='{0}' and getdate() between starttime and endtime and (dllc='{1}' or dllc='0')", userId, model.FormId, GetCurrentFormStepUserId(model)));
+            if(dlr.Count > 0)
+            {
+                return userId;
+            }
+            return "无";
+        }
+        public string GetCurrentFormStepStateId(Flow_FormContent model)
+        {
+            string StateId = GetCurrentFormStepCheckStateModel(model).Id;
+            //string Execution = GetCurrentFormStepModel(model).Execution;
+            if (!string.IsNullOrEmpty(StateId))
+            {
+                return StateId;
             }
             return "结束";
         }
@@ -247,6 +269,18 @@ namespace LeaRun.Business
             return new Flow_Step();
         }
 
+        public Flow_FormContentStepCheckState GetCurrentFormStepCheckStateModel(Flow_FormContent model)
+        {
+            List<Flow_FormContentStepCheck> stepCheckModelList = stepCheckBLL.GetListByFormId(model.FormId, model.Id);
+            for (int i = 0; i < stepCheckModelList.Count(); i++)
+            {
+                if (stepCheckModelList[i].State == (int)FlowStateEnum.Progress)
+                {
+                   return DataFactory.Database().FindEntity<Flow_FormContentStepCheckState>("StepCheckId", stepCheckModelList[i].Id);
+                }
+            }
+            return new Flow_FormContentStepCheckState();
+        }
 
         public int GetCurrentFormState(Flow_FormContent model)
         {

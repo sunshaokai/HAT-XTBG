@@ -420,6 +420,7 @@
     <Compile Include="Areas\CommonModule\Controllers\ViewController.cs" />
     <Compile Include="Areas\CommonModule\Controllers\CHARTController.cs" />
     <Compile Include="Areas\CommonModule\Controllers\OnlineController.cs" />
+    <Compile Include="Areas\CommonModule\Models\Base_ServerModel.cs" />
     <Compile Include="Areas\DOC\Controllers\DocumentController.cs" />
     <Compile Include="Areas\DOC\Controllers\DOC_NetworkFolderQXController.cs" />
     <Compile Include="Areas\DOC\Controllers\Doc_WDJYController.cs" />
@@ -9783,6 +9784,8 @@
     <Content Include="Areas\OA\Views\QG_GZGL\IndexLY.cshtml" />
     <Content Include="Areas\OA\Views\QG_GZGL\IndexHistory.cshtml" />
     <Content Include="Areas\FlowModule\Views\Examine\EditMobile.cshtml" />
+    <Content Include="Areas\FlowModule\Views\FlowTrack\UserSelect.cshtml" />
+    <Content Include="Areas\FlowModule\Views\FlowTrack\IndexDelete.cshtml" />
     <None Include="Content\Scripts\adn\jquery-1.9.0.intellisense.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.min.js" />

@@ -1,4 +1,5 @@
 ﻿using LeaRun.Business;
+using LeaRun.DataAccess;
 using LeaRun.Entity;
 using LeaRun.Repository;
 using LeaRun.Utilities;
@@ -25,7 +26,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         Flow_FormContentStepCheckStateBll stepCheckStateBLL = new Flow_FormContentStepCheckStateBll();
         public override ActionResult Index()
         {
-            List<FormContentModel> list = AutoMapperHelper.MapToList<Flow_FormContent, FormContentModel>(DataFactory.Database().FindList<Flow_FormContent>());
+            List<FormContentModel> list = AutoMapperHelper.MapToList<Flow_FormContent, FormContentModel>(DataFactory.Database().FindList<Flow_FormContent>("IsDelete", "1"));
             foreach (var model in list)
             {
                 List<Flow_FormContentStepCheck> stepCheckModelList = stepCheckBLL.GetListByFormId(model.FormId, model.Id);
@@ -42,7 +43,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         [HttpPost]
         public JsonResult GetList(GridPager pager, string queryStr)
         {
-            List<Flow_FormContent> list = DataFactory.Database().FindList<Flow_FormContent>();
+            List<Flow_FormContent> list = DataFactory.Database().FindList<Flow_FormContent>("IsDelete","1");
             var json = new
             {
                 total = pager.totalRows,
@@ -60,15 +61,80 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                             CreateTime = r.CreateTime,
                             TimeOut = r.TimeOut,
                             CurrentStep = formContentBLL.GetCurrentFormStep(r),
+                            CurrentStepStateId = formContentBLL.GetCurrentFormStepStateId(r),
                             CurrentStepUserId = formContentBLL.GetCurrentFormStepUserId(r),
-                            CurrentState = formContentBLL.GetCurrentFormState(r)
-                           
+                            CurrentState = formContentBLL.GetCurrentFormState(r),
+                            IsExternal = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).IsExternal,
+                            ExternalURL = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).ExternalURL
+
                         }).ToArray()
 
             };
             return Json(json);
         }
+        public ActionResult IndexDelete()
+        {
+            List<FormContentModel> list = AutoMapperHelper.MapToList<Flow_FormContent, FormContentModel>(DataFactory.Database().FindList<Flow_FormContent>("IsDelete", "0"));
+            foreach (var model in list)
+            {
+                List<Flow_FormContentStepCheck> stepCheckModelList = stepCheckBLL.GetListByFormId(model.FormId, model.Id);
+                model.CurrentState = formContentBLL.GetCurrentFormState(model);
+            }
+            FlowStateCountModel stateModel = new FlowStateCountModel();
+            stateModel.requestCount = list.Count();
+            stateModel.passCount = list.Where(a => a.CurrentState == (int)FlowStateEnum.Pass).Count();
+            stateModel.rejectCount = list.Where(a => a.CurrentState == (int)FlowStateEnum.Reject).Count();
+            stateModel.processCount = list.Where(a => a.CurrentState == (int)FlowStateEnum.Progress).Count();
+            stateModel.closedCount = list.Where(a => a.TimeOut < DateTime.Now).Count();
+            return View(stateModel);
+        }
+        [HttpPost]
+        public JsonResult GetListDelete(GridPager pager, string queryStr)
+        {
+            List<Flow_FormContent> list = DataFactory.Database().FindList<Flow_FormContent>("IsDelete", "0");
+            var json = new
+            {
+                total = pager.totalRows,
+                rows = (from r in list
+                        select new FormContentModel()
+                        {
 
+                            Id = r.Id,
+                            OrdNo = r.OrdNo,
+                            Title = r.Title,
+                            UserId = r.UserId,
+                            UserName = DataFactory.Database().FindEntity<Base_User>("UserId", r.UserId).RealName,
+                            FormId = r.FormId,
+                            FormLevel = r.FormLevel,
+                            CreateTime = r.CreateTime,
+                            TimeOut = r.TimeOut,
+                            CurrentStep = formContentBLL.GetCurrentFormStep(r),
+                            CurrentStepStateId = formContentBLL.GetCurrentFormStepStateId(r),
+                            CurrentStepUserId = formContentBLL.GetCurrentFormStepUserId(r),
+                            CurrentState = formContentBLL.GetCurrentFormState(r),
+                            IsExternal = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).IsExternal,
+                            ExternalURL = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).ExternalURL
+
+                        }).ToArray()
+
+            };
+            return Json(json);
+        }
+        /// <summary>
+        /// 转发
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult UserSelect()
+        {
+            return View();
+        }
+        public ActionResult SetCurrentStepStateUserId(string CurrentStepStateId,string UserId)
+        {
+            Flow_FormContentStepCheckState entity = DataFactory.Database().FindEntity<Flow_FormContentStepCheckState>("Id", CurrentStepStateId);
+            entity.UserId = UserId;
+            int IsOk = DataFactory.Database().Update(entity);
+            return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = "转发成功" }.ToString());
+        }
         public string GetCurrentStep(FormContentModel model)
         {
             string str = "结束";
@@ -214,5 +280,116 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             sbJS.Append(attrModel.CheckJS);
             return sb.ToString();
         }
-	}
+
+        /// <summary>
+        /// 删除数据
+        /// </summary>
+        /// <param name="KeyValue">主键值</param>
+        /// <param name="ParentId">判断是否有子节点</param>
+        /// <returns></returns>
+        [HttpPost]
+        [ManagerPermission(PermissionMode.Enforce)]
+        public ActionResult DeleteFlowContent(string KeyValue)
+        {
+            string[] array = KeyValue.Split(',');
+            try
+            {
+                var Message = "删除失败。";
+                int IsOk = 0;
+
+                string KeyField = DatabaseCommon.GetKeyField<Flow_FormContent>().ToString();
+                Flow_FormContent entity = new Flow_FormContent();
+                Type type = entity.GetType();
+                Hashtable ht_DeleteMark = new Hashtable();
+                ht_DeleteMark[KeyField] = KeyValue;
+                ht_DeleteMark["IsDelete"] = 0;
+                IsOk = repositoryfactory.Repository().Update(type.Name, ht_DeleteMark, KeyField);
+                if (IsOk > 0)
+                {
+                    Message = "删除成功。";
+                }
+                WriteLog(IsOk, array, Message);
+                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
+            }
+            catch (Exception ex)
+            {
+                WriteLog(-1, array, "操作失败：" + ex.Message);
+                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
+            }
+        }
+
+        /// <summary>
+        /// 恢复数据
+        /// </summary>
+        /// <param name="KeyValue">主键值</param>
+        /// <param name="ParentId">判断是否有子节点</param>
+        /// <returns></returns>
+        [HttpPost]
+        [ManagerPermission(PermissionMode.Enforce)]
+        public ActionResult RestoreFlowContent(string KeyValue)
+        {
+            string[] array = KeyValue.Split(',');
+            try
+            {
+                var Message = "恢复失败。";
+                int IsOk = 0;
+
+                string KeyField = DatabaseCommon.GetKeyField<Flow_FormContent>().ToString();
+                Flow_FormContent entity = new Flow_FormContent();
+                Type type = entity.GetType();
+                Hashtable ht_DeleteMark = new Hashtable();
+                ht_DeleteMark[KeyField] = KeyValue;
+                ht_DeleteMark["IsDelete"] = 1;
+                IsOk = repositoryfactory.Repository().Update(type.Name, ht_DeleteMark, KeyField);
+                if (IsOk > 0)
+                {
+                    Message = "恢复成功。";
+                }
+                WriteLog(IsOk, array, Message);
+                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
+            }
+            catch (Exception ex)
+            {
+                WriteLog(-1, array, "操作失败：" + ex.Message);
+                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
+            }
+        }
+
+        /// <summary>
+        /// 删除数据
+        /// </summary>
+        /// <param name="KeyValue">主键值</param>
+        /// <param name="ParentId">判断是否有子节点</param>
+        /// <returns></returns>
+        [HttpPost]
+        [ManagerPermission(PermissionMode.Enforce)]
+        public ActionResult DeleteFlowTrueContent(string KeyValue)
+        {
+            string[] array = KeyValue.Split(',');
+            try
+            {
+                var Message = "删除失败。";
+                int IsOk = 0;
+                string sql = string.Format(@"delete from Flow_FormContentStepCheckStateHistory where StepCheckId in (select id from Flow_FormContentStepCheck where ContentId='{0}')
+delete from Flow_FormContentStepCheckHistory where ContentId='{0}'
+delete from Flow_FormContentStepCheckState where StepCheckId in (select id from Flow_FormContentStepCheck where ContentId='{0}')
+delete from Flow_FormContentStepCheck where ContentId='{0}'
+delete from Flow_FormContent where id='{0}'", KeyValue);
+                IsOk = DataFactory.Database().ExecuteBySql(new StringBuilder(sql));
+               
+                if (IsOk > 0)
+                {
+                    Message = "删除成功。";
+                }
+                WriteLog(IsOk, array, Message);
+                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
+            }
+            catch (Exception ex)
+            {
+                WriteLog(-1, array, "操作失败：" + ex.Message);
+                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
+            }
+        }
+
+    }
 }

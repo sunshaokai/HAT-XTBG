@@ -46,6 +46,9 @@ namespace LeaRun.Entity
 
         [Display(Name = "NextStep")]
         public string NextStep { get; set; }
+
+        [Display(Name = "SQLWhere")]
+        public string SQLWhere { get; set; }
         // public string AttrName { get; set; }
         //public string NextStepName { get; set; }
         //public string Mes { get; set; }

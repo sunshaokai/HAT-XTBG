@@ -1,9 +1,10 @@
-﻿@{
+﻿@model LeaRun.Entity.OA_SQDKF
+@{
     ViewBag.Title = "OA_SQDKF[OA_SQDKF]》表单页面";
     Layout = "~/Views/Shared/_LayoutForm.cshtml";
 }
 <script type="text/javascript">
-    var KeyValue = GetQuery('KeyValue');//主键
+   var KeyValue = '@Model.id';
 
     $(function () {
         BindDropItem("#AWtlx", "软件处理问题", "==请选择==");
@@ -11,12 +12,12 @@
     })
     //得到一个对象实体
     function InitControl() {
-        if (!!GetQuery('KeyValue')) {
+        if (!!KeyValue) {
             AjaxJson("/OA/OA_SQDKF/SetForm", { KeyValue: KeyValue }, function (data) {
                 SetWebControls(data);
             });
         } else {
-            AjaxJson("/OA/OA_SQDKF/GetGridListValue", { }, function (data) {
+            AjaxJson("/OA/OA_SQDKF/GetGridListValue", {}, function (data) {
                 $("#Apn").val(data.row);
             });
         }
@@ -75,7 +76,7 @@
             <th class='formTitle required'>问题标题：</th>
             <td class='formValue'>
                 <input id="state" type="text" class="txt" hidden="hidden" />
-                <input id="Apdpt" type="text" class="txt" placeholder="请输入标题!"  readonly="readonly"/>
+                <input id="Apdpt" type="text" class="txt" placeholder="请输入标题!" readonly="readonly" />
             </td>
             <th class='formTitle required'>问题类型：</th>
             <td class='formValue'>

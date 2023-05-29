@@ -25,7 +25,12 @@ namespace LeaRun.Entity
         /// <summary>
         /// 关闭
         /// </summary>
-        Closed = 3
+        Closed = 3,
+
+        /// <summary>
+        /// 草稿，未提交
+        /// </summary>
+        Draft = -1
     }
 
     public enum FlowRuleEnum

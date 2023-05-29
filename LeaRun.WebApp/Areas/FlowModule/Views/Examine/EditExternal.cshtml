@@ -70,6 +70,10 @@
     {
         @Html.Partial(html, Model.server)
     }
+    else if (Model.ExternalURL.Contains("OA_SQDKF"))
+    {
+        @Html.Partial(html, Model.oa_sqdkf)
+    }
 </div>
 <table class="formtable" style="width:500px;">
     <tbody>

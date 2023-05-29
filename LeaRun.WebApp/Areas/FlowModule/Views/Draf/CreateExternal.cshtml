@@ -80,7 +80,10 @@
     else if (html.Contains("Base_Server"))
     {
         @Html.Partial(html, new Base_Server())
-
+    }
+    else if (html.Contains("OA_SQDKF"))
+    {
+        @Html.Partial(html, new OA_SQDKF())
     }
 </div>
 <form id="form">

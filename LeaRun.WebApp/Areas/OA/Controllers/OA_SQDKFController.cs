@@ -17,6 +17,7 @@ using System.Web.Configuration;
 using System.Collections;
 using System.IO;
 using LeaRun.Entiy;
+using ServiceStack;
 
 namespace LeaRun.WebApp.Areas.OA.Controllers
 {
@@ -30,6 +31,19 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
         public ActionResult SelectUp()
         {
             return View();
+        }
+        public override ActionResult Form()
+        {
+            Flow_Form formModel = DataFactory.Database().FindEntityBySql<Flow_Form>(string.Format("select * from Flow_Form where OrdName='{0}'", "OA_SQDKF"));
+            ViewBag.FormId = formModel.Id;
+            if (Request.Params["KeyValue"] == null)
+            {
+                return View(new OA_SQDKF());
+            }
+            else
+            {
+                return View(DataFactory.Database().FindEntity<OA_SQDKF>(Request.Params["KeyValue"]));
+            }
         }
 
         public ActionResult GridPageListJson(string keywords,string AWtlx,string ISST, string useyear, string playear, JqGridParam jqgridparam)
@@ -158,7 +172,7 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                     //DataFactory.Database().Insert(swjb); 
                     #endregion
                 }
-                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
+                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message,CreateId = entity.GetId().ToString() }.ToString());
             }
             catch (Exception ex)
             {

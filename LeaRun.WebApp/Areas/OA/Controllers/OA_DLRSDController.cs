@@ -49,5 +49,11 @@ namespace LeaRun.WebApp.Areas.OA.Controllers
                 return null;
             }
         }
+        public ActionResult BinDingItemsJson()
+        {
+            string sql = string.Format(" select Id,Name from flow_form where state=1");
+            DataTable list = DataFactory.Database().FindTableBySql(sql.ToString());
+            return Content(list.ToJson());
+        }
     }
 }

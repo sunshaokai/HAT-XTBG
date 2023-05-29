@@ -1,17 +1,18 @@
-@model LeaRun.Entity.Base_Server
+ï»¿@model LeaRun.Entity.Base_Server
 @{
-    ViewBag.Title = "Base_Server[·şÎñÆ÷Êı¾İ]¡·±íµ¥Ò³Ãæ";
+    ViewBag.Title = "Base_Server[æœåŠ¡å™¨æ•°æ®]ã€‹è¡¨å•é¡µé¢";
     Layout = "~/Views/Shared/_LayoutForm.cshtml";
 }
 <script type="text/javascript">
-    var KeyValue =  '@Model.id';
-    //var KeyValue = GetQuery('KeyValue');//Ö÷¼ü
+    debugger
+    var KeyValue = '@Model.id';
+    //var KeyValue = GetQuery('KeyValue');//ä¸»é”®
     $(function () {
-        BindDropItem("#dbtype", "·şÎñÆ÷Êı¾İÀàĞÍ", "==ÇëÑ¡Ôñ==");
+        BindDropItem("#dbtype", "æœåŠ¡å™¨æ•°æ®ç±»å‹", "==è¯·é€‰æ‹©==");
         InitControl();
 
     })
-    //µÃµ½Ò»¸ö¶ÔÏóÊµÌå
+    //å¾—åˆ°ä¸€ä¸ªå¯¹è±¡å®ä½“
     function InitControl() {
         if (!!KeyValue) {
             AjaxJson("/CommonModule/Base_Server/SetForm", { KeyValue: KeyValue }, function (data) {
@@ -19,15 +20,54 @@
             });
         }
     }
-    //±£´æÊÂ¼ş
+    //ä¿å­˜äº‹ä»¶
     function AcceptClick() {
         if (!CheckDataValid('#form1')) {
             return false;
         }
         var postData = GetWebControls("#form1");
         AjaxJson("/CommonModule/Base_Server/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
-            //Ìá½»Ô­Ê¼±íµ¥
-            PostForm(data.CreateId);
+            //æäº¤åŸå§‹è¡¨å•
+            tipDialog(data.Message, 3, data.Code);
+            top.frames[tabiframeId()].windowload();
+            closeDialog();
+        });
+    }
+    //ä¿å­˜äº‹ä»¶
+    function AcceptClickLC() {
+        if (!CheckDataValid('#form1')) {
+            return false;
+        }
+        var postData = GetWebControls("#form1");
+        AjaxJson("/CommonModule/Base_Server/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
+            //PostForm(data.CreateId);
+            debugger
+            postData["Id"] = data.CreateId;
+            postData["FormId"] = '@ViewBag.FormId';
+            postData["FormLevel"] = '1';
+            postData["OrdNo"] = '';
+            postData["UserId"] = '';
+            postData["CreateTime"] = '2000-1-1';
+            postData["TimeOut"] = '2111-1-1';
+            postData["Title"] = "User Post";
+
+            $.ajax({
+                url: "/FlowModule/Draf/CreateExternal?CreateId=" + data.CreateId,
+                type: "Post",
+                data: postData,
+                dataType: "json",
+                success: function (data) {
+                    if (data.Code == "1") {
+                        //window.parent.frameReturnByMes("è¡¨å•åˆ›å»ºæˆåŠŸï¼");
+                        //window.parent.frameReturnByClose()
+                        closeDialog();
+                    }
+                    else {
+                        window.parent.frameReturnByMes(data.message);
+                    }
+
+                }
+            });
             tipDialog(data.Message, 3, data.Code);
             top.frames[tabiframeId()].windowload();
             closeDialog();
@@ -38,33 +78,33 @@
     <div id="message" style="display: none"></div>
     <table class="form">
         <tr>
-            <th class='formTitle required'>·şÎñÆ÷IP£º</th>
+            <th class='formTitle required'>æœåŠ¡å™¨IPï¼š</th>
             <td class='formValue' colspan="3">
-                <input id="serverip" maxlength=100 type="text" class="txt" datacol="yes" err="·şÎñÆ÷IP" checkexpession="NotNull" />
+                <input id="serverip" maxlength=100 type="text" class="txt" datacol="yes" err="æœåŠ¡å™¨IP" checkexpession="NotNull" />
             </td>
         </tr>
         <tr>
-            <th class='formTitle required'>Êı¾İÀàĞÍ£º</th>
+            <th class='formTitle required'>æ•°æ®ç±»å‹ï¼š</th>
             <td class='formValue'>
-                <select id="dbtype" class="txt" datacol="yes" err="Êı¾İÀàĞÍ" checkexpession="NotNull"></select>
+                <select id="dbtype" class="txt" datacol="yes" err="æ•°æ®ç±»å‹" checkexpession="NotNull"></select>
             </td>
-            <th class='formTitle required'>Êı¾İÃû³Æ£º</th>
+            <th class='formTitle required'>æ•°æ®åç§°ï¼š</th>
             <td class='formValue'>
-                <input id="servername" maxlength=100 type="text" class="txt" datacol="yes" err="Êı¾İÃû³Æ" checkexpession="NotNull" />
-            </td>
-        </tr>
-        <tr>
-            <th class='formTitle required'>ÕË»§£º</th>
-            <td class='formValue'>
-                <input id="username" maxlength=50 type="text" class="txt" datacol="yes" err="ÕË»§" checkexpession="NotNull" />
-            </td>
-            <th class='formTitle required'>ÃÜÂë£º</th>
-            <td class='formValue'>
-                <input id="pwd" maxlength=50 type="text" class="txt" datacol="yes" err="ÃÜÂë" checkexpession="NotNull" />
+                <input id="servername" maxlength=100 type="text" class="txt" datacol="yes" err="æ•°æ®åç§°" checkexpession="NotNull" />
             </td>
         </tr>
         <tr>
-            <th class='formTitle '>±¸×¢£º</th>
+            <th class='formTitle required'>è´¦æˆ·ï¼š</th>
+            <td class='formValue'>
+                <input id="username" maxlength=50 type="text" class="txt" datacol="yes" err="è´¦æˆ·" checkexpession="NotNull" />
+            </td>
+            <th class='formTitle required'>å¯†ç ï¼š</th>
+            <td class='formValue'>
+                <input id="pwd" maxlength=50 type="text" class="txt" datacol="yes" err="å¯†ç " checkexpession="NotNull" />
+            </td>
+        </tr>
+        <tr>
+            <th class='formTitle '>å¤‡æ³¨ï¼š</th>
             <td class='formValue' colspan="3">
                 <textarea id="remark" style="height:100px;" class="txt"></textarea>
             </td>

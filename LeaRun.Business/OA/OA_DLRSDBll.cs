@@ -29,7 +29,7 @@ namespace LeaRun.Business
             StringBuilder strSql = new StringBuilder();
             List<DbParameter> parameter = new List<DbParameter>();
 
-            strSql.Append(@"select * from OA_DLRSD where 1=1 and createuserid='"+UserId+"' ");
+            strSql.Append(@"select *,dllcname=(select name from flow_form where id=dllc) from OA_DLRSD where 1=1 and createuserid='" + UserId+"' ");
          
             if (!string.IsNullOrEmpty(keywords))
             {

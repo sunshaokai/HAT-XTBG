@@ -35,6 +35,6 @@ namespace LeaRun.Business
             return Repository().FindTablePageBySql(strSql.ToString(), parameter.ToArray(), ref jqgridparam);
         }
 
-       
+      
     }
 }

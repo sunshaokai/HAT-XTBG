@@ -65,6 +65,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             ViewBag.Html = formModel.ExternalURL.Split(',')[0];
             FormContentModel model = new FormContentModel();
             model.FormId = id;
+            ViewBag.FormId = id;
             //创建成功取出步骤
             List<Flow_Step> stepModelList = DataFactory.Database().FindList<Flow_Step>("FormId",model.FormId).OrderBy(a => a.Sort).ToList();
             Flow_Step stepModel = DataFactory.Database().FindEntity<Flow_Step>(stepModelList[0].Id);
@@ -85,6 +86,11 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         {
             IDatabase database = DataFactory.Database();
             DbTransaction isOpenTrans = database.BeginTrans();
+            //流程编号
+            if (model.OrdNo == null)
+            {
+                model.OrdNo = this.BillCode(model.FormId);
+            }
             //当前的Form模版
             Flow_Form formModel = DataFactory.Database().FindEntity<Flow_Form>(model.FormId);
             DesignJSON designJSONs = formModel.DesignJSON.FromJson<DesignJSON>();
@@ -96,6 +102,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             model.UserId = ManageProvider.Provider.Current().UserId;
             model.Title = formModel.Name;
             model.TimeOut = DateTime.Now.AddDays(30);
+            model.IsExternal = true;
+          
             if (model != null && ModelState.IsValid)
             {
                 //内容提交数据库
@@ -111,44 +119,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                         for (int i = 1; i < listCount; i++)
                         {
                             Flow_Step stepModel = stepModelList[i];
-                            //获得步骤对应的规则
-                            List<Flow_StepRule> stepRuleModelList = DataFactory.Database().FindList<Flow_StepRule>("StepId", stepModel.Id); 
-                            //获取规则判断流转方向
-                            foreach (Flow_StepRule stepRuleModel in stepRuleModelList)
-                            {
-                                //获取需要判断的数值，比如请假天数
-                                string val = new FlowHelper().GetFormAttrVal(stepRuleModel.AttrId, formModel, model);
-                                //有满足流程结束的条件，判断请假天数是否处于这个规则内
-                                if (!JudgeVal(stepRuleModel.AttrId, val, stepRuleModel.Operator, stepRuleModel.Result))
-                                {
-                                    //如果符合规则，判断是否还有下一步
-                                    if (stepRuleModel.NextStep != "0")
-                                    {
-                                        for (int k = 0; k < designJSONs.lines.Count; k++)
-                                        {
-                                            if (designJSONs.lines[k].from == stepRuleModel.NextStep)
-                                            {
-                                                //跳转后的下一步
-                                                for (int j = 1; j < listCount; j++)
-                                                {
-                                                    //看看当前步骤是哪一步
-                                                    if (stepModelList[j].Id == designJSONs.lines[k].to)
-                                                    {
-                                                        i = j - 1;//跳到分支后的下一步，从这一步开始循环
-                                                        continue;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        IsEnd = true;
-                                        continue;
-                                    }
-                                }
-                            }
-                            #region 插入步骤
                             //插入步骤审核表
                             Flow_FormContentStepCheck stepCheckModel = new Flow_FormContentStepCheck();
                             stepCheckModel.Id = CommonHelper.GetGuid;
@@ -164,7 +134,67 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                             {
                                 InsertChecker(model, i, stepModel, stepCheckModel);
                             }
+                            //获得步骤对应的规则
+                            List<Flow_StepRule> stepRuleModelList = DataFactory.Database().FindList<Flow_StepRule>("StepId", stepModel.Id); 
+                            //获取规则判断流转方向
+                            foreach (Flow_StepRule stepRuleModel in stepRuleModelList)
+                            {
+                                if (stepRuleModel.SQLWhere != "")
+                                {
+                                    //获取需要判断的数值，比如请假天数
+                                    string sql = string.Format(@"select count(*) as val from {2} where id='{0}' and {1}", model.Id, stepRuleModel.SQLWhere, formModel.OrdName);
+                                    System.Data.DataTable dtStepRuleDt = DataFactory.Database().FindTableBySql(sql);
+                                    if (DataHelper.IsExistRows(dtStepRuleDt))
+                                    {
+                                        if (Convert.ToInt32(dtStepRuleDt.Rows[0][0]) > 0)
+                                        {
+                                            //插入步骤审核表
+                                            Flow_FormContentStepCheck stepCheckModelSon = new Flow_FormContentStepCheck();
+                                            stepCheckModelSon.Id = CommonHelper.GetGuid;
+                                            stepCheckModelSon.ContentId = model.Id;
+                                            stepCheckModelSon.StepId = stepRuleModel.NextStep;
+                                            stepCheckModelSon.State = (int)FlowStateEnum.Progress;
+                                            stepCheckModelSon.StateFlag = false;//true此步骤审核完成
+                                            stepCheckModelSon.CreateTime = DateTime.Now;
+                                            stepCheckModelSon.IsEnd = IsEnd;
+                                            stepCheckModelSon.IsCustom = stepModel.FlowRule == (int)FlowRuleEnum.Customer ? true : false;
 
+                                            if (stepCheckBLL.Create(stepCheckModelSon))//新建步骤成功
+                                            {
+                                                InsertChecker(model, i, stepModel, stepCheckModelSon);
+                                            }
+                                            //如果符合规则，判断是否还有下一步
+                                            if (stepRuleModel.NextStep != "0")
+                                            {
+                                                for (int k = 0; k < designJSONs.lines.Count; k++)
+                                                {
+                                                    if (designJSONs.lines[k].from == stepRuleModel.NextStep)
+                                                    {
+                                                        //跳转后的下一步
+                                                        for (int j = 1; j < listCount; j++)
+                                                        {
+                                                            //看看当前步骤是哪一步
+                                                            if (stepModelList[j].Id == designJSONs.lines[k].to)
+                                                            {
+                                                                i = j - 1;//跳到分支后的下一步，从这一步开始循环
+                                                                continue;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                IsEnd = true;
+                                                continue;
+                                            }
+                                        }
+                                    }
+                                }
+                               
+                               
+                            }
+                            #region 插入步骤
                             if (IsEnd)//如果是最后一步就无需要下面继续了
                             {
                                 break;

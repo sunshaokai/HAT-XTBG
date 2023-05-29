@@ -26002,6 +26002,8 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                             }
                         }
                     }
+                    DataFactory.Database("Dorm_SqlServer").ExecuteBySql(new StringBuilder(@"update employee_room set employee_room.IdentityCardNumber = DLManage.dbo.base_user.IdentityCardNumber from DLManage.dbo.base_user  
+where employee_room.employee_number = DLManage.dbo.base_user.code and (employee_room.IdentityCardNumber is null or employee_room.IdentityCardNumber='')"));
                 }
                 catch (Exception)
                 {

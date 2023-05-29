@@ -1,3 +1,4 @@
+@using LeaRun.Entity;
 @{
     ViewBag.Title = "Base_Server[服务器数据]";
     Layout = "~/Views/Shared/_LayoutIndex.cshtml";
@@ -10,40 +11,67 @@
     //加载表格
     function GetGrid() {
         $("#gridTable").jqGrid({
-        url: "@Url.Content("~/CommonModule/Base_Server/GridPageListJson")",
-        datatype: "json",
-        height: jqGridHp(),
-        autowidth: true,
-        colModel: [
+            url: "@Url.Content("~/CommonModule/Base_Server/GridPageListJson")",
+            datatype: "json",
+            height: jqGridHp(),
+            autowidth: true,
+            colModel: [
                 { label: '', name: 'id', index: 'id', width: 0, align: 'left', sortable: true, hidden: true },
-                { label: '服务器IP或URL', name: 'serverip', index: 'serverip', width: 330, align: 'left',sortable: true  },
-                { label: '数据类型', name: 'dbtype', index: 'dbtype', width: 90, align: 'left',sortable: true  },
-                { label: '数据名称', name: 'servername', index: 'servername', width: 180, align: 'left',sortable: true  },
-                { label: '账户', name: 'username', index: 'username', width: 220, align: 'left',sortable: true  },
-                { label: '密码', name: 'pwd', index: 'pwd', width: 130, align: 'left',sortable: true  },
-                { label: '备注', name: 'remark', index: 'remark', width: 249, align: 'left',sortable: true  },
+                { label: '服务器IP或URL', name: 'serverip', index: 'serverip', width: 330, align: 'left', sortable: true },
+                { label: '数据类型', name: 'dbtype', index: 'dbtype', width: 90, align: 'left', sortable: true },
+                { label: '数据名称', name: 'servername', index: 'servername', width: 180, align: 'left', sortable: true },
+                { label: '账户', name: 'username', index: 'username', width: 220, align: 'left', sortable: true },
+                { label: '密码', name: 'pwd', index: 'pwd', width: 130, align: 'left', sortable: true },
+                { label: '备注', name: 'remark', index: 'remark', width: 249, align: 'left', sortable: true },
                 {
                     label: '创建时间', name: 'createdate', index: 'createdate', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
                         return formatDate(cellvalue, 'yyyy-MM-dd');
                     }, hidden: true
                 },
                 { label: '创建用户', name: 'createusername', index: 'createusername', width: 0, align: 'left', sortable: true, hidden: true },
-              
-        ],
-        pager: "#gridPager",
-        sortname: 'serverip',
-        sortorder: 'desc',
-        rownumbers: true,
-        shrinkToFit: true,
-        gridview: true,
+                {
+                    label: '审核状态', name: 'serverip', index: 'serverip', width: 0, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        var value = -1;
+                        AjaxJson("/CommonModule/Base_Server/GetCurrentState?id=" + rowObject.id, {}, function (data) {
+                            if (data.rows.length > 0) {
+                                value = data.rows[0].CurrentState;
+                            } else {
+                                return "<span style='color:red'>未提交</span>";
+                            }
+                        });
+                        var _pass = "<span class='labelNew label-green'>已通过</span>";
+                        var _progress = "<span class='labelNew label-blue'>进行中</span>";
+                        var _reject = "<span class='labelNew label-red'>被驳回</span>";
+                        var _draft = "<span class='labelNew label-red'>未提交</span>";
+                        var _close = "<span class='labelNew label-gray'>已过期</span>";
+                        var tl = "|<span class='labelNew label-green' onclick='LookFlow(\"" + rowObject.formid + "\",\"" + rowObject.id + "\")'>流程图</span>";
+                        if (value ==@((int)FlowStateEnum.Pass)) { return _pass + tl; }
+                        if (value ==@((int)FlowStateEnum.Progress)) { return _progress + tl; }
+                        if (value ==@((int)FlowStateEnum.Reject)) { return _reject + tl; }
+                        if (value ==@((int)FlowStateEnum.Draft)) { return _draft; }
+                        return _close + tl;
+                    }
+                }
+            ],
+            pager: "#gridPager",
+            sortname: 'serverip',
+            sortorder: 'desc',
+            rownumbers: true,
+            shrinkToFit: true,
+            gridview: true,
         });
         columnModelData("#gridTable");
-}
+    }
+    function LookFlow(formId, contentId) {
+        var url = "/FlowModule/FlowTrack/DetailNew?FormId=" + formId + "&contentId=" + contentId;
+        Dialog(url, "Detail", "明细", 800, 600);
+    }
     //新增
-        function btn_add() {
-          
-            var url = "/CommonModule/Base_Server/Form";
-        openDialog(url, "Form", "新增", 770, 300, function (iframe) {
+    function btn_add() {
+        var url = "/CommonModule/Base_Server/Form";
+        openDialogStartFlow(url, "Form", "新增", 770, 550, function (iframe) {
+            iframe.AcceptClickLC();
+        }, function (iframe) {
             iframe.AcceptClick();
         });
     }
@@ -52,8 +80,10 @@
         var KeyValue = GetJqGridRowValue("#gridTable", "id");
 
         if (IsChecked(KeyValue)) {
-            var url = "/CommonModule/Base_Server/Form?KeyValue=" + KeyValue ;
-            openDialog(url, "Form", "编辑", 770, 300, function (iframe) {
+            var url = "/CommonModule/Base_Server/Form?KeyValue=" + KeyValue;
+            openDialogStartFlow(url, "Form", "新增", 770, 550, function (iframe) {
+                iframe.AcceptClickLC();
+            }, function (iframe) {
                 iframe.AcceptClick();
             });
         }
@@ -65,7 +95,7 @@
             var delparm = 'KeyValue=' + KeyValue;
 
             delConfig('/CommonModule/Base_Server/Delete', delparm, KeyValue.split(",").length);
-
+            //应当同步删除流程
         }
     }
     //明细
@@ -86,7 +116,7 @@
     //搜索
     function btn_Search() {
         var keywords = $("#keywords").val();
-       
+
         $("#gridTable").jqGrid('setGridParam', {
             url: "@Url.Content("~/CommonModule/Base_Server/GridPageListJson")?keywords=" + escape(keywords), page: 1
     }).trigger('reloadGrid');

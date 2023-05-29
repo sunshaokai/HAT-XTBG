@@ -172,7 +172,7 @@ namespace LeaRun.WebApp
         [ManagerPermission(PermissionMode.Enforce)]
         public virtual ActionResult Detail()
         {
-            return View();
+            return View(DataFactory.Database().FindEntity<TEntity>(Request.Params["KeyValue"]));
         }
         /// <summary>
         /// 表单视图
@@ -181,7 +181,18 @@ namespace LeaRun.WebApp
         [ManagerPermission(PermissionMode.Enforce)]
         public virtual ActionResult Form()
         {
-            return View();
+            TEntity entity = new TEntity();
+            Type type = entity.GetType();
+            Flow_Form formModel = DataFactory.Database().FindEntityBySql<Flow_Form>(string.Format("select * from Flow_Form where OrdName='{0}'", type.Name));
+            ViewBag.FormId = formModel.Id;
+            if (Request.Params["KeyValue"] == null)
+            {
+                return View(new TEntity());
+            }
+            else
+            {
+                return View(DataFactory.Database().FindEntity<TEntity>(Request.Params["KeyValue"]));
+            }
         }
         /// <summary>
         /// 返回显示顺序号
@@ -227,6 +238,7 @@ namespace LeaRun.WebApp
                     TEntity Oldentity = repositoryfactory.Repository().FindEntity(KeyValue);//获取没更新之前实体对象
                     entity.Modify(KeyValue);
                     IsOk = repositoryfactory.Repository().Update(entity);
+                    CreateId = entity.GetId().ToString();
                     this.WriteLog(IsOk, entity, Oldentity, KeyValue, Message);
                 }
                 else

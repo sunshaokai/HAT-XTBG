@@ -6,13 +6,29 @@
     var KeyValue = GetQuery('KeyValue');//主键
     
     $(function () {
-        BindDropItem("#dllc", "代理流程", "==请选择==");
+        BindDropItemstr("#dllc", "全部流程");
         InitControl();
     })
+    function BindDropItemstr(ControlId, Memo) {
+        debugger
+        $(ControlId).html("");
+        if (!IsNullOrEmpty(Memo)) {
+            $(ControlId).append("<option value='0'>" + Memo + "</option>");
+        }
+        AjaxJson('/OA/OA_DLRSD/BinDingItemsJson', {}, function (data) {
+            debugger
+            for (var i = 0; i < data.length; i++) {
+                $(ControlId).append($("<option></option>").val(data[i].id).html(data[i].name));
+            }
+            Loading(false);
+        });
+    }
     //得到一个对象实体
     function InitControl() {
         if (!!GetQuery('KeyValue')) {
             AjaxJson("/OA/OA_DLRSD/SetForm", { KeyValue: KeyValue }, function (data) {
+                data['starttime'] = formatDate(data['starttime'], 'yyyy-MM-dd hh:mm:ss');
+                data['endtime'] = formatDate(data['endtime'], 'yyyy-MM-dd hh:mm:ss');
                 SetWebControls(data);
             });
         }
@@ -53,14 +69,22 @@
                 <input id="angetuserid" maxlength=36 type="hidden" class="txt" />
                 <input id="angetusername" maxlength=50 type="text" class="txt"  onclick="selectName('angetuserid', 'angetusername')" datacol="yes" err="代理人名字" checkexpession="NotNull"/>
             </td>
-            
         </tr>
         <tr>
             <th class='formTitle required'>代理流程：</th>
             <td class='formValue' colspan="3">
                 <select id="dllc" class="txt" datacol="yes" err="代理流程" checkexpession="NotNull"></select>
             </td>
-
+        </tr>
+        <tr>
+            <th class='formTitle required'>开始时间：</th>
+            <td class='formValue'>
+                <input id="starttime" name="starttime" maxlength=23 type="text" onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" class="txt Wdate" />
+            </td>
+            <th class='formTitle required'>结束时间：</th>
+            <td class='formValue'>
+                <input id="endtime" name="endtime" maxlength=23 type="text"  onclick="WdatePicker({ dateFmt: 'yyyy-MM-dd HH:mm:ss' })" class="txt Wdate" />
+            </td>
         </tr>
       <tr>
           <th class='formTitle '>备注：</th>

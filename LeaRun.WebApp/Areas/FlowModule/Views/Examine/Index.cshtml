@@ -35,7 +35,10 @@
             rownumbers: true,//行号
             columns: [[
                 { field: 'Id', title: 'ID', width: 80, hidden: true },
-                { field: 'OrdNo', title: '流程编号', width: 100, sortable: true },
+                {
+                    field: 'OrdNo', title: '流程编号', width: 100, sortable: true, formatter: function (value, row, index) {
+                        return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>" + value +"</a>";
+                    } },
                 { field: 'Title', title: '流程名称', width: 80, sortable: true },
                 { field: 'UserId', title: '发起用户', width: 80, sortable: true, hidden: true },
                 { field: 'UserName', title: '发起用户', width: 80, sortable: true},
@@ -58,7 +61,9 @@
                         return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
                     } },
                 { field: 'CurrentStep', title: '当前环节', width: 80, sortable: true, align: 'center' },
+                
                 { field: 'CurrentStepUserId', title: '当前人员', width: 80, sortable: true, align: 'center' },
+                { field: 'CurrentAngetUserId', title: '代理人员', width: 80, sortable: true, align: 'center' },
                 {
                      field: 'CurrentState', title: '当前状态', width: 80, sortable: true, align: 'center',
                      formatter: function (value, row, index) {
@@ -74,7 +79,7 @@
                 },
                 {
                     field: 'Action', title: '操作', width: 80, sortable: true, align: 'center', formatter: function (value, row, index) {
-                    return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>管理</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a>";
+                        return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>管理</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a>";
                 }}
             ]]
         });
