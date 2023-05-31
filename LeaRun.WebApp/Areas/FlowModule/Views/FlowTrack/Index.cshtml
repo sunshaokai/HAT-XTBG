@@ -5,24 +5,55 @@
     ViewBag.Title = "Index";
     Layout = "~/Views/Shared/_Index_Layout.cshtml";
 }
+
+
+
+
 <div class="mvctool" style="line-height:30px; text-align:right;padding-right:30px;">
-    <span class='ml10'>所有申请</span>（@Model.requestCount）
+    <span class='ml10' onclick="nodeClick('root')">所有申请</span>（@Model.requestCount）
     <span class='color-blue ml10 fa fa-circle'> 审核中</span>（@Model.processCount）
     <span class='color-green ml10 fa fa-circle'> 审核通过（@Model.passCount）</span>
     <span class='color-red ml10 fa fa-circle'> 驳回（@Model.rejectCount）</span>
     <span class='color-gray ml10 fa fa-circle'> 过期（@Model.closedCount）</span>
 </div>
-<table id="List"></table>
+<table>
+    <tr>
+        <td style="vertical-align: top; width: 210px;padding-top:3px">
+            <div id="p" class="easyui-panel" title="流程分类" style="width:205px;padding:10px;">
+                @Html.Raw(ViewBag.StructTree)
+            </div>
+        </td>
+        <td style="width:3px;">&nbsp;</td>
+        <td style="padding: 3px">
+            <table id="List"></table>
+        </td>
+    </tr>
+</table>
+<div id="Pager"></div>
+
 
 <div id="modalwindow" class="easyui-window" data-options="modal:true,closed:true,minimizable:false,shadow:false"></div>
 @Html.Partial("~/Views/Shared/_Partial_AutoGrid.cshtml")
 <script type="text/javascript">
+    function getSelected() {
+        var node = $('#StructTree').tree('getSelected');
+        if (node) {
+            var id = node.attributes.id;
+            $("#List").datagrid("load", { queryStr: id });
+        }
+    }
+    function nodeClick(queryStrVal) {
+        $("#List").datagrid("load", { queryStr: queryStrVal });
+    }
+    var indexCurrent = 0;
     $(function () {
-        $('#List').datagrid({
-            url: '@Url.Action("GetList")',
-            width:SetGridWidthSub(10),
+        var contractDatagrid;
+        contractDatagrid = $("#List");
+        contractDatagrid.datagrid({
+            url: '@Url.Action("GetList")?queryStr=root',
+            width: SetGridWidthSub(220),
             methord: 'post',
-            height:  SetGridHeightSub(45),
+            height: SetGridHeightSub(50),
             fitColumns: true,
             sortName: 'CreateTime',
             sortOrder: 'desc',
@@ -34,30 +65,34 @@
             singleSelect: true,//单选模式
             rownumbers: true,//行号
             columns: [[
-                { field: 'Id', title: 'ID', width: 80,hidden:true },
+                { field: 'Id', title: 'ID', width: 80, hidden: true },
                 {
-                    field: 'OrdNo', title: '流程编号', width: 100, sortable: true, formatter: function (value, row, index) {
+                    field: 'OrdNo', title: '流程编号', width: 120, sortable: true, formatter: function (value, row, index) {
                         return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>" + value + "</a>";
-                    } },
+                    }
+                },
                 { field: 'Title', title: '流程名称', width: 80, sortable: true },
                 { field: 'UserName', title: '发起用户', width: 80, sortable: true },
                 { field: 'FormId', title: '对应表单', width: 80, sortable: true, hidden: true },
-                { field: 'FormLevel', title: '流程级别', width: 80, sortable: true,align:'center',
+                {
+                    field: 'FormLevel', title: '流程级别', width: 80, sortable: true, align: 'center',
                     formatter: function (value) {
-                        if(value==@((int)FlowFormLevelEnum.Ordinary)){return "<span class='label label-success'>普通</span>";}
-                        if(value==@((int)FlowFormLevelEnum.Major)){return "<span class='label label-info'>重要</span>";}
-                        if(value==@((int)FlowFormLevelEnum.Urgent)){return "<span class='label label-error'>紧急</span>";}
+                        if (value ==@((int)FlowFormLevelEnum.Ordinary)) { return "<span class='label label-success'>普通</span>"; }
+                        if (value ==@((int)FlowFormLevelEnum.Major)) { return "<span class='label label-info'>重要</span>"; }
+                        if (value ==@((int)FlowFormLevelEnum.Urgent)) { return "<span class='label label-error'>紧急</span>"; }
                         return "";
                     }
-                 },
+                },
                 {
                     field: 'CreateTime', title: '创建时间', width: 110, sortable: true, formatter: function (cellvalue, options, rowObject) {
                         return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
-                    } },
+                    }
+                },
                 {
-                    field: 'TimeOut', title: '截至时间', width: 80, sortable: true, formatter: function (cellvalue, options, rowObject) {
+                    field: 'TimeOut', title: '截至时间', width: 110, sortable: true, formatter: function (cellvalue, options, rowObject) {
                         return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
-                    } },
+                    }
+                },
                 { field: 'CurrentStep', title: '当前环节', width: 80, sortable: true, align: 'center' },
                 { field: 'CurrentStepStateId', title: '当前步骤状态信息ID', width: 80, sortable: true, align: 'center', hidden: true },
                 { field: 'CurrentStepUserId', title: '当前人员', width: 80, sortable: true, align: 'center' },
@@ -68,18 +103,93 @@
                         var _progress = "<span class='label label-blue'>进行中</span>";
                         var _reject = "<span class='label label-red'>被驳回</span>";
                         var _close = "<span class='label label-gray'>已过期</span>";
-                        if(value==@((int)FlowStateEnum.Pass)){ return _pass;}
-                        if(value==@((int)FlowStateEnum.Progress)){ return _progress;}
-                        if(value==@((int)FlowStateEnum.Reject)){ return _reject;}
+                        if (value ==@((int)FlowStateEnum.Pass)) { return _pass; }
+                        if (value ==@((int)FlowStateEnum.Progress)) { return _progress; }
+                        if (value ==@((int)FlowStateEnum.Reject)) { return _reject; }
                         return _close;
-    }
+                    }
 
-    },
-    { field: 'Action', title: '操作', width: 80, sortable: true, align: 'center',formatter:function(value,row,index){
-        return "<a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a> | <a href='#' title='转发'  onclick='zfFlow(\"" + row.CurrentStepStateId + "\")'>转发</a> | <a href='#' title='删除'  onclick='DeleteFlow(\"" + row.Id + "\")'>删除</a>";
-    }}
-    ]]
-    });
+                },
+                {
+                    field: 'Action', title: '操作', width: 100, sortable: true, align: 'center', formatter: function (value, row, index) {
+                        return "<a href='#' title='过程'  onclick='LookGcFlow(\"" + row.Id + "\")'>过程</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a> | <a href='#' title='删除'  onclick='DeleteFlow(\"" + row.Id + "\")'>删除</a>";
+                   /*     return "<a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a> | <a href='#' title='转发'  onclick='zfFlow(\"" + row.CurrentStepStateId + "\")'>转发</a> | <a href='#' title='删除'  onclick='DeleteFlow(\"" + row.Id + "\")'>删除</a>";*/
+                    }
+                }
+            ]],
+            view: detailview,//嵌套子表单重要的一步
+            detailFormatter: function (index, row) {
+                return '<div style="padding:5px"><table id="List' + index + '"></table></div>';
+            },
+            onExpandRow: function (index, row) {
+                indexCurrent = index;
+                var contractItemDatagrid = $('#List' + index);
+                var ContentId = row.Id;
+                contractItemDatagrid.edatagrid({
+                    url: '@Url.Action("GetListSon")?ContentId=' + row.Id,
+                    fitColumns: false,//自适应尺寸
+                    pagination: true,//分页
+                    pageSize: 10,
+                    pageList: [10, 20, 30],
+                    singleSelect: true,
+                    rownumbers: true,//显示行号
+                    columns: [[
+                        { field: 'StepId', title: 'StepId', width: 80, hidden: true },
+                        { field: 'StateId', title: 'StateId', width: 80, hidden: true },
+                        { field: 'Name', title: '节点名称', width: 100, sortable: true },
+                        { field: 'UserId', title: '处理用户ID', width: 80, sortable: true, hidden: true },
+                        { field: 'RealName', title: '处理用户', width: 100, sortable: true },
+                        {
+                            field: 'StepState', title: '审核状态', width: 100, sortable: true,
+                            formatter: function (value, row, index) {
+                                var _pass = "<span class='label label-green'>已通过</span>";
+                                var _progress = "<span class='label label-blue'>进行中</span>";
+                                var _reject = "<span class='label label-red'>被驳回</span>";
+                                var _close = "<span class='label label-gray'>已过期</span>";
+                                if (value ==@((int)FlowStateEnum.Pass)) { return _pass; }
+                                if (value ==@((int)FlowStateEnum.Progress)) { return _progress; }
+                                if (value ==@((int)FlowStateEnum.Reject)) { return _reject; }
+                                return _close;
+                            }
+                        },
+                        {
+                            field: 'StateFlag', title: '审核结果', width: 100, sortable: true,
+                            formatter: function (value, row, index) {
+                                var _pass = "<span class='label label-green'>通过</span>";
+                                var _reject = "<span class='label label-red'>驳回</span>";
+                                var _progress = "";
+                                var _close = "<span class='label label-gray'>已过期</span>";
+                                if (value ==@((int)FlowStateEnum.Pass)) { return _pass; }
+                                if (value ==@((int)FlowStateEnum.Reject)) { return _reject; }
+                                if (value ==@((int)FlowStateEnum.Progress)) { return _progress; }
+                                return _close;
+                            }
+                        },
+                        { field: 'Reamrk', title: '审核意见', width: 200, sortable: true },
+
+                        {
+                            field: 'Action', title: '操作', width: 200, sortable: true, align: 'center', formatter: function (value, row, index) {
+                                if (row.StepState == @((int)FlowStateEnum.Progress)) {
+                                    return "<a href='#' title='跳过'  onclick='Skip(\"" + row.StepId + "\",\"" + ContentId + "\")'>跳过</a> | <a href='#' title='删除'  onclick='zfFlow(\"" + row.StateId + "\")'>重新指定人员</a>";
+                                } else {
+                                    return "<a href='#' title='跳回'  onclick='JumpBack(\"" + row.StepId + "\",\"" + ContentId + "\")'>跳回</a>";
+                                }
+                            }
+                        }
+                    ]],
+                    onResize: function () {
+                        contractDatagrid.datagrid('fixDetailRowHeight', index);
+                    },
+                    onLoadSuccess: function () {
+                        setTimeout(function () {
+                            contractDatagrid.datagrid('fixDetailRowHeight', index);
+                        }, 0);
+                    },
+                });
+
+
+            }
+        });
     });
     //ifram 返回
     function frameReturnByClose() {
@@ -91,8 +201,21 @@
         else
             $("#List").datagrid('reload');
     }
+    function frameReturnByReloadIndex(flag) {
+        if (flag)
+            $("#List" + indexCurrent).datagrid('load');
+        else
+            $("#List" + indexCurrent).datagrid('reload');
+    }
     function frameReturnByMes(mes) {
         $.messageBox5s(Lang.Tip, mes);
+    }
+    function LookGcFlow(contentId) {
+        debugger
+        var url = "@Url.Action("SpIndex")?contentId=" + contentId;
+        Dialog(url, "Detail", "审批过程", 780, 518, function (iframe) {
+            iframe.AcceptClick();
+        });
     }
     function LookFlow(formId,contentId)
     {
@@ -120,7 +243,7 @@
     }
     function DeleteFlow(KeyValue) {
         if (IsDelData(KeyValue)) {
-            var delparm = 'KeyValue=' + KeyValue;
+                var delparm = 'KeyValue=' + KeyValue;
 
             delConfigTrack('/FlowModule/FlowTrack/DeleteFlowContent', delparm, KeyValue.split(",").length);
             //应当同步删除流程
@@ -138,6 +261,42 @@
                         tipDialog(data.Message, 3, data.Code);
                         if (data.Code > 0) {
                             frameReturnByReload(false);
+                        }
+                    });
+                }, 200);
+            }
+        });
+       }
+    /**
+    跳回
+ */
+    function JumpBack(StepId, ContentId) {
+        confirmDialog("提示", "注：您确定要跳回到此步骤吗？", function (r) {
+            if (r) {
+                Loading(true, "正在处理数据...");
+                window.setTimeout(function () {
+                    var parm = 'StepId=' + StepId + '&ContentId=' + ContentId;
+                    AjaxJson("/FlowModule/FlowTrack/JumpBack", parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            frameReturnByReloadIndex(false);
+                        }
+                    });
+                }, 200);
+            }
+        });
+    }
+    /**跳过 */
+    function Skip(StepId, ContentId) {
+        confirmDialog("提示", "注：您确定要跳过到此步骤吗？", function (r) {
+            if (r) {
+                Loading(true, "正在处理数据...");
+                window.setTimeout(function () {
+                    var parm = 'StepId=' + StepId + '&ContentId=' + ContentId;
+                    AjaxJson("/FlowModule/FlowTrack/Skip", parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            frameReturnByReloadIndex(false);
                         }
                     });
                 }, 200);

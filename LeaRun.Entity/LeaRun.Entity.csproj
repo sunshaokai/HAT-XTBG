@@ -186,7 +186,9 @@
     <Compile Include="FlowModule\Flow_DesignForm.cs" />
     <Compile Include="FlowModule\Flow_FormAttr.cs" />
     <Compile Include="FlowModule\Flow_FormContent.cs" />
+    <Compile Include="FlowModule\Flow_FormContentStepCheckHistory.cs" />
     <Compile Include="FlowModule\Flow_FormContentStepCheck.cs" />
+    <Compile Include="FlowModule\Flow_FormContentStepCheckStateHistory.cs" />
     <Compile Include="FlowModule\Flow_FormContentStepCheckState.cs" />
     <Compile Include="FlowModule\Flow_Form.cs" />
     <Compile Include="FlowModule\Flow_Step.cs" />

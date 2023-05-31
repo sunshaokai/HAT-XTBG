@@ -16,6 +16,7 @@ using System.Data.Common;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Web;
 using System.Web.Mvc;
 using ViewAndShare;
@@ -148,6 +149,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                                     {
                                         if (Convert.ToInt32(dtStepRuleDt.Rows[0][0]) > 0)
                                         {
+                                            Thread.Sleep(1000);
                                             //≤Â»Î≤Ω÷Ë…Û∫À±Ì
                                             Flow_FormContentStepCheck stepCheckModelSon = new Flow_FormContentStepCheck();
                                             stepCheckModelSon.Id = CommonHelper.GetGuid;
@@ -200,6 +202,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                                 break;
                             }
                             #endregion
+                            Thread.Sleep(1000);
                         }
                         base_coderulebll.OccupyBillCode(ManageProvider.Provider.Current().UserId, model.FormId, isOpenTrans);
                         database.Commit();

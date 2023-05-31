@@ -173,15 +173,19 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
         public virtual ActionResult HJFormHR()
 
         {
-            DataTable dtU = repositoryfactory.Repository().FindTableBySql(@"
+            if (Request.Params["KeyValue"].ToString() == "")
+            {
+                DataTable dtU = repositoryfactory.Repository().FindTableBySql(@"
 SELECT CompanyId, MAX(Code) + 1 AS WorkNum FROM dbo.Base_User where Code <> 'admin' GROUP BY CompanyId
 order by MAX(Code) desc");
-            string workNum = "";
-            if (dtU != null && dtU.Rows.Count > 0)
-            {
-                workNum = dtU.Rows[0]["WorkNum"].ToString();
+                string workNum = "";
+                if (dtU != null && dtU.Rows.Count > 0)
+                {
+                    workNum = dtU.Rows[0]["WorkNum"].ToString();
+                }
+                ViewBag.Code = workNum;
             }
-            ViewBag.Code = workNum;
+            
             return View();
         }
         public ActionResult TreeJson()

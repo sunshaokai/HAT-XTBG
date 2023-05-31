@@ -60,7 +60,8 @@ namespace LeaRun.Entity
         public bool IsEditAttr { get; set; }
         [Display(Name = "NextStep")]
         public string NextStep { get; set; }
-
+        [Display(Name = "RejectStep")]
+        public string RejectStep { get; set; }
         #region 扩展操作
         /// <summary>
         /// 新增调用

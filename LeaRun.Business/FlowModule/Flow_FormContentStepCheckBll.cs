@@ -56,7 +56,7 @@ namespace LeaRun.Business
             }
         }
 
-        public bool Edit(Flow_FormContentStepCheck model)
+        public bool Edit(Flow_FormContentStepCheck model, Flow_FormContentStepCheckState modelState)
         {
             IDatabase database = DataFactory.Database();
             DbTransaction isOpenTrans = database.BeginTrans();
@@ -74,6 +74,28 @@ namespace LeaRun.Business
                 entity.IsEnd = model.IsEnd;
                 entity.IsCustom = model.IsCustom;
                 IsOk = database.Update(entity, isOpenTrans);
+                database.Commit();
+                string id = CommonHelper.GetGuid;
+                Flow_FormContentStepCheckHistory entityHistory = new Flow_FormContentStepCheckHistory();
+                entityHistory.Id = id;
+                entityHistory.ContentId = model.ContentId;
+                entityHistory.StepId = model.StepId;
+                entityHistory.State = model.State;
+                entityHistory.StateFlag = model.StateFlag;
+                entityHistory.CreateTime = DateTimeHelper.Now;
+                entityHistory.IsEnd = model.IsEnd;
+                entityHistory.IsCustom = model.IsCustom;
+                IsOk = database.Insert(entityHistory, isOpenTrans);
+                database.Commit();
+                Flow_FormContentStepCheckStateHistory entityStateHistory = new Flow_FormContentStepCheckStateHistory();
+                entityStateHistory.Id = modelState.Id;
+                entityStateHistory.StepCheckId = id;
+                entityStateHistory.UserId = modelState.UserId;
+                entityStateHistory.CheckFlag = modelState.CheckFlag;
+                entityStateHistory.Reamrk = modelState.Reamrk;
+                entityStateHistory.TheSeal = modelState.TheSeal;
+                entityStateHistory.CreateTime = DateTimeHelper.Now;
+                IsOk = database.Insert(entityStateHistory, isOpenTrans);
 
                 database.Commit();
                 return true;

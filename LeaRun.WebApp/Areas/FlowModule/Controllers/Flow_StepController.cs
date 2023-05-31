@@ -81,6 +81,10 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                 else
                 {
                     entity.Id = KeyValue;
+                    if (entity.RejectStep == null)
+                    {
+                        entity.RejectStep = "1";
+                    }
                     IsOk = repositoryfactory.Repository().Insert(entity);
                     this.WriteLog(IsOk, entity, null, KeyValue, Message);
                 }
@@ -96,7 +100,9 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
 
         public ActionResult FormNew(string FormId)
         {
-            List<Flow_Step> stepList = DataFactory.Database().FindList<Flow_Step>(" and FormId = '" + FormId + "'");
+            List<Flow_Step> stepList = DataFactory.Database().FindListBySql<Flow_Step>(string.Format(@"select * from Flow_Step where FormId='{0}'
+and Sort < (select Sort from Flow_Step where Id='{1}' and  FormId='{0}')
+order by Sort", FormId, Request.Params["KeyValue"].ToString()));
             ViewBag.StepList = stepList;
             return View("Form");
         }

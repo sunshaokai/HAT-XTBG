@@ -1,0 +1,136 @@
+﻿@model LeaRun.Entity.FlowStateCountModel
+@using LeaRun.WebApp.Core;
+@using LeaRun.Entity;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Index_Layout.cshtml";
+}
+<table id="List"></table>
+
+<div id="modalwindow" class="easyui-window" data-options="modal:true,closed:true,minimizable:false,shadow:false"></div>
+@Html.Partial("~/Views/Shared/_Partial_AutoGrid.cshtml")
+<script type="text/javascript">
+    $(function () {
+        $('#List').datagrid({
+            url: '@Url.Action("GetListGc")?contentId=' + GetQuery("contentId"),
+            width:SetGridWidthSub(10),
+            methord: 'post',
+            height:  SetGridHeightSub(45),
+            fitColumns: true,
+            sortName: 'CreateTime',
+            sortOrder: 'desc',
+            idField: 'Id',
+            pageSize: 15,
+            pageList: [15, 20, 30, 40, 50],
+            pagination: true,
+            striped: true, //奇偶行是否区分
+            singleSelect: true,//单选模式
+            rownumbers: true,//行号
+            columns: [[
+
+
+                { field: 'Name', title: '节点', width: 80, sortable: true },
+                { field: 'RealName', title: '审核人员', width: 80, sortable: true },
+                { field: 'Result', title: '审核结果', width: 80, sortable: true ,
+                            formatter: function (value, row, index) {
+                                var _pass = "<span class='label label-green'>通过</span>";
+                                var _reject = "<span class='label label-red'>驳回</span>";
+                                var _progress = "";
+                                var _close = "<span class='label label-gray'>已过期</span>";
+                                if (value ==@((int)FlowStateEnum.Pass)) { return _pass; }
+                                if (value ==@((int)FlowStateEnum.Reject)) { return _reject; }
+                                if (value ==@((int)FlowStateEnum.Progress)) { return _progress; }
+                                return _close;
+                            }},
+                { field: 'Reamrk', title: '审核意见', width: 80, sortable: true },
+                {
+                    field: 'CreateTime', title: '审核时间', width: 110, sortable: true, formatter: function (cellvalue, options, rowObject) {
+                        return formatDate(cellvalue, 'yyyy-MM-dd hh:mm:ss');
+                    } },
+
+    ]]
+    });
+    });
+    //ifram 返回
+    function frameReturnByClose() {
+        $("#modalwindow").window('close');
+    }
+    function frameReturnByReload(flag) {
+        if (flag)
+            $("#List").datagrid('load');
+        else
+            $("#List").datagrid('reload');
+    }
+    function frameReturnByMes(mes) {
+        $.messageBox5s(Lang.Tip, mes);
+    }
+    function LookFlow(formId,contentId)
+    {
+        @*$("#modalwindow").html("<iframe width='100%' height='100%' scrolling='auto' frameborder='0' src='@Url.Action("Details")?id=" + formId + "&contentId=" + contentId + "&Ieguid=" + GetGuid() + "'></iframe>");*@
+        $("#modalwindow").html("<iframe width='100%' height='100%' scrolling='no' frameborder='0' src='@Url.Action("DetailNew")?FormId=" + formId + "&contentId="+contentId+"&Ieguid=" + GetGuid() + "'></iframe>");
+        $("#modalwindow").window({ title: '图例', width: 800, height: 500, iconCls: 'fa fa-list' }).window('open');
+    }
+    function ManageFlow(winTitle, formId, id, IsExternal)
+   {
+        var url = "/FlowModule/Apply/Edit?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
+        if(IsExternal=="true")
+        {
+            url = "/FlowModule/Apply/EditExternal?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
+        }
+        lcDialog(url, winTitle, winTitle, 800, 800, function (iframe) {
+            iframe.AcceptClick();
+        });
+    }
+    function zfFlow(CurrentStepStateId) {
+        var url = "/FlowModule/FlowTrack/UserSelect?CurrentStepStateId=" + CurrentStepStateId;
+        openDialog(url, "zfFlow", "选择转发人员", 700, 457, function (iframe) {
+            var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+            iframe.AcceptClick(w_index);
+        });
+    }
+    function RestoreFlow(KeyValue) {
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+            confirmDialog("提示", "注：您确定要恢复这条流程吗？", function (r) {
+                if (r) {
+                    Loading(true, "正在处理数据...");
+                    window.setTimeout(function () {
+                        AjaxJson('/FlowModule/FlowTrack/RestoreFlowContent', delparm, function (data) {
+                            tipDialog(data.Message, 3, data.Code);
+                            if (data.Code > 0) {
+                                frameReturnByReload(false);
+                            }
+                        });
+                    }, 200);
+                }
+            });
+            //应当同步删除流程
+        }
+    }
+    function DeleteTrueFlow(KeyValue) {
+        if (IsDelData(KeyValue)) {
+            var delparm = 'KeyValue=' + KeyValue;
+
+            delConfigTrack('/FlowModule/FlowTrack/DeleteFlowTrueContent', delparm, KeyValue.split(",").length);
+            //应当同步删除流程
+        }
+    }
+    function delConfigTrack(url, parm, count) {
+        if (count == undefined) {
+            count = 1;
+        }
+        confirmDialog("提示", "注：您确定要删除 " + count + " 笔记录？", function (r) {
+            if (r) {
+                Loading(true, "正在删除数据...");
+                window.setTimeout(function () {
+                    AjaxJson(url, parm, function (data) {
+                        tipDialog(data.Message, 3, data.Code);
+                        if (data.Code > 0) {
+                            frameReturnByReload(false);
+                        }
+                    });
+                }, 200);
+            }
+        });
+    }
+</script>

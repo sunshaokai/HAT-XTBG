@@ -16,6 +16,7 @@ using System.Data.Common;
 using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
+using System.Runtime.Remoting.Metadata.W3cXsd2001;
 using System.Text;
 using System.Web;
 using System.Web.Mvc;
@@ -68,26 +69,13 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                              IsExternal = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).IsExternal,
                              ExternalURL = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).ExternalURL
                          });
-            //查询代理人
-        
-            //if (dlr.id != null)
-            //{
-            //    var json = new
-            //    {
-            //        total = pager.totalRows,
-            //        rows = query.Where(u => (u.CurrentStepUserId.Contains(userId) || u.CurrentStepUserId.Contains(dlr.userid))).ToArray()
-            //    };
-            //    return Json(json);
-            //}
-            //else
-            //{
-                var json = new
-                {
-                    total = pager.totalRows,
-                    rows = query.Where(u => (u.CurrentStepUserId.Contains(userId)) || u.CurrentAngetUserId.Contains(userId)).ToArray()
-                };
-                return Json(json);
-            //}
+
+            var json = new
+            {
+                total = pager.totalRows,
+                rows = query.Where(u => (u.CurrentStepUserId.Contains(userId)) || u.CurrentAngetUserId.Contains(userId)).ToArray()
+            };
+            return Json(json);
         }
 
         #region 详细
@@ -312,11 +300,42 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                 //获得当前的步骤模板
                 Flow_Step currentStepModel = DataFactory.Database().FindEntity<Flow_Step>("Id", stepCheckModel.StepId);
                 //驳回直接终止审核
-                if(Flag==(int)FlowStateEnum.Reject)
+                if(Flag==(int)FlowStateEnum.Reject && (currentStepModel.RejectStep != "0"))
                 {
                     stepCheckModel.State = Flag;
                     stepCheckModel.StateFlag = false;
-                    stepCheckBLL.Edit(stepCheckModel);
+                    stepCheckBLL.Edit(stepCheckModel, stepCheckStateModel);
+                    //退回上一步
+                    if (currentStepModel.RejectStep == "1" || currentStepModel.RejectStep == null)
+                    {
+                        //先找到上一步的ID
+                        string sqlS = string.Format(@"	select top 1 a.*,b.Name from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id  where ContentId='{0}' and cast(b.Sort as int)<(select cast(b.Sort as int) from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and a.Id='{1}' )
+	order by b.Sort desc", ContentId, stepCheckModel.Id);
+                        System.Data.DataTable dtS = DataFactory.Database().FindTableBySql(sqlS);
+                        if (DataHelper.IsExistRows(dtS))
+                        {
+                            //把上一步和他以后的步骤都设置为进行中，相当于执行了跳回操作
+                            string sql = string.Format(@"	update Flow_FormContentStepCheck set State=2,StateFlag=0 where Id in (select a.Id from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and cast(b.Sort as int)>=(select cast(b.Sort as int) from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and a.Id='{1}' )
+	)
+
+	update Flow_FormContentStepCheckState set CheckFlag=2 where StepCheckId in (select a.Id from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and cast(b.Sort as int)>=(select cast(b.Sort as int) from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and a.Id='{1}' )
+	)", ContentId, dtS.Rows[0]["Id"]);
+                            DataFactory.Database().ExecuteBySql(new StringBuilder(sql));
+                        }
+                       
+                        
+                    }
                     //重置所有步骤的状态
                     //stepCheckBLL.ResetCheckStateByFormCententId(stepCheckModel.Id, ContentId, (int)FlowStateEnum.Progress, (int)FlowStateEnum.Progress);
 
@@ -333,7 +352,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     {
                         stepCheckModel.State = Flag;
                         stepCheckModel.StateFlag = true;
-                        stepCheckBLL.Edit(stepCheckModel);
+                        stepCheckBLL.Edit(stepCheckModel, stepCheckStateModel);
                     }
                     else {
                         //让审核人继续执行这个步骤直到完成
@@ -345,7 +364,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     //不是会签，任何一个审批都通过
                     stepCheckModel.State = Flag;
                     stepCheckModel.StateFlag = true;
-                    stepCheckBLL.Edit(stepCheckModel);
+                    stepCheckBLL.Edit(stepCheckModel, stepCheckStateModel);
                 }
                 //查看下一步是否为自创建
                 if (!stepCheckModel.IsEnd && !string.IsNullOrEmpty(UserList))
@@ -507,9 +526,9 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                 {
                     stepCheckModel.State = Flag;
                     stepCheckModel.StateFlag = false;
-                    stepCheckBLL.Edit(stepCheckModel);
+                    stepCheckBLL.Edit(stepCheckModel, stepCheckStateModel);
                     //重置所有步骤的状态
-                    stepCheckBLL.ResetCheckStateByFormCententId(stepCheckModel.Id, ContentId, (int)FlowStateEnum.Progress, (int)FlowStateEnum.Progress);
+                    //stepCheckBLL.ResetCheckStateByFormCententId(stepCheckModel.Id, ContentId, (int)FlowStateEnum.Progress, (int)FlowStateEnum.Progress);
 
                     return Json(new JsonMessage { Success = true, Code = "1", Message = "创建成功" });
                 }
@@ -524,7 +543,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     {
                         stepCheckModel.State = Flag;
                         stepCheckModel.StateFlag = true;
-                        stepCheckBLL.Edit(stepCheckModel);
+                        stepCheckBLL.Edit(stepCheckModel, stepCheckStateModel);
                     }
                     else
                     {
@@ -537,7 +556,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     //不是会签，任何一个审批都通过
                     stepCheckModel.State = Flag;
                     stepCheckModel.StateFlag = true;
-                    stepCheckBLL.Edit(stepCheckModel);
+                    stepCheckBLL.Edit(stepCheckModel, stepCheckStateModel);
                 }
                 //查看下一步是否为自创建
                 if (!stepCheckModel.IsEnd && !string.IsNullOrEmpty(UserList))

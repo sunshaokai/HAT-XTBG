@@ -254,9 +254,9 @@
                 <input id="needSectionId" maxlength=36 type="hidden" class="txt" />
                 <input id="NeedSection" maxlength=50 type="text" class="txt" readonly="readonly" datacol="yes" err="需求部门" checkexpession="NotNull"  value="@LeaRun.Utilities.ManageProvider.Provider.Current().DepartmentName" />
             </td>
-            <th class='formTitle required'>成本中心：</th>
+            <th class='formTitle '>成本中心：</th>
             <td class='formValue'>
-                <input id="CostCenter" maxlength=50 type="text" readonly="readonly" class="txt" datacol="yes" err="成本中心" checkexpession="NotNull"  value="@LeaRun.Utilities.ManageProvider.Provider.Current().DepartmentCode" />
+                <input id="CostCenter" maxlength=50 type="text" readonly="readonly" class="txt"  value="@LeaRun.Utilities.ManageProvider.Provider.Current().DepartmentCode" />
             </td>
         </tr>
 

@@ -25749,7 +25749,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
             //};
             #endregion
             //GetFWOACompany(md5key,l);
-            //GetFWOADepart(md5key, l);
+            GetFWOADepart(md5key, l);
             //GetFWOAPost(md5key, l);
             GetFWOAUser(md5key, l);
         }
@@ -25797,8 +25797,6 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
         /// <param name="id"></param>
         public void GetFWOADepart(string md5key, long l)
         {
-            IDatabase database = DataFactory.Database();
-            DbTransaction isOpenTrans = database.BeginTrans();
             var JsonData = new
             {
                 pagesize = 10000,
@@ -25820,13 +25818,20 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                     base_Depart.CompanyId = "Company" + entity.data.dataList[i].subcompanyid1;
                     base_Depart.ShortName = entity.data.dataList[i].departmentname;
                     base_Depart.SortCode = i;
-                    database.Insert(base_Depart, isOpenTrans);
+
+                    Base_Department base_departModify = DataFactory.Database().FindEntity<Base_Department>("DepartmentId", entity.data.dataList[i].id);
+                    if (base_departModify.DepartmentId != "" && base_departModify.DepartmentId != null)
+                    {
+                        int count = DataFactory.Database().Update(base_Depart);
+                    }
+                    else
+                    {
+                        int count = DataFactory.Database().Insert(base_Depart);
+                    }
                 }
-                database.Commit();
             }
             catch (Exception)
             {
-                database.Rollback();
                 throw;
             }
         }
@@ -25859,6 +25864,8 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                     base_Post.CompanyId = "17";//溧阳德龙宝润钢铁
                     base_Post.Remark = entity.data.dataList[i].jobtitleremark;
                     base_Post.SortCode = i;
+
+                    
                     database.Insert(base_Post, isOpenTrans);
                 }
                 database.Commit();

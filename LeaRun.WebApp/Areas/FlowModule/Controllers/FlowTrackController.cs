@@ -1,4 +1,5 @@
-﻿using LeaRun.Business;
+﻿using HAWebMvc.Util;
+using LeaRun.Business;
 using LeaRun.DataAccess;
 using LeaRun.Entity;
 using LeaRun.Repository;
@@ -38,12 +39,71 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             stateModel.rejectCount = list.Where(a => a.CurrentState == (int)FlowStateEnum.Reject).Count();
             stateModel.processCount = list.Where(a => a.CurrentState == (int)FlowStateEnum.Progress).Count();
             stateModel.closedCount = list.Where(a => a.TimeOut < DateTime.Now).Count();
+            ViewBag.StructTree = GetStructTree(true);
             return View(stateModel);
         }
+
+        public ActionResult SpIndex()
+        {
+            return View();
+        }
+        public string GetStructTree(bool isCount)
+        {
+            StringBuilder sb = new StringBuilder();
+            List<Base_DataDictionaryDetail> queryData = DataFactory.Database().FindList<Base_DataDictionaryDetail>("DataDictionaryId", "5519e11e-4702-4105-86b4-ea525dd8fac4");
+            List<Base_DataDictionaryDetail> query = queryData.Where(a => a.ParentId == "0").OrderBy(a => a.SortCode).ToList();
+            sb.Append("<ul id=\"StructTree\" class=\"easyui-tree\"  data-options=\"onClick:function(node){ getSelected();}\">");
+            foreach (var l in query)
+            {
+                sb.Append("<li data-options=\"attributes:{'id':'" + l.DataDictionaryId + "'}\">");
+                if (isCount)
+                {
+                    sb.AppendFormat("<span>{0}</span>", l.FullName);
+                }
+                else
+                {
+                    sb.AppendFormat("<span>{0}</span>", l.FullName);
+                }
+                sb.Append(GetStructLayout(l.Code, isCount));
+                sb.Append("</li>");
+            }
+            sb.Append("</ul>");
+            return sb.ToString();
+        }
+        public string GetStructLayout(string Code, bool isCount)
+        {
+            StringBuilder sb = new StringBuilder();
+
+            List<Flow_Form> query = DataFactory.Database().FindList<Flow_Form>("TypeId", Code);
+            if (query.Count() > 0)
+            {
+                sb.Append("<ul>");
+                foreach (var r in query)
+                {
+                    sb.Append("<li data-options=\"attributes:{'id':'" + r.Id + "'}\">");
+                    if (isCount)
+                    {
+                        sb.AppendFormat("<span>{0}</span>", r.Name);
+                    }
+                    else
+                    {
+                        sb.AppendFormat("<span>{0}</span>", r.Name);
+                    }
+                    //sb.Append(GetStructLayout(queryData, r.Id, isCount));
+                    sb.Append("</li>");
+                }
+                sb.Append("</ul>");
+            }
+            return sb.ToString();
+        }
+
         [HttpPost]
         public JsonResult GetList(GridPager pager, string queryStr)
         {
             List<Flow_FormContent> list = DataFactory.Database().FindList<Flow_FormContent>("IsDelete","1");
+            if (queryStr != "root") {
+                list = list.Where(c => c.FormId.Equals(queryStr)).ToList();
+            }
             var json = new
             {
                 total = pager.totalRows,
@@ -69,6 +129,21 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
 
                         }).ToArray()
 
+            };
+            return Json(json);
+        }
+        [HttpPost]
+        public JsonResult GetListSon(GridPager pager, string queryStr, string ContentId)
+        {
+            List<FormContentSonModel> list = DataFactory.Database().FindListBySql<FormContentSonModel>(string.Format(@"select a.Id as StateId,a.Reamrk, a.UserId,d.RealName,a.CheckFlag as StateFlag,b.Id as StepId,b.State as StepState,b.StateFlag AS StepFlag,c.Name from Flow_FormContentStepCheckState a 
+left join Flow_FormContentStepCheck b on a.StepCheckId=b.Id
+left join Flow_Step c on b.StepId = c.Id
+left join Base_User d on a.UserId= d.UserId
+where b.ContentId='{0}' order by c.Sort", ContentId));
+            var json = new
+            {
+                total = pager.totalRows,
+                rows = list.ToArray()
             };
             return Json(json);
         }
@@ -116,6 +191,23 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                             ExternalURL = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).ExternalURL
 
                         }).ToArray()
+
+            };
+            return Json(json);
+        }
+        [HttpPost]
+        public JsonResult GetListGc(GridPager pager, string contentId)
+        {
+            List<FormContentGcModel> list = DataFactory.Database().FindListBySql<FormContentGcModel>(string.Format(@"select b.Name,b.Sort,d.RealName,c.CheckFlag as Result ,c.reamrk,c.CreateTime from Flow_FormContentStepCheckHistory a
+left join Flow_Step b on a.StepId=b.Id
+left join Flow_FormContentStepCheckStateHistory c on a.Id=c.StepCheckId
+left join base_user d on c.UserId=d.UserId
+where ContentId='{0}'
+order by c.CreateTime ", contentId));
+            var json = new
+            {
+                total = pager.totalRows,
+                rows = list.ToArray()
 
             };
             return Json(json);
@@ -374,7 +466,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
 delete from Flow_FormContentStepCheckHistory where ContentId='{0}'
 delete from Flow_FormContentStepCheckState where StepCheckId in (select id from Flow_FormContentStepCheck where ContentId='{0}')
 delete from Flow_FormContentStepCheck where ContentId='{0}'
-delete from Flow_FormContent where id='{0}'", KeyValue);
+delete from Flow_FormContent where id='{0}' ", KeyValue);
                 IsOk = DataFactory.Database().ExecuteBySql(new StringBuilder(sql));
                
                 if (IsOk > 0)
@@ -387,6 +479,104 @@ delete from Flow_FormContent where id='{0}'", KeyValue);
             catch (Exception ex)
             {
                 WriteLog(-1, array, "操作失败：" + ex.Message);
+                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
+            }
+        }
+
+        /// <summary>
+        /// 跳回数据
+        /// </summary>
+        /// <param name="KeyValue">主键值</param>
+        /// <param name="ParentId">判断是否有子节点</param>
+        /// <returns></returns>
+        [HttpPost]
+        [ManagerPermission(PermissionMode.Enforce)]
+        public ActionResult JumpBack(string StepId,string ContentId)
+        {
+            try
+            {
+                var Message = "跳回失败。";
+                int IsOk = 0;
+                string sql = string.Format(@"	update Flow_FormContentStepCheck set State=2,StateFlag=0 where Id in (select a.Id from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and cast(b.Sort as int)>=(select cast(b.Sort as int) from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and a.Id='{1}' )
+	)
+
+	update Flow_FormContentStepCheckState set CheckFlag=2 where StepCheckId in (select a.Id from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and cast(b.Sort as int)>=(select cast(b.Sort as int) from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and a.Id='{1}' )
+	)", ContentId, StepId);
+                IsOk = DataFactory.Database().ExecuteBySql(new StringBuilder(sql));
+
+                if (IsOk > 0)
+                {
+                    Message = "跳回成功。";
+                }
+                WriteLog(IsOk, StepId, Message);
+                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
+            }
+            catch (Exception ex)
+            {
+                WriteLog(-1, StepId, "操作失败：" + ex.Message);
+                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
+            }
+        }
+
+        /// <summary>
+        /// 跳过数据
+        /// </summary>
+        /// <param name="KeyValue">主键值</param>
+        /// <param name="ParentId">判断是否有子节点</param>
+        /// <returns></returns>
+        [HttpPost]
+        [ManagerPermission(PermissionMode.Enforce)]
+        public ActionResult Skip(string StepId, string ContentId)
+        {
+            try
+            {
+                var Message = "跳过失败。";
+                int IsOk = 0;
+
+                string sqlCheck = string.Format(@"select top 1 a.*,b.Sort from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}'  and cast(b.Sort as int)<(select cast(b.Sort as int) from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and a.Id='{1}' )
+	order by b.Sort desc", ContentId, StepId);
+                DataTable dt = DataFactory.Database().FindTableBySql(sqlCheck);
+
+                string sql = string.Format(@"update Flow_FormContentStepCheck set State=1,StateFlag=1 where Id = '{0}'
+	update Flow_FormContentStepCheckState set CheckFlag=2,Reamrk='管理员协助跳过' where StepCheckId ='{0}'", StepId);
+
+                if (Utilities.DataHelper.IsExistRows(dt)) {
+                    if (dt.Rows[0]["State"].ToString() != "1")
+                    {
+                        Message = "前面有未处理完的节点，无法执行跳过。";
+                    }
+                    else
+                    {
+                        IsOk = DataFactory.Database().ExecuteBySql(new StringBuilder(sql));
+                    }
+                }
+                else
+                {
+                    IsOk = DataFactory.Database().ExecuteBySql(new StringBuilder(sql));
+                }
+
+                if (IsOk > 0)
+                {
+                    Message = "跳过成功。";
+                }
+                WriteLog(IsOk, StepId, Message);
+                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message }.ToString());
+            }
+            catch (Exception ex)
+            {
+                WriteLog(-1, StepId, "操作失败：" + ex.Message);
                 return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
             }
         }

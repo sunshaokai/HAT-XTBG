@@ -72,6 +72,8 @@ namespace LeaRun.Business
                 IsOk = database.Update(entity, isOpenTrans);
 
                 database.Commit();
+
+               
                 return true;
 
             }

@@ -97,7 +97,7 @@
         } else {
             AjaxJson("/FlowModule/FlowTrack/SetCurrentStepStateUserId", { CurrentStepStateId: CurrentStepStateId, UserId: UserId }, function (data) {
                 tipDialog(data.Message, 3, data.Code);
-                top.frames[tabiframeId()].frameReturnByReload(false);
+                top.frames[tabiframeId()].frameReturnByReloadIndex(false);
                 closeDialog();
             });
         }
