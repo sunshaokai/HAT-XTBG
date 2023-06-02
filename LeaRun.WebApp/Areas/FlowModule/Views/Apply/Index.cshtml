@@ -69,9 +69,9 @@
                 {
                     field: 'Action', title: '操作', width: 80, sortable: true, align: 'center', formatter: function (value, row, index) {
                         if (row.CurrentState ==@((int)FlowStateEnum.Reject)){
-                            return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>管理</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a> | <a href='#' title='管理'  onclick='ReloadStartFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>重新发起</a>";
+                            return "<a href='#' title='过程'  onclick='LookGcFlow(\"" + row.Id + "\")'>过程</a> | <a href='#' title='表单'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>表单</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a> | <a href='#' title='重新发起'  onclick='ReloadStartFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>重新发起</a> | <a href='#' title='重新发起'  onclick='ReloadStartFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>回收</a>";
                         } else {
-                            return "<a href='#' title='管理'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>管理</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a>";
+                            return "<a href='#' title='过程'  onclick='LookGcFlow(\"" + row.Id + "\")'>过程</a> | <a href='#' title='表单'  onclick='ManageFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>表单</a> | <a href='#' title='图例'  onclick='LookFlow(\"" + row.FormId + "\",\"" + row.Id + "\")'>图例</a> | <a href='#' title='重新发起'  onclick='ReloadStartFlow(\"" + row.Title + "\",\"" + row.FormId + "\",\"" + row.Id + "\",\"" + row.IsExternal + "\")'>回收</a>";
                         }
                     }
                 }
@@ -117,6 +117,17 @@
            url = "@Url.Action("EditExternal")?formId=" + formId + "&id=" + id + "&Ieguid=" + GetGuid() + "";
        }
         openDialog(url, winTitle, winTitle, 800, 800, function (iframe) {
+            if (IsExternal == "true") {
+                iframe.AcceptClickLC();
+            } else {
+                iframe.AcceptClick();
+            }
+        });
+    }
+       function LookGcFlow(contentId) {
+        debugger
+        var url = "/FlowModule/FlowTrack/SpIndex?contentId=" + contentId;
+        Dialog(url, "Detail", "审批过程", 780, 518, function (iframe) {
             iframe.AcceptClick();
         });
     }

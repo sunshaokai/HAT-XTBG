@@ -49,7 +49,26 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                 entity.Remark = listTemp[i].Remark;
 
                 entity.formList = new List<Flow_Form>();
-                entity.formList = repositoryfactory.Repository().FindList("TypeId", listTemp[i].Code);
+                List<Flow_Form> formList = repositoryfactory.Repository().FindList("TypeId", listTemp[i].Code);
+                if (ManageProvider.Provider.Current().IsSystem)
+                {
+                    entity.formList = formList;
+                }
+                else
+                {
+                    string UserId = ManageProvider.Provider.Current().UserId;
+                    List<Flow_Form> formListNew = new List<Flow_Form>();
+                    foreach (Flow_Form dr in formList)
+                    {
+                        System.Data.DataTable dt = DataFactory.Database().FindTableBySql(@"select r.RoleId,r.Code,r.FullName,r.SortCode,r.ldzm,ou.ObjectId from Base_Roles r inner join Base_ObjectUserRelation ou on ou.ObjectId=r.RoleId and ou.UserId='" + UserId + "'and ou.Category = 2 where r.RoleId='" + dr.UsingDep + "'");
+                        if (DataHelper.IsExistRows(dt))
+                        {
+                            formListNew.Add(dr);
+                        }
+                    }
+                    entity.formList = formListNew;
+                }
+                
                 list.Add(entity);
             }
             ViewBag.DrafList = list;
@@ -193,8 +212,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                                         }
                                     }
                                 }
-                               
-                               
                             }
                             #region 插入步骤
                             if (IsEnd)//如果是最后一步就无需要下面继续了
@@ -206,6 +223,112 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                         }
                         base_coderulebll.OccupyBillCode(ManageProvider.Provider.Current().UserId, model.FormId, isOpenTrans);
                         database.Commit();
+                        return Json(new JsonMessage { Success = true, Code = "1", Message = "插入成功" });
+                    }
+                    catch
+                    {
+                        //创建失败，删除表单
+                        DataFactory.Database().Delete<Flow_FormContent>("Id", model.Id);
+                        return Json(new JsonMessage { Success = true, Code = "0", Message = "流程发生异常，请联系管理员" });
+                    }
+                }
+                else if (formContentBLL.Edit(model))
+                {
+                    try
+                    {
+                        //将原有数据保存到历史数据表中
+                        //DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Flow_FormContentStepCheckHistory select * from Flow_FormContentStepCheck where ContentId='"+model.Id+"'"));
+                        //DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Flow_FormContentStepCheckStateHistory select a.* from Flow_FormContentStepCheckState a left join Flow_FormContentStepCheck b on a.StepCheckId=b.Id where b.ContentId='" + model.Id + "'"));
+                        DataFactory.Database().ExecuteBySql(new StringBuilder("delete from Flow_FormContentStepCheckState where StepCheckId in (select id from Flow_FormContentStepCheck where ContentId='" + model.Id + "') "));
+                        DataFactory.Database().ExecuteBySql(new StringBuilder("delete from Flow_FormContentStepCheck where ContentId='" + model.Id + "'"));
+                        List<Flow_Step> stepModelList = DataFactory.Database().FindList<Flow_Step>("FormId", model.FormId).OrderBy(a => a.Sort).ToList();
+                        //查询步骤
+                        int listCount = stepModelList.Count();
+                        bool IsEnd = false;
+                        //循环表单的所有步骤
+                        for (int i = 1; i < listCount; i++)
+                        {
+                            Flow_Step stepModel = stepModelList[i];
+                            //插入步骤审核表
+                            Flow_FormContentStepCheck stepCheckModel = new Flow_FormContentStepCheck();
+                            stepCheckModel.Id = CommonHelper.GetGuid;
+                            stepCheckModel.ContentId = model.Id;
+                            stepCheckModel.StepId = stepModel.Id;
+                            stepCheckModel.State = (int)FlowStateEnum.Progress;
+                            stepCheckModel.StateFlag = false;//true此步骤审核完成
+                            stepCheckModel.CreateTime = DateTime.Now;
+                            stepCheckModel.IsEnd = IsEnd;
+                            stepCheckModel.IsCustom = stepModel.FlowRule == (int)FlowRuleEnum.Customer ? true : false;
+                            if (stepCheckBLL.Create(stepCheckModel))//新建步骤成功
+                            {
+                                InsertChecker(model, i, stepModel, stepCheckModel);
+                            }
+                            //获得步骤对应的规则
+                            List<Flow_StepRule> stepRuleModelList = DataFactory.Database().FindList<Flow_StepRule>("StepId", stepModel.Id);
+                            //获取规则判断流转方向
+                            foreach (Flow_StepRule stepRuleModel in stepRuleModelList)
+                            {
+                                if (stepRuleModel.SQLWhere != "")
+                                {
+                                    //获取需要判断的数值，比如请假天数
+                                    string sql = string.Format(@"select count(*) as val from {2} where id='{0}' and {1}", model.Id, stepRuleModel.SQLWhere, formModel.OrdName);
+                                    System.Data.DataTable dtStepRuleDt = DataFactory.Database().FindTableBySql(sql);
+                                    if (DataHelper.IsExistRows(dtStepRuleDt))
+                                    {
+                                        if (Convert.ToInt32(dtStepRuleDt.Rows[0][0]) > 0)
+                                        {
+                                            Thread.Sleep(1000);
+                                            //插入步骤审核表
+                                            Flow_FormContentStepCheck stepCheckModelSon = new Flow_FormContentStepCheck();
+                                            stepCheckModelSon.Id = CommonHelper.GetGuid;
+                                            stepCheckModelSon.ContentId = model.Id;
+                                            stepCheckModelSon.StepId = stepRuleModel.NextStep;
+                                            stepCheckModelSon.State = (int)FlowStateEnum.Progress;
+                                            stepCheckModelSon.StateFlag = false;//true此步骤审核完成
+                                            stepCheckModelSon.CreateTime = DateTime.Now;
+                                            stepCheckModelSon.IsEnd = IsEnd;
+                                            stepCheckModelSon.IsCustom = stepModel.FlowRule == (int)FlowRuleEnum.Customer ? true : false;
+
+                                            if (stepCheckBLL.Create(stepCheckModelSon))//新建步骤成功
+                                            {
+                                                InsertChecker(model, i, stepModel, stepCheckModelSon);
+                                            }
+                                            //如果符合规则，判断是否还有下一步
+                                            if (stepRuleModel.NextStep != "0")
+                                            {
+                                                for (int k = 0; k < designJSONs.lines.Count; k++)
+                                                {
+                                                    if (designJSONs.lines[k].from == stepRuleModel.NextStep)
+                                                    {
+                                                        //跳转后的下一步
+                                                        for (int j = 1; j < listCount; j++)
+                                                        {
+                                                            //看看当前步骤是哪一步
+                                                            if (stepModelList[j].Id == designJSONs.lines[k].to)
+                                                            {
+                                                                i = j - 1;//跳到分支后的下一步，从这一步开始循环
+                                                                continue;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                IsEnd = true;
+                                                continue;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            #region 插入步骤
+                            if (IsEnd)//如果是最后一步就无需要下面继续了
+                            {
+                                break;
+                            }
+                            #endregion
+                        }
                         return Json(new JsonMessage { Success = true, Code = "1", Message = "插入成功" });
                     }
                     catch
@@ -594,6 +717,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     stepCheckModelState.Reamrk = "";
                     stepCheckModelState.TheSeal = "";
                     stepCheckModelState.CreateTime = DateTime.Now;
+                    stepCheckModelState.ArrivalTime = DateTime.Now;
+                    stepCheckModelState.LookTime = DateTime.Now;
                     stepCheckStateBLL.Create(stepCheckModelState);
                 }
             }

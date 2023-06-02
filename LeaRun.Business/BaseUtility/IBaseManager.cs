@@ -8,7 +8,7 @@ namespace LeaRun.Business
     /// <summary>
     /// 定义通用的功能接口
     /// <author>
-    ///		<name>shecixiong</name>
+    ///		<name>Kyle Sun</name>
     ///		<date>2014.02.28</date>
     /// </author>
     /// </summary>

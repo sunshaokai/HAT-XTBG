@@ -154,16 +154,17 @@ namespace LeaRun.Business
             List<Flow_FormContentStepCheck> stepCheckModelList = stepCheckBLL.GetListByFormId(formId, contentId);
             for (int i = 0; i < stepCheckModelList.Count; i++)
             {
-                List<Flow_FormContentStepCheckState> stepCheckStateList = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", stepCheckModelList[i].Id); 
-                stepCheckMes = stepCheckMes + "<tr><th style='width:150px'>第" + (i + 1) + "步▶审核人：</th><td><table >";
+                List<Flow_FormContentStepCheckState> stepCheckStateList = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", stepCheckModelList[i].Id);
+              
+                stepCheckMes = stepCheckMes + "<tr><th>第" + (i + 1) + "步</th><td><table>";
                 foreach (Flow_FormContentStepCheckState checkStateModel in stepCheckStateList)
                 {
                     Base_User user = DataFactory.Database().FindEntity<Base_User>("UserId", checkStateModel.UserId);
-                    stepCheckMes += "<tr class='" + (checkStateModel.UserId == currentUserId ? "color-green" : "") + "'><td>" + user.RealName + " </td><th style='width:90px'> 审核意见：</th><td>" + checkStateModel.Reamrk + "</td><th style='width:90px'>审核结果：</th><td>" + (checkStateModel.CheckFlag == (int)FlowStateEnum.Pass ? "通过" : checkStateModel.CheckFlag == (int)FlowStateEnum.Reject ? "驳回" : "审核中") + "</td></tr>";
+                    stepCheckMes += "<tr class='" + (checkStateModel.UserId == currentUserId? "color-green" : "") + "'><td style='width:95%;'>审核人员【" + user.RealName + "】| 结果【" + (checkStateModel.CheckFlag == (int)FlowStateEnum.Pass ? "通过" : checkStateModel.CheckFlag == (int)FlowStateEnum.Reject ? "驳回" : "审核中") + "】| 意见【" + checkStateModel.Reamrk + "】</td></tr>";
                 }
                 if (stepCheckStateList.Count == 0)
                 {
-                    stepCheckMes += "<tr><td>【等待上一步审核】</td><th> </th><td></td><th></th><td></td></tr>";
+                    stepCheckMes += "<tr><td>【等待上一步审核】</td></tr>";
                 }
                 stepCheckMes += "</table></td></tr>";
             }

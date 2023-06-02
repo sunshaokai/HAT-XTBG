@@ -204,6 +204,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
 
         public ActionResult EditMobile(string formId, string id, string userId)
         {
+            ViewBag.UserId = userId;
             //获得当前步骤ID
             string currentStepId = formContentBLL.GetCurrentStepCheckId(formId, id);
 
@@ -268,7 +269,6 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
         }
         //批阅
         [HttpPost]
-        
         public JsonResult Edit(string Remark, string TheSeal, string FormId, int Flag, string ContentId,string UserList)
         {
             string stepCheckId = formContentBLL.GetCurrentStepCheckId(FormId, ContentId);
@@ -410,7 +410,146 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             }
 
         }
-     
+       
+        [HttpPost]
+        public JsonResult EditMobile(string Remark, string TheSeal, string FormId, int Flag, string ContentId, string UserList, string userId)
+        {
+            string stepCheckId = formContentBLL.GetCurrentStepCheckId(FormId, ContentId);
+            if (stepCheckId == "")
+            {
+                return Json(new JsonMessage { Success = true, Code = "0", Message = "编辑失败" });
+            }
+            string currentUser = userId;
+            List<Flow_FormContentStepCheckState> stepCheckStateModelList = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", stepCheckId);
+            OA_DLRSD dlr = DataFactory.Database().FindEntityBySql<OA_DLRSD>(string.Format("select * from oa_dlrsd where angetuserid='{0}' and getdate() between starttime and endtime and (dllc='{1}' or dllc='0')", currentUser, FormId));
+            Flow_FormContentStepCheckState stepCheckStateModel = stepCheckStateModelList.SingleOrDefault(a => a.UserId == currentUser);
+            if (dlr.id != null)
+            {
+                stepCheckStateModel = stepCheckStateModelList.SingleOrDefault(a => a.UserId == dlr.userid);
+            }
+
+            //决定是否显示审核框
+            if (stepCheckStateModel == null)
+            {
+                return Json(new JsonMessage { Success = true, Code = "0", Message = "越权操作" });
+            }
+            stepCheckStateModel.Reamrk = Remark;
+            stepCheckStateModel.TheSeal = TheSeal;
+            stepCheckStateModel.CheckFlag = Flag;
+            if (stepCheckStateBLL.Edit(stepCheckStateModel))
+            {
+                //获取当前步骤
+                Flow_FormContentStepCheck stepCheckModel = DataFactory.Database().FindEntity<Flow_FormContentStepCheck>("Id", stepCheckStateModel.StepCheckId);
+                //获得当前的步骤模板
+                Flow_Step currentStepModel = DataFactory.Database().FindEntity<Flow_Step>("Id", stepCheckModel.StepId);
+                //驳回直接终止审核
+                if (Flag == (int)FlowStateEnum.Reject && (currentStepModel.RejectStep != "0"))
+                {
+                    stepCheckModel.State = Flag;
+                    stepCheckModel.StateFlag = false;
+                    stepCheckBLL.Edit(stepCheckModel, stepCheckStateModel);
+                    //退回上一步
+                    if (currentStepModel.RejectStep == "1" || currentStepModel.RejectStep == null)
+                    {
+                        //先找到上一步的ID
+                        string sqlS = string.Format(@"	select top 1 a.*,b.Name from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id  where ContentId='{0}' and cast(b.Sort as int)<(select cast(b.Sort as int) from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and a.Id='{1}' )
+	order by b.Sort desc", ContentId, stepCheckModel.Id);
+                        System.Data.DataTable dtS = DataFactory.Database().FindTableBySql(sqlS);
+                        if (DataHelper.IsExistRows(dtS))
+                        {
+                            //把上一步和他以后的步骤都设置为进行中，相当于执行了跳回操作
+                            string sql = string.Format(@"	update Flow_FormContentStepCheck set State=2,StateFlag=0 where Id in (select a.Id from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and cast(b.Sort as int)>=(select cast(b.Sort as int) from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and a.Id='{1}' )
+	)
+
+	update Flow_FormContentStepCheckState set CheckFlag=2 where StepCheckId in (select a.Id from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and cast(b.Sort as int)>=(select cast(b.Sort as int) from Flow_FormContentStepCheck a 
+	left join Flow_Step b on a.StepId=b.Id 
+	where ContentId='{0}' and a.Id='{1}' )
+	)", ContentId, dtS.Rows[0]["Id"]);
+                            DataFactory.Database().ExecuteBySql(new StringBuilder(sql));
+                        }
+                    }
+                    return Json(new JsonMessage { Success = true, Code = "1", Message = "驳回成功" });
+                }
+                else if (currentStepModel.IsAllCheck)
+                {
+                    //启用会签
+                    //获得同步骤的同批审核人
+                    List<Flow_FormContentStepCheckState> stepCheckStateList = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", stepCheckStateModel.StepCheckId);
+                    //查看自己是否是最后一个审核人
+                    bool complete = stepCheckStateList.Where(a => a.CheckFlag == (int)FlowStateEnum.Progress).Count() == 1;
+                    if (complete)
+                    {
+                        stepCheckModel.State = Flag;
+                        stepCheckModel.StateFlag = true;
+                        stepCheckBLL.Edit(stepCheckModel, stepCheckStateModel);
+                    }
+                    else
+                    {
+                        //让审核人继续执行这个步骤直到完成
+                        return Json(new JsonMessage { Success = true, Code = "1", Message = "审批成功" });
+                    }
+                }
+                else
+                {
+                    //不是会签，任何一个审批都通过
+                    stepCheckModel.State = Flag;
+                    stepCheckModel.StateFlag = true;
+                    stepCheckBLL.Edit(stepCheckModel, stepCheckStateModel);
+                }
+                //查看下一步是否为自创建
+                if (!stepCheckModel.IsEnd && !string.IsNullOrEmpty(UserList))
+                {
+                    List<Flow_FormContentStepCheck> stepCheckList = stepCheckBLL.GetListByFormId(FormId, ContentId);
+                    int j = 0;
+                    for (int i = stepCheckList.Count() - 1; i >= 0; i--)
+                    {
+                        if (stepCheckId == stepCheckList[i].Id)
+                        {
+                            j = i;
+                        }
+                    }
+                    //查看是否还有下一步步骤
+                    if (j - 1 <= stepCheckList.Count())
+                    {
+                        //查有第二步骤，查看是否是自选
+                        Flow_Step stepModel = DataFactory.Database().FindEntity<Flow_Step>("Id", stepCheckList[j + 1].StepId);
+                        if (stepModel.FlowRule == (int)FlowRuleEnum.Customer)
+                        {
+                            UserList = UserList.TrimEnd(',');
+                            foreach (string uId in UserList.Split(','))
+                            {
+                                //批量建立步骤审核人表
+                                CreateCheckState(stepCheckList[j + 1].Id, uId);
+                            }
+                        }
+                        else
+                        {
+                            //批量建立审核人员表
+                            foreach (string uId in GetStepCheckMemberList(stepCheckList[j + 1].StepId))
+                            {
+                                //批量建立步骤审核人表
+                                CreateCheckState(stepCheckList[j + 1].Id, uId);
+                            }
+                        }
+                    }
+                }
+                return Json(new JsonMessage { Success = true, Code = "1", Message = "审批成功" });
+            }
+            else
+            {
+                return Json(new JsonMessage { Success = true, Code = "0", Message = "审批失败" });
+            }
+
+        }
 
         public ActionResult EditExternal(string formId, string id)
         {
@@ -494,6 +633,90 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             modelNew.DepName = base_user.DepartmentName;
             return View(modelNew);
         }
+
+        public ActionResult EditExternalMobile(string formId, string id, string userId)
+        {
+            //获得当前步骤ID
+            string currentStepId = formContentBLL.GetCurrentStepCheckId(formId, id);
+
+            Flow_Form formModel = DataFactory.Database().FindEntity<Flow_Form>(formId);
+
+            ViewBag.Html = formModel.ExternalURL.Split(',')[2];
+
+            ViewBag.StepCheckMes = formContentBLL.GetCurrentStepCheckMes(formId, id, userId);
+            //获取可审核步骤的人
+            List<Flow_FormContentStepCheckState> stepCheckStateModel = DataFactory.Database().FindList<Flow_FormContentStepCheckState>("StepCheckId", currentStepId);
+            //决定是否显示审核框
+            string currentUser = userId;
+            OA_DLRSD dlr = DataFactory.Database().FindEntityBySql<OA_DLRSD>(string.Format("select * from oa_dlrsd where angetuserid='{0}' and getdate() between starttime and endtime and (dllc='{1}' or dllc='0')", currentUser, formId));
+            int sfxs = 0;
+            if (dlr.id != null)
+            {
+                sfxs = stepCheckStateModel.Where(a => a.UserId == currentUser || a.UserId == dlr.userid).Count();
+            }
+            else
+            {
+                sfxs = stepCheckStateModel.Where(a => a.UserId == currentUser).Count();
+            }
+            if (sfxs == 0)
+            {
+                ViewBag.StepCheckId = "";
+            }
+            else
+            {
+                ViewBag.StepCheckId = currentStepId;
+            }
+
+
+            ViewBag.IsCustomMember = false;
+
+            if (!string.IsNullOrEmpty(currentStepId))
+            {
+                List<Flow_FormContentStepCheck> stepCheckModelList = stepCheckBLL.GetListByFormId(formId, id);
+                int j = 0;//下一个步骤
+                for (int i = 0; i < stepCheckModelList.Count(); i++)
+                {
+                    if (currentStepId == stepCheckModelList[i].Id)
+                    {
+                        j = i;
+                    }
+                }
+                //获得下个步骤
+                if (j + 1 < stepCheckModelList.Count())
+                {
+                    //查询第二步是否是自选
+                    Flow_FormContentStepCheck stepModel = stepCheckModelList[j + 1];
+                    if (stepModel.IsCustom)
+                    {
+                        ViewBag.IsCustomMember = true;
+                    }
+
+                }
+            }
+            Flow_FormContent model = DataFactory.Database().FindEntity<Flow_FormContent>("Id", id);
+            FormContentModel modelNew = new FormContentModel();
+            modelNew = AutoMapperHelper.MapperToModel(modelNew, model);
+            modelNew.ExternalURL = formModel.ExternalURL;
+            //来自外部，所有情况都需要枚举，每加一个，这里加一句，必须的，与前端相互对应
+            if (formModel.ExternalURL.Contains("/External/"))
+            {
+
+                modelNew.external = DataFactory.Database().FindEntity<Flow_External>(id);
+            }
+            else if (formModel.ExternalURL.Contains("/Base_Server/"))
+            {
+                modelNew.server = DataFactory.Database().FindEntity<Base_Server>(id);
+            }
+            else if (formModel.ExternalURL.Contains("/OA_SQDKF/"))
+            {
+                modelNew.oa_sqdkf = DataFactory.Database().FindEntity<OA_SQDKF>(id);
+            }
+            Base_User base_user = DataFactory.Database().FindEntity<Base_User>("UserId", modelNew.UserId);
+            modelNew.UserName = base_user.RealName;
+            modelNew.DepName = base_user.DepartmentName;
+            return View(modelNew);
+        }
+
         Flow_FormContentStepCheckBll stepCheckBLL = new Flow_FormContentStepCheckBll();
         //批阅
         [HttpPost]

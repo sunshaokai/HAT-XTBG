@@ -11,8 +11,7 @@
     //得到一个对象实体
     function InitControl() {
         if (!!KeyValue) {
-            AjaxJson("/CommonModule/Base_Server/SetForm", { KeyValue: KeyValue }, function (data) {
-                debugger
+            AjaxJsonNotAlert("/CommonModule/Base_Server/SetFormNew", { KeyValue: KeyValue }, function (data) {
                 SetWebLable(data);
             });
         }
@@ -21,7 +20,7 @@
 <form id="form1" style="margin: 1px">
     <table class="form">
         <tr>
-            <th class='formTitle required'>服务器IP：</th>
+            <th class='formTitle required'>服务器：</th>
             <td class='formValue' colspan="3">
                 <label id="serverip" />
             </td>

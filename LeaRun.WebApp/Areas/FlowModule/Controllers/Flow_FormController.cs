@@ -4,6 +4,7 @@ using LeaRun.Entity;
 using LeaRun.Repository;
 using LeaRun.Utilities;
 using LeaRun.WebApp.Areas.FlowModule.Models;
+using LeaRun.WebApp.Areas.OA.Controllers;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -352,7 +353,23 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             }
             return Content(entity.ToJson());
         }
+        public ActionResult GetRolesNameCategory()
+        {
+            List<CostAccountDto> li = new List<CostAccountDto>();
+            string sql = " select RoleId,FullName from Base_Roles";
+            DataTable dt = DataFactory.Database().FindTableBySql(sql);
+            if (DataHelper.IsExistRows(dt))
+            {
+                for (int i = 0; i < dt.Rows.Count; i++)
+                {
+                    CostAccountDto dto = new CostAccountDto();
+                    dto.Code = dt.Rows[i]["RoleId"].ToString();
+                    dto.FullName = dt.Rows[i]["FullName"].ToString();
+                    li.Add(dto);
+                }
+            }
+            return Content(li.ToJson());
+        }
 
-      
     }
 }

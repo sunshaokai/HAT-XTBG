@@ -8,7 +8,7 @@ namespace LeaRun.Utilities
     /// <summary>
     /// JqGrid表格 表头属性
     /// <author>
-    ///		<name>shecixiong</name>
+    ///		<name>Kyle Sun</name>
     ///		<date>2014.09.15</date>
     /// </author>
     /// </summary>

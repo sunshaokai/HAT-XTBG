@@ -39,7 +39,10 @@
     //初始化绑定下拉框
     function BindCombobox() {
         BindDropItem("select[name='TypeName0']", "所属类别", "==请选择==");
-        BindDropItem("#TypeId", "所属类别", "==所属类别=="); 
+        BindDropItem("#TypeId", "所属类别", "==所属类别==");
+        AjaxJson("/FlowModule/Flow_Form/GetRolesNameCategory", {}, function (DataJson) {
+            JsonBindDropByEntity("#UsingDep", "==请选择==", DataJson);
+        });
         //BindDropItem("#IsExternal", "是否", "==请选择=="); 
         //BindDropItem("#State", "是否", "==请选择=="); 
     }
@@ -296,12 +299,13 @@
                                 <div class="col-xs-3" style="padding-right:0;">
                                     <div class="form-group">
                                         <label class="control-label">
-                                            使用部门
+                                            可见范围
                                             <span class="required" aria-required="true"> * </span>
                                         </label>
                                         <div class="input-icon right">
                                             <i class="fa"></i>
-                                            <input id="UsingDep" name="UsingDep" type="text" class="form-control" placeholder="请输入使用部门" />
+                                            <select id="UsingDep" name="UsingDep" class="form-control" type="text"></select>
+                                            @*<input id="UsingDep" name="UsingDep" type="text" class="form-control" placeholder="请输入使用部门" />*@
                                         </div>
                                     </div>
                                 </div>
@@ -320,12 +324,12 @@
                                 <div class="col-xs-3" style="padding-right:0;">
                                     <div class="form-group">
                                         <label class="control-label">
-                                            流程编号抬头
+                                            数据表
                                             <span class="required"> * </span>
                                         </label>
                                         <div class="input-icon right">
                                             <i class="fa"></i>
-                                            <input id="OrdName" name="OrdName" type="text" class="form-control" placeholder="请输入流程编号抬头" />
+                                            <input id="OrdName" name="OrdName" type="text" class="form-control" placeholder="请输入数据表" />
                                         </div>
                                     </div>
                                 </div>

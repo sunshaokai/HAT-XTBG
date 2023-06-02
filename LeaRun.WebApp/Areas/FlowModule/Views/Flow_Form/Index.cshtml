@@ -19,11 +19,11 @@
                 { label: '流程编号', name: 'ordname', index: 'ordname', width: 0, align: 'left', sortable: true },
                 { label: '名称', name: 'name', index: 'name', width: 0, align: 'left', sortable: true },
                 { label: '备注', name: 'remark', index: 'remark', width: 0, align: 'left', sortable: true },
-                { label: '使用部门', name: 'usingdep', index: 'usingdep', width: 0, align: 'left', sortable: true },
+                { label: '可见范围', name: 'usingdepname', index: 'usingdepname', width: 0, align: 'left', sortable: true },
                 { label: '外部来源', name: 'isexternal', index: 'isexternal', width: 60, align: 'left', sortable: true, formatter: function (value) { return CustomFormatter(value, "是", "否") } },
-                { label: '来源地址', name: 'externalurl', index: 'externalurl', width: 500, align: 'left', sortable: true },
-                { label: '所属', name: 'typeid', index: 'typeid', width: 60, align: 'left', sortable: true },
-                { label: '可用程度', name: 'attra', index: 'attra', width: 60, align: 'left', sortable: true, formatter: function (value, row) { if (value != null || row.IsExternal == true) return EnableFormatterMes(true, "已完成"); else return EnableFormatterMes(false, "不完整") } },
+                { label: '来源地址', name: 'externalurl', index: 'externalurl', width: 100, align: 'left', sortable: true },
+                { label: '所属类别', name: 'typeid', index: 'typeid', width: 80, align: 'left', sortable: true },
+                { label: '可用程度', name: 'attra', index: 'attra', width: 80, align: 'left', sortable: true, formatter: function (value, row) { if (value != null || row.IsExternal == true) return EnableFormatterMes(true, "已完成"); else return EnableFormatterMes(false, "不完整") } },
                 { label: '是否启用', name: 'state', index: 'state', width: 60, align: 'left', sortable: true, formatter: function (value) { return EnableFormatter(value) } },
                 {
                     label: '创建时间', name: 'createtime', index: 'createtime', width: 150, align: 'left', sortable: true, formatter: function (cellvalue, options, rowObject) {

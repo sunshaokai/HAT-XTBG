@@ -10,7 +10,7 @@ namespace LeaRun.Utilities
     /// Log4Net日志类
     /// 版本：2.0
     /// <author>
-    ///		<name>shecixiong</name>
+    ///		<name>Kyle Sun</name>
     ///		<date>2014.03.03</date>
     /// </author>
     /// </summary>

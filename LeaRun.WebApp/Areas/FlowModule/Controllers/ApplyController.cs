@@ -167,6 +167,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             Base_User base_user = DataFactory.Database().FindEntity<Base_User>("UserId", modelNew.UserId);
             modelNew.UserName = base_user.RealName;
             modelNew.DepName = base_user.DepartmentName;
+            ViewBag.FormId = formId;
             //来自外部，所有情况都需要枚举，每加一个，这里加一句，必须的，与前端相互对应
             if (formModel.ExternalURL.Contains("/External/"))
             {
@@ -203,8 +204,8 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                     try
                     {
                         //将原有数据保存到历史数据表中
-                        DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Flow_FormContentStepCheckHistory select * from Flow_FormContentStepCheck where ContentId='"+model.Id+"'"));
-                        DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Flow_FormContentStepCheckStateHistory select a.* from Flow_FormContentStepCheckState a left join Flow_FormContentStepCheck b on a.StepCheckId=b.Id where b.ContentId='" + model.Id + "'"));
+                        //DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Flow_FormContentStepCheckHistory select * from Flow_FormContentStepCheck where ContentId='"+model.Id+"'"));
+                        //DataFactory.Database().ExecuteBySql(new StringBuilder("insert into Flow_FormContentStepCheckStateHistory select a.* from Flow_FormContentStepCheckState a left join Flow_FormContentStepCheck b on a.StepCheckId=b.Id where b.ContentId='" + model.Id + "'"));
                         DataFactory.Database().ExecuteBySql(new StringBuilder("delete from Flow_FormContentStepCheckState where StepCheckId in (select id from Flow_FormContentStepCheck where ContentId='" + model.Id + "') "));
                         DataFactory.Database().ExecuteBySql(new StringBuilder("delete from Flow_FormContentStepCheck where ContentId='" + model.Id + "'"));
                         List<Flow_Step> stepModelList = DataFactory.Database().FindList<Flow_Step>("FormId", model.FormId).OrderBy(a => a.Sort).ToList();

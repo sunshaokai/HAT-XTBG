@@ -41,11 +41,12 @@ namespace LeaRun.Business
                 entity.Reamrk = model.Reamrk;
                 entity.TheSeal = model.TheSeal;
                 entity.CreateTime = model.CreateTime;
+                entity.ArrivalTime = model.ArrivalTime;
+                entity.LookTime = model.LookTime;
                 IsOk = database.Insert(entity, isOpenTrans);
 
                 database.Commit();
                 return true;
-
             }
             catch (Exception)
             {
@@ -69,6 +70,8 @@ namespace LeaRun.Business
                 entity.Reamrk = model.Reamrk;
                 entity.TheSeal = model.TheSeal;
                 entity.CreateTime = model.CreateTime;
+                entity.ArrivalTime = model.ArrivalTime;
+                entity.LookTime = model.LookTime;
                 IsOk = database.Update(entity, isOpenTrans);
 
                 database.Commit();

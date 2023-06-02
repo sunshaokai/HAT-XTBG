@@ -8823,7 +8823,7 @@
     <Content Include="Areas\OA\Views\OA_YDHB\IndexUpdate.cshtml" />
     <Content Include="Areas\OA\Views\OA_YDHB\FormUpdate.cshtml" />
     <Content Include="Areas\CommonModule\Views\User\HJFormHR.cshtml" />
-    <Content Include="Areas\CommonModule\Views\Base_Server\Detail.cshtml" />
+    <Content Include="Areas\CommonModule\Views\Base_Server\DetailNew.cshtml" />
     <Content Include="Areas\CommonModule\Views\Base_Server\Form.cshtml" />
     <Content Include="Areas\CommonModule\Views\Base_Server\Index.cshtml" />
     <Content Include="Areas\OA\Views\OA_QJLC\Detail.cshtml" />
@@ -9789,6 +9789,7 @@
     <Content Include="Areas\FlowModule\Views\FlowTrack\UserSelect.cshtml" />
     <Content Include="Areas\FlowModule\Views\FlowTrack\IndexDelete.cshtml" />
     <Content Include="Areas\FlowModule\Views\FlowTrack\SpIndex.cshtml" />
+    <Content Include="Areas\FlowModule\Views\Examine\EditExternalMobile.cshtml" />
     <None Include="Content\Scripts\adn\jquery-1.9.0.intellisense.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.min.js" />

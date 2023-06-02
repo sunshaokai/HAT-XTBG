@@ -39,7 +39,6 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
         public JsonResult getPageData(string userId)
         {
             List<Flow_FormContent> list = formContentBLL.GeExaminetListByUserId("", userId);
-
             var query = (from r in list
                          select new FormContentModel()
                          {
@@ -53,7 +52,9 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
                              CreateTime = r.CreateTime,
                              TimeOut = r.TimeOut,
                              CurrentStep = formContentBLL.GetCurrentFormStep(r),
+                             CurrentStepStateId = formContentBLL.GetCurrentFormStepStateId(r),
                              CurrentStepUserId = formContentBLL.GetCurrentFormStepUserId(r),
+                             CurrentAngetUserId = formContentBLL.GetCurrentFormAngetUserId(r, userId),
                              CurrentState = formContentBLL.GetCurrentFormState(r),
                              IsExternal = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).IsExternal,
                              ExternalURL = DataFactory.Database().FindEntity<Flow_Form>("Id", r.FormId).ExternalURL
@@ -61,10 +62,10 @@ namespace LeaRun.WebApp.Areas.OAAPI.Controllers
 
             var json = new
             {
-                total = query.Count(),
-                rows = query.Where(u => u.CurrentStepUserId.Contains(userId)).ToList()
-
+                total = query.Where(u => (u.CurrentStepUserId.Contains(userId)) || u.CurrentAngetUserId.Contains(userId)).Count(),
+                rows = query.Where(u => (u.CurrentStepUserId.Contains(userId)) || u.CurrentAngetUserId.Contains(userId)).ToArray()
             };
+         
             JsonResult result = new JsonResult();
             result.Data = json;
             return result;

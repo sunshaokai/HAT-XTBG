@@ -27,10 +27,10 @@ namespace LeaRun.Business
         {
             StringBuilder strSql = new StringBuilder();
             List<DbParameter> parameter = new List<DbParameter>();
-            strSql.Append(@"select * from Flow_Form where 1=1 ");
+            strSql.Append(@"select a.*,usingdepName=(select FullName from Base_Roles where RoleId=a.usingdep) from Flow_Form a where 1=1 ");
             if (!string.IsNullOrEmpty(keywords))
             {
-                strSql.Append(@" AND Name like '%" + keywords + "%'");
+                strSql.Append(@" AND a.Name like '%" + keywords + "%'");
             }
             return Repository().FindTablePageBySql(strSql.ToString(), parameter.ToArray(), ref jqgridparam);
         }

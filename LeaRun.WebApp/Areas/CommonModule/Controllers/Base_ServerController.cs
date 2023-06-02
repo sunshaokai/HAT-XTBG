@@ -33,7 +33,28 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
         //        return View(DataFactory.Database().FindEntity<Base_Server>(Request.Params["KeyValue"]));
         //    }
         //}
-      
+        /// <summary>
+        /// 明细视图
+        /// </summary>
+        /// <returns></returns>
+        [ManagerPermission(PermissionMode.PassLogin)]
+        public ActionResult DetailNew()
+        {
+            return View(DataFactory.Database().FindEntity<Base_Server>(Request.Params["KeyValue"]));
+        }
+        /// <summary>
+        /// 表单赋值
+        /// </summary>
+        /// <param name="KeyValue">主键值</param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateInput(false)]
+        [ManagerPermission(PermissionMode.PassLogin)]
+        public ActionResult SetFormNew(string KeyValue)
+        {
+            Base_Server entity = repositoryfactory.Repository().FindEntity(KeyValue);
+            return Content(entity.ToJson());
+        }
         /// <summary>
         /// 绑定表格
         /// </summary>

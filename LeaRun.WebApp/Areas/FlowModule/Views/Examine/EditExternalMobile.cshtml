@@ -1,0 +1,225 @@
+﻿@model LeaRun.WebApp.Areas.FlowModule.Models.FormContentModel
+@using LeaRun.WebApp.Core;
+@using LeaRun.Entity;
+@{
+    ViewBag.Title = "创建";
+    Layout = "~/Views/Shared/_Index_LayoutEdit.cshtml";
+    string html = ViewBag.Html.ToString();
+
+}
+<style>
+    body {
+        background-color: white;
+    }
+    table {
+        table-layout: fixed !important;
+        width: 100% !important;
+        border-collapse: collapse;
+        border: none;
+        font-size: 0.23rem;
+    }
+
+    td, th {
+        width: 1px;
+        white-space: nowrap; /* 自适应宽度*/
+        word-break: keep-all; /* 避免长单词截断，保持全部 */
+        border: solid #EBEBEB 1px;
+        text-align: center;
+        white-space: pre-line;
+        word-break: break-all !important;
+        word-wrap: break-word !important;
+        display: table-cell;
+        vertical-align: middle !important;
+        white-space: normal !important;
+        height: auto;
+        vertical-align: text-top;
+        padding: 3px 3px 3px 3px;
+        display: table-cell;
+    }
+    th {
+        width: 15%;
+        text-align: right;
+    }
+</style>
+
+<script>
+    $(function () {
+        //执行框框替换，直接替换为内容
+
+        //隐藏无法替换的内容
+        $("#setFormLayout input[type='checkbox'],#setFormLayout input[type='radio']").hide();
+        //取得替换后key对应的value（用于人员）
+        $("*[name='SelLookUp']").hide();
+        $("span[name=SelLookUp]").each(function () {
+            var ts = $(this);
+            var ids = ts.prev().prev("span").html();
+            //$.post("/SysUser/GetTrueNames", { Ids: ids }, function (data) {
+            //    ts.prev().prev("span").html(data)
+            //}, "json");
+        });
+
+
+        //设置高度来改变美观度
+        var layoutHeight = 0;
+        $("#setFormLayout .easyui-draggable").each(function (i) {
+            layoutHeight = layoutHeight + $(this).height();
+        });
+        $("#setFormLayout").css("min-height", layoutHeight);
+        $(".easyui-draggable").draggable({
+            disabled: true
+        });
+        $("#setFormLayout .files").hide();
+
+        $("#setFormLayout span").each(function () {
+            if ($(this).html().indexOf("/upload/") > -1) {
+                $(this).html("&nbsp;<a class='fa fa-download' target='_Blank' href='" + $(this).html() + "'>&nbsp;附件下载&nbsp;</a>");
+            }
+        });
+    });
+</script>
+<div id="modalwindow" class="easyui-window" data-options="modal:true,closed:true,minimizable:false,shadow:false"></div>
+@Html.HiddenFor(model => model.Id)
+@Html.HiddenFor(model => model.FormId)
+@Html.HiddenFor(model => model.UserId)
+<input id="CustomMember" name="CustomMember" type="hidden" value="">
+<input id="CreateTime" type="hidden" name="CreateTime" value="2000-1-1" />
+<div id="setFormLayout" class="easyui-panel">
+
+    @if (Model.ExternalURL.Contains("External"))
+    {
+        //来自外部，所有情况都需要枚举，每加一个，这里加一句，必须的,与后台代码相互对应
+        @Html.Partial(html, Model.external);
+    }
+    else if (Model.ExternalURL.Contains("Base_Server"))
+    {
+        @Html.Partial(html, Model.server)
+    }
+    else if (Model.ExternalURL.Contains("OA_SQDKF"))
+    {
+        @Html.Partial(html, Model.oa_sqdkf)
+    }
+</div>
+<br />
+<table>
+    <tbody>
+        <tr>
+            <th>申请人</th>
+            <td>@(Model.DepName +"|"+Model.UserName)</td>
+        </tr>
+        <tr>
+            <th>截止时间</th>
+            <td>@(Convert.ToDateTime(Model.TimeOut).ToShortDateString())</td>
+        </tr>
+        <tr>
+            <th style='width:100px;'>紧急程度</th>
+            <td>@(Model.FormLevel==FlowFormLevelEnum.Ordinary.ToString()?"普通":Model.FormLevel==FlowFormLevelEnum.Major.ToString()?"重要":"紧急")</td>
+        </tr>
+    </tbody>
+</table>
+<br />
+
+@if (ViewBag.StepCheckId != "")
+{
+    <table class="formtable">
+        <tbody>
+            <tr>
+                <th>
+                    审核意见
+                </th>
+                <td>
+                    <textarea style="width:95%;height:50px;" id="CheckRemark" name="CheckRemark"></textarea>
+                </td>
+            </tr>
+            <tr>
+                <th>审核结果</th>
+                <td>
+                    <a id="ICheck" href="#" class="easyui-linkbutton" data-options="iconCls:'fa fa-rotate-right'">通过</a>
+                    &nbsp;&nbsp;&nbsp;<a id="IUnCheck" href="#" class="easyui-linkbutton" data-options="iconCls:'fa fa-rotate-left'">驳回</a>
+                </td>
+            </tr>
+            <tr style="display:none">
+                <th>
+                    印章
+                </th>
+                <td>
+                    <input id="CheckTheSeal" name="CheckTheSeal" type="text" />
+                </td>
+            </tr>
+            @if (ViewBag.IsCustomMember)
+            {
+                <tr>
+                    <th>下一个审批人</th>
+                    <td>
+                        <input id="CustomMemberList" name="CustomMemberList" readonly="readonly" type="text" style="width: 90px; display: inline; background: #dedede; ">
+                        <a class="fa fa-plus-square color-gray fa-lg" id="selExc" href="javascript:void(0)" onclick="selectMoreName('CustomMember', 'CustomMemberList')"></a>
+                        <script type="text/javascript">
+                            //$(function () {
+                            //    $("#selExc").click(function () {
+                            //        $("#modalwindow").html("<iframe width='100%' height='100%' scrolling='no' frameborder='0'' src='/SysHelper/UserLookUp'></iframe>");
+                            //        $("#modalwindow").window({ title: '选择人员', width: 620, height: 388, iconCls: 'fa fa-plus' }).window('open');
+                            //    });
+                            //});
+                            function selectMoreName(userid, username) {
+                                var url = "/SelectPageInfo/SelectUtility/UserMoreSelect?IdControl=" + userid + "&NameControl=" + username + "&FrameName=CreateExternal";
+                                openDialog(url, "UserSelect", "选择人员", 800, 700, function (iframe) {
+                                    var w_index = top.layer.getFrameIndex(window.name); //得到当前iframe层的索引
+                                    iframe.AcceptClick(w_index);
+                                });
+                            }
+                            function SetSelResult(result, resultName) {
+                                $("#CustomMember").val(result);
+                                $("#CustomMemberList").val(resultName);
+                            }
+                            function GetSelResult() {
+                                var arrayObj = new Array()
+                                arrayObj[0] = $("#CustomMember").val();
+                                arrayObj[1] = $("#CustomMemberList").val();
+                                return arrayObj;
+                            }
+                            //ifram 返回
+                            function frameReturnByClose() {
+                                $("#modalwindow").window('close');
+                            }
+                        </script>
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+    </table>
+    <br />
+    <script>
+        $(function () {
+            $("#ICheck").click(function () {
+                ICheck(@((int)FlowStateEnum.Pass));
+            });
+            $("#IUnCheck").click(function () {
+                ICheck(@((int)FlowStateEnum.Reject));
+            });
+        });
+        function ICheck(flag) {
+            if ($.trim($("#CheckRemark").val()) == "") {
+                tipDialog("审批意见不能为空", -1, "-1");
+                return false;
+            }
+            if ($("#CustomMemberList").val() != undefined && $.trim($("#CustomMember").val()) == "") {
+                tipDialog("审核人不能为空", -1, "-1");
+                return false;
+            }
+            debugger
+            $.post("@Url.Action("EditMobile")", { "Remark": $("#CheckRemark").val(), "TheSeal": $("#CheckTheSeal").val(), "FormId": $("#FormId").val(), "Flag": flag, "ContentId": $("#Id").val(), "UserList": $("#CustomMember").val(),"UserId": GetQuery("UserId") },
+                function (data) {
+                    alert(data.Message);
+                    window.location.reload();
+                    top.frames[tabiframeId()].frameReturnByReload(false);
+                    closeDialog();
+                }, "json");
+        }
+
+    </script>
+
+}
+<table class="formtablenormal">
+    @Html.Raw(ViewBag.StepCheckMes)
+</table>

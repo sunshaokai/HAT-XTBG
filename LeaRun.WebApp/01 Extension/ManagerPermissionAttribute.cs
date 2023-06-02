@@ -13,7 +13,7 @@ namespace LeaRun.WebApp
     /// <summary>
     /// 权限验证,加强安全验证防止未授权匿名不合法的请求
     /// <author>
-    ///		<name>shecixiong</name>
+    ///		<name>Kyle Sun</name>
     ///		<date>2014.06.11</date>
     /// </author>
     /// </summary>

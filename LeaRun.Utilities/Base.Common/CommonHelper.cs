@@ -18,7 +18,7 @@ namespace LeaRun.Utilities
     /// 公共帮助类
     /// 版本：2.0
     /// <author>
-    ///		<name>shecixiong</name>
+    ///		<name>Kyle Sun</name>
     ///		<date>2013.09.27</date>
     /// </author>
     /// </summary>

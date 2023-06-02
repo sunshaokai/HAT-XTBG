@@ -95,6 +95,8 @@ namespace LeaRun.Business
                 entityStateHistory.Reamrk = modelState.Reamrk;
                 entityStateHistory.TheSeal = modelState.TheSeal;
                 entityStateHistory.CreateTime = DateTimeHelper.Now;
+                entityStateHistory.ArrivalTime = DateTimeHelper.Now;
+                entityStateHistory.LookTime = DateTimeHelper.Now;
                 IsOk = database.Insert(entityStateHistory, isOpenTrans);
 
                 database.Commit();

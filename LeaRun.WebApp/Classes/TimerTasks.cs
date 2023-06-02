@@ -25990,6 +25990,7 @@ select  case when PATINDEX('%（%' , ToolCode) > 0 then replace(SUBSTRING(ToolCo
                             base_user.CompanyId = "Company" + entity.data.dataList[i].subcompanyid1;
                             base_user.Remark = entity.data.dataList[i].jobtitleremark;
                             base_user.SortCode = i;
+                            base_user.Enabled = 1;
                             Base_User base_userModify = DataFactory.Database().FindEntity<Base_User>("UserId", entity.data.dataList[i].id);
                             Base_User base_userModify2 = DataFactory.Database().FindEntity<Base_User>("Account", Code);
                             if (base_userModify.UserId != "" && base_userModify.UserId != null)

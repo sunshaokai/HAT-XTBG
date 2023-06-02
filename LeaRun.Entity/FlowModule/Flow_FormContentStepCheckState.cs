@@ -45,6 +45,10 @@ namespace LeaRun.Entity
 
         [Display(Name = "CreateTime")]
         public DateTime CreateTime { get; set; }
+        [Display(Name = "ArrivalTime")]
+        public DateTime ArrivalTime { get; set; }
+        [Display(Name = "LookTime")]
+        public DateTime LookTime { get; set; }
         #region 扩展操作
         /// <summary>
         /// 新增调用
