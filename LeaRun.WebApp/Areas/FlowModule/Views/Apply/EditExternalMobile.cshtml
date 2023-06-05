@@ -1,0 +1,150 @@
+﻿@model LeaRun.WebApp.Areas.FlowModule.Models.FormContentModel
+@using LeaRun.WebApp.Core;
+@using LeaRun.Entity;
+@{
+    ViewBag.Title = "创建";
+    Layout = "~/Views/Shared/_Index_Layout.cshtml";
+    string html = ViewBag.Html.ToString();
+}
+
+
+<script src="~/Scripts/jquery.jqprint-0.3.js"></script>
+<script language="javascript">
+    $(function () {
+        $("#btnPrint").click(function () {
+            $("#setFormLayout").jqprint();
+        });
+    });
+</script>
+<script>
+    $(function () {
+
+        //隐藏无法替换的内容
+        $("#setFormLayout input[type='checkbox'],#setFormLayout input[type='radio']").hide();
+        //取得替换后key对应的value（用于人员）
+        $("*[name='SelLookUp']").hide();
+        $("span[name=SelLookUp]").each(function () {
+            var ts = $(this);
+            var ids = ts.prev().prev("span").html();
+            $.post("/SysUser/GetTrueNames", { Ids: ids }, function (data) {
+                ts.prev().prev("span").html(data)
+            }, "json");
+        });
+
+        //设置高度来改变美观度
+        var layoutHeight = 0;
+        $("#setFormLayout .easyui-draggable").each(function (i) {
+            layoutHeight = layoutHeight + $(this).height();
+        });
+        $("#setFormLayout").css("min-height", layoutHeight);
+        $(".easyui-draggable").draggable({
+            disabled: true
+        });
+        $("#setFormLayout .files").hide();
+
+        $("#setFormLayout span").each(function () {
+            if ($(this).html().indexOf("/upload/") > -1) {
+                $(this).html("&nbsp;<a class='fa fa-download' target='_Blank' href='" + $(this).html() + "'>&nbsp;附件下载&nbsp;</a>");
+            }
+        });
+
+    });
+     function PostForm(CreateId)
+     {
+         debugger
+        var postData = GetWebControls("#form");
+        $.ajax({
+            url: "@Url.Action("EditExternal")",
+            type: "Post",
+            data: postData,
+            dataType: "json",
+            success: function (data) {
+                if (data.Code == "1") {
+                    closeDialog();
+                }
+                else {
+                    window.parent.frameReturnByMes(data.message);
+                }
+            }
+        });
+    }
+</script>
+<style>
+    body {
+        background-color: white;
+    }
+
+    table {
+        table-layout: fixed !important;
+        width: 100% !important;
+        border-collapse: collapse;
+        border: none;
+        font-size: 0.23rem;
+    }
+
+    td, th {
+        width: 1px;
+        white-space: nowrap; /* 自适应宽度*/
+        word-break: keep-all; /* 避免长单词截断，保持全部 */
+        border: solid #EBEBEB 1px;
+        text-align: center;
+        white-space: pre-line;
+        word-break: break-all !important;
+        word-wrap: break-word !important;
+        display: table-cell;
+        vertical-align: middle !important;
+        white-space: normal !important;
+        height: auto;
+        vertical-align: text-top;
+        padding: 3px 3px 3px 3px;
+        display: table-cell;
+    }
+
+    th {
+        width: 15%;
+        text-align: right;
+    }
+</style>
+<input id="CreateTime" type="hidden" name="CreateTime" value="2000-1-1" />
+<div id="setFormLayout" class="easyui-panel">
+
+    @if (Model.ExternalURL.Contains("External"))
+    {
+        //来自外部，所有情况都需要枚举，每加一个，这里加一句，必须的,与后台代码相互对应
+        @Html.Partial(html, Model.external);
+    }
+    else if (Model.ExternalURL.Contains("Base_Server"))
+    {
+        @Html.Partial(html, Model.server)
+    }
+    else if (Model.ExternalURL.Contains("OA_SQDKF"))
+    {
+        @Html.Partial(html, Model.oa_sqdkf)
+    }
+</div>
+<form id="form">
+    @Html.HiddenFor(model => model.Id)
+    @Html.HiddenFor(model => model.FormId)
+    @Html.HiddenFor(model => model.UserId)
+    @Html.HiddenFor(model => model.Title)
+    <table>
+        <tbody>
+            <tr>
+                <th>申请人</th>
+                <td>@(Model.DepName +"|"+Model.UserName)</td>
+            </tr>
+            <tr>
+                <th>截止时间</th>
+                <td>@(Convert.ToDateTime(Model.TimeOut).ToShortDateString())</td>
+            </tr>
+            <tr>
+                <th style='width:100px;'>紧急程度</th>
+                <td>@(Model.FormLevel==FlowFormLevelEnum.Ordinary.ToString()?"普通":Model.FormLevel==FlowFormLevelEnum.Major.ToString()?"重要":"紧急")</td>
+            </tr>
+        </tbody>
+    </table>
+    <br />
+    <table class="formtablenormal">
+        @Html.Raw(ViewBag.StepCheckMes)
+    </table>
+</form>

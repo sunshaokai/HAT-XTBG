@@ -200,7 +200,7 @@ namespace LeaRun.Business
             StringBuilder strSql = new StringBuilder();
             List<DbParameter> parameter = new List<DbParameter>();
             strSql.Append(@"select * from Flow_FormContent where IsDelete=1 ");
-            if (!ManageProvider.Provider.Current().IsSystem)
+            if (userId != "admin")
             {
                 strSql.Append(@" AND UserId = '" + userId + "' ");
             }

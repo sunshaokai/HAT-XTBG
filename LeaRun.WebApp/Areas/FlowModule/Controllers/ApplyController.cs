@@ -44,9 +44,10 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             return View(stateModel);
         }
         [HttpPost]
-        public JsonResult GetListByUserId(GridPager pager, string queryStr)
+        public JsonResult GetListByUserId(GridPager pager, string queryStr, string userId)
         {
-            List<Flow_FormContent> list = formContentBLL.GeApplyListByUserId( queryStr, ManageProvider.Provider.Current().UserId);
+            userId = userId ?? ManageProvider.Provider.Current().UserId;
+            List<Flow_FormContent> list = formContentBLL.GeApplyListByUserId( queryStr, userId);
             var json = new
             {
                 total = pager.totalRows,
@@ -160,6 +161,36 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
             //是否已经设置布局获得详细页面
             ViewBag.Html = formModel.ExternalURL.Split(',')[1];
             ViewBag.StepCheckMes = formContentBLL.GetCurrentStepCheckMes(formId, id, ManageProvider.Provider.Current().UserId);
+            Flow_FormContent model = DataFactory.Database().FindEntity<Flow_FormContent>("Id", id);
+            FormContentModel modelNew = new FormContentModel();
+            modelNew = AutoMapperHelper.MapperToModel(modelNew, model);
+            modelNew.ExternalURL = formModel.ExternalURL;
+            Base_User base_user = DataFactory.Database().FindEntity<Base_User>("UserId", modelNew.UserId);
+            modelNew.UserName = base_user.RealName;
+            modelNew.DepName = base_user.DepartmentName;
+            ViewBag.FormId = formId;
+            //来自外部，所有情况都需要枚举，每加一个，这里加一句，必须的，与前端相互对应
+            if (formModel.ExternalURL.Contains("/External/"))
+            {
+                modelNew.external = DataFactory.Database().FindEntity<Flow_External>(id);
+            }
+            else if (formModel.ExternalURL.Contains("/Base_Server/"))
+            {
+                modelNew.server = DataFactory.Database().FindEntity<Base_Server>(id);
+            }
+            else if (formModel.ExternalURL.Contains("/OA_SQDKF/"))
+            {
+                modelNew.oa_sqdkf = DataFactory.Database().FindEntity<OA_SQDKF>(id);
+            }
+            return View(modelNew);
+        }
+        public ActionResult EditExternalMobile(string formId, string id,string UserId)
+        {
+            string userId = UserId ?? ManageProvider.Provider.Current().UserId;
+            Flow_Form formModel = DataFactory.Database().FindEntity<Flow_Form>(formId);
+            //是否已经设置布局获得详细页面
+            ViewBag.Html = formModel.ExternalURL.Split(',')[2];
+            ViewBag.StepCheckMes = formContentBLL.GetCurrentStepCheckMes(formId, id, userId);
             Flow_FormContent model = DataFactory.Database().FindEntity<Flow_FormContent>("Id", id);
             FormContentModel modelNew = new FormContentModel();
             modelNew = AutoMapperHelper.MapperToModel(modelNew, model);

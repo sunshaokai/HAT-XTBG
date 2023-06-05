@@ -9790,6 +9790,7 @@
     <Content Include="Areas\FlowModule\Views\FlowTrack\IndexDelete.cshtml" />
     <Content Include="Areas\FlowModule\Views\FlowTrack\SpIndex.cshtml" />
     <Content Include="Areas\FlowModule\Views\Examine\EditExternalMobile.cshtml" />
+    <Content Include="Areas\FlowModule\Views\Apply\EditExternalMobile.cshtml" />
     <None Include="Content\Scripts\adn\jquery-1.9.0.intellisense.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.min.js" />
