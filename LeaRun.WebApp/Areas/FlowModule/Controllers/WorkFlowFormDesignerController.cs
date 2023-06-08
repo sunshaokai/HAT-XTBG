@@ -146,10 +146,7 @@ namespace LeaRun.WebApp.Areas.FlowModule.Controllers
                 wff.Status = 0;
                 isAdd = true;
             }
-            else
-            {
-                oldXML = wff.Serialize();
-            }
+           
 
             wff.Attribute = att;
             wff.Html = html;

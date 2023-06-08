@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Collections.Generic;
 namespace LeaRun.Entity
 {
-    public partial class Flow_TypeModel
+    public partial class Flow_TypeModel : BaseEntity
     {
         public string Id { get; set; }
         public string Name { get; set; }

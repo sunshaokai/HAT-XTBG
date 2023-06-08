@@ -112,8 +112,8 @@ namespace LeaRun.Entity
         {
             this.id = CommonHelper.GetGuid;
             this.CreateDate = DateTime.Now;
-            this.CreateUserId = ManageProvider.Provider.Current().UserId;
-            this.CreateUserName = ManageProvider.Provider.Current().UserName;
+            //this.CreateUserId = ManageProvider.Provider.Current().UserId;
+            //this.CreateUserName = ManageProvider.Provider.Current().UserName;
         }
         /// <summary>
         /// ±à¼­µ÷ÓÃ
@@ -123,8 +123,8 @@ namespace LeaRun.Entity
         {
             this.id = KeyValue;
             this.ModifyDate = DateTime.Now;
-            this.ModifyUserId = ManageProvider.Provider.Current().UserId;
-            this.ModifyUserName = ManageProvider.Provider.Current().UserName;
+            //this.ModifyUserId = ManageProvider.Provider.Current().UserId;
+            //this.ModifyUserName = ManageProvider.Provider.Current().UserName;
         }
         #endregion
     }

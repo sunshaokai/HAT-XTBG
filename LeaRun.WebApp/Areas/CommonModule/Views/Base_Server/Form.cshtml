@@ -39,40 +39,50 @@
             return false;
         }
         var postData = GetWebControls("#form1");
-        AjaxJson("/CommonModule/Base_Server/SubmitForm?KeyValue=" + KeyValue, postData, function (data) {
-            //PostForm(data.CreateId);
-            debugger
-            postData["Id"] = data.CreateId;
-            postData["FormId"] = '@ViewBag.FormId';
-            postData["FormLevel"] = '1';
-            postData["OrdNo"] = '';
-            postData["UserId"] = '';
-            postData["CreateTime"] = '2000-1-1';
-            postData["TimeOut"] = '2111-1-1';
-            postData["Title"] = "User Post";
+        $.ajax({
+            url: "/CommonModule/Base_Server/SubmitFormNew?KeyValue=" + KeyValue,
+            type: "Post",
+            data: postData,
+            dataType: "json",
+            success: function (data) {
+                if (data.Code == "1") {
+                    postData["Id"] = data.CreateId;
+                    postData["FormId"] = '@ViewBag.FormId';
+                    postData["FormLevel"] = '1';
+                    postData["OrdNo"] = '';
+                    postData["UserId"] = GetQuery("UserId");
+                    postData["CreateTime"] = '2000-1-1';
+                    postData["TimeOut"] = '2111-1-1';
+                    postData["Title"] = "User Post";
 
-            $.ajax({
-                url: "/FlowModule/Draf/CreateExternal?CreateId=" + data.CreateId,
-                type: "Post",
-                data: postData,
-                dataType: "json",
-                success: function (data) {
-                    if (data.Code == "1") {
-                        //window.parent.frameReturnByMes("表单创建成功！");
-                        //window.parent.frameReturnByClose()
-                        closeDialog();
-                    }
-                    else {
-                        //window.parent.frameReturnByMes(data.message);
-                        closeDialog();
-                    }
-
+                    $.ajax({
+                        url: "/FlowModule/Draf/CreateExternalMobile?CreateId=" + data.CreateId,
+                        type: "Post",
+                        data: postData,
+                        dataType: "json",
+                        success: function (data) {
+                            if (data.Code == "1") {
+                                alert("提交成功!");
+                                window.location.href = "ResultIndex";
+                                closeDialog();
+                            }
+                            else {
+                                closeDialog();
+                            }
+                        }
+                    });
+                    tipDialog(data.Message, 3, data.Code);
+                    top.frames[tabiframeId()].windowload();
+                    closeDialog();
                 }
-            });
-            tipDialog(data.Message, 3, data.Code);
-            top.frames[tabiframeId()].windowload();
-            closeDialog();
+                else {
+                    //window.parent.frameReturnByMes(data.message);
+                    closeDialog();
+                }
+
+            }
         });
+       
     }
 </script>
 <form id="form1" style="margin: 1px">
@@ -80,7 +90,7 @@
     <table class="form">
         <tr>
             <th class='formTitle required'>服务器IP：</th>
-            <td class='formValue' colspan="3">
+            <td class='formValue'>
                 <input id="serverip" maxlength=100 type="text" class="txt" datacol="yes" err="服务器IP" checkexpession="NotNull" />
             </td>
         </tr>
@@ -89,6 +99,8 @@
             <td class='formValue'>
                 <select id="dbtype" class="txt" datacol="yes" err="数据类型" checkexpession="NotNull"></select>
             </td>
+        </tr>
+        <tr>
             <th class='formTitle required'>数据名称：</th>
             <td class='formValue'>
                 <input id="servername" maxlength=100 type="text" class="txt" datacol="yes" err="数据名称" checkexpession="NotNull" />
@@ -99,6 +111,8 @@
             <td class='formValue'>
                 <input id="username" maxlength=50 type="text" class="txt" datacol="yes" err="账户" checkexpession="NotNull" />
             </td>
+        </tr>
+        <tr>
             <th class='formTitle required'>密码：</th>
             <td class='formValue'>
                 <input id="pwd" maxlength=50 type="text" class="txt" datacol="yes" err="密码" checkexpession="NotNull" />
@@ -106,7 +120,7 @@
         </tr>
         <tr>
             <th class='formTitle '>备注：</th>
-            <td class='formValue' colspan="3">
+            <td class='formValue'>
                 <textarea id="remark" style="height:100px;" class="txt"></textarea>
             </td>
         </tr>

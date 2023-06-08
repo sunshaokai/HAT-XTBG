@@ -111,5 +111,43 @@ namespace LeaRun.WebApp.Areas.CommonModule.Controllers
             return Json(json);
         }
 
+        /// <summary>
+        /// 提交表单
+        /// </summary>
+        /// <param name="entity">实体对象</param>
+        /// <param name="KeyValue">主键值</param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateInput(false)]
+        [ManagerPermission(PermissionMode.PassLogin)]
+        public virtual ActionResult SubmitFormNew(Base_Server entity, string KeyValue)
+        {
+            try
+            {
+                int IsOk = 0;
+                string CreateId = "";
+                string Message = KeyValue == "" ? "新增成功。" : "编辑成功。";
+                if (!string.IsNullOrEmpty(KeyValue))
+                {
+                    Base_Server Oldentity = repositoryfactory.Repository().FindEntity(KeyValue);//获取没更新之前实体对象
+                    entity.Modify(KeyValue);
+                    IsOk = repositoryfactory.Repository().Update(entity);
+                    CreateId = entity.id.ToString();
+                }
+                else
+                {
+                    entity.Create();
+                    IsOk = repositoryfactory.Repository().Insert(entity);
+                    CreateId = entity.id.ToString();
+                }
+                return Content(new JsonMessage { Success = true, Code = IsOk.ToString(), Message = Message, CreateId = CreateId }.ToString());
+            }
+            catch (Exception ex)
+            {
+                this.WriteLog(-1, entity, null, KeyValue, "操作失败：" + ex.Message);
+                return Content(new JsonMessage { Success = false, Code = "-1", Message = "操作失败：" + ex.Message }.ToString());
+            }
+        }
+
     }
 }

@@ -9791,6 +9791,8 @@
     <Content Include="Areas\FlowModule\Views\FlowTrack\SpIndex.cshtml" />
     <Content Include="Areas\FlowModule\Views\Examine\EditExternalMobile.cshtml" />
     <Content Include="Areas\FlowModule\Views\Apply\EditExternalMobile.cshtml" />
+    <Content Include="Areas\FlowModule\Views\Draf\CreateExternalMobile.cshtml" />
+    <Content Include="Areas\FlowModule\Views\Draf\ResultIndex.cshtml" />
     <None Include="Content\Scripts\adn\jquery-1.9.0.intellisense.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.js" />
     <Content Include="Content\Scripts\adn\jquery-1.9.0.min.js" />
